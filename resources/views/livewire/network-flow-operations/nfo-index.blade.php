@@ -13,7 +13,7 @@
             </div>
         </div>
         <div class="col-md-6 text-center pr-0">
-            <span class="text-lg font-weight-bolder text-dark-75">
+            <span wire:loading.remove wire:target="selectNfoId" class="text-lg font-weight-bolder text-dark-75">
                 {{ $selectedNFOType }}
             </span>
         </div>
@@ -122,66 +122,75 @@
                     </div>
                 </div>
             @endif
-            <div class="col-md-6 d-flex flex-col">
-                @if ($selectedNFOId)
-                    @switch($selectedNFOType)
-                        @case(App\Enums\NetworkFlowOperationType::BOOKING)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+            <div class="col-md-6 d-flex flex-col pr-0">
+                <span wire:loading wire:target="selectNfoId" class="text-center text-danger mt-10">
+                    <div class="d-flex flex-col justify-content-center align-items-center">
+                        <span class="spinner spinner-track spinner-primary spinner-md mr-5" role="status"
+                        aria-hidden="true"></span>
+                        <span class="text-dark-75 mt-5">Loading comment section...</span>
+                    </div>
+                </span>
+                <div wire:loading.remove wire:target="selectNfoId">
+                    @if ($selectedNFOId)
+                        @switch($selectedNFOType)
+                            @case(App\Enums\NetworkFlowOperationType::BOOKING)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::CART)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::CART)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::DUE_DATE)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::DUE_DATE)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::DELIVERY_SCHEDULE)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::DELIVERY_SCHEDULE)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::WAREHOUSE)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::WAREHOUSE)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::PICKUP)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::PICKUP)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::DELIVERED)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::DELIVERED)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::BAD_ORDER)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::BAD_ORDER)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::SALES_RETURN)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::SALES_RETURN)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::COUNTERING)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::COUNTERING)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::COLLECTION)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::COLLECTION)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::REMITTANCE)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::REMITTANCE)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::BANK_DEPOSIT)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
+                            @case(App\Enums\NetworkFlowOperationType::BANK_DEPOSIT)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
 
-                        @case(App\Enums\NetworkFlowOperationType::MATCH_POINT_VERIFICATION)
-                            @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
-                        @break
-                    @endswitch
-                @endif
+                            @case(App\Enums\NetworkFlowOperationType::MATCH_POINT_VERIFICATION)
+                                @livewire('comments.index', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @endswitch
+                    @endif
+                </div>
             </div>
         </div>
     </div>
