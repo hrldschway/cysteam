@@ -105,8 +105,11 @@ class RepaymentForm extends Component
 			$interestBalanceAfterPayment = $this->interestBalance - $this->interest_amount;
 			$vatBalanceAfterPayment = $this->vatBalance - $this->vat_amount;
 			
+			$parentCollectionTransaction = $collectionTransaction;
+			$loan = $collectionTransaction->loan;
+
             if ($this->principal_amount > 0) {
-                $this->makeRepayment($collectionTransaction, PaymentAmountType::LENDING_LOAN_PRINCIPAL,
+                $this->makeRepayment($collectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_PRINCIPAL,
                     $transactionCode,
                     [
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
@@ -118,10 +121,12 @@ class RepaymentForm extends Component
 						'vat_balance' => $vatBalanceAfterPayment
                     ]
                 );
+
+				//$this->checkLoanState($loan, $collectionTransaction, $parentCollectionTransaction, $amount);
             }
 
             if ($this->interest_amount > 0) {
-                $this->makeRepayment($collectionTransaction, PaymentAmountType::LENDING_LOAN_INTEREST,
+                $this->makeRepayment($collectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_INTEREST,
                     $transactionCode,
                     [
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
@@ -136,7 +141,7 @@ class RepaymentForm extends Component
             }
 
             if ($this->vat_amount > 0) {
-                $this->makeRepayment($collectionTransaction, PaymentAmountType::LENDING_LOAN_VAT,
+                $this->makeRepayment($collectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_VAT,
                     $transactionCode,
                     [
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
@@ -150,17 +155,15 @@ class RepaymentForm extends Component
                 );
             }
 
-			if ($this->principal_amount > 0 && $this->interest_amount > 0) {
-				$parentCollectionTransaction = $collectionTransaction;
-				$loan = $collectionTransaction->loan;
+			// if ($this->principal_amount > 0 && $this->interest_amount > 0) {
+			// 	$parentCollectionTransaction = $collectionTransaction;
+			// 	$loan = $collectionTransaction->loan;
 				
-				$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
-				$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $this->principal_amount;
-				$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
-				$parentCollectionTransaction->save();
-
-				$this->checkLoanState($loan, $collectionTransaction, $parentCollectionTransaction, $amount);
-			}
+			// 	$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
+			// 	$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $this->principal_amount;
+			// 	$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
+			// 	$parentCollectionTransaction->save();
+			// }
 
             DB::commit();
         } catch (\Throwable $th) {

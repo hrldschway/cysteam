@@ -114,6 +114,9 @@ class BorrowerController extends Controller
 			$amortizationSchedule->principal_amount = (float) $schedule['principal_amount'];
 			$amortizationSchedule->interest = (float) $schedule['interest'];
 			$amortizationSchedule->vat = (float) $schedule['vat'];
+			$amortizationSchedule->latest_principal = (float) $schedule['principal_amount'];
+			$amortizationSchedule->latest_interest = (float) $schedule['interest'];
+			$amortizationSchedule->latest_vat = (float) $schedule['vat'];
 			$amortizationSchedule->total_payment = (float) $schedule['total_due'];
 			$amortizationSchedule->running_balance = (float) $schedule['running_balance'];;
 			$amortizationSchedule->save();

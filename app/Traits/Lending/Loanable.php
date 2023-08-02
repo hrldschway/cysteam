@@ -1,5 +1,5 @@
 <?php
-
+// Todo: to remove this file
 namespace App\Traits\Lending;
 
 use App\Enums\CollectionTransactionType;
@@ -120,10 +120,10 @@ trait Loanable
 		$collectionTransaction->principal_balance = $principalAmount;
 		$collectionTransaction->save();
 
-		$loan->balance = $loan->amount - $principalAmount;
-		$loan->save();
+		// $loan->balance = $loan->amount - $principalAmount;
+		// $loan->save();
 
-		if ($loan->interest_method == 'Diminishing Balance' && $principalAmount > $collectionTransaction->amortizationSchedule->principal_amount && $loan->balance > 0) {
+		if ($loan->interest_method == 'Diminishing Balance') {
 			$upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $this->loan->id)
 				->where('balance', '>', 0)
 				->where('type', 'add')

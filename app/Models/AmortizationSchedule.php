@@ -21,6 +21,9 @@ class AmortizationSchedule extends Model
         'principal_amount',
         'interest',
         'vat',
+		'latest_principal',
+        'latest_interest',
+        'latest_vat',
         'total_payment',
         'running_balance',
         'is_manual'

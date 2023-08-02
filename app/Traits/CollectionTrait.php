@@ -74,79 +74,7 @@ trait CollectionTrait
                     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
                     $collectionTransaction->save();
 
-                    $parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
-                    $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
-                    $parentCollectionTransaction->save();
-
-                    // if ($parentCollectionTransaction->source_type = AmortizationSchedule::class ||
-                    //     $parentCollectionTransaction->source_type = LoanPenalty::class
-                    // ) {
-                    //     $collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
-                    //     $collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
-					// 	$loan = Loan::find($parentCollectionTransaction->loan_id);
-
-					// 	if (!$loan) {
-					// 		break;
-					// 	}
-
-                    //     $loanAmount = 0;
-                    //     switch ($collectionTransaction->payment_type) {
-                    //         case PaymentAmountType::LENDING_LOAN_PRINCIPAL:
-                    //             $loanAmount = (float) Loan::select('amount')
-                    //                 ->where('id', $collectionTransaction->loan_id)
-                    //                 ->pluck('amount')
-                    //                 ->first();
-                    //             break;
-                    //         case PaymentAmountType::LENDING_LOAN_INTEREST:
-                    //             $loanAmount = (float) AmortizationSchedule::selectRaw(
-                    //                 'SUM(amortization_schedules.interest) AS interest'
-                    //             )
-                    //                 ->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
-                    //                 ->pluck('interest')
-                    //                 ->first();
-                    //             break;
-                    //         case PaymentAmountType::LENDING_LOAN_VAT:
-                    //             $loanAmount = AmortizationSchedule::selectRaw(
-                    //                 'SUM(amortization_schedules.vat) AS vat'
-                    //             )
-                    //                 ->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
-                    //                 ->pluck('vat')
-                    //                 ->first();
-                    //             break;
-                    //     }
-
-                    //     $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(amount), 0) AS paid_amount')
-                    //         ->where('loan_id', $collectionTransaction->loan_id)
-                    //         ->where('payment_type', $collectionTransaction->payment_type)
-                    //         ->where('source_type', Payment::class)
-                    //         ->where('type', CollectionTransactionType::PAYMENT)
-                    //         ->where('due_date_at', '<=', $collectionTransaction->due_date_at)
-                    //         ->pluck('paid_amount')
-                    //         ->first();
-
-					// 	// Todo: column to drop
-                    //     $collectionTransaction->loan_balance = ($loanAmount - ($paidAmount + $amount));
-                        
-					// 	if ($extraData) {
-					// 		$collectionTransaction->principal_balance = $extraData['principal_balance'];
-					// 		$collectionTransaction->interest_balance = $extraData['interest_balance'];
-					// 		$collectionTransaction->vat_balance = $extraData['vat_balance'];
-					// 		$collectionTransaction->save();
-					// 	}
-
-					// 	$loan->balance = $loan->amount - $loan->paid_principal_amount;
-					// 	$loan->save();
-
-					// 	if ($loan->balance <= 0) {
-					// 		$this->completeAmortizationSchedules($loan);
-					// 		$loan->state = LoanState::FULLY_PAID;
-					// 		$loan->save();
-					// 	}
-                    // }
-
-					if ($parentCollectionTransaction->source_type !== AmortizationSchedule::class) {
-                    	$this->updateCollection($collection);
-					}
+					$this->updateCollection($collection);
                     break;
                 case Debt::class:
                     $collectionTransaction->balance = $model->amount_due;
@@ -228,6 +156,112 @@ trait CollectionTrait
                     $this->updateCollection($collection);
                     break;
             }
+        });
+    }
+
+	public function loanPaymentCollectionTransaction(CollectionTransaction $parentCollectionTransaction, Payment $payment, Loan $loan, Customer $customer, CollectionTransactionType $type, $amortization_schedule_id, $transaction_code, $payment_amount_type)
+    {
+        DB::transaction(function () use ($parentCollectionTransaction, $payment, $loan, $customer, $type, $amortization_schedule_id, $transaction_code, $payment_amount_type) {
+
+			try {
+				$collection = $this->getCollection($customer);
+				$amount = $payment->amount;
+	
+				$collectionTransaction = new CollectionTransaction;
+				$collectionTransaction->collection_id = $collection->id;
+				$collectionTransaction->source_id = $payment->id;
+				$collectionTransaction->source_type = get_class($payment);
+				$collectionTransaction->amount = max($amount, 0);
+				$collectionTransaction->balance = 0;
+				$collectionTransaction->type = $type;
+				$collectionTransaction->transaction_code = $transaction_code;
+				$collectionTransaction->payment_type = $payment_amount_type;
+				$collectionTransaction->due_date_at = $payment->date;
+				$collectionTransaction->reference_id = $payment->collection_transaction_id;
+				
+				$collectionTransaction->collection_group_id = $parentCollectionTransaction->collection_group_id;
+				$collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
+				$collectionTransaction->loan_id = $loan->id;
+				$collectionTransaction->borrower_id = $loan->borrower_id;
+				$collectionTransaction->save();
+	
+				$collection->last_payment = $amount;
+				$collection->last_payment_at = now();
+				$collection->save();
+	
+				if (PaymentAmountType::LENDING_LOAN_PRINCIPAL == $payment_amount_type) {
+					if ($amount > $parentCollectionTransaction->balance && $amount > 0) {
+						$parentCollectionTransaction->balance = 0;
+						$parentCollectionTransaction->principal_balance = 0;
+					}else{
+						$parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
+						$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $amount;
+					}
+				}else if (PaymentAmountType::LENDING_LOAN_INTEREST == $payment_amount_type && $parentCollectionTransaction->interest_balance > 0) {
+					$parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
+					$parentCollectionTransaction->interest_balance = $parentCollectionTransaction->interest_balance - $amount;
+				}else if (PaymentAmountType::LENDING_LOAN_VAT == $payment_amount_type && $parentCollectionTransaction->vat_balance > 0) {
+					$parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
+					$parentCollectionTransaction->vat_balance = $parentCollectionTransaction->vat_balance - $amount;
+				}
+				$parentCollectionTransaction->save();
+
+				$loan->balance = $amount > $loan->balance ? 0 : $loan->balance - $amount;
+
+				if ($loan->balance <= 0) {
+					$loan->state = LoanState::FULLY_PAID;
+					$this->completeAmortizationSchedules($loan);
+				}
+				$loan->save();
+
+				$upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $loan->id)
+						->where('balance', '>', 0)
+						->where('type', 'add')
+						->where('source_id', '<>', $parentCollectionTransaction->source_id)
+						->orderBy('id', 'asc')->get();
+				$totalUpcomingAmortizationSchedules = count($upcomingAmortizationSchedules);
+				
+				if ($loan->interest_method == 'Diminishing Balance' && $amount > $parentCollectionTransaction->principal_balance && $loan->balance > 0) {
+					$totalPrincipalPayment = (Float)CollectionTransaction::where('loan_id', $loan->id)
+						->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+						->sum('amount');
+						
+					$loanPrincipalBalance = $loan->amount - $totalPrincipalPayment;
+					
+					$newMonthlyPrincipal = 0;
+					
+					if($totalUpcomingAmortizationSchedules > 0) {
+						$newMonthlyPrincipal = $loanPrincipalBalance/count($upcomingAmortizationSchedules);
+					}
+		
+					$runningPrincipalBalance = $loanPrincipalBalance;
+					foreach($upcomingAmortizationSchedules as $upcomingAmortizationSchedule) {				
+						$newInterest = $runningPrincipalBalance * ($loan->interest_rate/100);
+						$newVat = $newInterest * ENV('TAX');
+		
+						$totalPayment = $newMonthlyPrincipal + $newInterest + $newVat;
+		
+						$runningPrincipalBalance = $runningPrincipalBalance - $newMonthlyPrincipal;
+		
+						$upcomingAmortizationSchedule->amount = $totalPayment;
+						$upcomingAmortizationSchedule->principal_balance = $newMonthlyPrincipal;
+						$upcomingAmortizationSchedule->interest_balance = $newInterest;
+						$upcomingAmortizationSchedule->vat_balance = $newVat;
+						
+						$upcomingAmortizationSchedule->balance = $totalPayment;
+						$upcomingAmortizationSchedule->save();
+
+						$amortizationSchedule = $upcomingAmortizationSchedule->amortizationSchedule;
+						$amortizationSchedule->latest_principal = $newMonthlyPrincipal;
+						$amortizationSchedule->latest_interest = $newInterest;
+						$amortizationSchedule->latest_vat = $newVat;
+						$amortizationSchedule->save();
+					}
+				}
+			} catch (\Throwable $th) {
+				dd($th);
+			}
+            
         });
     }
 
@@ -315,5 +349,65 @@ trait CollectionTrait
         }
 
         return $collection;
+    }
+
+	public function completeAmortizationSchedules(Loan $loan)
+    {
+		$partiallyPaidCollectionTransactions = CollectionTransaction::select('collection_transactions.*')
+			->selectRaw('SUM(payment.amount) as paid')
+			->where('collection_transactions.loan_id', $loan->id)
+			->leftJoin('collection_transactions as payment', function ($leftJoin) {
+				$leftJoin->on('payment.reference_id', 'collection_transactions.id')
+					->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+						$leftJoin->on('cancelled.source_id', 'payment.source_id')
+							->where('cancelled.source_type', Payment::class)
+							->where('payment.type', CollectionTransactionType::CANCEL);
+					})
+					->where('payment.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+					->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+					->where('payment.source_type', Payment::class)
+					->whereNull('cancelled.id');
+			})
+			->where('collection_transactions.source_type', AmortizationSchedule::class)
+			->where('collection_transactions.type', CollectionTransactionType::ADD)
+			->groupBy(
+				'collection_transactions.id',
+				'collection_transactions.collection_id',
+				'collection_transactions.collection_group_id',
+				'collection_transactions.borrower_id',
+				'collection_transactions.loan_id',
+				'collection_transactions.amortization_schedule_id',
+				'collection_transactions.source_id',
+				'collection_transactions.source_type',
+				'collection_transactions.due_date_at',
+				'collection_transactions.type',
+				'collection_transactions.amount',
+				'collection_transactions.remarks',
+				'collection_transactions.reference_id',
+				'collection_transactions.balance',
+				'collection_transactions.extra_parameter',
+				'collection_transactions.transaction_code',
+				'collection_transactions.payment_type',
+				'collection_transactions.created_at',
+				'collection_transactions.updated_at',
+				'collection_transactions.deleted_at',
+			)
+			->havingRaw('collection_transactions.amount > balance AND collection_transactions.balance != 0')
+			->get();
+
+		foreach ($partiallyPaidCollectionTransactions as $partiallyPaidCollectionTransaction) {
+			$partiallyPaidCollectionTransaction->balance = 0;
+			$partiallyPaidCollectionTransaction->save();
+		}
+
+		$unpaidCollectionTransactions = CollectionTransaction::where('loan_id', $loan->id)
+			->where('source_type', AmortizationSchedule::class)
+			->whereRaw('amount = balance')
+			->get();
+
+		foreach ($unpaidCollectionTransactions as $unpaidCollectionTransaction) {
+			$unpaidCollectionTransaction->type = CollectionTransactionType::CANCEL;
+			$unpaidCollectionTransaction->save();
+		}
     }
 }
