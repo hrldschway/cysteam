@@ -24,10 +24,10 @@ class DeliveryScheduleForm extends ModalComponent
         ];
     }
 
-    public function mount($cartId, $networkFlowOperationId)
+    public function mount($networkFlowOperationId)
     {
-        $this->cart = Cart::find($cartId);
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
         $this->cart->delivery_date = Carbon::parse($this->cart->delivery_date)->format('F j, Y');
     }
 
