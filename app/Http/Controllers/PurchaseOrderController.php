@@ -11,7 +11,6 @@ use App\Enums\ReceiptDetailType;
 use App\Exports\PurchaseOrderExport;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
-use App\Models\File;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequest;
@@ -229,33 +228,9 @@ class PurchaseOrderController extends Controller
         return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
     }
 
-    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder)
     {
-        $companyLogo = File::where('file_type', CompanyDetail::class)->first()->url;
-        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
-
-        return view('purchase_orders.purchaseOrderPrint', compact(
-            'purchaseOrder',
-            'purchaseOrderItem',
-            'companyLogo',
-            'companyAddress',
-            'companyTelNo',
-            'companyMobileNo',
-            'companyEmailAddress',
-            'preparedBy',
-            'checkedBy',
-            'requestedBy',
-            'approvedBy',
-            'footNote'
-        ));
+        return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder'));
     }
 
     public function addDescription(PurchaseOrder $purchaseOrder)
