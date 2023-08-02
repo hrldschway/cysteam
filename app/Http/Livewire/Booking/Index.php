@@ -61,6 +61,8 @@ class Index extends Component
                 $query->where('bookings.is_done', 1);
             })->when($this->selectedStatus == 'isInprogress', function ($query) {
                 $query->where('bookings.is_done', 0);
+            })->when($this->selectedStatus == BookingModule::QUOTATION, function ($query) {
+                $query->where('booking_module', $this->selectedStatus);
             });
             
         return $bookings;
@@ -192,13 +194,19 @@ class Index extends Component
     public function render(Request $request)
     {
         $salespersons = Salesperson::all();
-
-        $bookings = $this->filteredBookings()->orderBy('created_at', 'desc')->paginate(15);
-
+        $bookings = $this->filteredBookings()
+            ->orderBy('created_at', 'desc')->paginate(15);
         $totalCompleted = Booking::where('is_done', true)->count();
-
         $totalInprogress = Booking::where('is_done', false)->count();
+        $totalQuotation = Booking::where('booking_module', BookingModule::QUOTATION)->count();
 
-        return view('livewire.booking.index', compact('bookings', 'totalCompleted', 'totalInprogress', 'salespersons'));
+        return view('livewire.booking.index', 
+            compact(
+                'bookings', 
+                'totalCompleted', 
+                'totalInprogress', 
+                'salespersons',
+                'totalQuotation'
+            ));
     }
 }
