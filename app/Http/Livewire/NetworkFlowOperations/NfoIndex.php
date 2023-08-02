@@ -61,6 +61,8 @@ class NfoIndex extends Component
             ->where('id', $nfoId)
             ->pluck('type')
             ->first();
+
+        $this->dispatchBrowserEvent('update-width');
     }
 
     public function mount()
