@@ -2,12 +2,12 @@
     <div class="col-md-12 px-0 d-flex align-items-center">
         <div wire:ignore class="col-md-6 pl-0">
             <div class="input-group d-flex flex-nowrap gutter-b">
-                <select wire:model="selectedCart" name="filter" id="cart-select" class="form-control bg-transparent">
+                <select wire:model="selectedCartId" name="filter" id="cart-select" class="form-control">
                 </select>
                 <div class="input-group-append">
                     <span class="input-group-text">
                         Search
-                        <i class="la la-filter"></i>
+                        <i class="la la-search"></i>
                     </span>
                 </div>
             </div>
@@ -36,17 +36,48 @@
                     <div class="card card-custom card-stretched gutter-b">
                         <div class="card-body">
                             <div class="d-flex flex-col mb-5">
-                                <span class="text-lg text-dark-75 font-weight-bolder">
-                                    Network Flow Operations
-                                </span>
-                                <div class="d-flex align-items-center">
-                                    <span class="text-muted font-weight-bold mr-2">
-                                        Customer:
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span class="text-lg text-dark-75 font-weight-bolder">
+                                        Network Flow Operations
                                     </span>
-                                    <span class="text-dark-75 font-weight-bold">
-                                        {{ $cart->customer->name }}
-                                    </span>
+                                    <i wire:click="closeNFO" wire:loading.remove wire:target="closeNFO" class="la la-close text-danger cursor-pointer"
+                                        data-title="Close network flow operation" data-toggle="tooltip"></i>
+                                    <span wire:loading wire:target="closeNFO" class="spinner spinner-track spinner-muted spinner-md mr-6" role="status"
+                                        aria-hidden="true"></span>
                                 </div>
+                                @if($cart->customer)
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 mr-3">
+                                            @if($cart->customer->file)
+                                                <div class="d-flex flex-col">
+                                                    <a href="{{ $cart->customer->file->url }}" class="symbol symbol-40" target="_blank">
+                                                        <img src="{{ $cart->customer->file->url }}" alt="image" style="
+                                                            max-height: 40px;
+                                                            min-height: 40px;
+                                                            max-width: 40px;
+                                                            min-width: 40px;
+                                                            object-fit: cover;">
+                                                    </a>
+                                                </div>
+                                            @else
+                                                <div class="symbol symbol-40 symbol-light-primary">
+                                                    <span class="text-lg symbol-label font-weight-boldest">{{ getNameInitials($cart->customer->name) }}</span>
+                                                </div>
+                                            @endif
+                                        </div>
+                                        <div class="d-flex flex-col line-height-md">
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}" 
+                                                class="d-flex flex-col line-height-md" target="_blank">
+                                                <span class="font-weight-bolder">
+                                                    {{ $cart->customer->name }}
+                                                </span>
+                                                <span class="text-muted text-sm">
+                                                    {{ $cart->customer->company ?? '' }}
+                                                </span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
 
                             <div class="timeline timeline-3">
@@ -200,13 +231,17 @@
     <script>
         $(document).ready(function() {
             renderCartsSelect();
+
+            window.addEventListener('reset-cart', event => {
+                $('#cart-select').val(null).trigger('change');
+                console.log('event', event);
+            })
         });
 
         function renderCartsSelect() {
             $('#cart-select').select2({
                 placeholder: 'Search receipt.',
                 width: "100%",
-                allowClear: true,
                 ajax: {
                     url: "{{ route('networkFlowOperations.selectCarts') }}",
                     data: function(params) {
