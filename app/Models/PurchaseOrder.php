@@ -43,7 +43,8 @@ class PurchaseOrder extends Model
         'transaction_number',
         'transaction_number_date',
         'volume',
-        'weight'
+        'weight',
+        'notes_and_instruction'
     ];
 
     protected $dates = [
