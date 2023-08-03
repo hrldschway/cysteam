@@ -276,14 +276,14 @@
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Date: {{ Carbon\Carbon::today()->format('F j, Y') }}
+                    Date: {{ $receiptLoanBalance->created_at->format('F j, Y') }}
                 </td>
                 <td class="text-md font-normal text-center no-border">
-                    Time: {{ Carbon\Carbon::now()->format('h:i A') }}
+                    Time: {{ $receiptLoanBalance->created_at->format('h:i A') }}
                 </td>
                 <td class="text-md font-normal text-right no-border">
                     Receipt Number:
-                    {{ Str::padLeft($paymentCount, 2, 0) }}-{{ Str::padLeft($collectionTransaction->id, 6, 0) }}
+                    {{ $receiptLoanBalance->reference }}
                 </td>
             </tr>
         </tbody>
@@ -350,10 +350,10 @@
                     {{ number_format($amortizationSchedule->principal_amount, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidPrincipalAmortizationAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->principal_amount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($principalLoanBalanceAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->principal_balance, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -367,10 +367,10 @@
                     {{ number_format($amortizationSchedule->interest, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidInterestAmortizationAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->interest_amount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($interestLoanBalanceAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->interest_balance, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -384,10 +384,10 @@
                     {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidVatAmortizationAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->vat_amount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($vatLoanBalanceAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->vat_balance, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -468,14 +468,14 @@
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Date: {{ Carbon\Carbon::today()->format('F j, Y') }}
+                    Date: {{ $receiptLoanBalance->created_at->format('F j, Y') }}
                 </td>
                 <td class="text-md font-normal text-center no-border">
-                    Time: {{ Carbon\Carbon::now()->format('h:i A') }}
+                    Time: {{ $receiptLoanBalance->created_at->format('h:i A') }}
                 </td>
                 <td class="text-md font-normal text-right no-border">
                     Receipt Number:
-                    {{ Str::padLeft($paymentCount, 2, 0) }}-{{ Str::padLeft($collectionTransaction->id, 6, 0) }}
+                    {{ $receiptLoanBalance->reference }}
                 </td>
             </tr>
         </tbody>
@@ -545,10 +545,10 @@
                     {{ number_format($amortizationSchedule->principal_amount, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidPrincipalAmortizationAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->principal_amount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($principalLoanBalanceAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->principal_balance, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -562,10 +562,10 @@
                     {{ number_format($amortizationSchedule->interest, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidInterestAmortizationAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->interest_amount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($interestLoanBalanceAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->interest_balance, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -579,10 +579,10 @@
                     {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidVatAmortizationAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->vat_amount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($vatLoanBalanceAmount, 2) }}
+                    {{ number_format($receiptLoanBalance->vat_balance, 2) }}
                 </td>
             </tr>
             <tr class="no-border">

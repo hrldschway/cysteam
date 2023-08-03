@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Models\Collateral;
@@ -12,12 +11,13 @@ use App\Exports\LoansExport;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
+use App\Models\ReceiptLoanBalance;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
-use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use PDF;
+use App\Enums\CollectionTransactionType;
 
 class LoanController extends Controller
 {
@@ -88,52 +88,21 @@ class LoanController extends Controller
 
     public function printCashReceipt(CollectionTransaction $collectionTransaction, Loan $loan)
     {
-        $paymentCount = (int) CollectionTransaction::selectRaw('COUNT(*) as total_count')
-            ->where('type', CollectionTransactionType::PAYMENT)
-            ->where('loan_id', $loan->id)
-            ->where('id', '<=', $collectionTransaction->id)
-            ->orderBy('id')
-            ->groupBy('loan_id')
-            ->pluck('total_count')
-            ->first();
 
+		$receiptLoanBalance = ReceiptLoanBalance::where('transaction_code', $collectionTransaction->transaction_code)->where('loan_id', $loan->id)->get();
+		
+		$receiptLoanBalance = $receiptLoanBalance ? $receiptLoanBalance[0] : null;
+
+        
         $amortizationSchedule = AmortizationSchedule::find($collectionTransaction->amortization_schedule_id);
 
-        $collectionTransactions = CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)->orderBy('id', 'DESC')->get();
-
-        $loanPrincipalPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->first();
-        $loanInterestPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->first();
-        $loanVatPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->first();
-
-        $principalLoanBalanceAmount = object_get($loanPrincipalPayment, 'principal_balance', 0);
-        $principalLoanBalanceAmount = ($principalLoanBalanceAmount >= 0) ? $principalLoanBalanceAmount : 0;
-
-        $interestLoanBalanceAmount = object_get($loanInterestPayment, 'interest_balance', 0);
-        $interestLoanBalanceAmount = ($interestLoanBalanceAmount >= 0) ? $interestLoanBalanceAmount : 0;
-
-        $vatLoanBalanceAmount = object_get($loanVatPayment, 'vat_balance', 0);
-        $vatLoanBalanceAmount = ($vatLoanBalanceAmount >= 0) ? $vatLoanBalanceAmount : 0;
-
-        $paidPrincipalAmortizationAmount = $loanPrincipalPayment ? (float) $loanPrincipalPayment->amount : 0;
-        $paidInterestAmortizationAmount = $loanInterestPayment ? (float) $loanInterestPayment->amount : 0;
-        $paidVatAmortizationAmount = $loanVatPayment ? (float) $loanVatPayment->amount : 0;
-
-        $amortizationSchedules = AmortizationSchedule::where('loan_id', $loan->id)->orderBy('id', 'DESC')->first();
-        $totalAmortizationPayment = (float) $collectionTransactions->sum('amount');
+        $totalAmortizationPayment = (float) $receiptLoanBalance->principal_amount + $receiptLoanBalance->interest_amount + $receiptLoanBalance->vat_amount;
 
         $pdf = PDF::loadView('pdf.cash-receipt', compact(
-            'collectionTransaction',
             'loan',
             'amortizationSchedule',
-            'amortizationSchedules',
-            'totalAmortizationPayment',
-            'paymentCount',
-            'paidPrincipalAmortizationAmount',
-            'paidInterestAmortizationAmount',
-            'paidVatAmortizationAmount',
-            'principalLoanBalanceAmount',
-            'interestLoanBalanceAmount',
-            'vatLoanBalanceAmount'
+			'totalAmortizationPayment',
+			'receiptLoanBalance'
         ))
             ->setPaper('letter');
 

@@ -21,16 +21,9 @@ trait Paymentable
 {
     use CollectionTrait;
 
-    public function makeRepayment(CollectionTransaction $collectionTransaction, string $paymentAmountType, string $transactionCode, array $paymentAttrs)
+    public function makeRepayment(CollectionTransaction $collectionTransaction, Loan $loan, string $paymentAmountType, string $transactionCode, array $paymentAttrs)
     {
-        if ($customer = Customer::where(
-            'id',
-            $collectionTransaction->collection()
-                ->select('customer_id')
-                ->pluck('customer_id')->first()
-        )
-            ->first()
-        ) {
+        if ($customer = Customer::where('id', $collectionTransaction->collection()->select('customer_id')->pluck('customer_id')->first())->first()) {
             $payment = new Payment([
                 'collection_transaction_id' => $collectionTransaction->id,
                 'customer_id' => $customer->id,
@@ -43,21 +36,7 @@ trait Paymentable
             ]);
             $payment->save();
 
-            $this->collectionTransaction(
-                $payment,
-                $customer,
-                CollectionTransactionType::PAYMENT(),
-                $payment->amount,
-                null,
-                $paymentAmountType,
-                $transactionCode,
-                $collectionTransaction->source_id,
-				[
-					'principal_balance' => Arr::get($paymentAttrs, 'principal_balance', 0),
-					'interest_balance' => Arr::get($paymentAttrs, 'interest_balance', 0),
-					'vat_balance' => Arr::get($paymentAttrs, 'vat_balance', 0)
-				]
-            );
+            $this->loanPaymentCollectionTransaction($collectionTransaction, $payment, $loan, $customer, CollectionTransactionType::PAYMENT(), $collectionTransaction->amortization_schedule_id, $transactionCode, $paymentAmountType);
         }
     }
 

@@ -544,21 +544,21 @@
                                                 @case('App\Models\AmortizationSchedule')
                                                     <div class="d-flex flex-col">
                                                         <span class="text-dark-75 mb-1">@money($collectionTransaction->amount ?? 0, 'PHP')</span>
-                                                        <div class="d-flex flex-col bg-gray-100 p-2 rounded-sm">
+                                                        {{-- <div class="d-flex flex-col bg-gray-100 p-2 rounded-sm">
                                                             <div class="d-flex flex-col mb-1 line-height-sm">
                                                                 <span class="text-dark-50 text-xs whitespace-no-wrap">Principal
                                                                     Amount</span>
-                                                                <span class="text-dark-75 text-xs">@money($collectionTransaction->amortization_principal_amount ?? 0, 'PHP')</span>
+                                                                <span class="text-dark-75 text-xs">@money($collectionTransaction->principal_balance ?? 0, 'PHP')</span>
                                                             </div>
                                                             <div class="d-flex flex-col mb-1 line-height-sm">
                                                                 <span class="text-dark-50 text-xs">Interest:</span>
-                                                                <span class="text-dark-75 text-xs">@money($collectionTransaction->amortization_interest ?? 0, 'PHP')</span>
+                                                                <span class="text-dark-75 text-xs">@money($collectionTransaction->interest_balance ?? 0, 'PHP')</span>
                                                             </div>
                                                             <div class="d-flex flex-col mb-1 line-height-sm">
                                                                 <span class="text-dark-50 text-xs">VAT:</span>
-                                                                <span class="text-dark-75 text-xs">@money($collectionTransaction->amortization_vat ?? 0, 'PHP')</span>
+                                                                <span class="text-dark-75 text-xs">@money($collectionTransaction->vat_balance ?? 0, 'PHP')</span>
                                                             </div>
-                                                        </div>
+                                                        </div> --}}
                                                     </div>
                                                 @break
 

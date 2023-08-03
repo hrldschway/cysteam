@@ -45,8 +45,20 @@
                         </div>
                     </div>
                     
+					<div class="form-group row">
+                        <label for="interestMethod" class="col-md-4 col-form-label text-md-right">Interest Method:</label>
+                        <div class="col-md-6">
+                            <select class="form-control searchable-select field" id="interestMethod" data-placeholder="Select interest Method">
+                                <option value=""></option>
+                                <option value="Flat Interest">Flat Interest</option>
+                                <option value="Diminishing Balance">Diminishing Balance</option>
+                            </select>
+                			<span id="interestMethodError" class="invalid-feedback" role="alert"> </span> 
+                        </div>
+                    </div>
+
                     <div class="form-group row">
-                        <label for="borrower" class="col-md-4 col-form-label text-md-right">Interest:</label>
+                        <label for="interest" class="col-md-4 col-form-label text-md-right">Interest:</label>
                         <div class="col-md-6">
                             <select class="form-control searchable-select field" id="interest" data-placeholder="Select interest">
                                 <option value=""></option>
