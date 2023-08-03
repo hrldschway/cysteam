@@ -1,8 +1,13 @@
 <div>
+    <div class="col-md-12 px-0 mb-2">
+        <span class="text-lg text-dark-75 font-weight-bolder">
+            Network Flow Operations
+        </span>
+    </div>
     <div class="col-md-12 d-flex justify-content-between px-0">
         <div class="col-md-6 pl-0 left-section-fixed">
             <div wire:ignore>
-                <div class="input-group d-flex flex-nowrap gutter-b">
+                <div class="input-group d-flex flex-nowrap gutter-b dynamic-element">
                     <select wire:model="selectedCartId" name="filter" id="cart-select" class="form-control">
                     </select>
                     <div class="input-group-append">
@@ -25,51 +30,49 @@
             </div>
             <div wire:loading.remove wire:target="setSelectedCartId">
                 @if ($cart)
-                    <div class="card card-custom card-stretched gutter-b dynamic-element">
+                    <div class="card card-custom card-stretched gutter-b">
                         <div class="card-body">
                             <div class="d-flex flex-col mb-5">
                                 <div class="d-flex justify-content-between mb-3">
-                                    <span class="text-lg text-dark-75 font-weight-bolder">
-                                        Network Flow Operations
-                                    </span>
+                                    @if($cart->customer)
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 mr-3">
+                                                @if($cart->customer->file)
+                                                    <div class="d-flex flex-col">
+                                                        <a href="{{ $cart->customer->file->url }}" class="symbol symbol-40" target="_blank">
+                                                            <img src="{{ $cart->customer->file->url }}" alt="image" style="
+                                                                max-height: 40px;
+                                                                min-height: 40px;
+                                                                max-width: 40px;
+                                                                min-width: 40px;
+                                                                object-fit: cover;">
+                                                        </a>
+                                                    </div>
+                                                @else
+                                                    <div class="symbol symbol-40 symbol-light-primary">
+                                                        <span class="text-lg symbol-label font-weight-boldest">{{ getNameInitials($cart->customer->name) }}</span>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                            <div class="d-flex flex-col line-height-md">
+                                                <a href="{{ route('customers.show', $cart->customer->id) }}" 
+                                                    class="d-flex flex-col line-height-md" target="_blank">
+                                                    <span class="font-weight-bolder">
+                                                        {{ $cart->customer->name }}
+                                                    </span>
+                                                    <span class="text-muted text-sm">
+                                                        {{ $cart->customer->company ?? '' }}
+                                                    </span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @endif
                                     <i wire:click="closeNFO" wire:loading.remove wire:target="closeNFO" class="la la-close text-danger cursor-pointer"
                                         data-title="Close network flow operation" data-toggle="tooltip"></i>
                                     <span wire:loading wire:target="closeNFO" class="spinner spinner-track spinner-muted spinner-md mr-6" role="status"
                                         aria-hidden="true"></span>
                                 </div>
-                                @if($cart->customer)
-                                    <div class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 mr-3">
-                                            @if($cart->customer->file)
-                                                <div class="d-flex flex-col">
-                                                    <a href="{{ $cart->customer->file->url }}" class="symbol symbol-40" target="_blank">
-                                                        <img src="{{ $cart->customer->file->url }}" alt="image" style="
-                                                            max-height: 40px;
-                                                            min-height: 40px;
-                                                            max-width: 40px;
-                                                            min-width: 40px;
-                                                            object-fit: cover;">
-                                                    </a>
-                                                </div>
-                                            @else
-                                                <div class="symbol symbol-40 symbol-light-primary">
-                                                    <span class="text-lg symbol-label font-weight-boldest">{{ getNameInitials($cart->customer->name) }}</span>
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="d-flex flex-col line-height-md">
-                                            <a href="{{ route('customers.show', $cart->customer->id) }}" 
-                                                class="d-flex flex-col line-height-md" target="_blank">
-                                                <span class="font-weight-bolder">
-                                                    {{ $cart->customer->name }}
-                                                </span>
-                                                <span class="text-muted text-sm">
-                                                    {{ $cart->customer->company ?? '' }}
-                                                </span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                @endif
+                                
                             </div>
 
                             <div class="timeline timeline-3">
@@ -160,7 +163,7 @@
                 </div>
             </span>
             <div wire:loading.remove wire:target="selectNfoId" class="another-element">
-                @if ($selectedNFOId)
+                @if ($selectedNFOId && $cart)
                     @switch($selectedNFOType)
                         @case(App\Enums\NetworkFlowOperationType::BOOKING)
                             @livewire('comments.nfo-comments', ['modelId' => $selectedNFOId, 'modelType' => App\Models\NetworkFLowOperation::class])
@@ -240,15 +243,19 @@
     <script>
         $(document).ready(function() {
             renderCartsSelect();
-            updateWidth();
+            initializeWidth();
 
             window.addEventListener('reset-cart', event => {
+                renderCartsSelect();
                 $('#cart-select').val(null).trigger('change');
-                console.log('event', event);
             });
 
             window.addEventListener('update-width', event => {
                 updateWidth();
+            });
+
+            window.addEventListener('saved-width', event => {
+                retrieveSavedWidth();
             });
         });
 
@@ -295,17 +302,30 @@
         const anotherElement = document.querySelector('.another-element');
         const rightSection = document.querySelector('.right-section-fixed');
 
+        function initializeWidth() {
+            const savedWidth = localStorage.getItem('savedWidth');
+            if (savedWidth != '0px') {
+                anotherElement.style.width = savedWidth;
+            } else {
+                const dynamicWidth = dynamicElement ? dynamicElement.offsetWidth : '500';
+                const width = dynamicWidth + 'px';
+                anotherElement.style.width = width;
+                localStorage.setItem('savedWidth', anotherElement.style.width);
+            }
+        }
+
         function updateWidth() {
-            const dynamicWidth = dynamicElement.offsetWidth;
-            anotherElement.style.width = dynamicWidth + 'px';
-            console.log(anotherElement.style.width);
+            const dynamicWidth = dynamicElement.offsetWidth + 'px';
+            localStorage.setItem('savedWidth', dynamicWidth);
+            anotherElement.style.width = dynamicWidth;
 
             const leftWidth = leftSection.offsetWidth;
             rightSection.style.width = leftWidth + 'px';
         }
-        
-        const observer = new MutationObserver(updateWidth);
-        const observerConfig = { attributes: true, childList: true, characterData: true };
-        observer.observe(dynamicElement, observerConfig);
+
+        function retrieveSavedWidth() {
+            const savedWidth = localStorage.getItem('savedWidth');
+            anotherElement.style.width = savedWidth;
+        }
     </script>
 @endpush
