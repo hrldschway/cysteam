@@ -11,12 +11,21 @@ use Illuminate\Database\Eloquent\Builder;
 
 class PurchaseOrderQueryBuilder extends Builder
 {
-    public function getReceiptEntryInventoriesForBatch(PurchaseOrder $purchaseOrder, ?int $batchNumber)
+    public function getReceiptEntryInventoriesForBatch(PurchaseOrder $purchaseOrder, ?string $batchNumber)
     {
-        $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
-        $receiptEntryInventories = ReceiptEntryInventory::select('id', 'item_id', 'quantity', 'purchase_price', 'batch', 'has_inventory')
-            ->selectRaw('(purchase_price * quantity) as total_amount')->with('item:id,name')
-            ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)->where('batch', $batchNumber);
+        $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()
+            ->select('id')->pluck('id');
+        $receiptEntryInventories = ReceiptEntryInventory::select(
+            'id',
+            'item_id',
+            'quantity',
+            'purchase_price',
+            'batch',
+            'has_inventory'
+        )->selectRaw('(purchase_price * quantity) as total_amount')
+            ->with('item:id,name')
+            ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->where('batch', $batchNumber);
         if ($batchNumber) {
             $receiptEntryInventories = $receiptEntryInventories->where('has_inventory', true);
         }

@@ -44,25 +44,20 @@
                                             @foreach ($manualJournalEntries as $manualJournalEntry)
                                                 <tr>
                                                     <td>
-                                                        <div wire:click="viewCoa({{ $manualJournalEntry->chartOfAccount->id }})" class="d-flex flex-col cursor-pointer">
-                                                            <div>
-                                                                <span class="label font-weight-bolder label-light-dark label-inline">
-                                                                    {{ $manualJournalEntry->chartOfAccount->code }}
-                                                                </span>
-                                                            </div>
-                                                            <span class="font-weight-bold text-primary">
-                                                                {{ $manualJournalEntry->chartOfAccount->name }}
-                                                            </span>
-                                                        </div>
+                                                        <span wire:click="viewCoa({{ $manualJournalEntry->chartOfAccount->id }})" class="text-primary cursor-pointer">
+                                                            {{ $manualJournalEntry->chartOfAccount->code }}&nbsp;{{ $manualJournalEntry->chartOfAccount->name }}
+                                                        </span>
                                                     </td>
                                                     <td>
-                                                        <a href="{{ route(strtolower(class_basename($manualJournalEntry->partner_type)) . 's.show', $manualJournalEntry->partner_id) }}"
-                                                            class="d-flex flex-col line-height-md" target="_blank">
-                                                            {{ $manualJournalEntry->partner_name }}
-                                                            <span class="text-muted">
-                                                                {{ class_basename($manualJournalEntry->partner_type) }}
-                                                            </span>
-                                                        </a>
+                                                        @if($manualJournalEntry->partner_id)
+                                                            <a href="{{ route(strtolower(class_basename($manualJournalEntry->partner_type)) . 's.show', $manualJournalEntry->partner_id) }}"
+                                                                class="d-flex flex-col line-height-md" target="_blank">
+                                                                {{ $manualJournalEntry->partner_name }}
+                                                                <span class="text-muted">
+                                                                    {{ class_basename($manualJournalEntry->partner_type) }}
+                                                                </span>
+                                                            </a>
+                                                        @endif
                                                     </td>
                                                     <td>
                                                         @money($manualJournalEntry->debit, 'PHP')

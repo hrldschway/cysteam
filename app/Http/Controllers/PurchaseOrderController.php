@@ -8,14 +8,13 @@ use App\Enums\PurchaseOrderDetailType;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Enums\ReceiptDetailType;
-use App\Enums\ReceiptType;
 use App\Exports\PurchaseOrderExport;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
-use App\Models\File;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequest;
+use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
@@ -229,33 +228,9 @@ class PurchaseOrderController extends Controller
         return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
     }
 
-    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder)
     {
-        $companyLogo = File::where('file_type', CompanyDetail::class)->first()->url;
-        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
-
-        return view('purchase_orders.purchaseOrderPrint', compact(
-            'purchaseOrder',
-            'purchaseOrderItem',
-            'companyLogo',
-            'companyAddress',
-            'companyTelNo',
-            'companyMobileNo',
-            'companyEmailAddress',
-            'preparedBy',
-            'checkedBy',
-            'requestedBy',
-            'approvedBy',
-            'footNote'
-        ));
+        return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder'));
     }
 
     public function addDescription(PurchaseOrder $purchaseOrder)
@@ -306,6 +281,12 @@ class PurchaseOrderController extends Controller
         $purchaseRequest = PurchaseRequest::where('id', $purchaseOrder->purchase_request_id)->first();
         $endUser = object_get($request, 'endUser', object_get($purchaseRequest->user, 'name'));
         $remarks = object_get($request, 'remarks', object_get($purchaseRequest, 'description'));
+        $batchDetails = ReceiptEntryInventory::whereIn(
+            'purchase_order_item_id',
+            PurchaseOrderItem::select('id')
+                ->where('purchase_order_id', $purchaseOrder->id)
+                ->pluck('id')
+        )->where('batch', $selectedBatchNumber)->first();
 
         $pdf = PDF::loadView('purchase_orders.pdf.material_receiving_report.index', compact(
             'purchaseOrder',
@@ -315,6 +296,7 @@ class PurchaseOrderController extends Controller
             'companyLogo',
             'endUser',
             'preparedBy',
+            'batchDetails',
             'checkedBy',
             'approvedBy',
             'footNote',
@@ -359,23 +341,23 @@ class PurchaseOrderController extends Controller
     {
         $suppliers = Supplier::where('is_principal', 1)->whereHas('purchaseOrders');
 
-		$suppliers->select('id')->selectRaw('name as text');
+        $suppliers->select('id')->selectRaw('name as text');
 
-		if ($request->search) {
-			$suppliers->where('name', 'LIKE', '%' . $request->search . '%');
-		}
+        if ($request->search) {
+            $suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
 
-		$suppliers = $suppliers->paginate(5); 
-        
+        $suppliers = $suppliers->paginate(5);
+
         $items = $suppliers->items();
         if ($request->page == 1) {
             $items = collect($suppliers->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
         }
 
-		return response()->json([
-			'results' => $items,
-			'hasMorePages' => $suppliers->hasMorePages()
-		]);
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $suppliers->hasMorePages()
+        ]);
     }
 
     public function exportPurchaseOrders(Request $request)

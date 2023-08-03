@@ -30,7 +30,6 @@ use App\Traits\GeneralInventorable;
 use App\Traits\Receiptable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use AttributeAccessor;
@@ -667,13 +666,13 @@ class CartController extends Controller
     {
         $endingPageCount = (int) ((object_get($request, 'page', 1) * object_get($request, 'perPage', 19)));
         $startingPageCount = (int) (($endingPageCount - object_get($request, 'perPage', 19)) + 1);
-		$printTotal = (int) $request->printTotal;
+        $printTotal = (int) $request->printTotal;
 
         $latestReceipt = Receipt::selectRaw('receipts.*')
-            ->selectRaw('customers.name as customer')
+            ->selectRaw('customers.company as customer')
             ->selectRaw('customers.tin')
             ->selectRaw('customers.street')
-			->selectRaw('customers.payment_terms')
+            ->selectRaw('customers.payment_terms')
             ->selectRaw("CONCAT_WS(', ', barangays.name, municipalities.name) AS address")
             ->join('customers', 'customers.id', 'receipts.customer_id')
             ->leftJoin('municipalities', 'municipalities.id', 'customers.municipality_id')
@@ -706,24 +705,29 @@ class CartController extends Controller
                     @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) 
                     AS cumulative_count
                 ')
-            )
-            ->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
+            )->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
             ->join('items', 'items.id', 'receipt_items.item_id')
-            ->where('receipt_items.receipt_id', $latestReceipt->id);
+            ->whereIn(
+                'receipt_items.id',
+                ReceiptItem::selectRaw('MIN(id) AS id')
+                    ->groupBy('item_id', 'size_quantity', 'unit_of_measurement')
+                    ->where('receipt_id', $latestReceipt->id)
+                    ->pluck('id')
+            );
 
         $receiptItems = DB::table(DB::raw("({$subquery->toSql()}) as subquery"))
             ->mergeBindings($subquery)
             ->whereBetween('cumulative_count', [$startingPageCount, $endingPageCount])
             ->get();
 
-			
+        $fillableRowCount = object_get($request, 'perPage', 19) - $receiptItems->count();
+
         $totalSales = $cart->total_sales + ($cart->total_item_discount + $cart->discount);
-		$salesAfterDiscount = $cart->total_sales - ($cart->total_item_discount + $cart->discount);
-		
-		$vat = $salesAfterDiscount * env('TAX');
+        $salesAfterDiscount = $cart->total_sales - ($cart->total_item_discount + $cart->discount);
+
+        $vat = $salesAfterDiscount * env('TAX');
         $vatableSales = (float) bcsub($totalSales, getVatAmount($totalSales), 2);
-        $remainingItemSpace = (int) (19 - object_get($receiptItems->last(), 'cumulative_count', 0));
-		
+
         $options = new Options([
             'isPHPEnabled' => true,
             'margin-top' => '5mm',
@@ -735,15 +739,15 @@ class CartController extends Controller
         $pdf = PDF::loadView('cart.pdf.index', compact(
             'companyName',
             'companyAddress',
+            'fillableRowCount',
             'latestReceipt',
             'receiptLogo',
             'receiptItems',
-            'remainingItemSpace',
             'vatableSales',
             'totalSales',
-			'vat',
-			'cart',
-			'printTotal'
+            'vat',
+            'cart',
+            'printTotal'
         ));
         $pdf->setOptions([
             'isPHPEnabled' => true,

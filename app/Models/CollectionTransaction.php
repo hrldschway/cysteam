@@ -140,4 +140,13 @@ class CollectionTransaction extends Model
     {
         return $this->belongsTo(AmortizationSchedule::class, 'amortization_schedule_id');
     }
+
+	public function receiptLoanBalances()
+    {
+        return $this->hasMany('App\ReceiptLoanBalance', 'collection_transaction_id');
+    }
+
+	public function receiptLoanBalance() {
+		return $this->hasOne(ReceiptLoanBalance::class);
+	}	
 }

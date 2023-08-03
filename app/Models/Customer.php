@@ -45,7 +45,9 @@ class Customer extends Model
         'tin',
         'payment_terms',
         'is_key_account',
-        'image'
+        'image',
+        'longitude',
+        'latitude'
     ];
 
     protected $attributes = [
@@ -82,6 +84,7 @@ class Customer extends Model
     public function salespersons()
     {
         return $this->belongsToMany(Salesperson::class, 'customer_salesperson')
+            ->withPivot('salesperson_id')
             ->withTimestamps();
     }
 
@@ -411,5 +414,15 @@ class Customer extends Model
     public function salesperson()
     {
         return $this->belongsTo(Salesperson::class);
+    }
+
+    public function merchandiserCustomers()
+    {
+        return $this->hasMany(MerchandiserCustomer::class);
+    }
+
+    public function merchandiserPurchaseOrders()
+    {
+        return $this->hasMany(MerchandiserPurchaseOrder::class);
     }
 }

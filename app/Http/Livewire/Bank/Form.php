@@ -13,16 +13,16 @@ class Form extends ModalComponent
     use LivewireAlert;
 
     public Bank $bank;
-
     public $customer_id;
-
     public $customerName;
+    public $coaName;
 
     public function rules()
     {
         return [
             'customer_id' => ['bail', 'nullable'],
             'bank.name' => ['bail', 'required'],
+            'bank.chart_of_account_id' => ['bail', 'nullable', 'exists:chart_of_accounts,id'],
             'bank.address' => ['bail', 'required'],
             'bank.account_number' => ['bail', 'nullable'],
             'bank.card_number' => ['bail', 'required'],
@@ -40,6 +40,9 @@ class Form extends ModalComponent
             $this->customer_id = $this->bank->borrower->customer_id ?? null;
             $customer = Customer::find($this->customer_id);
             $this->customerName = object_get($customer, 'name');
+            if ($this->bank->chart_of_account_id) {
+                $this->coaName = $this->bank->chartOfAccount->name;
+            }
         }
     }
 

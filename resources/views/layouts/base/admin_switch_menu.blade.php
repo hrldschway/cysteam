@@ -8,6 +8,12 @@
                 @include('layouts.base.top_pages_menu.salespersons')
             @endif
         @break
+
+    @case('merchandisers')
+            @if(Request()->segment(2))
+                @include('layouts.base.top_pages_menu.merchandiser_details')
+            @endif
+        @break
         
     @case('collections')
             @if(Request()->segment(1))
@@ -34,12 +40,6 @@
         @break
     
     @case('loans')
-            @if(Request()->segment(1))
-                @include('layouts.base.top_pages_menu.lending-title')
-            @endif
-        @break
-    
-    @case('banks')
             @if(Request()->segment(1))
                 @include('layouts.base.top_pages_menu.lending-title')
             @endif

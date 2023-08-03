@@ -18,7 +18,8 @@ class Booking extends Model
         'salesman_id',
         'salesperson_id',
         'delivery_date',
-        'shipping_method'
+        'shipping_method',
+        'trucking_id'
     ];
 
     protected $appends = [
@@ -107,8 +108,6 @@ class Booking extends Model
             }
             return $salesDiscountAmount;
         }
-        
-        
     }
 
     public function getSalesDiscountPriceAttribute()
@@ -155,5 +154,10 @@ class Booking extends Model
     public function salesperson()
     {
         return $this->belongsTo(Salesperson::class);
+    }
+
+    public function networkFlowOperation()
+    {
+        return $this->morphOne(NetworkFlowOperation::class, 'source');
     }
 }

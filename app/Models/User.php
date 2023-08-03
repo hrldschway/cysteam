@@ -297,4 +297,24 @@ class User extends Authenticatable
     {
         return $this->hasMany(EmployeeCommission::class);
     }
+
+    public function payableVouchers()
+    {
+        return $this->hasMany(PayableVoucher::class);
+    }
+
+    public function payableVoucherTransactions()
+    {
+        return $this->hasMany(PayableVoucherTransaction::class);
+    }
+
+    public function merchandisers()
+    {
+        return $this->hasMany(Merchandiser::class);
+    }
+
+    public function systemBankTransactions()
+    {
+        return $this->hasMany(SystemBankTransaction::class);
+    }
 }

@@ -15,6 +15,7 @@ class ChartOfAccount extends Model
         'account_type',
         'name',
         'code',
+        'description',
         'is_locked',
         'is_archived',
 		'balance',
@@ -31,10 +32,11 @@ class ChartOfAccount extends Model
         return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
 
-    public function scopeSearchChartOfAccounts($query, $searchQuery = '')
+    public function scopeSearchChartOfAccounts($query, $search = '')
     {
-        return $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->OrWhere('code', 'LIKE', '%' . $searchQuery . '%');
+        return $query->where('name', 'LIKE', '%' . $search . '%')
+                ->orWhere('code', 'LIKE', '%' . $search . '%')
+                    ->orWhere('description', 'LIKE', '%' . $search . '%');
     }
 
     public function expenseDistribution()
@@ -60,5 +62,15 @@ class ChartOfAccount extends Model
     public function manualJournalEntries()
     {
         return $this->hasMany(ManualJournalEntry::class);
+    }
+
+    public function payableVoucherTransactions()
+    {
+        return $this->hasMany(PayableVoucherTransaction::class);
+    }
+
+    public function banks()
+    {
+        return $this->hasMany(Bank::class);
     }
 }

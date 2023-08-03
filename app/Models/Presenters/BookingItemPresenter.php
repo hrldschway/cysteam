@@ -198,6 +198,6 @@ trait BookingItemPresenter
 
     public function getTaxedPriceWithMarkupAttribute(): float
     {
-        return $this->price_with_tax + $this->price_markup_amount;
+        return bcadd($this->price_with_tax, $this->price_markup_amount, 2);
     }
 }

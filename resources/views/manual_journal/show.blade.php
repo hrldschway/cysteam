@@ -14,4 +14,5 @@
 @section('content')
     @livewire('manual-journals.details', ['manualJournalId' => $manualJournal->id])
     @livewire('manual-journals.manual-journal-entries.index', ['manualJournalId' => $manualJournal->id])
+    @livewire('supporting-files.index', ['fileId' => $manualJournal->id, 'fileType' => get_class($manualJournal)])
 @endsection

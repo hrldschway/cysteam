@@ -31,6 +31,10 @@ class Payment extends Model
         'is_bounced_check',
         'date',
         'change',
+		'principal_balance',
+		'interest_balance',
+		'vat_balance',
+		'penalty_balance'
     ];
 
     protected $appends = [

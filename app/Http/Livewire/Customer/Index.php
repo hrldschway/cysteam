@@ -6,12 +6,13 @@ use App\Enums\ModeOfPayment;
 use App\Models\Customer;
 use App\Models\CustomerCategory;
 use App\Models\Municipality;
+use App\Traits\CustomWithPagination;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -35,6 +36,13 @@ class Index extends Component
         'selectedModeOfPayment' => ['except' => '', 'as' => 'modeOfPayment'],
         'municipality' => ['except' => '']
     ];
+
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
 
     protected function getPaginatedCustomers()
     {

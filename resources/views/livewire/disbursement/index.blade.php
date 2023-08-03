@@ -7,6 +7,11 @@
             </div>
         </div>
     @endif
+    <div class="w-100 d-flex justify-content-end mb-3">
+        <a href="{{ route('disbursements.export', ['start' => $startDateRange, 'end' => $endDateRange]) }}" class="btn btn-sm btn-primary">
+            <i class="la la-upload"></i>Export
+        </a>
+    </div>
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap px-0">
             <div class="card-title my-5 col-md-12">
@@ -67,7 +72,8 @@
                                     <th>Mode of Payment</th>
                                     <th>Amount</th>
                                     <th>Disburse At</th>
-                                    <th class="text-right">Date Created</th>
+                                    <th>Date Created</th>
+                                    <th></th>
                                 </tr>
                             </thead>
     
@@ -102,8 +108,14 @@
                                                     {{ $disbursement->payableTransaction->transaction_type }}
                                                 </a>
                                             @elseif ($disbursement->payableTransaction->source_type == 'App\Models\PurchaseOrder')
-                                                <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source_id) }}">
-                                                    {{ $disbursement->payableTransaction->transaction_type }}
+                                                @php
+                                                    $purchaseOrder = App\Models\PurchaseOrder::find($disbursement->payableTransaction->source_id);
+                                                @endphp
+                                                <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source_id) }}" class="d-flex flex-col">
+                                                    <span class="text-primary">
+                                                        {{ $disbursement->payableTransaction->transaction_type }}
+                                                    </span>
+                                                    <span class="text-dark-50">{{ $purchaseOrder->purchase_order_no }}</span>
                                                 </a>
                                             @elseif ($disbursement->payableTransaction->source_type == 'App\Models\Payslip')
                                                 <a href="{{ route('payslips.show', $disbursement->payableTransaction->source_id) }}">
@@ -120,12 +132,19 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="text-left">
-                                            {{ $disbursement->mode_of_payment }}
-                                        </span>
+                                        @if($disbursement->mode_of_payment == App\Enums\PaymentType::CHECK)
+                                            <div class="d-flex align-items-center flex-nowrap">
+                                                <span class="text-muted whitespace-no-wrap">Check #: </span>
+                                                <span class="text-dark-75 ml-2">{{ $disbursement->check_number ?? 'Check' }}</span>
+                                            </div>
+                                        @else  
+                                            <span class="text-left">
+                                                {{ $disbursement->mode_of_payment }}
+                                            </span> 
+                                        @endif
                                     </td>
                                     <td>
-                                        <span class="text-right">
+                                        <span>
                                             @money($disbursement->amount ?? 0, 'PHP')
                                         </span>
                                     </td>
@@ -134,10 +153,22 @@
                                             {{ date('F j, Y', strtotime($disbursement->disburse_at)) }}
                                         </span>
                                     </td>
-                                    <td class="text-right whitespace-no-wrap">
+                                    <td class="whitespace-no-wrap">
                                         <span class="text-right">
                                             {{ date('F j, Y', strtotime($disbursement->created_at)) }}
                                         </span>
+                                    </td>
+                                    <td class="text-right">
+                                        <a href="{{ route('disbursements.show', $disbursement->id) }}"
+                                            class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View municipality details" data-toggle="tooltip">
+                                            <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                              <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                  <rect x="0" y="0" width="24" height="24"/>
+                                                  <path d="M3,12 C3,12 5.45454545,6 12,6 C16.9090909,6 21,12 21,12 C21,12 16.9090909,18 12,18 C5.45454545,18 3,12 3,12 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                  <path d="M12,15 C10.3431458,15 9,13.6568542 9,12 C9,10.3431458 10.3431458,9 12,9 C13.6568542,9 15,10.3431458 15,12 C15,13.6568542 13.6568542,15 12,15 Z" fill="#000000" opacity="0.3"/>
+                                              </g>
+                                            </svg><!--end::Svg Icon--></span>
+                                        </a>
                                     </td>
                                 </tr>
                                 @endforeach

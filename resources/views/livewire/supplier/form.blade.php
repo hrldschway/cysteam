@@ -133,7 +133,7 @@
                 </div>
             </div>
             
-            <div class="col-md-12 d-flex align-items-center">
+            <div class="col-md-12 d-flex align-items-center mb-4">
                 <label class="col-md-4 col-form-label text-md-right mx-2">Principal</label>
                 <div class="col-md-6 mx-2">
                     <span class="switch switch-success switch-sm">
@@ -226,7 +226,7 @@
                 width: "100%",
                 allowClear: true,
                 ajax: {
-                    url: "{{ route('suppliers.chartOfAccounts') }}",
+                    url: "{{ route('chartOfAccounts.childlessChartOfAccounts') }}",
                     data: function (params) {
                         var query = {
                             search: params.term,
@@ -250,7 +250,7 @@
                 @this.set('supplier.chart_of_account_id', e.target.value);
             });
 
-            if(@this.supplier.chart_of_account_id) {
+            if(@this.isChildless) {
                 var $newOption = $("<option selected='selected'></option>")
                     .val(@this.supplier.chart_of_account_id)
                     .text(@this.chartOfAccountName);

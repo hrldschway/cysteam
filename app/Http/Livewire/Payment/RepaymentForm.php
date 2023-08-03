@@ -9,6 +9,7 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\Payment;
+use App\Models\ReceiptLoanBalance;
 use App\Traits\CollectionTrait;
 use App\Traits\Receivable\Paymentable;
 use Carbon\Carbon;
@@ -121,8 +122,6 @@ class RepaymentForm extends Component
 						'vat_balance' => $vatBalanceAfterPayment
                     ]
                 );
-
-				//$this->checkLoanState($loan, $collectionTransaction, $parentCollectionTransaction, $amount);
             }
 
             if ($this->interest_amount > 0) {
@@ -155,15 +154,41 @@ class RepaymentForm extends Component
                 );
             }
 
-			// if ($this->principal_amount > 0 && $this->interest_amount > 0) {
-			// 	$parentCollectionTransaction = $collectionTransaction;
-			// 	$loan = $collectionTransaction->loan;
-				
-			// 	$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
-			// 	$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $this->principal_amount;
-			// 	$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
-			// 	$parentCollectionTransaction->save();
-			// }
+			$totalPrincipalPayment = CollectionTransaction::where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+												->where('loan_id', $loan->id)
+												->whereNull('deleted_at')
+												->sum('amount');
+			$totalInterestPayment = CollectionTransaction::where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+												->where('loan_id', $loan->id)
+												->whereNull('deleted_at')
+												->sum('amount');
+			$totalVatPayment = CollectionTransaction::where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+												->where('loan_id', $loan->id)
+												->whereNull('deleted_at')
+												->sum('amount');
+
+			$totalPaymentCount = CollectionTransaction::whereHas('receiptLoanBalance', function ($query) use ($loan) {
+															$query->where('loan_id', $loan->id)->where('type', 'payment');
+														})->count();
+
+			$references = $totalPaymentCount + 1 . '-' . $loan->loan_number;
+
+			$receiptLoanBalance = new ReceiptLoanBalance;
+
+			$receiptLoanBalance->collection_transaction_id = $collectionTransaction->id;
+			$receiptLoanBalance->loan_id = $loan->id;
+			$receiptLoanBalance->reference = $references;
+			$receiptLoanBalance->transaction_code = $transactionCode;
+			$receiptLoanBalance->principal_amount = $this->principal_amount ?? 0;
+			$receiptLoanBalance->interest_amount = $this->interest_amount ?? 0;
+			$receiptLoanBalance->vat_amount = $this->vat_amount ?? 0;
+			$receiptLoanBalance->penalty_amount = 0.00;
+			$receiptLoanBalance->principal_balance = max(0, $loan->amount - $totalPrincipalPayment);
+			$receiptLoanBalance->interest_balance = max(0, $loan->total_interest - $totalInterestPayment);
+			$receiptLoanBalance->vat_balance =  max(0, $loan->total_vat - $totalVatPayment);
+			$receiptLoanBalance->penalty_balance = 0.00;
+
+			$receiptLoanBalance->save();
 
             DB::commit();
         } catch (\Throwable $th) {

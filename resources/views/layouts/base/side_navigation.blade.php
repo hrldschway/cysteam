@@ -73,7 +73,7 @@
 
                     {{-- Lending --}}
                 @if (ENV('LENDING'))
-                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'borrowerGroups.*', 'banks.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'borrowerGroups.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lending</span>
@@ -134,21 +134,6 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Loan Calculator</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('banks.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('banks.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Bank Accounts</span>
                                 </a>
                             </li>
                         </ul>
@@ -379,6 +364,20 @@
                                         </li>
                                     @endcan
                                     {{-- Sales Return --}}
+
+                                     {{-- Stocking Level Monitoring --}}
+                                    <li class="menu-item menu-item-submenu @route('inventories.stockingLevelMonitoring')
+                                        menu-item-active
+                                        @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('inventories.stockingLevelMonitoring') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Stocking Level Monitoring</span>
+                                        </a>
+                                    </li>
+                                    {{-- Stocking Level Monitoring --}}
                                 </ul>
                             </div>
                         </li>
@@ -685,7 +684,7 @@
 
                     {{-- Payable --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*'])
+                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*', 'payableVouchers.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -724,6 +723,18 @@
                                             </a>
                                         </li>
                                     @endcan
+                                    
+                                    <li class="menu-item menu-item-submenu @route(['payableVouchers.*'])
+                                        menu-item-active
+                                        @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('payableVouchers.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Payable Vouchers</span>
+                                        </a>
+                                    </li>
 
                                     <li class="menu-item menu-item-submenu @route('disbursements.index')
                                         menu-item-active
@@ -820,18 +831,6 @@
                     @endif
 
                     @if (ENV('REPORT_MODULE'))
-                    {{-- Receipt --}}
-                    @can('receipts_access')
-                        <li class="menu-item menu-item-submenu @route('receipts.*')
-                            menu-item-active
-                            @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="{{ route('receipts.index') }}" class="menu-link menu-toggle">
-                                <span class="menu-text">Receipts</span>
-                            </a>
-                        </li>
-                    @endcan
-                    {{-- Receipt --}}
 
                     {{-- Reports --}}
                     @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Accountant', 'Cashier'))
@@ -1137,7 +1136,7 @@
                     @if (ENV('SALES_MODULE'))
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
                             <li class="menu-item menu-item-submenu @route([
-                                'comparativeSales.*', 'salespersons.*'
+                                'comparativeSales.*', 'salespersons.*', 'merchandisers.*', 'receipts.*'
                             ])
                             menu-item-active menu-item-open
                             @endroute"
@@ -1150,6 +1149,24 @@
                                 <div class="menu-submenu ">
                                     <ul class="menu-subnav">
                                         <i class="menu-arrow"></i>
+
+                                         {{-- Receipts --}}
+                                         @if(env('REPORT_MODULE'))
+                                            <li class="menu-item menu-item-submenu @route([
+                                                'receipts.*',
+                                                ])
+                                                menu-item-active
+                                                @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('receipts.index') }}" class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Receipts</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        {{-- Receipts --}}
 
                                         {{-- Comparative Sales --}}
                                         @if(env('COMPARATIVE_SALES_MODULE'))
@@ -1186,6 +1203,24 @@
                                             </li>
                                         @endif
                                         {{-- Salesperson --}}
+
+                                        {{-- Merchandiser --}}
+                                            @if(env('MERCHANDISERS_MODULE'))
+                                            <li class="menu-item menu-item-submenu @route([
+                                                'merchandisers.*',
+                                                ])
+                                                menu-item-active
+                                                @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('merchandisers.index') }}" class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Merchandiser</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        {{-- Merchandiser --}}
                                     </ul>
                                 </div>
                             </li>
@@ -1214,7 +1249,7 @@
                     {{-- Accounting --}}
                     @if (env('ACCOUNTING') &&
                         auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager', 'Accountant']))
-                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*', 'manualJournals.*'])
+                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*', 'manualJournals.*', 'banks.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -1253,6 +1288,21 @@
                                                     <span></span>
                                                 </i>
                                                 <span class="menu-text">Manual Journals</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="menu-submenu ">
+                                    <i class="menu-arrow"></i>
+                                    <ul class="menu-subnav">
+                                        <li class="menu-item menu-item-submenu @route('banks.*') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('bankTransactions.transactions') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Bank Accounts</span>
                                             </a>
                                         </li>
                                     </ul>

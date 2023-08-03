@@ -18,6 +18,7 @@ class Cart extends Model
 
     protected $fillable = [
         'user_id',
+        'customer_id',
         'state',
         'payment_type',
         'cash',
@@ -38,7 +39,9 @@ class Cart extends Model
         'document_id',
         'split_payments',
         'shipping_method',
-        'ship_to'
+        'ship_to',
+        'has_network_flow_operation',
+        'nfo_state'
     ];
 
     protected $appends = [
@@ -48,13 +51,6 @@ class Cart extends Model
         'gross_amount_with_item_discount',
     ];
 
-    // public function scopeSearchCarts($query, $search = '')
-    // {
-    //     return $query->where('reference_number', 'LIKE', '%' . $search . '%')
-    //             ->orWhere('si_number', 'LIKE', '%' . $search . '%')
-    //             ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
-    // }
-
     public function scopeSearchCarts($query, $search = '')
     {
         $query->where(function ($query) use ($search) {
@@ -62,12 +58,9 @@ class Cart extends Model
                 ->orWhere('si_number', 'LIKE', '%' . $search . '%')
                 ->orWhere('dr_number', 'LIKE', '%' . $search . '%')
                 ->orWhereHas('user', function ($query) use ($search) {
-                    $query->where('name', 'LIKE', '%' . $search . "%");
-                })
-                ->orWhereHas('customer', function ($query) use ($search) {
-                    $query->where('company', 'LIKE', '%' . $search . "%")
-                        ->orWhere('extension_name', 'LIKE', '%' . $search . "%")
-                        ->orWhere('personnel_name', 'LIKE', '%' . $search . "%");
+                    $query->where('name', 'LIKE', '%' . $search . '%');
+                })->orWhereHas('customer', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%');
                 });
         });
     }
@@ -245,6 +238,11 @@ class Cart extends Model
         return $this->morphOne(Adjustment::class, 'transaction');
     }
 
+    public function networkFlowOperation()
+    {
+        return $this->morphOne(NetworkFlowOperation::class, 'source');
+    }
+
     public function receipts()
     {
         return $this->hasMany(Receipt::class);
@@ -263,5 +261,10 @@ class Cart extends Model
     public function salesperson()
     {
         return $this->belongsTo(Salesperson::class);
+    }
+
+    public function merchandiserCustomerInventories()
+    {
+        return $this->hasMany(MerchandiserCustomerInventory::class);
     }
 }

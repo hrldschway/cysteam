@@ -5,6 +5,8 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
+ * @method static static CBS()
+ * @method static static COD()
  * @method static static EOM()
  * @method static static NET_7()
  * @method static static NET_10()

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\DisbursementExport;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Http\Requests\DisbursementRequest;
@@ -10,6 +11,7 @@ use App\Models\Supplier;
 use App\Http\Resources\SupplierResource;
 use App\Models\Liquidation;
 use App\Traits\PayableTransactionTrait;
+use Illuminate\Http\Request;
 
 class DisbursementController extends Controller
 {
@@ -17,7 +19,7 @@ class DisbursementController extends Controller
     
     public function index()
     {
-        return view('payable.disbursements');
+        return view('payable.disbursement.index');
     }
 
     public function create()
@@ -87,7 +89,17 @@ class DisbursementController extends Controller
 		return response()->json(['message' => ' Disbursement has been created!', 'payableId' => $payable->id]);
     }
 
+	public function show(Disbursement $disbursement)
+	{
+		return view('payable.disbursement.show', compact('disbursement'));
+	}
+
 	public function suppliers() {
 		return new SupplierResource(Supplier::all());
 	}
+
+	public function export(Request $request)
+    {
+        return new DisbursementExport($request);
+    }
 }

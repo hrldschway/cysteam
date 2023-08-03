@@ -6,6 +6,21 @@
                     Item Placement
                 </h3>
             </div>
+
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group d-flex flex-nowrap">
+                        <select wire:model="selectedCustomerCategory" id="filter-customer-category"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Customer Category
+                                <i class="la la-filter"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     
         <div class="card-body">
@@ -19,18 +34,18 @@
                     </div>
                 </div>
             </div>
-            <div wire:loading class="col-md-12 my-3">
+            <div wire:loading class="col-md-12 mt-8">
                 <div class="w-100 d-flex justify-content-center align-items-center">
-                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
-                    <div class="col-md-12">
+                    <div wire:loading.remove class="col-md-12">
                         @if($items->isNotEmpty())
                             <!--begin: Datatable-->
-                            <table wire:loading.remove
+                            <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
@@ -46,7 +61,7 @@
                                     <tr>
                                         <td>
                                             <a href="{{ route('items.show', $item->id) }}">
-                                                {{ $item->name  }}
+                                                {{ $item->name  }} - {{ number_format(($item->total_customers_placement / $totalCustomers) * 100, 2) }}
                                             </a>
                                         </td>
 
@@ -55,10 +70,17 @@
                                         </td>
 
                                         <td>
+                                            @php
+                                                $number = ($item->total_customers_placement / $totalCustomers) * 100;
+                                                $formattedNumber = number_format($number, 2);
+                                                $formattedNumber = rtrim($formattedNumber, '0');
+                                                $formattedNumber = rtrim($formattedNumber, '.');
+                                                $progressPercentage = $formattedNumber;
+                                            @endphp 
                                             <div class="d-flex flex-col">
-                                                <span class="text-sm">{{ floatval(number_format($item->total_customers_placement / $totalCustomers * 100, 2)) }}%</span>
+                                                <span class="text-sm">{{ $progressPercentage }}%</span>
                                                 <div class="progress progress-xs mt-1 bg-success-o-60">
-                                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $item->total_customers_placement / $totalCustomers * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $progressPercentage }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
                                                 </div>
                                             </div>
                                         </td>
@@ -102,9 +124,9 @@
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
                                     @if ($search)
-                                        <span class="text-lg text-dark mt-5">There are no results for "{{ $search }}".</span>
+                                        <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
                                     @else
-                                        <span class="text-lg text-dark mt-5">No results found.</span>
+                                        <span class="text-lg text-dark mt-5">There are currently no items.</span>
                                     @endif
                                 </div>
                             </div>
@@ -115,3 +137,40 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        renderCategorySelect();
+
+        function renderCategorySelect()
+        {
+            $('#filter-customer-category').select2({
+                placeholder: 'Select customer category.',
+                width: '220px',
+                ajax: {
+                    url: "{{ route('supplierReports.customerCategories') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#filter-customer-category').on('change', function(e) {
+                @this.set('selectedCustomerCategory', e.target.value);
+            });
+        }
+    });
+</script>

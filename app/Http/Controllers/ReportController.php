@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
-use App\Enums\CompanyDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Exports\BadOrderItemsExport;
 use App\Exports\CustomerReportDetailsExport;
@@ -29,7 +28,6 @@ use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;
-use App\Models\File;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
@@ -40,7 +38,6 @@ use App\Models\Team;
 use App\Models\Trucking;
 use App\Traits\SupplierReportTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use PDF;
@@ -57,39 +54,9 @@ class ReportController extends Controller
      */
     public function receiptDetail(Request $request, Cart $cart)
     {
-        $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
-
-        $receiptLogo = File::select('url')
-            ->where('file_type', CompanyDetail::class)
-            ->pluck('url')
-            ->first();
-
-        $subquery = DB::table('receipt_items')
-            ->select(
-                DB::raw('
-                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) 
-                    AS cumulative_count
-                ')
-            )
-            ->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
-            ->join('items', 'items.id', 'receipt_items.item_id')
-            ->where('receipt_items.receipt_id', $receipt->id);
-
-        $totalReceiptItemsCount = (float) DB::table(
-            DB::raw("({$subquery->toSql()}) as subquery")
-        )
-            ->mergeBindings($subquery)
-            ->orderByDesc('cumulative_count')
-            ->pluck('cumulative_count')
-            ->first();
-
         $perPageChargeReceipt = object_get($request, 'perPageChargeReceipt', 19);
-        $quotient = ceil($totalReceiptItemsCount / $perPageChargeReceipt);
-        $range = range(1, $quotient);
-        $receiptItemPages = collect($range);
-        $receiptItemPages->all();
 
-        return view('reports.details.receipt_detail', compact('cart', 'perPageChargeReceipt', 'receipt', 'receiptItemPages', 'receiptLogo'));
+        return view('reports.details.receipt_detail', compact('cart', 'perPageChargeReceipt'));
     }
 
     public function splitReceipt(Cart $cart)

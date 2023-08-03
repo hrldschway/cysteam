@@ -25,11 +25,11 @@
         </td>
         <td class="no-border" style="width: 18%">
             <span class="purchase-order-info-label">
-                Batch Number:
+                MRR Number:
             </span>
         </td>
         <td class="no-border" style="width: 22%">
-            {{ Str::padLeft($selectedBatchNumber, 6, '0') }}
+            {{ object_get($batchDetails, 'mrr_number') }}
         </td>
     </tr>
 
@@ -65,15 +65,13 @@
                 {{ object_get($purchaseOrder->supplier, 'tin') }}
             </span>
         </td>
-        <td class="no-border" class="no-border" style="width: 18%">
+        <td class="no-border" style="width: 18%">
             <span class="purchase-order-info-label">
-                Invoice Date:
+                Batch Number:
             </span>
         </td>
-        <td class="no-border" class="no-border" style="width: 22%">
-            {{ object_get($payableTransaction, 'invoice_at', false)
-                ? Carbon\Carbon::parse($payableTransaction->invoice_at)->format('F j, Y')
-                : null }}
+        <td class="no-border" style="width: 22%">
+            {{ Str::padLeft($selectedBatchNumber, 6, '0') }}
         </td>
     </tr>
 
@@ -88,13 +86,15 @@
                 Payment 90 days after invoice date
             </span>
         </td>
-        <td class="no-border" style="width: 18%">
+        <td class="no-border" class="no-border" style="width: 18%">
             <span class="purchase-order-info-label">
-                Invoice Number:
+                Invoice Date:
             </span>
         </td>
-        <td class="no-border" style="width: 22%">
-            {{ object_get($payableTransaction, 'invoice_number') }}
+        <td class="no-border" class="no-border" style="width: 22%">
+            {{ object_get($payableTransaction, 'invoice_at', false)
+                ? Carbon\Carbon::parse($payableTransaction->invoice_at)->format('F j, Y')
+                : null }}
         </td>
     </tr>
 
@@ -111,30 +111,74 @@
         </td>
         <td class="no-border" style="width: 18%">
             <span class="purchase-order-info-label">
-                DR Number:
+                Invoice Number:
             </span>
         </td>
         <td class="no-border" style="width: 22%">
-
+            {{ object_get($payableTransaction, 'invoice_number') }}
         </td>
     </tr>
 
     <tr>
         <td class="no-border" style="width: 20%">
-            &nbsp;
+            <span class="purchase-order-info-label">
+                Due Date:
+            </span>
         </td>
         <td class="no-border" style="width: 40%">
             <span>
-                PH
+                {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
             </span>
         </td>
         <td class="no-border" style="width: 18%">
             <span class="purchase-order-info-label">
-                DR Date:
+                Bank:
             </span>
         </td>
         <td class="no-border" style="width: 22%">
+            <span>
+                {{ object_get($batchDetails, 'bank') }}
+            </span>
+        </td>
+    </tr>
 
+    <tr>
+        <td class="no-border" style="width: 20%">
+            @if ($purchaseOrder->transaction_number_type)
+                <span class="purchase-order-info-label">
+                    {{ $purchaseOrder->transaction_number_type }} Number:
+                </span>
+            @endif
+        </td>
+        <td class="no-border" style="width: 40%">
+            @if ($purchaseOrder->transaction_number_type)
+                {{ $purchaseOrder->transaction_number }}
+            @endif
+        </td>
+        <td class="no-border" style="width: 18%">
+            <span class="purchase-order-info-label">
+                Check Number:
+            </span>
+        </td>
+        <td class="no-border" style="width: 22%">
+            <span>
+                {{ object_get($batchDetails, 'check_number') }}
+            </span>
+        </td>
+    </tr>
+
+    <tr>
+        <td class="no-border" style="width: 20%">
+            @if ($purchaseOrder->transaction_number_type)
+                <span class="purchase-order-info-label">
+                    {{ $purchaseOrder->transaction_number_type }} Date:
+                </span>
+            @endif
+        </td>
+        <td class="no-border" colspan="3" style="width: 40%">
+            @if ($purchaseOrder->transaction_number_type)
+                {{ $purchaseOrder->transaction_number_date->format('F j, Y') }}
+            @endif
         </td>
     </tr>
 </table>

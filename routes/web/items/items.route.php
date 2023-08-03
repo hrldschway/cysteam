@@ -1,10 +1,11 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
 use App\Models\Item;
 use App\Http\Controllers\ItemController;
 
 Route::group(['middleware' => ['auth']], function () {
- /**
+    /**
      * Routes for Item model.
      */
     Route::name('items.')->group(function () {
@@ -17,6 +18,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/inventory-chart-of-accounts', [ItemController::class, 'inventoryChartOfAccounts'])->name('inventoryChartOfAccounts');
         Route::get('items/expense-chart-of-accounts', [ItemController::class, 'expenseChartOfAccounts'])->name('expenseChartOfAccounts');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
+        Route::get('items/export-beginning-inventory-items', [ItemController::class, 'exportBeginningInventoryItems'])
+            ->middleware('can:viewAny,' . Item::class)->name('exportBeginningInventoryItems');
+
         Route::get('items/suppliers', [ItemController::class, 'getSuppliers'])->middleware('can:create,' . Item::class)->name('getSuppliers');
         Route::get('items/item-variants/{item}', [ItemController::class, 'getItemVariants'])->middleware('can:create,' . Item::class)->name('getItemVariants');
         Route::get('items/related/{relatedModel?}/{parentId?}', [ItemController::class, 'getRelated'])->middleware('can:create,' . Item::class)->name('related');
@@ -25,6 +29,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
         Route::get('items/item-placement/{item}/total-customers-placement', [ItemController::class, 'totalCustomersPlacement'])->middleware('can:viewAny,' . Item::class)->name('totalCustomersPlacement');
+        Route::get('items/{item}/sizes', [ItemController::class, 'itemSizes'])->name('itemSizes');
         Route::get('items/{item}/export-customer-purchases', [ItemController::class, 'exportCustomerPurchases'])->middleware('can:view,item')->name('exportCustomerPurchases');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');

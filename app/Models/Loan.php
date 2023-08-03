@@ -109,4 +109,9 @@ class Loan extends Model
                 break;
         }
     }
+
+	public function receiptLoanBalances()
+    {
+        return $this->hasMany('App\ReceiptLoanBalance', 'loan_id');
+    }
 }

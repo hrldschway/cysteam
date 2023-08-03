@@ -44,6 +44,20 @@
                 <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
+
+        <div class="mb-4">
+            <div class="mb-3">
+                <label class="block text-gray-700 text-sm font-bold mb-1">
+                    Chart Of Account
+                </label>
+                <div wire:ignore class="flex items-center">
+                    <select id="coa-select"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    </select>
+                </div>
+                @error('bank.chart_of_account_id') <span class="text-red-500">{{ $message }}</span> @enderror
+            </div>
+        </div>
             
         <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-1">
@@ -142,6 +156,7 @@
     $(document).ready(function() {
         renderBorrowerSelect();
         renderBankTypeSelect();
+        renderChartOfAccountSelect();
 
         window.addEventListener('load-borrowers', event => {
             renderBorrowerSelect();
@@ -205,6 +220,47 @@
                     .val(@this.customer_id)
                     .text(@this.customerName);
                 $("#borrower").append($newOption).trigger('change');
+            }
+        }
+
+        function renderChartOfAccountSelect()
+        {
+            $('#coa-select').select2({
+                placeholder: 'Select chart of account.',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('chartOfAccounts.childlessChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        console.log('hey: ', params);
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#coa-select').on('change', function(e) {
+                @this.set('bank.chart_of_account_id', e.target.value);
+            });
+
+            if(@this.bank.chart_of_account_id) {
+                var $newOption = $("<option selected='selected'></option>")
+                    .val(@this.bank.chart_of_account_id)
+                    .text(@this.coaName);
+                $("#coa-select").append($newOption).trigger('change');
             }
         }
     });

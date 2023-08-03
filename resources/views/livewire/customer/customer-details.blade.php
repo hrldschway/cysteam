@@ -59,7 +59,8 @@
                                                 View Borrower Details
                                             </a>
                                         @endif
-                                        <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-sm btn-light-primary font-weight-bolder text-uppercase mr-2">
+                                        <a wire:click="$emit('openModal', 'customer.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                            class="btn btn-sm btn-light-primary font-weight-bolder text-uppercase mr-2 cursor-pointer">
                                             <i class="la la-edit"></i>
                                             Edit
                                         </a>
@@ -134,30 +135,34 @@
                             <span class="text-muted font-weight-bold mr-2" style="width: 20%">Documents:</span>
                             <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
                         </div>
-                        @if($customer->pricing)
-                            <div class="d-flex align-items-center flex-nowrap">
-                                <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
-                                <div class="d-flex align-items-center">
-                                    <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="mr-10">
+                        <div class="d-flex align-items-center flex-nowrap">
+                            <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
+                            <div class="d-flex align-items-center">
+                                @if($customer->pricing_id)
+                                    <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="mr-5">
                                         {{ $customer->pricing->name }}
                                     </a>
-                                    <a href="{{ route('customers.attachPricingForm', $customer->id) }}" 
-                                        class="mr-2" data-title="Edit pricing" data-toggle="tooltip">
-                                        <i class="la la-edit icon-lg text-hover-primary"></i>
-                                    </a>
-                                    <form action="{{ route('customers.detachPricing', 
-                                        [$customer->id, $customer->pricing_id]) }}" method="post">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button class="btn-link" data-toggle="tooltip"
-                                            data-title="Remove Pricing" type="submit">
-                                            <i class="flaticon-delete icon-md text-hover-danger"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                                @else
+                                    <span wire:click="$emit('openModal', 'customer.pricing.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="la la-plus icon-nm text-primary mr-1"></i>
+                                        Attach Pricing
+                                    </span>
+                                @endif
+                                @if($customer->pricing_id)
+                                    <span wire:click="$emit('openModal', 'customer.pricing.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="la la-edit icon-nm text-success mr-1"></i>
+                                        Update Pricing
+                                    </span>
+                                    <span wire:click="detach({{ $customer->id }})" 
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="flaticon-delete icon-sm text-danger mr-1"></i>
+                                        Detach Pricing
+                                    </span>
+                                @endif
                             </div>
-                        @endif
+                        </div>
                         @if($customer->latitude)
                             <div class="d-flex align-items-center">
                                 <span class="text-muted font-weight-bold mr-2" style="width: 20%">Latitude:</span>

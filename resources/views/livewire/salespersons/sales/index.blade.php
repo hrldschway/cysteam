@@ -140,7 +140,9 @@
                                     </td>
                                     <td>
                                         @if($cart->customer)
-                                        <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}">
+                                                {{ $cart->customer->name }}
+                                            </a>
                                         @endif
                                     </td>
                                     <td>
@@ -283,15 +285,15 @@
                 });
 
             $(document).on('click', '.daterangepicker .applyBtn', function (e) {
-                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
-                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                @this.set('start', startDate.format('YYYY-MM-DD'));
+                @this.set('end', endDate.format('YYYY-MM-DD'));
                 console.log(startDate.format('YYYY-MM-DD'));
                 console.log(endDate.format('YYYY-MM-DD'));
 
                 document.getElementById('closeDateFilter').style.display = "block";
 
                 if (!startDate) {
-                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                    @this.set('start', start.format('YYYY-MM-DD'));
                 }
             }); 
             

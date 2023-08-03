@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CartItemState;
+use App\Enums\CartPaymentType;
 use App\Enums\CostingMethod;
 use App\Events\CartItems\ItemAdjustment;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
@@ -139,7 +140,9 @@ trait ItemAdjustmentTrait
             $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
             $cart->vat_amount = $cartVatAmount;
             $cart->total_sales = $cartTotalSales;
-            $cart->change = $cart->cash - $cartTotalSales;
+            if ($cart->payment_type != CartPaymentType::CREDIT) {
+                $cart->change = $cart->cash - $cartTotalSales;
+            }
             $cart->gross_profit = $cartGrossProfit;
             $cart->cost_of_sales = $cartCostOfSales;
             $cart->save();

@@ -70,15 +70,15 @@
                                                             object-fit: cover;">
                                                     </a> 
                                                 @else
-                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                        <div class="symbol-label text-md">
+                                                    <div class="symbol symbol-40 symbol-light-success mr-3">
+                                                        <div class="symbol-label text-sm">
                                                             {{ getNameInitials($customer->name) }}
                                                         </div>
                                                     </div>
                                                 @endif
                                                 
                                                 <a href="{{ route('customers.show', $customer->id) }}" target="_blank" class="d-flex flex-col line-height-md d-block font-weight-bold">
-                                                    <span class="text-primary text-sm">{{ $customer->name }}</span>
+                                                    <span class="text-primary text-md font-weight-bold">{{ $customer->name }}</span>
                                                 </a>
                                             </div>
                                         </td>

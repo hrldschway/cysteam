@@ -10,7 +10,7 @@
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                         style="width: 90%">
                     </select>
-                    <a href="{{ route('customers.create') }}" target="_blank" class="btn-sm btn-light ml-2">
+                    <a href="{{ route('customers.index') }}" target="_blank" class="btn-sm btn-light ml-2">
                         <i class="icon-xl la la-plus"></i>
                     </a>
                 </div>
@@ -69,7 +69,7 @@
                         width: "100%",
                         allowClear: true,
                         ajax: {
-                            url: "{{ route('deductions.customers') }}",
+                            url: "{{ route('bookings.customers') }}",
                             data: function (params) {
                                 var query = {
                                     search: params.term,

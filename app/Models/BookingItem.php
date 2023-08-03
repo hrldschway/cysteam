@@ -2,11 +2,9 @@
 
 namespace App\Models;
 
-use App\Enums\UnitOfMeasurement;
 use App\Models\Presenters\BookingItemPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use AttributeAccessor;
 
 class BookingItem extends Model
 {
@@ -17,6 +15,7 @@ class BookingItem extends Model
         'booking_id',
         'item_id',
         'price',
+        'final_price',
         'discount',
         'is_discount_percentage',
         'discount_rate',

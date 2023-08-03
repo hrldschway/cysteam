@@ -45,7 +45,7 @@
                         <select wire:model.lazy="customer_id" id="customer"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
-                        <a href="{{ route('customers.create') }}" class="btn-sm btn-light ml-2" target="_blank">
+                        <a href="{{ route('customers.index') }}" class="btn-sm btn-light ml-2" target="_blank">
                             <i class="icon-xl la la-plus"></i>
                         </a>
                     </div>
@@ -186,7 +186,7 @@
                         width: "100%",
                         allowClear: true,
                         ajax: {
-                            url: "{{ route('inventoryWithdrawals.customers') }}",
+                            url: "{{ route('bookings.customers') }}",
                             data: function (params) {
                                 var query = {
                                     search: params.term,
