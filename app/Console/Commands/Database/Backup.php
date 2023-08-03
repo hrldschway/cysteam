@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Database;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -125,16 +126,17 @@ class Backup extends Command
             $this->info('Starting backup...');
             $this->handleOptions();
             $this->dumpDatabase();
-            $this->call('database:restore');
+            $this->call('database:restore', [
+                '--restore-latest-backup' => true
+            ]);
             $this->info('The database from ' . str_replace('-test', '', $this->connection['database']) . ' is now updated to ' . $this->connection['database']);
+        } else {
+            return $this->warn('You\'re currently on a production server.');
         }
-
-        return $this->warn('You\'re currently on a production server.');
     }
 
     protected function handleOptions()
     {
-        dump('handling options');
         $compress = $this->option('compress');
         $noCompress = $this->option('no-compress');
 
@@ -153,12 +155,11 @@ class Backup extends Command
 
     protected function validateAndSetConnection($connection)
     {
-        dump('validating and setting connection');
         if (is_array($connectionData = config("database.connections.{$connection}"))) {
             if ($connectionData['driver'] == 'mysql') {
                 $this->connection = [
                     'host'     => $connectionData['host'],
-                    'database' => str_replace('-test', '', $connectionData['database']),
+                    'database' => $this->getProductionDatabase($connectionData['database']),
                     'port'     => $connectionData['port'],
                     'username' => $connectionData['username'],
                     'password' => $connectionData['password'],
@@ -175,10 +176,9 @@ class Backup extends Command
 
     protected function setFilename()
     {
-        dump('setting file name');
         $filename = trim($this->argument('filename'));
         if (empty($filename)) {
-            $filename = $this->connection['database'];
+            $filename = $this->getProductionDatabase($this->connection['database']) . '_' . Carbon::now()->format('YmdHis');;
         }
         $filename = explode('.', $filename)[0];
         $this->filename = $filename . '.sql' . ($this->isCompressionEnabled ? '.gz' : '');
@@ -186,7 +186,6 @@ class Backup extends Command
 
     protected function getFilePath()
     {
-        dump('getting file path');
         $localPath = $this->cleanPath($this->localPath);
 
         return $localPath . DIRECTORY_SEPARATOR . $this->filename;
@@ -194,7 +193,6 @@ class Backup extends Command
 
     protected function getFileCloudPath()
     {
-        dump('get file cloud path');
         $cloudPath = $this->cleanPath($this->cloudPath);
 
         return $cloudPath . DIRECTORY_SEPARATOR . $this->filename;
@@ -202,19 +200,16 @@ class Backup extends Command
 
     protected function isPathAbsolute($path)
     {
-        dump('is absolute path');
         return starts_with($path, DIRECTORY_SEPARATOR);
     }
 
     protected function cleanPath($path)
     {
-        dump('cleaning path');
         return ltrim(rtrim($path, DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
     }
 
     protected function storeDumpFile($data)
     {
-        dump('storing dump file');
         if ($this->keepLocal) {
             Storage::disk($this->localDisk)->put($this->getFilePath(), $data);
         }
@@ -228,7 +223,6 @@ class Backup extends Command
 
     protected function dumpDatabase()
     {
-        dump('dumping database');
         $hostname = escapeshellarg($this->connection['host']);
         $port = $this->connection['port'];
         $database = $this->connection['database'];
@@ -240,7 +234,7 @@ class Backup extends Command
         $passwordArg = !empty($password) ? '-p' . escapeshellarg($password) : '';
 
         $dumpCommand = "{$this->mysqldumpPath} -C -h {$hostname} {$portArg} -u{$username} {$passwordArg} --single-transaction --skip-lock-tables --quick {$databaseArg}";
-        dump($dumpCommand);
+
         exec($dumpCommand, $dumpResult, $result);
 
         if ($result == 0) {
@@ -250,5 +244,14 @@ class Backup extends Command
         } else {
             $this->error("Database '{$database}' cannot be dumped");
         }
+    }
+
+    protected function getProductionDatabase(string $database)
+    {
+        $ending = '-test';
+        if (substr($database, -strlen($ending)) === $ending) {
+            $database = substr_replace($database, '', -strlen($ending));
+        }
+        return $database;
     }
 }
