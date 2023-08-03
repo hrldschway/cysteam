@@ -43,7 +43,7 @@
                     </div>
                     <div class="d-flex align-items-center">
                         @if ($cart->delivery_date)
-                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.delivery-schedule-form', {{ json_encode(['cartId' => $cart->id, 'networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.delivery-schedule-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
                                 class="flaticon-edit text-warning cursor-pointer" data-title="Update delivery schedule"
                                 data-toggle="tooltip"></i>
                         @else

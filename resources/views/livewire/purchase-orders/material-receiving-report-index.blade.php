@@ -78,9 +78,9 @@
                                 <span class="text-md font-weight-bolder text-dark" style="min-width: 20%">
                                     Terms:
                                 </span>
-                                <span class="text-md text-default">
-                                    {{ object_get($purchaseOrder->supplier, 'terms') }}
-                                </span>
+                                <button wire:click="showTermsForm()" class="text-md text-default">
+                                    {{ $purchaseOrder->terms ?? object_get($purchaseOrder->supplier, 'terms') }}
+                                </button>
                             </div>
                             <div class="d-flex mb-2" style="line-height: 18px">
                                 <span class="text-md font-weight-bolder text-dark" style="min-width: 20%">
@@ -224,7 +224,7 @@
                                             @money($receiptEntryInventory->total_amount ?? 0, 'PHP')
                                         </td>
                                         <td class="text-right">
-                                            N/A
+                                            {{ $receiptEntryInventory->mrr_number ?? 'N/A' }}
                                         </td>
                                         <td class="text-right">
                                             {{ $purchaseOrder->purchase_request_id }}
