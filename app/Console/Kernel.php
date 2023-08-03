@@ -2,12 +2,12 @@
 
 namespace App\Console;
 
+use App\Console\Commands\FirestoreGetNotServedItems;
+use App\Console\Commands\GeneratePurchaseRequest;
 use App\Console\Commands\ItemExpiration;
 use App\Console\Commands\LowStocksMonitoring;
-use App\Console\Commands\GeneratePurchaseRequest;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use App\Console\Commands\FirestoreGetNotServedItems;
 
 class Kernel extends ConsoleKernel
 {
@@ -46,6 +46,8 @@ class Kernel extends ConsoleKernel
             $schedule->command(FirestoreGetNotServedItems::class)->everyFifteenMinutes();
             $schedule->command('sync:firestore')->everyMinute();
         }
+
+        $schedule->command('database:backup')->dailyAt('12:00');
     }
 
     /**

@@ -83,7 +83,7 @@
         </td>
         <td class="no-border" style="width: 40%">
             <span>
-                Payment 90 days after invoice date
+                {{ $purchaseOrder->terms ?? object_get($purchaseOrder->supplier, 'terms') }}
             </span>
         </td>
         <td class="no-border" class="no-border" style="width: 18%">
@@ -232,7 +232,7 @@
                     {{ number_format($receiptEntryInventory->total_amount, 2) }}
                 </td>
                 <td class="receipt-entry-inventory-row text-center">
-                    N/A
+                    {{ $receiptEntryInventory->mrr_number ?? 'N/A' }}
                 </td>
                 <td class="receipt-entry-inventory-row text-center">
                     {{ $purchaseOrder->purchase_request_id }}

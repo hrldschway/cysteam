@@ -35,7 +35,8 @@ class MaterialReceivingReportIndex extends Component
             'setBankName',
             'setCheckNumber',
             'setMRRNumber',
-            'setBatchNumber'
+            'setBatchNumber',
+            'setPurchaseOrderTerms'
         ];
     }
 
@@ -60,7 +61,7 @@ class MaterialReceivingReportIndex extends Component
     {
         if ($purchaseOrder = $this->getPurchaseOrder()) {
             $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
-            $receiptEntryInventories = ReceiptEntryInventory::select('id', 'item_id', 'quantity', 'purchase_price', 'batch', 'has_inventory')
+            $receiptEntryInventories = ReceiptEntryInventory::select('id', 'item_id', 'quantity', 'purchase_price', 'batch', 'has_inventory', 'mrr_number')
                 ->selectRaw('(purchase_price * quantity) as total_amount')
                 ->with('item:id,name')->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
                 ->get();
@@ -202,6 +203,16 @@ class MaterialReceivingReportIndex extends Component
         )
             ->where('batch', $this->selectedBatchNumber)
             ->update(['mrr_number' => $this->mrrNumber]);
+        dump(
+            ReceiptEntryInventory::whereIn(
+                'purchase_order_item_id',
+                PurchaseOrderItem::select('id')
+                    ->where('purchase_order_id', $this->purchaseOrderId)
+                    ->pluck('id')
+            )
+                ->where('batch', $this->selectedBatchNumber)
+                ->get()
+        );
     }
 
     public function showBatchNumberForm()
@@ -234,6 +245,33 @@ class MaterialReceivingReportIndex extends Component
             ->update(['batch' => Arr::get($data, 'value')]);
         $this->selectedBatchNumber = Arr::get($data, 'value');
         $this->batchNumbers = $this->getBatchNumbers();
+    }
+
+    public function showTermsForm()
+    {
+        $this->alert('info', '', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'showConfirmButton' => true,
+            'text' => 'Terms',
+            'onConfirmed' => 'setPurchaseOrderTerms',
+            'confirmButtonText' => 'Save',
+            'input' => 'text',
+            'inputValue' => PurchaseOrder::select('terms')
+                ->where('id', $this->purchaseOrderId)
+                ->pluck('terms')->first(),
+            'allowOutsideClick' => false,
+            'showCancelButton' => true,
+            'onDismissed' => '',
+        ]);
+    }
+
+    public function setPurchaseOrderTerms(array $data)
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+        $purchaseOrder->terms = Arr::get($data, 'value');
+        $purchaseOrder->save();
     }
 
     public function mount($purchaseOrderId)

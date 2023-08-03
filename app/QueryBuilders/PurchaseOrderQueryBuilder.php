@@ -21,7 +21,10 @@ class PurchaseOrderQueryBuilder extends Builder
             'quantity',
             'purchase_price',
             'batch',
-            'has_inventory'
+            'has_inventory',
+            'mrr_number',
+            'bank',
+            'check_number'
         )->selectRaw('(purchase_price * quantity) as total_amount')
             ->with('item:id,name')
             ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
