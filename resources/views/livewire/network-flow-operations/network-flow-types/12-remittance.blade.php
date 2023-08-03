@@ -1,8 +1,14 @@
 <div class="timeline-item">
     @php
-        $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
-            ->where('type', App\Enums\NetworkFlowOperationType::COLLECTION)
-            ->first();
+        if ($cart->payment_type == App\Enums\CartPaymentType::CREDIT) {
+            $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
+                ->where('type', App\Enums\NetworkFlowOperationType::COLLECTION)
+                ->first();
+        } else {
+            $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
+                ->where('type', App\Enums\NetworkFlowOperationType::SALES_RETURN)
+                ->first();
+        }
     @endphp
     @if (object_get($aboveNFO, 'state') == App\Enums\NetworkFlowOperationState::COMPLETED &&
             $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)

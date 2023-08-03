@@ -1136,7 +1136,7 @@
                     @if (ENV('SALES_MODULE'))
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
                             <li class="menu-item menu-item-submenu @route([
-                                'comparativeSales.*', 'salespersons.*', 'merchandisers.*', 'receipts.*'
+                                'comparativeSales.*', 'salespersons.*', 'merchandisers.*', 'receipts.*', 'networkFlowOperations.index'
                             ])
                             menu-item-active menu-item-open
                             @endroute"
@@ -1153,7 +1153,7 @@
                                          {{-- Receipts --}}
                                          @if(env('REPORT_MODULE'))
                                             <li class="menu-item menu-item-submenu @route([
-                                                'receipts.*',
+                                                'receipts.*', 'networkFlowOperations.index'
                                                 ])
                                                 menu-item-active
                                                 @endroute"

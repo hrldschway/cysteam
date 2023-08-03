@@ -36,6 +36,7 @@ class NfoIndex extends Component
         $this->selectedCartText = '';
         $this->reset('selectedNFOId', 'selectedNFOType');
         $this->dispatchBrowserEvent('reset-cart');
+        $this->dispatchBrowserEvent('saved-width');
     }
 
     protected function getNetworkFlowOperations()
@@ -61,6 +62,8 @@ class NfoIndex extends Component
             ->where('id', $nfoId)
             ->pluck('type')
             ->first();
+
+        $this->dispatchBrowserEvent('update-width');
     }
 
     public function mount()
