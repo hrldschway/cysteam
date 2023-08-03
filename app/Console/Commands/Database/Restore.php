@@ -117,7 +117,8 @@ class Restore extends Command
 
         $this->connection = [
             'host'     => config('database.connections.mysql.host'),
-            'database' => config('database.connections.mysql.database'),
+            'prod-database' => $this->getProductionDatabase(config("database.connections.mysql.database")),
+            'test-database' => $this->getTestDatabase(config("database.connections.mysql.database")),
             'port'     => config('database.connections.mysql.port'),
             'username' => config('database.connections.mysql.username'),
             'password' => config('database.connections.mysql.password'),
@@ -150,8 +151,8 @@ class Restore extends Command
         if ($connection = $this->option('database')) {
             $this->connection = [
                 'host'     => config("database.connections.{$connection}.host"),
-                'prod-database' => str_replace('-test', '', config("database.connections.{$connection}.database")),
-                'test-database' => config("database.connections.{$connection}.database"),
+                'prod-database' => $this->getProductionDatabase(config("database.connections.{$connection}.database")),
+                'test-database' => $this->getTestDatabase(config("database.connections.{$connection}.database")),
                 'port'     => config("database.connections.{$connection}.port"),
                 'username' => config("database.connections.{$connection}.username"),
                 'password' => config("database.connections.{$connection}.password"),
@@ -205,7 +206,6 @@ class Restore extends Command
     protected function sanitizeFile($file)
     {
         $path = $this->cleanPath($this->cloudRestoration ? $this->cloudPath : $this->localPath);
-
         return str_replace($path . DIRECTORY_SEPARATOR, '', $file);
     }
 
@@ -216,15 +216,12 @@ class Restore extends Command
 
     protected function backupFileExists()
     {
-        dump($this->getFilePath());
-        return Storage::disk($this->getDisk())->has($this->getFilePath());
+        return Storage::disk($this->getDisk())->exists($this->getFilePath());
     }
 
     protected function displayOptions()
     {
-        dump('displaying options');
         $files = $this->getFiles();
-        dump($files);
         $filename = null;
         if ($this->restoreLatestBackup) {
             $filename = $files[0];
@@ -242,12 +239,10 @@ class Restore extends Command
 
         foreach ($filesOnDisk as $file) {
             $file = $this->sanitizeFile($file);
-            dump(starts_with($file, $this->connection['database']));
-            if (starts_with($file, $this->connection['database']) || $this->displayAllBackupFiles) {
-                array_push($files, $file);
+            if (Storage::disk($this->getDisk())->exists($file) || $this->displayAllBackupFiles) {
+                array_push($files, basename($file));
             }
         }
-        dump($filesOnDisk);
         if (count($files) == 0) {
             $this->error('The specified file does not exists to backups!');
             exit();
@@ -260,7 +255,7 @@ class Restore extends Command
     {
         $hostname = escapeshellarg($this->connection['host']);
         $port = $this->connection['port'];
-        $database = $this->connection['database'];
+        $database = $this->connection['test-database'];
         $username = escapeshellarg($this->connection['username']);
         $password = $this->connection['password'];
 
@@ -304,5 +299,23 @@ class Restore extends Command
         if ($localFilename != $this->filename) {
             Storage::disk($this->localDisk)->delete($this->getFilePath($localFilename, $this->localPath));
         }
+    }
+
+    protected function getTestDatabase(string $database)
+    {
+        $ending = '-test';
+        if (substr($database, -strlen($ending)) !== $ending) {
+            $database .= $ending;
+        }
+        return $database;
+    }
+
+    protected function getProductionDatabase(string $database)
+    {
+        $ending = '-test';
+        if (substr($database, -strlen($ending)) === $ending) {
+            $database = substr_replace($database, '', -strlen($ending));
+        }
+        return $database;
     }
 }
