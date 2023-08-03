@@ -30,6 +30,14 @@ class NfoIndex extends Component
         return Cart::find($this->selectedCartId);
     }
 
+    public function closeNFO()
+    {
+        $this->selectedCartId = '';
+        $this->selectedCartText = '';
+        $this->reset('selectedNFOId', 'selectedNFOType');
+        $this->dispatchBrowserEvent('reset-cart');
+    }
+
     protected function getNetworkFlowOperations()
     {
         return NetworkFlowOperation::select('network_flow_operations.*')
@@ -40,7 +48,7 @@ class NfoIndex extends Component
             ->get();
     }
 
-    public function setSelectedCartId(int $cartId)
+    public function setSelectedCartId($cartId = '')
     {
         $this->selectedCartId = $cartId;
         $this->reset('selectedNFOId', 'selectedNFOType');
