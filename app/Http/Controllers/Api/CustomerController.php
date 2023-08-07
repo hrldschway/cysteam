@@ -9,8 +9,10 @@ use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
 use App\Enums\ModeOfPayment;
 use App\Http\Resources\CollectionTransactionCollection;
+use App\Http\Resources\CustomerResource;
 use App\Models\CollectionTransaction;
 use App\Models\Payment;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -196,5 +198,32 @@ class CustomerController extends Controller
         }
         $references = $references->paginate();
         return response()->json(new CollectionTransactionCollection($references));
+    }
+
+    public function updateContactNumber(Customer $customer, Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'contact_number' => ['bail', 'required', function ($attr, $value, $fail) use ($customer) {
+                if (Customer::where('contact_number', $value)
+                    ->where('contact_number', '!=', null)
+                    ->where('id', '!=', $customer->id)
+                    ->exists()
+                ) {
+                    $fail('The contact number is already in use. Try another.');
+                }
+            }]
+        ]);
+
+        if ($validator->fails()) {
+            throw new HttpResponseException(response()->json($validator->errors(), 422));
+        }
+
+        $customer->contact_number = $request->contact_number;
+        $customer->save();
+
+        return response()->json([
+            'data' => new CustomerResource($customer),
+            'message' => 'Your personal information was updated successfully!'
+        ]);
     }
 }
