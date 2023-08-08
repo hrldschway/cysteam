@@ -6,7 +6,7 @@ use App\Models\SyncFirestore;
 use App\Models\CustomerSalesperson;
 use App\Traits\Firestore\ItemFirestoreTrait;
 use App\Models\Item;
-use App\Models\Salesperson;
+use App\Models\Customer;
 use App\Services\Firebase\FirebaseService;
 use App\Models\SalespersonItem;
 use Illuminate\Support\Facades\DB;
@@ -136,6 +136,56 @@ class SyncFirestoreService
 					}elseif ($pendingItem->event === 'delete') {
 						if (!empty($isExist)) {
 							$firebaseService->deleteFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id);
+						}
+					}
+				break;
+				case 'App\Models\Customer':
+					$customer = Customer::find($pendingItem->source_id);
+					if (!$customer) {
+						break;
+					}
+					
+					$isExist = $firebaseService->getFirestoreDocument("customers", $customer->id);
+
+					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
+						$data = [
+							'id' => [
+								'integerValue' => $customer->id
+							],
+							'name' => [
+								'stringValue' => $customer->name
+							],
+							'query_name' => [
+								'stringValue' => $customer->name
+							],
+							'email' => [
+								'stringValue' => $customer->email ?? ''
+							],
+							'contact_number' => [
+								'stringValue' => $customer->contact_number ?? ''
+							],
+							'credit_limit' => [
+								'doubleValue' => (float)$customer->credit_limit ?? 0
+							],
+							'salesperson_name' => [
+								'stringValue' => ''
+							],
+							'salesperson_user_id' => [
+								'integerValue' => ''
+							],
+							'points' => [
+								'doubleValue' => (float) 0
+							],
+						];
+
+						if (empty($isExist)) {
+							$firebaseService->createFirestoreDocument("customers", $customer->id, $data);
+						}else{
+							$firebaseService->updateFirestoreDocument("customers", $customer->id, $data);
+						}
+					}elseif ($pendingItem->event === 'delete') {
+						if (!empty($isExist)) {
+							$firebaseService->deleteFirestoreDocument("customers", $customer->id);
 						}
 					}
 				break;
