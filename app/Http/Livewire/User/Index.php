@@ -3,23 +3,21 @@
 namespace App\Http\Livewire\User;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use CustomWithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
-
-    public $isModal = false;
-
-    public $userId;
-
-    public $name, $email, $password;
 
     protected function rules()
     {
@@ -30,87 +28,52 @@ class Index extends Component
         ];
     }
 
-    public function updated($propertyName)
+    public function getListeners()
     {
-        $this->validateOnly($propertyName);
+        return [
+            'refresh' => '$refresh',
+            'deleteUser'
+        ];
     }
-
-    private function resetForm()
+    
+    public function delete(User $user)
     {
-        $this->name = '';
-        $this->email = '';
-        $this->password = '';
-        $this->userId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        User::updateOrCreate(['id' => $this->userId], [
-            'name' => $this->name,
-            'email' => $this->email,
-            'password' => Hash::make($this->password)
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete User',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteUser',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['user' => $user->id]
         ]);
-
-        session()->flash('message', $this->userId ? 'User was updated.' : 'User was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
     }
 
-    public function openCreateModal()
+    public function deleteUser($data)
     {
-        $this->resetForm();
-        $this->isModal = true;
-    }
+        if ($user = User::find(Arr::get($data, 'data.user'))) {
+            $user->delete();
 
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($userId)
-    {
-        $user = User::find($userId);
-        $this->userId = $userId;
-
-        $this->name = $user->name;
-        $this->email = $user->email;
-
-        $this->isModal = true;
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
-    } 
-
-    public function confirmDelete($userId)
-    {
-        session()->flash('message', 'User was deleted!');
-
-        User::find($userId)->delete();
-    }
-
-    public function confirm($userId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['userId' => $userId]);
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The user has been deleted.',
+            ]);
+        }
     }
 
     public function render()
     {
-        $users = User::searchUsers($this->search)->orderBy('name')->paginate(15);
+        $users = User::searchUsers($this->search)
+            ->orderBy('name')->paginate(15);
 
-        return view('livewire.user.index', compact('users'));
+        return view('livewire.user.index', 
+            compact('users'));
     }
 }
