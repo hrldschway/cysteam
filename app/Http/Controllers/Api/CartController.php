@@ -5,23 +5,29 @@ namespace App\Http\Controllers\Api;
 use App\Enums\CartState;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use App\Models\Customer;
 use App\Traits\CheckoutTrait;
+use App\Traits\Customer\Pointable;
+use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    use CheckoutTrait;
+    use CheckoutTrait, Pointable;
 
     public function store(Request $request)
     {
         $cart = is_array($request->data) ? $request->data : json_decode($request->data, true);
         $result = $this->processCart($cart);
-		
+
+        if ($result) {
+            $customer = Customer::find($cart['customer']['id']);
+            $this->calculateRewardPoints($customer);
+        }
+
         return response()->json([
             "status" => "success",
-			"items" => $result['items'],
-			"cartId" => $result['cartId']
+            "items" => $result['items'],
+            "cartId" => $result['cartId']
         ]);
     }
 
@@ -31,16 +37,16 @@ class CartController extends Controller
 
         $cart = Cart::where('document_id', $cartObject['documentId'])->first();
 
-        if($cart) {
-            if($cart->state != CartState::VOID) {
+        if ($cart) {
+            if ($cart->state != CartState::VOID) {
                 $cart->state = CartState::VOID;
                 $cart->save();
-    
-                foreach($cart->receipts as $receipt) {
+
+                foreach ($cart->receipts as $receipt) {
                     $receipt->state = CartState::VOID;
                     $receipt->save();
                 }
-    
+
                 return response()->json([
                     'status' => 'success',
                     'message' => 'The cart is now voided.'
