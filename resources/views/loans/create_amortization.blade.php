@@ -78,6 +78,18 @@
                     </div>
 
                     <div class="form-group row">
+                        <label for="vat" class="col-md-4 col-form-label text-md-right">VAT:</label>
+                        <div class="col-md-6">
+                            <select class="form-control searchable-select field" id="vat" data-placeholder="Select VAT percentage">
+                                <option value=""></option>
+                                <option value="0">0%</option>
+                                <option value="{{ env('TAX') }}">0{{ env('TAX') }}%</option>
+                            </select>
+                			<span id="interestError" class="invalid-feedback" role="alert"> </span> 
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
                         <label for="firstDueDate" class="col-md-4 col-form-label text-md-right">
                             First Due Date:
                         </label>
