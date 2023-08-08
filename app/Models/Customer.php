@@ -47,7 +47,8 @@ class Customer extends Model
         'is_key_account',
         'image',
         'longitude',
-        'latitude'
+        'latitude',
+        'points'
     ];
 
     protected $attributes = [
@@ -72,7 +73,7 @@ class Customer extends Model
             ? ' (' . $this->personnel_name . ')'
             : null;
 
-        if(env('DISTRIBUTOR_POS') == 1) {
+        if (env('DISTRIBUTOR_POS') == 1) {
             $appendedName = $this->extension_name
                 ? ' (' . $this->extension_name . ')'
                 : null;
@@ -98,16 +99,16 @@ class Customer extends Model
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
-                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('discount');
+                $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('discount');
                 break;
             case "range":
-                    $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('discount');
+                $total = $this->carts()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('discount');
                 break;
             default:
-                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('discount');
+                $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('discount');
                 break;
         }
 
@@ -172,7 +173,7 @@ class Customer extends Model
         return 0;
     }
 
-     /**
+    /**
      * Local scope for filtering customer by date.
      *
      * @param object $query
@@ -181,13 +182,13 @@ class Customer extends Model
      */
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('created_at', '>=' , request()->start)
-                      ->whereDate('created_at', '<=' , request()->end);
+                $query->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('created_at', Carbon::now());
@@ -224,11 +225,11 @@ class Customer extends Model
         return $query->where(function ($query) use ($searchQuery) {
             $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
-                                ->orWhere('contact_number', 'LIKE', '%' . $searchQuery . '%')
-                                    ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
+                ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('contact_number', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
         });
     }
 
@@ -262,7 +263,7 @@ class Customer extends Model
         return $this->getMedia('thumbnails');
     }
 
-     /**
+    /**
      * Get the carts of the customer.
      *
      * @return void
@@ -270,9 +271,9 @@ class Customer extends Model
     public function carts($search = '')
     {
         return $this->hasMany(Cart::class)
-                ->where('reference_number', 'LIKE', '%' . $search . '%')
-                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
-                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+            ->where('reference_number', 'LIKE', '%' . $search . '%')
+            ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+            ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
 
     public function receipts()
