@@ -51,10 +51,10 @@ class SalespersonReceivablesExport implements FromQuery, Responsable, WithHeadin
                     });
                 });
 
-        if (checkIfValidDate($this->request->startDateRange) && checkIfValidDate($this->request->endDateRange)) {
+        if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
             $collectionTransactions = $collectionTransactions->whereBetween(
-                'created_at',
-                [$this->request->startDateRange, $this->request->endDateRange]
+                'due_date_at',
+                [$this->request->startDate, $this->request->endDate]
             );
         }
 
