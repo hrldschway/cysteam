@@ -18,11 +18,15 @@
                         {{ $receiptEntry->item->name }}
                     </a>
                 </span>
-                @if ($receiptEntry->item->brand)
-                    <span class="label label-sm label-light-gray label-inline text-truncate">
-                        {{ object_get($receiptEntry->item->brand, 'name', null) }}
-                    </span>
-                @endif
+                <div class="d-flex align-items-center">
+                    @if ($receiptEntry->item->brand)
+                        <span class="label label-sm label-light-gray label-inline text-truncate">
+                            {{ object_get($receiptEntry->item->brand, 'name', null) }}
+                        </span>
+                    @endif
+                    <span class="text-muted mx-2">&#x25CF;</span>
+                    <span class="text-dark-50">@money($receiptEntry->item->price_with_tax, 'PHP')</span>
+                </div>
             </div>
         </div>
     </td>
