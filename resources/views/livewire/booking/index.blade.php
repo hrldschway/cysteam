@@ -187,30 +187,28 @@
                                                 @else
                                                     <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
                                                 @endif
-                                                <div class="symbol symbol-50 symbol-light-success ml-4">
-                                                    <div class="symbol-label font-size-h5">
-                                                        @if($booking->customer)
-                                                            @if ($booking->customer->file)
-                                                                <a href="{{ $booking->customer->file->url }}" target="_blank"
-                                                                    class="img-thumbnail mr-3">
-                                                                    <img src="{{ $booking->customer->file->url }}" class="rounded-sm"
-                                                                        alt="image"
-                                                                        style="
-                                                                        min-width: 40px;
-                                                                        max-width:40px;
-                                                                        min-height: 40px;
-                                                                        max-height:40px;
-                                                                        object-fit: cover;">
-                                                                </a>
-                                                            @else
-                                                                <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                                    <div class="symbol-label text-md">
-                                                                        {{ getNameInitials($booking->customer->name) }}
-                                                                    </div>
+                                                <div class="d-flex align-items-center ml-4">
+                                                    @if($booking->customer)
+                                                        @if ($booking->customer->file)
+                                                            <a href="{{ $booking->customer->file->url }}" target="_blank"
+                                                                class="img-thumbnail mr-3">
+                                                                <img src="{{ $booking->customer->file->url }}" class="rounded-sm"
+                                                                    alt="image"
+                                                                    style="
+                                                                    min-width: 43px;
+                                                                    max-width:43px;
+                                                                    min-height: 43px;
+                                                                    max-height:43px;
+                                                                    object-fit: cover;">
+                                                            </a>
+                                                        @else
+                                                            <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                                <div class="symbol-label text-md">
+                                                                    {{ getNameInitials($booking->customer->name) }}
                                                                 </div>
-                                                            @endif
+                                                            </div>
                                                         @endif
-                                                    </div>
+                                                    @endif
                                                 </div>
                                                 <div class="ml-3 line-height-md">
                                                     @if ($booking->customer)
