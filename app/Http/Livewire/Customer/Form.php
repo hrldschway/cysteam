@@ -153,6 +153,7 @@ class Form extends ModalComponent
 
         $this->closeModal();
         $this->emitTo('customer.index', 'refresh');
+        $this->emitTo('customer.customer-details', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
