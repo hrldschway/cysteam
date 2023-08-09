@@ -75,11 +75,13 @@
                 <div class="d-flex">
                     <span class="col-4 text-left text-dark text-lg">Ship to:</span>
                     <span class="col-8 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        @if ($cart->ship_to)
-                            {{ $cart->ship_to }}
-                        @else
-                            {{ object_get($cart->customer, 'company', null) }}
-                        @endIf
+                        @if($cart->customer)
+                            @if ($cart->ship_to)
+                                {{ $cart->ship_to }}
+                            @else
+                                {{ object_get($cart->customer, 'company', null) }}
+                            @endIf
+                        @endif
                     </span>
                 </div>
                 <div class="d-flex">
@@ -108,10 +110,12 @@
                     </span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         <span class="text-md font-weight-bolder">
-                            @if ($cart->customer->company)
-                                {{ $cart->customer->company }}
-                            @else
-                                {{ $cart->customer->name }}
+                            @if ($cart->customer)
+                                @isset($cart->customer->company)
+                                    {{ $cart->customer->company }}
+                                @else
+                                    {{ $cart->customer->name }}
+                                @endisset
                             @endif
                         </span>
                     </span>
@@ -121,7 +125,9 @@
                         TIN:
                     </span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        {{ object_get($cart->customer, 'tin', null) }}
+                        @if($cart->customer)
+                            {{ object_get($cart->customer, 'tin', null) }}
+                        @endif
                     </span>
                 </div>
                 <div class="d-flex">
@@ -129,10 +135,12 @@
                         Billing Address:
                     </span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        {{ object_get($cart->customer, 'street', null) }}
-                        @if ($cart->customer && isset($cart->customer->barangay))
-                            {{ object_get($cart->customer->barangay, 'name', null) }}
-                            {{ object_get($cart->customer->municipality, 'name', null) }}
+                        @if($cart->customer)
+                            {{ object_get($cart->customer, 'street', null) }}
+                            @if ($cart->customer && isset($cart->customer->barangay))
+                                {{ object_get($cart->customer->barangay, 'name', null) }}
+                                {{ object_get($cart->customer->municipality, 'name', null) }}
+                            @endif
                         @endif
                     </span>
                 </div>
