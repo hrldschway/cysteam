@@ -1,34 +1,69 @@
 <div class="card card-custom gutter-b">
-    <!--begin::Header-->
-    <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
-        <h3 class="card-title align-items-start flex-column mb-0 p-0">
-            <span class="card-label font-weight-bolder text-dark mb-0">Salesman</span>
-        </h3>
-    </div>
-    <!--end::Header-->
-
-    <!--begin::Body-->
-    <div class="card-body p-0">
-        <div wire:ignore class="p-5">
-            <div class="form-group d-flex flex-row justify-content-center">
-                <select id="salesperson_id" class="col-md-10" name="salesperson_id">
-                    @if (!$model->salesperson_id)
-                        <option value=""></option>
+    <div class="card-body">
+        <div class="d-flex">
+            <div class="d-flex align-items-center mb-5">
+                @if($model->customer)
+                    @if ($model->customer->file)
+                        <a href="{{ $model->customer->file->url }}" target="_blank"
+                            class="img-thumbnail mr-3">
+                            <img src="{{ $model->customer->file->url }}" class="rounded-sm"
+                                alt="image"
+                                style="
+                                min-width: 43px;
+                                max-width:43px;
+                                min-height: 43px;
+                                max-height:43px;
+                                object-fit: cover;">
+                        </a>
+                    @else
+                        <div class="symbol symbol-50 symbol-light-success mr-3">
+                            <div class="symbol-label text-md">
+                                {{ getNameInitials($model->customer->name) }}
+                            </div>
+                        </div>
                     @endif
-
-                    @foreach ($salespersons as $salesperson)
-                        <option value="{{ $salesperson->id }}" 
-                            @if ($salesperson->id == $model->salesperson_id) selected @endif 
-                            @if(request()->salespersonId && request()->salespersonId == $salesperson->id) selected @endif
-                            >
-                                {{ $salesperson->user->name }}
-                        </option>
-                    @endforeach
-                </select>
-
-                <a href="{{ route('users.index') }}" class="btn-sm btn-light" target="_blank">
-                    <i class="icon-xl la la-plus"></i>
-                </a>
+                @endif
+            </div>
+            <div class="d-flex flex-col line-height-md">
+                @if ($model->customer)
+                    <a class="font-weight-bold text-md"
+                        href="{{ route('customers.show', $model->customer->id) }}">
+                        {{ $model->customer->name }}
+                    </a>
+                @endif
+                <span class="d-block text-muted font-weight-bold mr-2 text-sm">
+                    Booking #{{ $model->id }}
+                </span>
+                <span class="d-block text-muted text-sm whitespace-no-wrap">
+                    {{ $model->created_at->format('F j, Y h:i:s A') }}
+                </span>
+            </div>
+        </div>
+        <div wire:ignore>
+            <div class="d-flex flex-col">
+                <label class="block text-gray-700 text-sm font-bold mb-2">
+                    Salesperson
+                </label>
+                <div class="d-flex align-items-center">
+                    <select id="salesperson_id" class="form-control" name="salesperson_id">
+                        @if (!$model->salesperson_id)
+                            <option value=""></option>
+                        @endif
+    
+                        @foreach ($salespersons as $salesperson)
+                            <option value="{{ $salesperson->id }}" 
+                                @if ($salesperson->id == $model->salesperson_id) selected @endif 
+                                @if(request()->salespersonId && request()->salespersonId == $salesperson->id) selected @endif
+                                >
+                                    {{ $salesperson->user->name }}
+                            </option>
+                        @endforeach
+                    </select>
+    
+                    <a href="{{ route('salespersons.index') }}" class="btn-sm btn-light ml-3" target="_blank">
+                        <i class="icon-xl la la-plus"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
