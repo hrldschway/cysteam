@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\User;
 
+use App\Models\Salesperson;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -42,6 +43,18 @@ class Form extends ModalComponent
         $this->user->password = $this->user->id ? 
         $this->user->password : Hash::make($this->password);
         $this->user->save();
+
+        if (!env('SALESPERSONS_MODULE') && is_null($this->user->salesperson)) {
+            $salesperson = new Salesperson();
+            $salesperson->user_id = $this->user->id;
+            $salesperson->description = 'Salesperson';
+            $salesperson->is_salesperson_customers = 1;
+            $salesperson->is_salesperson_items = 0;
+            $salesperson->save();
+
+            $salesperson->description .= ' ' . $salesperson->id;
+            $salesperson->save();
+        }
 
         $this->closeModal();
         $this->emitTo('user.index', 'refresh');

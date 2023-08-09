@@ -43,7 +43,7 @@
             @enderror
         </div>
 
-        @if(!$user->id || auth()->user()->hasAnyRole(['Super Admin']))
+        @if(!$user->id)
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2">
                     Password:

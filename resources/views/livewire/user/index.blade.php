@@ -98,20 +98,32 @@
                                                                     </a>
                                                                 </li>
             
-                                                                <li class="navi-item">
-                                                                    <a wire:click="delete({{ $user->id }})"
-                                                                        class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </a>
-                                                                </li>
+                                                                @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                    <li class="navi-item">
+                                                                        <a wire:click="delete({{ $user->id }})"
+                                                                            class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                            <span class="navi-text">Delete</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
             
-                                                                @if($user->id == auth()->user()->id)
+                                                                @if($user->id == auth()->user()->id && !auth()->user()->hasRole('Super Admin'))
                                                                     <li class="navi-item">
                                                                         <a wire:click="$emit('openModal', 'user.change-password-form', {{ json_encode(['userId' => $user->id]) }})"
                                                                             class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
                                                                             <span class="navi-icon"><i class="la la-key"></i></span>
                                                                             <span class="navi-text">Change Password</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
+
+                                                                @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                    <li class="navi-item">
+                                                                        <a wire:click="$emit('openModal', 'user.superadmin-reset-password', {{ json_encode(['userId' => $user->id]) }})"
+                                                                            class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                            <span class="navi-icon"><i class="la la-key"></i></span>
+                                                                            <span class="navi-text">Super Admin Reset Password</span>
                                                                         </a>
                                                                     </li>
                                                                 @endif
