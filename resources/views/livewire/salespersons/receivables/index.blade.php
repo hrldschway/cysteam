@@ -269,19 +269,19 @@
             }, function(start, end, label) {
                 startDate = start;
                 endDate = end;
-                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
-                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                @this.set('start', startDate.format('YYYY-MM-DD'));
+                @this.set('end', endDate.format('YYYY-MM-DD'));
                 cb(start, end, '');
             });
 
             $(document).on('click', '.daterangepicker .applyBtn', function(e) {
-                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
-                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                @this.set('start', startDate.format('YYYY-MM-DD'));
+                @this.set('end', endDate.format('YYYY-MM-DD'));
 
                 document.getElementById('closeDateFilter').style.display = "block";
 
                 if (!startDate) {
-                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                    @this.set('end', start.format('YYYY-MM-DD'));
                 }
             });
 

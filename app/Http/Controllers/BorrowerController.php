@@ -94,10 +94,11 @@ class BorrowerController extends Controller
 		$principalAmount = $request->principalAmount;
 		$interestRate = $request->interest;
 		$firstDueDate = $request->firstDueDate;
+		$interestMethod = $request->interestMethod;
 		$term = $request->terms;
 		$repaymentFrequency = $request->repaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
-		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency);
+		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency);
 
 		$loan->amortizationSchedules()->delete();
 
@@ -113,6 +114,9 @@ class BorrowerController extends Controller
 			$amortizationSchedule->principal_amount = (float) $schedule['principal_amount'];
 			$amortizationSchedule->interest = (float) $schedule['interest'];
 			$amortizationSchedule->vat = (float) $schedule['vat'];
+			$amortizationSchedule->latest_principal = (float) $schedule['principal_amount'];
+			$amortizationSchedule->latest_interest = (float) $schedule['interest'];
+			$amortizationSchedule->latest_vat = (float) $schedule['vat'];
 			$amortizationSchedule->total_payment = (float) $schedule['total_due'];
 			$amortizationSchedule->running_balance = (float) $schedule['running_balance'];;
 			$amortizationSchedule->save();
@@ -123,6 +127,8 @@ class BorrowerController extends Controller
 		$loan->total_amount =(float) $amortizations['totalPayments'];
 		$loan->terms_type = $request->termsType;
 		$loan->terms = $term;
+		$loan->interest_rate = $interestRate;
+		$loan->interest_method = $interestMethod;
 		$loan->repayment_frequency = $repaymentFrequency;
 		$loan->number_of_repayments = count($amortizations['amortizationSchedules']);
 		$loan->save();

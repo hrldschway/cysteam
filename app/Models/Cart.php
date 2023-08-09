@@ -41,7 +41,8 @@ class Cart extends Model
         'shipping_method',
         'ship_to',
         'has_network_flow_operation',
-        'nfo_state'
+        'nfo_state',
+        'points'
     ];
 
     protected $appends = [

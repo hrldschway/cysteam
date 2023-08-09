@@ -1,5 +1,5 @@
 <?php
-
+// Todo: to remove this file
 namespace App\Traits\Lending;
 
 use App\Enums\CollectionTransactionType;
@@ -8,6 +8,7 @@ use App\Models\AmortizationSchedule;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\Payment;
+use App\Enums\LoanState;
 
 trait Loanable
 {
@@ -72,4 +73,94 @@ trait Loanable
             }
         }
     }
+
+	public function checkLoanState($loan, $collectionTransaction, $parentCollectionTransaction, $principalAmount) {
+		$collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
+		$collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
+		
+		// $loanAmount = 0;
+		// switch ($collectionTransaction->payment_type) {
+		// 	case PaymentAmountType::LENDING_LOAN_PRINCIPAL:
+		// 		$loanAmount = (float) Loan::select('amount')
+		// 			->where('id', $collectionTransaction->loan_id)
+		// 			->pluck('amount')
+		// 			->first();
+		// 		break;
+		// 	case PaymentAmountType::LENDING_LOAN_INTEREST:
+		// 		$loanAmount = (float) AmortizationSchedule::selectRaw(
+		// 			'SUM(amortization_schedules.interest) AS interest'
+		// 		)
+		// 			->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
+		// 			->pluck('interest')
+		// 			->first();
+		// 		break;
+		// 	case PaymentAmountType::LENDING_LOAN_VAT:
+		// 		$loanAmount = AmortizationSchedule::selectRaw(
+		// 			'SUM(amortization_schedules.vat) AS vat'
+		// 		)
+		// 			->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
+		// 			->pluck('vat')
+		// 			->first();
+		// 		break;
+		// }
+
+		// $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(amount), 0) AS paid_amount')
+		// 	->where('loan_id', $collectionTransaction->loan_id)
+		// 	->where('payment_type', $collectionTransaction->payment_type)
+		// 	->where('source_type', Payment::class)
+		// 	->where('type', CollectionTransactionType::PAYMENT)
+		// 	->where('due_date_at', '<=', $collectionTransaction->due_date_at)
+		// 	->pluck('paid_amount')
+		// 	->first();
+
+		// // Todo: column to drop
+		// $collectionTransaction->loan_balance = ($loanAmount - ($paidAmount + $amount));
+		
+		
+		$collectionTransaction->principal_balance = $principalAmount;
+		$collectionTransaction->save();
+
+		// $loan->balance = $loan->amount - $principalAmount;
+		// $loan->save();
+
+		if ($loan->interest_method == 'Diminishing Balance') {
+			$upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $this->loan->id)
+				->where('balance', '>', 0)
+				->where('type', 'add')
+				->where('source_id', '<>', $this->collectionTransaction->source_id)
+				->orderBy('id', 'asc')->get();
+
+			$totalPrincipalPayment = (Float)CollectionTransaction::where('loan_id', $this->loan->id)
+				->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+				->sum('amount');
+				
+			$loanPrincipalBalance = $loan->amount - $totalPrincipalPayment;
+			$newMonthlyPrincipal = $loanPrincipalBalance/count($upcomingAmortizationSchedules);
+
+			$runningPrincipalBalance = $loanPrincipalBalance;
+			foreach($upcomingAmortizationSchedules as $upcomingAmortizationSchedule) {				
+				$newInterest = $runningPrincipalBalance * ($this->loan->interest_rate/100);
+				$newVat = $newInterest * ENV('TAX');
+
+				$totalPayment = $newMonthlyPrincipal + $newInterest + $newVat;
+
+				$runningPrincipalBalance = $runningPrincipalBalance - $newMonthlyPrincipal;
+
+				$upcomingAmortizationSchedule->amount = $totalPayment;
+				$upcomingAmortizationSchedule->principal_balance = $newMonthlyPrincipal;
+				$upcomingAmortizationSchedule->interest_balance = $newInterest;
+				$upcomingAmortizationSchedule->vat_balance = $newVat;
+				$upcomingAmortizationSchedule->balance = $totalPayment;
+				$upcomingAmortizationSchedule->save();
+			}
+			
+		}
+
+		if ($loan->balance <= 0) {
+			$this->completeAmortizationSchedules($loan);
+			$loan->state = LoanState::FULLY_PAID;
+			$loan->save();
+		}
+
+	}
 }

@@ -28,7 +28,9 @@ class Loan extends Model
         'confirmed_amortization',
         'net_proceeds',
         'disclosure_received_by',
-        'state'
+        'state',
+		'interest_rate',
+		'interest_method'
     ];
 
     public function borrower()
@@ -106,5 +108,10 @@ class Loan extends Model
                 $query->whereMonth('created_at', Carbon::now()->month);
                 break;
         }
+    }
+
+	public function receiptLoanBalances()
+    {
+        return $this->hasMany('App\ReceiptLoanBalance', 'loan_id');
     }
 }
