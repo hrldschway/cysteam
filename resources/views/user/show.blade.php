@@ -47,17 +47,9 @@
     </div>
 
     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
+        @livewire('user.roles.index', ['userId' => $user->id])
         <div class="row">
-            <div class="col-md-12">
-                <x-items-table :items="$roles" :modelName="'Role'" :columns="['name']" :listMode="'single'" :actionLinks="['destroy']"
-                    :header="[
-                        'routeName' => 'users.attachRoleForm',
-                        'routeParameters' => $user->id,
-                        'routeText' => 'Attach Role',
-                    ]" :detachParameters="[$user->id]" />
-            </div>
-
-            <div class="col-md-12 mb-7">
+            <div class="col-md-12 gutter-b">
                 <div class="card card-custom">
                     <div class="card-header flex-wrap">
                         <div class="card-title">
