@@ -5,10 +5,13 @@ namespace App\Http\Livewire\Booking;
 use App\Enums\ReceiptType;
 use App\Models\Booking;
 use Illuminate\Support\Carbon;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class BookingCart extends Component
 {
+    use LivewireAlert;
+
     public $bookingId;
     public $selectedReceiptType = null;
     public $receipt;
@@ -26,8 +29,6 @@ class BookingCart extends Component
     public function updatedSelectedReceiptType($receipt)
     {
         $this->receipt = $receipt;
-        
-        // return redirect(request()->header('Referer'));
     }
 
     public function updatedDrNumber($value)
@@ -35,11 +36,13 @@ class BookingCart extends Component
         $booking = Booking::find($this->bookingId);
         $booking->dr_number = $value;
         $booking->save();
-
-        $this->emit('attachDrNumber', 'Delivery number was attached to '
-                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
-                
-        return redirect(request()->header('Referer'));
+        
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'Delivery Receipt was attached to booking.',
+        ]);
     }
 
     public function updatedSiNumber($value)
@@ -47,11 +50,13 @@ class BookingCart extends Component
         $booking = Booking::find($this->bookingId);
         $booking->si_number = $value;
         $booking->save();
-
-        $this->emit('attachSiNumber', 'Sales Invoice number was attached to '
-                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
-                        
-        return redirect(request()->header('Referer'));
+        
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'Sales Invoice was attached to booking.',
+        ]);
     }
 
     public function getSelectedDueDate($date)
