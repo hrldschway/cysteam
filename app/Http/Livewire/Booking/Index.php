@@ -38,7 +38,17 @@ class Index extends Component
     public $selectedStatus = 'All';
     public $selectedSalesperson = 'All';
 
-    public function updateSearch()
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedSalesperson()
     {
         $this->resetPage();
     }
