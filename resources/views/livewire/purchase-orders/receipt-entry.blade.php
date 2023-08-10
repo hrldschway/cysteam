@@ -141,6 +141,37 @@
                                             </td>
                                         </tr>
                                     @endif
+                                    <tr>
+                                        <td class="align-top">
+                                            @livewire(
+                                                'uploads.upload-care',
+                                                [
+                                                    'fileId' => $purchaseOrder->id,
+                                                    'fileType' => get_class($purchaseOrder),
+                                                    'parentLivewireComponent' => 'purchase-orders.receipt-entry',
+                                                    'parentListener' => 'refresh',
+                                                    'buttonLabel' => 'Upload File',
+                                                ],
+                                                key('purchase-order-upload-file-' . $purchaseOrder->id),
+                                            )
+                                        </td>
+                                        <td class="align-top">
+                                            <div class="d-flex align-items-center flex-wrap">
+                                                @foreach ($supportingFiles as $file)
+                                                    <button class="btn btn-light font-weight-bold mr-2 mb-2">
+                                                        <a href="{{ $file->url }}" target="_blank">
+                                                            <i class="{{ $file->data['isImage'] ? 'flaticon2-photograph' : 'flaticon-file-2' }}"></i>
+                                                            <span class="text-dark-50">
+                                                                {{ $file->name }}
+                                                            </span>
+                                                        </a>
+                                                        <i wire:click="edit({{ $file->id }})" class="flaticon-edit text-warning ml-5"></i>
+                                                        <i wire:click="delete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

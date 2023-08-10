@@ -100,11 +100,13 @@ class Details extends Component
 
     public function edit($fileId)
     {
-        $this->alert('warning', 'Enter payable voucher file name', [
+        $this->alert('warning', 'Update File Name', [
             'showConfirmButton' => true,
             'position' => 'center',
             'toast' => false,
-            'confirmButtonText' => 'Submit',
+            'showCancelButton' => true,
+            'reverseButtons' => true,
+            'confirmButtonText' => 'Save',
             'onConfirmed' => 'saveFile',
             'input' => 'text',
             'inputLabel' => 'Amount',
