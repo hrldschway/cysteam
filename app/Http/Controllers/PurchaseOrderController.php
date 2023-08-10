@@ -82,11 +82,7 @@ class PurchaseOrderController extends Controller
      */
     public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15, ['*'], 'purchaseOrderItemPage');
-
-        $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $request->get('searchPurchaseOrderItem')]);
-
-        return view('purchase_orders.show', compact('purchaseOrder', 'purchaseOrderItems'));
+        return view('purchase_orders.show', compact('purchaseOrder'));
     }
 
     /**
@@ -307,34 +303,6 @@ class PurchaseOrderController extends Controller
             'receiptEntryInventoryWithoutVatAmount',
         ));
         return $pdf->stream($purchaseOrder->name . '_material_receiving_report_batch_' . $selectedBatchNumber . '.pdf');
-    }
-
-    public function calculateVolume(PurchaseOrder $purchaseOrder)
-    {
-        $totalVolume = 0;
-
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-            $totalVolume += round($purchaseOrderItem->sizes()->sum(DB::raw('length * width * height * total')), 3);
-        }
-
-        $purchaseOrder->volume = $totalVolume;
-        $purchaseOrder->save();
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
-    }
-
-    public function calculateWeight(PurchaseOrder $purchaseOrder)
-    {
-        $totalWeight = 0;
-
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-            $totalWeight += round($purchaseOrderItem->sizes()->sum(DB::raw('weight * total')));
-        }
-
-        $purchaseOrder->weight = $totalWeight;
-        $purchaseOrder->save();
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
     }
 
     public function suppliers(Request $request)
