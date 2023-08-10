@@ -20,8 +20,7 @@ class CartController extends Controller
         $cart = is_array($request->data) ? $request->data : json_decode($request->data, true);
         $result = $this->processCart($cart);
 
-        if ($result) {
-            $customer = Customer::find($cart['customer']['id']);
+        if ($result && $customer = Customer::find($cart['customer']['id'])) {
             $this->calculateRewardPoints($customer);
         }
 
