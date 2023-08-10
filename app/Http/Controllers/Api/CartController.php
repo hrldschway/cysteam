@@ -6,13 +6,14 @@ use App\Enums\CartState;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Customer;
+use App\Traits\Cart\CartVoidable;
 use App\Traits\CheckoutTrait;
 use App\Traits\Customer\Pointable;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    use CheckoutTrait, Pointable;
+    use CartVoidable, CheckoutTrait, Pointable;
 
     public function store(Request $request)
     {
@@ -39,14 +40,7 @@ class CartController extends Controller
 
         if ($cart) {
             if ($cart->state != CartState::VOID) {
-                $cart->state = CartState::VOID;
-                $cart->save();
-
-                foreach ($cart->receipts as $receipt) {
-                    $receipt->state = CartState::VOID;
-                    $receipt->save();
-                }
-
+                $this->setCartToVoid($cart);
                 return response()->json([
                     'status' => 'success',
                     'message' => 'The cart is now voided.'
