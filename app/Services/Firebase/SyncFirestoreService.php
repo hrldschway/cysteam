@@ -125,6 +125,9 @@ class SyncFirestoreService
 							],
 							'salesperson_user_id' => [
 								'integerValue' => $customerSalesperson->salesperson->user->id
+							],
+							'points' => [
+								'integerValue' => $customerSalesperson->customer->points
 							]
 						];
 
@@ -167,14 +170,8 @@ class SyncFirestoreService
 							'credit_limit' => [
 								'doubleValue' => (float)$customer->credit_limit ?? 0
 							],
-							'salesperson_name' => [
-								'stringValue' => ''
-							],
-							'salesperson_user_id' => [
-								'integerValue' => ''
-							],
 							'points' => [
-								'doubleValue' => (float) 0
+								'integerValue' => (float) 0
 							],
 						];
 

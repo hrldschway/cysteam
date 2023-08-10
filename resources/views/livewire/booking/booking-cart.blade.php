@@ -9,7 +9,7 @@
         <div wire:ignore class="p-5">
             <div class="form-group d-flex flex-row justify-content-center">
                 @if ($booking->dr_number || $booking->si_number)
-                    <select wire:model="selectedReceiptType" class="form-control col-md-10" disabled>
+                    <select wire:model="selectedReceiptType" class="form-control" disabled>
                         <option value="">Select Receipt Type</option>
                         @foreach ($receiptTypes as $receiptType)
                             <option value="{{ $receiptType }}">
@@ -37,7 +37,7 @@
                 <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR No.:</label>
 
                 <div class="col-md-7">
-                    <input wire:model.debounce.1600ms="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" placeholder="Delivery Receipt Number" required autofocus>
+                    <input wire:model.lazy="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" placeholder="Delivery Receipt Number" required autofocus>
 
                     @error('dr_number')
                         <span class="invalid-feedback" role="alert">
@@ -51,7 +51,7 @@
                 <label for="si_number" class="col-md-4 col-form-label text-md-right">SI No:</label>
 
                 <div class="col-md-7">
-                    <input wire:model.debounce.1600ms="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
+                    <input wire:model.lazy="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
 
                     @error('si_number')
                         <span class="invalid-feedback" role="alert">
