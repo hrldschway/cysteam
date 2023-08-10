@@ -108,7 +108,7 @@ trait CheckoutTrait
 		}
 
 		$newCart->data = json_encode($cart);
-		$newCart->points = Arr::get($cart, 'points');
+		$newCart->points = Arr::get($cart, 'points', 0);
 
 		$newCart->save();
 
