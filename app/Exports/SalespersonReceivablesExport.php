@@ -59,7 +59,7 @@ class SalespersonReceivablesExport implements FromQuery, Responsable, WithHeadin
         }
 
         $collectionTransactions = $collectionTransactions->where('balance', '>', 0)
-            ->orderBy('id');
+            ->orderBy('due_date_at');
 
         return $collectionTransactions;
     }
