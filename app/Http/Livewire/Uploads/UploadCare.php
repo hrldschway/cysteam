@@ -5,10 +5,13 @@ namespace App\Http\Livewire\Uploads;
 use App\Models\File;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class UploadCare extends Component
 {
+    use LivewireAlert;
+
     public ?string $uploadCarePublicKey;
     public $fileId, $fileType;
     public $sourceId, $sourceClass;
@@ -29,6 +32,13 @@ class UploadCare extends Component
             'data' => json_encode($fileInfo)
         ]);
         $file->save();
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The file was successfully uploaded.',
+        ]);
 
         if ($this->parentLivewireComponent && $this->parentListener) {
             $this->emitTo($this->parentLivewireComponent, $this->parentListener);
