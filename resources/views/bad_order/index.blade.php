@@ -4,13 +4,10 @@
 
 @section('breadcrumb-items')
   <li class="breadcrumb-item">
-      <a class="">Bad Orders</a>
+      <span class="text-muted">Bad Orders</span>
   </li>
 @endsection
 
 @section('content')
-
-{{-- @livewire('booking.index') --}}
     @livewire('bad-orders.index')
-
 @endsection
