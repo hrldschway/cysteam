@@ -115,4 +115,9 @@ class Employee extends Model
     {
         return $this->hasMany(EmployeeLoan::class);
     }
+
+    public function file()
+    {
+        return $this->morphOne(File::class, 'file');
+    }
 }

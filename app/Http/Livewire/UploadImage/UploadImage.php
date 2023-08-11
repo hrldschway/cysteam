@@ -4,6 +4,7 @@ namespace App\Http\Livewire\UploadImage;
 
 use App\Models\CompanyDetail;
 use App\Models\Customer;
+use App\Models\Employee;
 use App\Models\File;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -61,14 +62,14 @@ class UploadImage extends Component
     {
         if ($file = File::find(Arr::get($data, 'data.fileId'))) {
             $file->delete();
-        }
 
-        $this->alert('success', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'The image has been removed.',
-        ]);
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The image has been removed.',
+            ]);
+        }
     }
 
     public function getImageName()
@@ -90,6 +91,9 @@ class UploadImage extends Component
                 break;
             case CompanyDetail::class:
                 $imageName = $image->name;
+                break;
+            case Employee::class:
+                $imageName = $image->full_name;
                 break;
         }
         
