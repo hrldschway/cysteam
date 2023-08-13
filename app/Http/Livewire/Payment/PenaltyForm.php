@@ -105,14 +105,15 @@ class PenaltyForm extends Component
 
             $penaltyPayment->save();
 
-            $this->collectionTransaction(
+            $this->loanPenaltyPaymentCollectionTransaction(
                 $penaltyPayment,
                 $collection->customer,
                 CollectionTransactionType::PAYMENT(),
-                $penaltyPayment->amount,
+                $this->penalty_amount,
                 null,
                 $penaltyPayment->payment_amount_type,
                 $transactionCode,
+				$collectionTransaction->amortization_schedule_id
             );
         }
 
@@ -130,14 +131,15 @@ class PenaltyForm extends Component
 
             $penaltyVatPayment->save();
 
-            $this->collectionTransaction(
+            $this->loanPenaltyPaymentCollectionTransaction(
                 $penaltyVatPayment,
                 $collection->customer,
                 CollectionTransactionType::PAYMENT(),
-                $penaltyVatPayment->amount,
+                $this->penalty_vat_amount,
                 null,
                 $penaltyVatPayment->payment_amount_type,
                 $transactionCode,
+				$collectionTransaction->amortization_schedule_id
             );
         }
     }

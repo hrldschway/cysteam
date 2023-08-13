@@ -77,28 +77,18 @@ trait Paymentable
         }
     }
 
-    public function automateLoanPenalty(CollectionTransaction $amortizationCollectionTransaction)
+    public function automateLoanPenalty(CollectionTransaction $collectionTransaction)
     {
-        if ($customer = Customer::where('id', $amortizationCollectionTransaction->collection()
-            ->select('customer_id')->pluck('customer_id')->first())->first()) {
-            $loanPenalty = new LoanPenalty([
-                'amortization_schedule_id' => $amortizationCollectionTransaction->amortization_id,
-                'loan_id' => $amortizationCollectionTransaction->loan_id,
-                'charge_type' => ChargeType::PENALTY,
-                'description' => 'Automated Loan Penalty for date of ' . $amortizationCollectionTransaction->amortization_date,
-                'amount' => $amortizationCollectionTransaction->penalty,
-                'is_submitted' => true,
-                'is_automated' => true
-            ]);
-            $loanPenalty->save();
-            $this->collectionTransaction(
-                $loanPenalty,
-                $customer,
-                CollectionTransactionType::ADD(),
-                $amortizationCollectionTransaction->penalty,
-                'Automated Loan Penalty for date of ' . $amortizationCollectionTransaction->amortization_date
-            );
-        }
+		DB::beginTransaction();
+		try {
+			
+			
+			DB::commit();
+		} catch (\Exception $e) {
+			DB::rollBack();
+		} catch (\Throwable $th) {
+			DB::rollBack();
+		}
     }
 
     public function revertPayment(CollectionTransaction $paymentCollectionTransaction)

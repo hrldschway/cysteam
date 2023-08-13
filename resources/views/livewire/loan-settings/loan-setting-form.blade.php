@@ -22,7 +22,7 @@
         </div>
         <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-1">
-                Penalty Percentage:
+                Penalty Percentage %:
             </label>
 
             <input wire:model.lazy="loanSetting.penalty_percentage" type="number"

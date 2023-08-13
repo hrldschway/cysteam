@@ -573,77 +573,53 @@ class Transaction extends Component
 
         $collectionGroups = $customer->collectionGroups()->get();
 
-        $totalPrincipalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
-            ->when(CollectionGroup::where('customer_id', $this->customerId)
-                ->where('id', $this->selectedCollectionGroup)
-                ->exists(), function ($query) {
-                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
-            })
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+		$totalAmountPayable = CollectionTransaction::where('collection_id', $this->collectionId)->where('type', 'add')->whereNull('deleted_at')
+													->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+														$query->where('collection_group_id', $this->selectedCollectionGroup);
+													})
+													->sum('amount');
+		$totalAmountPayment = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', Payment::class)->where('type', 'payment')->whereNull('deleted_at')
+													->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+														$query->where('collection_group_id', $this->selectedCollectionGroup);
+													})
+													->sum('amount');
 
-        $totalInterestAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_INTEREST)
-            ->when(CollectionGroup::where('customer_id', $this->customerId)
-                ->where('id', $this->selectedCollectionGroup)
-                ->exists(), function ($query) {
-                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
-            })
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+		$totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', Payment::class)
+										->where('type', 'payment')->whereNull('deleted_at')
+										->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+										->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+											$query->where('collection_group_id', $this->selectedCollectionGroup);
+										})
+										->sum('amount');
+		$totalInterestAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', Payment::class)
+									->where('type', 'payment')->whereNull('deleted_at')
+									->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+									->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+										$query->where('collection_group_id', $this->selectedCollectionGroup);
+									})
+									->sum('amount');
 
-        $totalVatAmountPaid = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_VAT)
-            ->when(CollectionGroup::where('customer_id', $this->customerId)
-                ->where('id', $this->selectedCollectionGroup)
-                ->exists(), function ($query) {
-                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
-            })
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+		$totalVatAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', Payment::class)
+									->where('type', 'payment')->whereNull('deleted_at')
+									->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+									->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+										$query->where('collection_group_id', $this->selectedCollectionGroup);
+									})
+									->sum('amount');
 
-        $totalPenaltyAmountPaid = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::PENALTY)
-            ->when(CollectionGroup::where('customer_id', $this->customerId)
-                ->where('id', $this->selectedCollectionGroup)
-                ->exists(), function ($query) {
-                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
-            })
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+		$totalPenaltyAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', Payment::class)
+									->where('type', 'payment')->whereNull('deleted_at')
+									->where('payment_type', PaymentAmountType::PENALTY)
+									->orWhere('payment_type', PaymentAmountType::PENALTY_VAT)
+									->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+										$query->where('collection_group_id', $this->selectedCollectionGroup);
+									})
+									->sum('amount');
 
         $collectionTransactions = $this->fetchCollectionTransactions();
-        $totalBalance = $this->getTotalBalance();
-        $totalAmountPaid = $this->getTotalAmountPaid();
+
+        $totalBalance = (float)$totalAmountPayable - $totalAmountPayment;
+        $totalAmountPaid = (float)$totalAmountPayment;
 
         $loans = Loan::select('id', 'loan_number')
             ->where(

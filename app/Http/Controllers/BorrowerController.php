@@ -91,14 +91,15 @@ class BorrowerController extends Controller
 	public function generateAmortizations(Borrower $borrower, Loan $loan, Request $request)
 	{
 		$amortizationScheduleService = new AmortizationScheduleService();
-		$principalAmount = $request->principalAmount;
-		$interestRate = $request->interest;
+		$principalAmount = (float)$request->principalAmount;
+		$interestRate = (float)$request->interest;
 		$firstDueDate = $request->firstDueDate;
 		$interestMethod = $request->interestMethod;
+		$vatPercentage = (float)$request->vatPercentage;
 		$term = $request->terms;
 		$repaymentFrequency = $request->repaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
-		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency);
+		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency, $vatPercentage);
 
 		$loan->amortizationSchedules()->delete();
 
@@ -130,6 +131,7 @@ class BorrowerController extends Controller
 		$loan->interest_rate = $interestRate;
 		$loan->interest_method = $interestMethod;
 		$loan->repayment_frequency = $repaymentFrequency;
+		$loan->vat_percentage = $vatPercentage;
 		$loan->number_of_repayments = count($amortizations['amortizationSchedules']);
 		$loan->save();
 

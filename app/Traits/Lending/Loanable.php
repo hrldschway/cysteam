@@ -78,50 +78,8 @@ trait Loanable
 		$collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
 		$collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
 		
-		// $loanAmount = 0;
-		// switch ($collectionTransaction->payment_type) {
-		// 	case PaymentAmountType::LENDING_LOAN_PRINCIPAL:
-		// 		$loanAmount = (float) Loan::select('amount')
-		// 			->where('id', $collectionTransaction->loan_id)
-		// 			->pluck('amount')
-		// 			->first();
-		// 		break;
-		// 	case PaymentAmountType::LENDING_LOAN_INTEREST:
-		// 		$loanAmount = (float) AmortizationSchedule::selectRaw(
-		// 			'SUM(amortization_schedules.interest) AS interest'
-		// 		)
-		// 			->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
-		// 			->pluck('interest')
-		// 			->first();
-		// 		break;
-		// 	case PaymentAmountType::LENDING_LOAN_VAT:
-		// 		$loanAmount = AmortizationSchedule::selectRaw(
-		// 			'SUM(amortization_schedules.vat) AS vat'
-		// 		)
-		// 			->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
-		// 			->pluck('vat')
-		// 			->first();
-		// 		break;
-		// }
-
-		// $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(amount), 0) AS paid_amount')
-		// 	->where('loan_id', $collectionTransaction->loan_id)
-		// 	->where('payment_type', $collectionTransaction->payment_type)
-		// 	->where('source_type', Payment::class)
-		// 	->where('type', CollectionTransactionType::PAYMENT)
-		// 	->where('due_date_at', '<=', $collectionTransaction->due_date_at)
-		// 	->pluck('paid_amount')
-		// 	->first();
-
-		// // Todo: column to drop
-		// $collectionTransaction->loan_balance = ($loanAmount - ($paidAmount + $amount));
-		
-		
 		$collectionTransaction->principal_balance = $principalAmount;
 		$collectionTransaction->save();
-
-		// $loan->balance = $loan->amount - $principalAmount;
-		// $loan->save();
 
 		if ($loan->interest_method == 'Diminishing Balance') {
 			$upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $this->loan->id)
@@ -163,4 +121,5 @@ trait Loanable
 		}
 
 	}
+
 }

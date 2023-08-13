@@ -186,7 +186,6 @@
                                         <span class="text-muted"> Balance</span>
                                     </td>
                                     <td class="align-top">
-                                        {{-- @money($collection->balance ?? 0, 'PHP') --}}
                                         @money($totalBalance ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -221,7 +220,7 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted"> Total Penalty Amount Paid</span>
+                                            <span class="text-muted"> Total Penalty Amount + Vat Paid</span>
                                         </td>
                                         <td class="align-top">
                                             @money($totalPenaltyAmountPaid ?? 0, 'PHP')

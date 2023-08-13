@@ -20,7 +20,7 @@ trait AmortizationScheduleTrait
             ->selectRaw('COALESCE((
                 SELECT SUM(amount) FROM collection_transactions 
                 WHERE collection_transactions.payment_type = "Lending Loan Principal" 
-                    AND collection_transactions.type <> "cancel" 
+					AND collection_transactions.type = "payment" 
                     AND collection_transactions.deleted_at IS NULL
                     AND DATE_FORMAT(collection_transactions.due_date_at, "%m%Y") = DATE_FORMAT(amortization_schedules.due_date, "%m%Y") 
                     AND collection_transactions.loan_id = ?
@@ -28,7 +28,7 @@ trait AmortizationScheduleTrait
             ->selectRaw('COALESCE((
                 SELECT SUM(amount) FROM collection_transactions 
                 WHERE collection_transactions.payment_type = "Lending Loan Interest" 
-                    AND collection_transactions.type <> "cancel" 
+					AND collection_transactions.type = "payment" 
                     AND collection_transactions.deleted_at IS NULL
                     AND DATE_FORMAT(collection_transactions.due_date_at, "%m%Y") = DATE_FORMAT(amortization_schedules.due_date, "%m%Y") 
                     AND collection_transactions.loan_id = ?
@@ -36,21 +36,22 @@ trait AmortizationScheduleTrait
             ->selectRaw('COALESCE((
                 SELECT SUM(amount) FROM collection_transactions 
                 WHERE collection_transactions.payment_type = "Lending Loan Vat" 
-                    AND collection_transactions.type <> "cancel" 
+                    AND collection_transactions.type = "payment" 
                     AND collection_transactions.deleted_at IS NULL
                     AND DATE_FORMAT(collection_transactions.due_date_at, "%m%Y") = DATE_FORMAT(amortization_schedules.due_date, "%m%Y") 
                     AND collection_transactions.loan_id = ?
             ), 0) AS total_vat', [$loanId])
             ->selectRaw('COALESCE((
                 SELECT SUM(amount) FROM collection_transactions 
-                WHERE collection_transactions.payment_type = "Penalty" 
-                    AND collection_transactions.type <> "cancel" 
+                WHERE (collection_transactions.payment_type = "Penalty" OR collection_transactions.payment_type = "Penalty Vat")
+                    AND collection_transactions.type = "payment" 
                     AND collection_transactions.deleted_at IS NULL
                     AND DATE_FORMAT(collection_transactions.due_date_at, "%m%Y") = DATE_FORMAT(amortization_schedules.due_date, "%m%Y") 
                     AND collection_transactions.loan_id = ?
             ), 0) AS total_penalty', [$loanId])
             ->where('loan_id', $loanId)
 			->where('deleted_at', null)
+			->orderBy('amortization_schedules.due_date', 'asc')
             ->get();
 
         $totals = [

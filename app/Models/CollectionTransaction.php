@@ -39,11 +39,13 @@ class CollectionTransaction extends Model
         'amortization_schedule_id',
 		'principal_balance',
 		'interest_balance',
-		'vat_balance'
+		'vat_balance',
+		'original_due_date_at'
     ];
 
     protected $dates = [
         'due_date_at',
+		'original_due_date_at'
     ];
 
     public function collection()
