@@ -37,10 +37,10 @@ class Transaction extends Component
 
     protected $paginationTheme  = 'bootstrap';
     protected $queryString = [
-        'isIncludedFullyPaid' => ['except' => false],
+        'isFullyPaid' => ['except' => false],
         'selectedFilter' => ['except' => 'All'],
         'selectedCollectionGroup' => ['except' => 'All'],
-        'sortBy' => ['except' => 'due-date-at-asc'],
+        'sortOrder' => ['except' => 'desc'],
         'dateFilter' => ['except' => 'due_date_at'],
         'startDateRange' => ['except' => null],
         'endDateRange' => ['except' => null],
@@ -48,10 +48,10 @@ class Transaction extends Component
     ];
 
     public $collectionId;
-    public $isIncludedFullyPaid = false;
+    public $isFullyPaid = false;
     public $selectedFilter = 'All';
     public $selectedCollectionGroup = 'All';
-    public $sortBy = 'due-date-at-asc';
+    public $sortOrder = 'desc';
     public $dateFilter = 'due_date_at';
     public $startDateRange;
     public $endDateRange;
@@ -86,9 +86,9 @@ class Transaction extends Component
         return Collection::find($this->collectionId);
     }
 
-    public function updatedIsIncludedFullyPaid($value)
+    public function updatedIsFullyPaid($value)
     {
-        $this->isIncludedFullyPaid = $value;
+        $this->isFullyPaid = $value;
     }
 
     protected function getCollectionTransactionQuery()
@@ -528,7 +528,7 @@ class Transaction extends Component
             $this->collectionId,
             $this->selectedCollectionGroup,
             $this->selectedFilter,
-            $this->sortBy,
+            $this->sortOrder,
             $this->dateFilter,
             $this->startDateRange,
             $this->endDateRange,
@@ -542,7 +542,7 @@ class Transaction extends Component
             $this->collectionId,
             $this->selectedCollectionGroup,
             $this->selectedFilter,
-            $this->sortBy,
+            $this->sortOrder,
             $this->dateFilter,
             $this->startDateRange,
             $this->endDateRange,
@@ -554,10 +554,10 @@ class Transaction extends Component
     {
         return $this->getStatementOfAccounts(
             $this->collectionId,
-            $this->isIncludedFullyPaid,
+            $this->isFullyPaid,
             $this->selectedCollectionGroup,
             $this->selectedFilter,
-            $this->sortBy,
+            $this->sortOrder,
             $this->dateFilter,
             $this->startDateRange,
             $this->endDateRange,
