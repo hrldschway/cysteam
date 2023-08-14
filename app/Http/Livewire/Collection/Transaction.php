@@ -89,6 +89,21 @@ class Transaction extends Component
     public function updatedIsFullyPaid($value)
     {
         $this->isFullyPaid = $value;
+        $this->resetPage();
+    }
+
+    public function updated($propertyName)
+    {
+        if (in_array($propertyName, [
+            'isFullyPaid', 
+            'selectedFilter', 
+            'selectedCollectionGroup', 
+            'sortOrder', 
+            'startDateRange', 
+            'endDateRange'
+            ])) {
+            $this->resetPage();
+        }
     }
 
     protected function getCollectionTransactionQuery()
