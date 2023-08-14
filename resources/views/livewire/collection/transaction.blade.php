@@ -237,7 +237,7 @@
                                     </td>
                                 </tr>
 
-                                @if ($loans->isNotEmpty())
+                                @if ($loans)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">
@@ -282,8 +282,8 @@
             <div class="card-toolbar d-flex justify-content-end align-items-center col-md-8 px-0">
                 <div class="d-flex mr-7">
                     <label class="checkbox checkbox-square">
-                        <input wire:model="isIncludedFullyPaid" type="checkbox" name="Checkboxes13_1">
-                        <span class="mr-2"></span>Include fully paid</label>
+                        <input wire:model="isFullyPaid" type="checkbox" name="Checkboxes13_1">
+                        <span class="mr-2"></span>Display fully paid</label>
                 </div>
                 <div class="d-flex rounded border border-gray-500 p-1">
                     <div wire:ignore>
@@ -342,6 +342,7 @@
                         <select wire:model="selectedFilter" name="filter" id="filter"
                             class="form-control searchable-select">
                             <option value="All">All</option>
+                            <option value="outstanding-balance">Outstanding Balance</option>
                             @if(env('LENDING'))
                                 <option value="amortization">Amortization</option>
                                 <option value="principal">Principal</option>
@@ -351,7 +352,6 @@
                                 <option value="loan-penalty">Loan Penalty</option>
                             @endif
                             <option value="payment">Payment</option>
-                            <option value="unpaid">Unpaid</option>
                             <option value='partiallyPaid'>Partially Paid</option>
                         </select>
                         <div class="input-group-append">
@@ -366,27 +366,13 @@
             <div class="col-md-4">
                 <div wire:ignore>
                     <div class="input-group d-flex flex-nowrap">
-                        <select wire:model="sortBy" name="sort" id="sort"
+                        <select wire:model="sortOrder" name="sort" id="sort"
                             class="form-control searchable-select">
-                            <optgroup label="Due date">
-                                <option value="due-date-at-asc">Due date ascending</option>
-                                <option value="due-date-at-desc">Due date descending</option>
-                            </optgroup>
-                            <optgroup label="Created at">
-                                <option value="created-at-asc">Created at ascending</option>
-                                <option value="created-at-desc">Created at descending</option>
-                            </optgroup>
-                            <optgroup label="Payment at">
-                                <option value="payment-at-asc">Payment at ascending</option>
-                                <option value="payment-at-desc">Payment at descending</option>
-                            </optgroup>
-                            <optgroup label="Balance">
-                                <option value="balance-asc">Balance ascending</option>
-                                <option value="balance-desc">Balance descending</option>
-                            </optgroup>
+                            <option value="desc">Descending</option>
+                            <option value="asc">Ascending</option>
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Sort order<i class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
@@ -394,9 +380,9 @@
         </div>
 
         <div class="card-body pt-0">
-            <div wire:loading class="col-md-12 my-3">
+            <div wire:loading class="col-md-12 mt-8">
                 <div class="w-100 d-flex justify-content-center align-items-center">
-                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
@@ -1282,7 +1268,7 @@
             });
 
             $('#sort').on('change', function(e) {
-                @this.set('sortBy', e.target.value);
+                @this.set('sortOrder', e.target.value);
             });
         }
 
