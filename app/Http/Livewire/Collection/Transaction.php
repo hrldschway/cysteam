@@ -596,17 +596,18 @@ class Transaction extends Component
 		$totalPenaltyAmountPaid = 0;
 		$loans = [];
 
+		$totalAmountPayable = CollectionTransaction::where('collection_id', $this->collectionId)->where('type', 'add')
+														->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+															$query->where('collection_group_id', $this->selectedCollectionGroup);
+														})
+														->sum('amount');
+		$totalAmountPayment = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
+														->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
+															$query->where('collection_group_id', $this->selectedCollectionGroup);
+														})
+														->sum('amount');
+
 		if (env('LENDING')) {
-			$totalAmountPayable = CollectionTransaction::where('collection_id', $this->collectionId)->where('type', 'add')
-														->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
-															$query->where('collection_group_id', $this->selectedCollectionGroup);
-														})
-														->sum('amount');
-			$totalAmountPayment = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
-														->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
-															$query->where('collection_group_id', $this->selectedCollectionGroup);
-														})
-														->sum('amount');
 			$totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', 'App\Models\Payment')
 														->where('type', 'payment')
 														->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
