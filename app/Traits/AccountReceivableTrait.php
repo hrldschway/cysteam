@@ -330,13 +330,13 @@ trait AccountReceivableTrait
 				function ($query) use ($dateFilter, $startDateRange, $endDateRange) {
 					$query->whereBetween('collection_transactions.' . $dateFilter, [$startDateRange, $endDateRange]);
 				}
-			);
-
-		if (!$isIncludedFullyPaid) {
-			$query->where('collection_transactions.balance', '>', 0);
-		} else {
-			$query->where('collection_transactions.balance', '>=', 0);
-		}
+			)
+			->when($isIncludedFullyPaid, function ($query) {
+				$query->where('collection_transactions.balance', '<=', 0)->where('collection_transactions.type', 'add');
+			})
+			->when(!$isIncludedFullyPaid, function ($query) {
+				$query->where('collection_transactions.balance', '>', 0)->orWhere('collection_transactions.amount', '>', 0);
+			});
 
 		switch ($selectedFilter) {
 			case 'payment':
