@@ -55,7 +55,6 @@ trait CollectionTrait
                         }
                     }
                     $collectionTransaction->save();
-                    // $this->updateCollection($collection);
                     break;
                 case Payment::class:
                     $collectionTransaction->reference_id = $model->collection_transaction_id;
@@ -85,32 +84,28 @@ trait CollectionTrait
                     $collectionTransaction->due_date_at = $model->due_date_at;
                     $collectionTransaction->remarks = $model->remarks;
                     $collectionTransaction->save();
-
-                    // $this->updateCollection($collection);
                     break;
 
-                case LoanPenalty::class:
-                    $collectionTransaction->borrower_id = $model->loan->borrower_id;
-                    $collectionTransaction->loan_id = $model->loan->id;
-                    $collectionTransaction->balance = $amount;
-                    $collectionTransaction->remarks = $model->description;
-                    $collectionTransaction->extra_parameter = $model->charge_type;
-                    $collectionTransaction->payment_type = $model->charge_type;
-                    $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
-                    $collectionTransaction->due_date_at = $due_date_at;
-					$collectionTransaction->reference_id = $due_date_at;
+                // case LoanPenalty::class:
+                //     $collectionTransaction->borrower_id = $model->loan->borrower_id;
+                //     $collectionTransaction->loan_id = $model->loan->id;
+                //     $collectionTransaction->balance = $amount;
+                //     $collectionTransaction->remarks = $model->description;
+                //     $collectionTransaction->extra_parameter = $model->charge_type;
+                //     $collectionTransaction->payment_type = $model->charge_type;
+                //     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
+                //     $collectionTransaction->due_date_at = $due_date_at;
+				// 	$collectionTransaction->reference_id = $due_date_at;
 
-                    $loan = Loan::find($model->loan->id);
+                //     $loan = Loan::find($model->loan->id);
 
-                    if ($loan->loan_number) {
-                        $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
-                        $collectionTransaction->collection_group_id = $collectionGroup->id;
-                    }
+                //     if ($loan->loan_number) {
+                //         $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
+                //         $collectionTransaction->collection_group_id = $collectionGroup->id;
+                //     }
 
-                    $collectionTransaction->save();
-
-                    // $this->updateCollection($collection);
-                    break;
+                //     $collectionTransaction->save();
+                //     break;
 
                 case CancelTransaction::class:
                     $collectionTransaction->reference_id = $model->source_id;
@@ -133,8 +128,6 @@ trait CollectionTrait
                         ? $reference->balance - $amount
                         : $reference->balance + $amount;
                     $reference->save();
-
-                    // $this->updateCollection($collection);
                     break;
 
                 case AmortizationSchedule::class:
@@ -158,8 +151,6 @@ trait CollectionTrait
                     }
 
                     $collectionTransaction->save();
-
-                    // $this->updateCollection($collection);
                     break;
             }
         });
@@ -168,7 +159,6 @@ trait CollectionTrait
 	public function loanPaymentCollectionTransaction(CollectionTransaction $parentCollectionTransaction, Payment $payment, Loan $loan, Customer $customer, CollectionTransactionType $type, $amortization_schedule_id, $transaction_code, $payment_amount_type)
     {
         DB::transaction(function () use ($parentCollectionTransaction, $payment, $loan, $customer, $type, $amortization_schedule_id, $transaction_code, $payment_amount_type) {
-
 			try {
 				$collection = $this->getCollection($customer);
 				$amount = $payment->amount;
@@ -274,7 +264,6 @@ trait CollectionTrait
 						}
 					}
 				}
-				
 			} catch (\Throwable $th) {
 				dd($th);
 			}
@@ -322,6 +311,7 @@ trait CollectionTrait
 			$collection->save();
 		});
 	}
+
 	// Todo:: Move other lending transaction here
 	public function loanAddcollectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at, $remarks = '', Model $transaction = null)
     {
@@ -361,8 +351,6 @@ trait CollectionTrait
                     }
 
                     $collectionTransaction->save();
-
-                    // $this->updateCollection($collection);
                     break;
 				case LoanPenalty::class:
 					$collectionTransaction->balance = $amount;
@@ -371,10 +359,12 @@ trait CollectionTrait
 					$collectionTransaction->payment_type = $model->charge_type;
 					$collectionTransaction->borrower_id = $model->loan->borrower_id;
 					$collectionTransaction->loan_id = $model->loan->id;
-					$collectionTransaction->amortization_schedule_id = $transaction->amortization_schedule_id;
 					$collectionTransaction->due_date_at = $due_date_at;
-					$collectionTransaction->reference_id = $transaction->id;
-
+					if ($transaction) {
+						$collectionTransaction->amortization_schedule_id = $transaction->amortization_schedule_id;
+						$collectionTransaction->reference_id = $transaction->id;
+					}
+					
 					$loan = Loan::find($model->loan->id);
 
 					if ($loan->loan_number) {
@@ -383,8 +373,6 @@ trait CollectionTrait
 					}
 
 					$collectionTransaction->save();
-
-					// $this->updateCollection($collection);
 					break;
             }
         });
@@ -447,33 +435,6 @@ trait CollectionTrait
         }
 
         return $due_date_at;
-    }
-
-    protected function updateCollection(Collection $collection)
-    {
-        $addedTransactions = (float) CollectionTransaction::selectRaw('SUM(amount) as total')
-            ->where('type', CollectionTransactionType::ADD)
-            ->where('collection_id', $collection->id)
-            ->pluck('total')->first();
-
-        $payments = (float) CollectionTransaction::selectRaw('SUM(collection_transactions.amount) as payment')
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('deleted_at')
-            ->pluck('payment')->first();
-
-        $creditAdjustments = (float) CollectionTransaction::selectRaw('SUM(amount) as credit')
-            ->where('type', CollectionTransactionType::CREDIT_ADJUSTMENT)
-            ->where('collection_id', $collection->id)
-            ->pluck('credit')->first();
-
-        $debitAdjustments = (float) CollectionTransaction::selectRaw('SUM(amount) as debit')
-            ->where('type', CollectionTransactionType::DEBIT_ADJUSTMENT)
-            ->where('collection_id', $collection->id)
-            ->pluck('debit')->first();
-
-        $collection->balance = ($addedTransactions + $debitAdjustments) - ($payments + $creditAdjustments);
-        $collection->update();
     }
 
     protected function getCollection(Customer $customer): Collection

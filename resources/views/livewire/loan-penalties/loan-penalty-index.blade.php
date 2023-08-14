@@ -1,5 +1,4 @@
 <div class="w-100">
-
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,7 +6,6 @@
                     Charges
                 </h3>
             </div>
-    
            
             @if($loan->loanApplication && $loan->loanApplication->state == App\Enums\BorrowerApplicationState::APPROVED)
                 <div class="card-toolbar">
