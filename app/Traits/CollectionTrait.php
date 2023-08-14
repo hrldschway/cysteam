@@ -190,15 +190,15 @@ trait CollectionTrait
 						$parentCollectionTransaction->balance = 0;
 						$parentCollectionTransaction->principal_balance = 0;
 					}else{
-						$parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
-						$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $amount;
+						$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
+						$parentCollectionTransaction->principal_balance = max($parentCollectionTransaction->principal_balance - $amount, 0);
 					}
 				}else if (PaymentAmountType::LENDING_LOAN_INTEREST == $payment_amount_type && $parentCollectionTransaction->interest_balance > 0) {
-					$parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
-					$parentCollectionTransaction->interest_balance = $parentCollectionTransaction->interest_balance - $amount;
+					$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
+					$parentCollectionTransaction->interest_balance = max($parentCollectionTransaction->interest_balance - $amount, 0);
 				}else if (PaymentAmountType::LENDING_LOAN_VAT == $payment_amount_type && $parentCollectionTransaction->vat_balance > 0) {
-					$parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
-					$parentCollectionTransaction->vat_balance = $parentCollectionTransaction->vat_balance - $amount;
+					$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
+					$parentCollectionTransaction->vat_balance = max($parentCollectionTransaction->vat_balance - $amount, 0);
 				}
 				$parentCollectionTransaction->save();
 
@@ -209,7 +209,7 @@ trait CollectionTrait
 				if ($totalInterestAmountPaid > $loan->total_interest) {$totalInterestAmountPaid = $loan->total_interest; }
 				if ($totalVatAmountPaid > $loan->total_vat) { $totalVatAmountPaid = $loan->total_vat; }
 
-				$loan->balance = $loan->total_amount - ($totalPrincipalAmountPaid + $totalInterestAmountPaid + $totalVatAmountPaid);
+				$loan->balance = max($loan->total_amount - ($totalPrincipalAmountPaid + $totalInterestAmountPaid + $totalVatAmountPaid),0);
 
 				if ($loan->balance <= 0 || $totalPrincipalAmountPaid >= $loan->amount) {
 					$loan->state = LoanState::FULLY_PAID;
@@ -221,7 +221,7 @@ trait CollectionTrait
 					$upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $loan->id)
 							->where('balance', '>', 0)
 							->where('type', 'add')
-							->where('source_type', AmortizationSchedule::class)
+							->where('source_type', 'App\Models\AmortizationSchedule')
 							->where('source_id', '<>', $parentCollectionTransaction->source_id)
 							->orderBy('id', 'asc')->get();
 					$totalUpcomingAmortizationSchedules = count($upcomingAmortizationSchedules);
