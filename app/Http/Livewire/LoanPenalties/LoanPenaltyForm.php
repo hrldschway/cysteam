@@ -7,6 +7,7 @@ use App\Models\LoanPenalty;
 use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
+use App\Models\Loan;
 
 class LoanPenaltyForm extends ModalComponent
 {
@@ -15,6 +16,8 @@ class LoanPenaltyForm extends ModalComponent
     public $loanId;
 
     public $loanPenalty;
+
+	public $loan;
 
     protected function rules()
     {
@@ -45,18 +48,21 @@ class LoanPenaltyForm extends ModalComponent
     {
         $this->validate();
 
-        $vat = $this->loanPenalty->amount * env('TAX');
+        $vat = $this->loanPenalty->amount * ($this->loan->vat_percentage ?? 0);
         $statusMessage = 'Penalty has been created.';
         if ($this->loanPenalty->id) {
             $statusMessage = 'Penalty has been updated.';
         }
         
-        $this->loanPenalty->loan_id = $this->loanId;
+		$this->loan = Loan::find($this->loanId);
+
+        $this->loanPenalty->loan_id = $this->loan->id;
         $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
         $this->loanPenalty->description = $this->loanPenalty->description;
         $this->loanPenalty->amount = $this->loanPenalty->amount + $vat;
         $this->loanPenalty->user_id = Auth::user()->id;
         $this->loanPenalty->save();
+		
 
         $this->closeModal();
         $this->emitTo('loan-penalties.loan-penalty-index', 'refresh');
@@ -67,8 +73,6 @@ class LoanPenaltyForm extends ModalComponent
             'text' => $statusMessage,
         ]);
     }
-
-
 
     public function render()
     {
