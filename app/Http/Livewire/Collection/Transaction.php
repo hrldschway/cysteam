@@ -38,7 +38,7 @@ class Transaction extends Component
     protected $paginationTheme  = 'bootstrap';
     protected $queryString = [
         'isFullyPaid' => ['except' => false],
-        'selectedFilter' => ['except' => 'All'],
+        'selectedFilter' => ['except' => 'outstanding-balance'],
         'selectedCollectionGroup' => ['except' => 'All'],
         'sortOrder' => ['except' => 'desc'],
         'dateFilter' => ['except' => 'due_date_at'],
@@ -49,7 +49,7 @@ class Transaction extends Component
 
     public $collectionId;
     public $isFullyPaid = false;
-    public $selectedFilter = 'All';
+    public $selectedFilter = 'outstanding-balance';
     public $selectedCollectionGroup = 'All';
     public $sortOrder = 'desc';
     public $dateFilter = 'due_date_at';
