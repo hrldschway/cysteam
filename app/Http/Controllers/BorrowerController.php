@@ -103,6 +103,8 @@ class BorrowerController extends Controller
 
 		$loan->amortizationSchedules()->delete();
 
+		$totalInterest = 0;
+		$totalVat = 0;
 		foreach($amortizations['amortizationSchedules'] as $schedule) {
 			$date = strtotime($schedule['due_date']);
 			$dueDate = date('Y-m-d', $date);
@@ -121,10 +123,13 @@ class BorrowerController extends Controller
 			$amortizationSchedule->total_payment = (float) $schedule['total_due'];
 			$amortizationSchedule->running_balance = (float) $schedule['running_balance'];;
 			$amortizationSchedule->save();
+
+			$totalInterest = $totalInterest + (float) $schedule['interest'];
+			$totalVat = $totalVat + (float) $schedule['vat'];
 		}
 
-		$loan->total_interest = (float) $amortizations['totalInterest'];
-		$loan->total_vat = (float) $amortizations['totalVat'];
+		$loan->total_interest = $totalInterest;
+		$loan->total_vat = $totalVat;
 		$loan->total_amount =(float) $amortizations['totalPayments'];
 		$loan->terms_type = $request->termsType;
 		$loan->terms = $term;
