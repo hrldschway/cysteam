@@ -243,12 +243,20 @@
 										You can't make this repayment because you're entered invalid interest amount.
 									</p>
 								@elseif ($principal_amount <= $loanPrincipalBalance)
-									<button wire:click.prevent="savePayment" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment">
+									<button wire:click.prevent="savePayment({{ false }})" class="btn btn-primary py-2 px-4 rounded mr-3" wire:loading.attr="disabled" wire:target="savePayment({{ false }})">
 										<div class="d-flex align-items-center">
-											<span wire:loading wire:target="savePayment" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-											<span wire:loading wire:target="savePayment">Creating...</span>
+											<span wire:loading wire:target="savePayment({{ false }})" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+											<span wire:loading wire:target="savePayment({{ false }})">Creating...</span>
 										</div>
-										<span wire:loading.remove wire:target="savePayment">Create Payment</span>
+										<span wire:loading.remove wire:target="savePayment({{ false }})">Create Payment</span>
+									</button>
+
+									<button wire:click.prevent="savePayment({{ true }})" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment({{ true }})">
+										<div class="d-flex align-items-center">
+											<span wire:loading wire:target="savePayment({{ true }})" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+											<span wire:loading wire:target="savePayment({{ true }})">Creating...</span>
+										</div>
+										<span wire:loading.remove wire:target="savePayment({{ true }})">Create and View Cash Receipt</span>
 									</button>
 								@endif
                                 
