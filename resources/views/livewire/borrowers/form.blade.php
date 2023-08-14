@@ -38,7 +38,7 @@
         @if(!$this->borrower->id)
             <div class="mb-4">
                 <label for="borrower_prefix_type" class="block text-gray-700 text-sm font-bold mb-2">
-                    Borrower Number Prefix:
+                    Borrower Prefix:
                 </label>
                 <div class="radio-inline">
                     @foreach ($borrowerPrefixTypes as $borrowerPrefixType)

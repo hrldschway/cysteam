@@ -83,26 +83,28 @@
                             </div>
                         @endif
                         {{-- Principal Amount --}}
-                        <div class="form-group row">
-                            <label for="principal_amount" class="col-md-4 col-form-label text-md-right">
-                                Principal Amount:
-                            </label>
-                            <div class="col-md-6">
-                                <input type="text" wire:model.lazy="principal_amount" id="principal_amount" class="form-control text-right" placeholder="Enter principal amount" autocomplete="off" autofocus>
+						@if ($this->collectionTransaction->extra_parameter != 'Generated Interest')
+							<div class="form-group row">
+								<label for="principal_amount" class="col-md-4 col-form-label text-md-right">
+									Principal Amount:
+								</label>
+								<div class="col-md-6">
+									<input type="text" wire:model.lazy="principal_amount" id="principal_amount" class="form-control text-right" placeholder="Enter principal amount" autocomplete="off" autofocus>
 
-                                <div class="d-flex flex-col align-items-end">
-                                    <span class="text-muted text-xs mt-2">
-                                        Amortization Principal Balance: @money($this->collectionTransaction->amortizationSchedule->latest_principal ?? 0, 'PHP')
-                                    </span>
-    
-                                    @error('principal_amount')
-                                        <span class="text-warning d-block">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
+									<div class="d-flex flex-col align-items-end">
+										<span class="text-muted text-xs mt-2">
+											Amortization Principal Balance: @money($this->collectionTransaction->amortizationSchedule->latest_principal ?? 0, 'PHP')
+										</span>
+		
+										@error('principal_amount')
+											<span class="text-warning d-block">
+												<strong>{{ $message }}</strong>
+											</span>
+										@enderror
+									</div>
+								</div>
+							</div>
+						@endif
                         {{-- Principal Amount --}}
 
                         {{-- Interest Amount --}}
@@ -135,7 +137,7 @@
 
                                 <div class="d-flex flex-col align-items-end">
                                     <span class="text-muted text-xs mt-2">
-                                        Amortization Vat Balance: @money($this->collectionTransaction->amortizationSchedule->latest_vat ?? 0, 'PHP')
+                                        Amortization Vat Balance: @money($this->collectionTransaction->amortizationSchedule->latest_interest * $this->loan->vat_percentage ?? 0, 'PHP')
                                     </span>
                                     @error('vat_amount')
                                         <span class="text-red-500">

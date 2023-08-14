@@ -253,10 +253,10 @@ trait AccountReceivableTrait
 
 	public function getStatementOfAccounts(
 		$collectionId,
-		$isIncludedFullyPaid,
+		$isFullyPaid,
 		$collectionGroupId = 'All',
-		$selectedFilter = 'All',
-		$sortBy = 'due-date-at-asc',
+		$selectedFilter = 'outstanding-balance',
+		$sortOrder = 'desc',
 		$dateFilter = 'due_date_at',
 		$startDateRange = null,
 		$endDateRange = null,
@@ -330,97 +330,69 @@ trait AccountReceivableTrait
 				function ($query) use ($dateFilter, $startDateRange, $endDateRange) {
 					$query->whereBetween('collection_transactions.' . $dateFilter, [$startDateRange, $endDateRange]);
 				}
-			);
+			)
+			->when($isFullyPaid, function ($query) {
+				$query->where('collection_transactions.balance', '<=', 0)->where('collection_transactions.type', 'add');
+			});
 
-		if (!$isIncludedFullyPaid) {
-			$query->where('collection_transactions.balance', '>', 0);
-		} else {
-			$query->where('collection_transactions.balance', '>=', 0);
-		}
-
-		switch ($selectedFilter) {
-			case 'payment':
-				$query->where('collection_transactions.source_type', Payment::class);
-				break;
-
-			case 'amortization':
-				$query->where('collection_transactions.source_type', AmortizationSchedule::class);
-				break;
-
-			case 'principal':
-				$query->where('collection_transactions.source_type', Payment::class)
-					->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL);
-				break;
-
-			case 'interest':
-				$query->where('collection_transactions.source_type', Payment::class)
-					->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_INTEREST);
-				break;
-
-			case 'vat':
-				$query->where('collection_transactions.source_type', Payment::class)
-					->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_VAT);
-				break;
-
-			case 'loan-charges':
-				$query->where('collection_transactions.source_type', LoanPenalty::class)
-					->where('collection_transactions.extra_parameter', ChargeType::CHARGES);
-				break;
-
-			case 'loan-penalty':
-				$query->where('collection_transactions.source_type', LoanPenalty::class)
-					->where('collection_transactions.extra_parameter', ChargeType::PENALTY);
-				break;
-
-			case 'unpaid':
-				$query->where('collection_transactions.balance', '>', 0)
-					->where('collection_transactions.source_type', '!=', Payment::class);
-				break;
-
-			case 'partiallyPaid':
-				$query->whereHas('payments')
-					->where('collection_transactions.balance', '>', 0);
-				break;
-		}
-
-		switch ($sortBy) {
-			case 'due-date-at-asc':
-				$query->where('collection_transactions.source_type', '!=', Payment::class)
-					->orderBy('due_date_at');
-				break;
-
-			case 'due-date-at-desc':
-				$query->where('collection_transactions.source_type', '!=', Payment::class)
-					->orderByDesc('due_date_at');
-				break;
-
-			case 'created-at-asc':
-				$query->orderBy('created_at');
-				break;
-
-			case 'created-at-desc':
-				$query->orderByDesc('created_at');
-				break;
-
-			case 'payment-at-asc':
-				$query->where('collection_transactions.source_type', Payment::class)
-					->orderBy('due_date_at');
-				break;
-
-			case 'payment-at-desc':
-				$query->where('collection_transactions.source_type', Payment::class)
-					->orderByDesc('due_date_at');
-				break;
-
-			case 'balance-asc':
-				$query->where('collection_transactions.source_type', '!=', Payment::class)
-					->orderBy('balance');
-				break;
-
-			case 'balance-desc':
-				$query->where('collection_transactions.source_type', '!=', Payment::class)
-					->orderByDesc('balance');
-				break;
+		if (!$isFullyPaid) {
+			switch ($selectedFilter) {
+				case 'All': 
+					$query->orderBy('id', $sortOrder);
+					break;
+	
+				case 'outstanding-balance':
+					$query->where('collection_transactions.type', 'add')
+						->where('collection_transactions.balance', '>', 0)
+							->orderBy('collection_transactions.balance', $sortOrder);
+					break;
+	
+				case 'payment':
+					$query->where('collection_transactions.source_type', Payment::class)
+						->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'amortization':
+					$query->where('collection_transactions.source_type', AmortizationSchedule::class)
+						->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'principal':
+					$query->where('collection_transactions.source_type', Payment::class)
+						->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'interest':
+					$query->where('collection_transactions.source_type', Payment::class)
+						->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'vat':
+					$query->where('collection_transactions.source_type', Payment::class)
+						->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'loan-charges':
+					$query->where('collection_transactions.source_type', LoanPenalty::class)
+						->where('collection_transactions.extra_parameter', ChargeType::CHARGES)
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'loan-penalty':
+					$query->where('collection_transactions.source_type', LoanPenalty::class)
+						->where('collection_transactions.extra_parameter', ChargeType::PENALTY)
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
+					break;
+	
+				case 'partiallyPaid':
+					$query->whereHas('payments')
+						->where('collection_transactions.balance', '>', 0)
+							->orderBy('collection_transactions.balance', $sortOrder);
+					break;
+			}
 		}
 
 		if (!is_null($perPage)) {

@@ -95,7 +95,7 @@
                                     $collectionGroup = App\Models\CollectionGroup::where('name', $loan->loan_number)->first();
                                 @endphp
                                 @if ($loan->loan_number)
-                                    <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedCollectionGroup' => $collectionGroup->id]) }}"
+                                    <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedCollectionGroup' => $collectionGroup->id, 'selectedFilter' => 'outstanding-balance']) }}"
                                         class="mt-2" title="View SOA of this loan." data-toggle="tooltip"
                                         target="_blank">
                                         <i class="flaticon-file-2"></i>

@@ -91,17 +91,20 @@ class BorrowerController extends Controller
 	public function generateAmortizations(Borrower $borrower, Loan $loan, Request $request)
 	{
 		$amortizationScheduleService = new AmortizationScheduleService();
-		$principalAmount = $request->principalAmount;
-		$interestRate = $request->interest;
+		$principalAmount = (float)$request->principalAmount;
+		$interestRate = (float)$request->interest;
 		$firstDueDate = $request->firstDueDate;
 		$interestMethod = $request->interestMethod;
+		$vatPercentage = (float)$request->vatPercentage;
 		$term = $request->terms;
 		$repaymentFrequency = $request->repaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
-		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency);
+		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency, $vatPercentage);
 
 		$loan->amortizationSchedules()->delete();
 
+		$totalInterest = 0;
+		$totalVat = 0;
 		foreach($amortizations['amortizationSchedules'] as $schedule) {
 			$date = strtotime($schedule['due_date']);
 			$dueDate = date('Y-m-d', $date);
@@ -120,16 +123,20 @@ class BorrowerController extends Controller
 			$amortizationSchedule->total_payment = (float) $schedule['total_due'];
 			$amortizationSchedule->running_balance = (float) $schedule['running_balance'];;
 			$amortizationSchedule->save();
+
+			$totalInterest = $totalInterest + (float) $schedule['interest'];
+			$totalVat = $totalVat + (float) $schedule['vat'];
 		}
 
-		$loan->total_interest = (float) $amortizations['totalInterest'];
-		$loan->total_vat = (float) $amortizations['totalVat'];
+		$loan->total_interest = $totalInterest;
+		$loan->total_vat = $totalVat;
 		$loan->total_amount =(float) $amortizations['totalPayments'];
 		$loan->terms_type = $request->termsType;
 		$loan->terms = $term;
 		$loan->interest_rate = $interestRate;
 		$loan->interest_method = $interestMethod;
 		$loan->repayment_frequency = $repaymentFrequency;
+		$loan->vat_percentage = $vatPercentage;
 		$loan->number_of_repayments = count($amortizations['amortizationSchedules']);
 		$loan->save();
 

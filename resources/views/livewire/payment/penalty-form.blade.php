@@ -72,7 +72,6 @@
 
                     <form wire:submit.prevent="savePayment">
                         @csrf
-
                         @if (session()->has('message'))
                             <div class="alert alert-danger alert-styled-left alert-dismissible">
                                 <div>
@@ -116,7 +115,7 @@
 
                                 <div class="w-100 d-flex flex-col align-items-end">
                                     <span class="text-muted text-xs text-right mt-2">
-                                        Penalty Balance: @money($totalPenaltyVatAmount ?? 0, 'PHP')
+                                        Penalty Balance: @money($totalPenaltyAmount * (float)$loan->vat_percentage, 'PHP')
                                     </span>
     
                                     @error('penalty_vat_amount')
