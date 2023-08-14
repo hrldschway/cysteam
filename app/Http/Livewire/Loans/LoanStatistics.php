@@ -19,12 +19,16 @@ class LoanStatistics extends Component
 
     public function render()
     {
-		$totalAmountPayable = CollectionTransaction::where('loan_id', $this->loan->id)->where('type', 'add')->sum('amount');
-		$totalAmountPayment = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->sum('amount');
-		$totalPrincipalAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-		$totalInterestAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-		$totalVatAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
-		$totalPenaltyAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')
+		$totalAmountPayable = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('type', 'add')->sum('amount');
+		$totalAmountPayment = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->sum('amount');
+		$totalPrincipalAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)
+			->where('source_type', 'App\Models\Payment')
+			->where('type', 'payment')
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+			->sum('amount');
+		$totalInterestAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+		$totalVatAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+		$totalPenaltyAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
 		->where(function ($query) {
 			$query->where('payment_type', PaymentAmountType::PENALTY)
 				->orWhere('payment_type', PaymentAmountType::PENALTY_VAT);

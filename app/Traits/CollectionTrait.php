@@ -202,9 +202,9 @@ trait CollectionTrait
 				}
 				$parentCollectionTransaction->save();
 
-				$totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-				$totalInterestAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-				$totalVatAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+				$totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+				$totalInterestAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+				$totalVatAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
 										
 				if ($totalInterestAmountPaid > $loan->total_interest) {$totalInterestAmountPaid = $loan->total_interest; }
 				if ($totalVatAmountPaid > $loan->total_vat) { $totalVatAmountPaid = $loan->total_vat; }
