@@ -142,11 +142,9 @@ class LoanController extends Controller
         $paidPrincipalAmount = (float) CollectionTransaction::selectRaw(
             'SUM(collection_transactions.amount) as paid_principal'
         )
-            ->whereIn(
-                'collection_transactions.loan_id',
-                Loan::select('id')->pluck('id')
-            )
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->where('borrower_id', $borrower->id)
+			->where('type', 'payment')
+            ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
             ->pluck('paid_principal')
             ->first();
 
@@ -160,6 +158,7 @@ class LoanController extends Controller
         )
             ->where('collection_transactions.loan_id', $loan->id)
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+			->where('type', 'payment')
             ->pluck('paid_principal')
             ->first();
 
