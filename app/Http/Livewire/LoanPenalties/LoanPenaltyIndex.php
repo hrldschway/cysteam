@@ -50,8 +50,15 @@ class LoanPenaltyIndex extends Component
         $loanPenalty->is_submitted = 1;
         $loanPenalty->save();
 
-        $this->collectionTransaction($loanPenalty, $loanPenalty->loan->borrower->customer, CollectionTransactionType::ADD(), $loanPenalty->amount);
-        
+		$this->loanAddcollectionTransaction(
+			$loanPenalty,
+			$loanPenalty->loan->borrower->customer,
+			CollectionTransactionType::ADD(),
+			$loanPenalty->amount,
+			$loanPenalty->created_at->format('Y-m-d'),
+			$loanPenalty->description
+		);
+
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,

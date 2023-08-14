@@ -7,7 +7,7 @@
         <a href="{{ route('collections.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('collections.transactions', $collection->id) }}" class="text-muted">
+        <a href="{{ route('collections.transactions', $collection->customer->id) }}" class="text-muted">
             {{ $collection->customer->name }} SOA
         </a>
     </li>

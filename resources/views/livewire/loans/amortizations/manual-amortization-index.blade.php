@@ -68,7 +68,8 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                             <thead>
                                 <tr>
-                                    <th style="padding-left: 13px !important">Due Date</th>
+                                    <th style="padding-left: 13px !important">ID</th>
+									<th>Due Date</th>
                                     <th>Principal</th>
                                     <th>Interest</th>
                                     <th>VAT</th>
@@ -82,6 +83,11 @@
                                 @foreach ($manualAmortizationSchedules as $manualAmortizationSchedule)
                                     <tr>
                                         <td class="whitespace-no-wrap" style="padding-left: 13px !important">
+                                            <span class="text-dark-75 line-height-md d-block">
+                                                {{ $manualAmortizationSchedule->id }}
+                                            </span>
+                                        </td>
+										<td>
                                             <span class="text-dark-75 line-height-md d-block">
                                                 {{ date('F j, Y', strtotime($manualAmortizationSchedule->due_date)) }}
                                             </span>

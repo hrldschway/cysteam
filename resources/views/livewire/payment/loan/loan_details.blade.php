@@ -1,3 +1,26 @@
+@if ($this->collectionTransaction->reference_id && $this->collectionTransaction->extra_parameter == 'Generated Interest' && $this->collectionTransaction->principal_balance == 0)
+	<div class="card card-custom mb-5">
+		<div class="card-body">
+			<div class="d-flex align-items-center">
+				<div class="d-flex flex-column flex-grow-1">
+					<span class="text-warning mb-1 font-size-lg font-weight-bolder">
+						<i class="fas fa-exclamation-triangle text-warning"></i> Attention 
+					</span>
+				</div>
+			</div>
+			<div class="pt-3">
+				<p class="text-dark-75 font-size-lg font-weight-normal pt-5 mb-2 text-primary">
+					This interest was accrued due to a missed payment on the amortization schedule (ID #<a href="{{ route('loans.show', [$loan->id]) }}?loanTabDisplay=amortizations" target="_blank">{{ $this->collectionTransaction->amortizationSchedule->id }}</a>) originally due on 
+					<a href="{{ route('loans.show', [$loan->id]) }}?loanTabDisplay=amortizations" target="_blank">{{ $this->collectionTransaction->amortizationSchedule->due_date }}</a>
+				</p>
+
+				<p class="text-dark-75 font-size-lg font-weight-normal pt-5 mb-2 text-primary">
+					This is the <span class="text-warning">{{ $missedAmoritizationPaymentCount }}</span> time the borrower has failed to pay for this amortization schedule.
+				</p>
+			</div>
+		</div>
+	</div>
+@endif
 <div class="card card-custom">
 	<!--begin::Body-->
 	<div class="card-body">
@@ -10,7 +33,6 @@
 				<span class="text-muted font-weight-bold">Loan Number</span>
 			</div>
 			<!--end::Info-->
-			
 		</div>
 		<div class="">
 			<h4 class="mt-7">{{ ($amortizationSchedule) ? $amortizationSchedule->due_date : '' }}</h4>
@@ -51,3 +73,32 @@
 	</div>
 	<!--end::Body-->
 </div>
+
+@if ($generatedInterests && $this->collectionTransaction->extra_parameter != 'Generated Interest')
+	<div class="card card-custom mt-5">
+		<div class="card-body">
+			<p class="text-lg">Generated interest under this amortization schedule.</p>
+			<div class="pt-3">
+				<table
+					class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+					<thead>
+						<tr>
+							<th>Transaction</th>
+							<th>Due Date</th>
+							<th class="text-center">Balance</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach ($generatedInterests as $generatedInterest)
+							<tr>
+								<td>{{ "#" . $generatedInterest->id }}</td>
+								<td>{{ $generatedInterest->due_date_at->format('m/d/Y') }}</td>
+								<td> @money($generatedInterest->balance ?? 0, 'PHP')</td>
+							</tr>
+						@endforeach
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+@endif

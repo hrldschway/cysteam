@@ -9,6 +9,10 @@ class File extends Model
 {
     use HasFactory;
 
+    protected $casts = [
+        'data' => 'array'
+    ];
+
     protected $fillable = [
         'file_id',
         'file_type',

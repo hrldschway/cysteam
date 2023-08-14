@@ -27,6 +27,8 @@ class PenaltyForm extends Component
     public $penalty_amount;
     public $penalty_vat_amount = 0;
 
+	public $loan;
+
     protected function rules()
     {
         return [
@@ -51,20 +53,17 @@ class PenaltyForm extends Component
 
     public function calculatePenaltyVatAmount()
     {
-        if ($this->penalty_amount > 0) {
-            $this->penalty_vat_amount = $this->penalty_amount * env('TAX');
-        } else {
-            $this->penalty_vat_amount = 0;
-        }
+        $this->penalty_vat_amount = $this->penalty_amount * ((float)$this->loan->vat_percentage ?? 0);
     }
 
     public function mount($collectionId, $collectionTransactionId)
     {
         $this->collectionId = $collectionId;
         $this->collectionTransactionId = $collectionTransactionId;
-
+		
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+		$this->loan = $collectionTransaction->loan;
 
         $amount = floatval($collectionTransaction->balance);
 
@@ -105,14 +104,15 @@ class PenaltyForm extends Component
 
             $penaltyPayment->save();
 
-            $this->collectionTransaction(
+            $this->loanPenaltyPaymentCollectionTransaction(
                 $penaltyPayment,
                 $collection->customer,
                 CollectionTransactionType::PAYMENT(),
-                $penaltyPayment->amount,
+                $this->penalty_amount,
                 null,
                 $penaltyPayment->payment_amount_type,
                 $transactionCode,
+				$collectionTransaction->amortization_schedule_id
             );
         }
 
@@ -130,14 +130,15 @@ class PenaltyForm extends Component
 
             $penaltyVatPayment->save();
 
-            $this->collectionTransaction(
+            $this->loanPenaltyPaymentCollectionTransaction(
                 $penaltyVatPayment,
                 $collection->customer,
                 CollectionTransactionType::PAYMENT(),
-                $penaltyVatPayment->amount,
+                $this->penalty_vat_amount,
                 null,
                 $penaltyVatPayment->payment_amount_type,
                 $transactionCode,
+				$collectionTransaction->amortization_schedule_id
             );
         }
     }

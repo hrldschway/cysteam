@@ -18,7 +18,7 @@
 
 <div class="row">
     <div class="col-md-12">
-        <div class="card card-custom mb-10">
+        <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
@@ -45,6 +45,7 @@
             </div>
 
             <div class="card-body">
+                @livewire('upload-image.upload-image', ['imageId' => $employee->id, 'model' => App\Models\Employee::class])
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">

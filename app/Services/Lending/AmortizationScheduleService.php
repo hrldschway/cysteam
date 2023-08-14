@@ -10,12 +10,12 @@ use App\Helpers\AttributeAccessorHelper;
 
 class AmortizationScheduleService
 {
-    public function generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency)
+    public function generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency, $vatPercentage)
     {
         $totalPayments = $term * $this->getPaymentsPerTerm($repaymentFrequency, $firstDueDate);
 
         $amortizationDates = $this->getAmortizationDates($firstDueDate, $totalPayments, $repaymentFrequency);
-        $vat = (float)env('TAX');
+        $vat = (float)$vatPercentage;
 
         $totalInterest = ((float)$principalAmount * (float)($interestRate / 100)) * $term;
         $totalVat = (float)((($principalAmount * ($interestRate / 100)) * $term) * $vat);

@@ -5,6 +5,8 @@ namespace App\Http\Livewire\Loans;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
 use Livewire\Component;
+use App\Models\CollectionTransaction;
+use App\Enums\PaymentAmountType;
 
 class LoanStatistics extends Component
 {
@@ -17,6 +19,22 @@ class LoanStatistics extends Component
 
     public function render()
     {
+		$totalAmountPayable = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('type', 'add')->sum('amount');
+		$totalAmountPayment = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->sum('amount');
+		$totalPrincipalAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)
+			->where('source_type', 'App\Models\Payment')
+			->where('type', 'payment')
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+			->sum('amount');
+		$totalInterestAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+		$totalVatAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+		$totalPenaltyAmountPaid = (float)CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
+		->where(function ($query) {
+			$query->where('payment_type', PaymentAmountType::PENALTY)
+				->orWhere('payment_type', PaymentAmountType::PENALTY_VAT);
+		})
+		->sum('amount');
+
         $nextDueDate = $this->loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
             ->where('balance', '!=', 0)->where('due_date_at', '>=', Date('Y-m-d'))
             ->take(1)->first()->due_date_at ?? null;
@@ -32,6 +50,12 @@ class LoanStatistics extends Component
                 'nextDueDate',
                 'maturityDate',
                 'loanPenalty',
+				'totalAmountPayable',
+				'totalAmountPayment',
+                'totalPrincipalAmountPaid',
+                'totalInterestAmountPaid',
+				'totalVatAmountPaid',
+				'totalPenaltyAmountPaid'
             )
         );
     }

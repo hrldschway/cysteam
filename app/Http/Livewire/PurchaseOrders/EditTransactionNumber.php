@@ -61,7 +61,7 @@ class EditTransactionNumber extends ModalComponent
         if ($purchaseOrder = $this->getPurchaseOrder()) {
             $this->transactionNumberType = $purchaseOrder->transaction_number_type;
             $this->transactionNumber = $purchaseOrder->transaction_number;
-            $this->transactionDate = $purchaseOrder->transaction_number_date->format('Y-m-d') ?? Carbon::today()->format('Y-m-d');
+            $this->transactionDate = Carbon::parse($purchaseOrder->transaction_number_date)->format('Y-m-d') ?? Carbon::today()->format('Y-m-d');
 
         }
     }

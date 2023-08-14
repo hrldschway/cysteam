@@ -15,11 +15,13 @@ use App\Traits\Receivable\Paymentable;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use App\Traits\Lending\LoanHelperTrait;
 
 class RepaymentForm extends Component
 {
     use CollectionTrait;
     use Paymentable;
+	use LoanHelperTrait;
 
     public $collectionId, $collectionTransactionId;
     public $loanPrincipalBalance;
@@ -30,7 +32,7 @@ class RepaymentForm extends Component
 
     public $principal_amount;
     public $interest_amount;
-    public $vat_amount;
+    public $vat_amount=0;
     public $remainingAmount;
 
 	
@@ -44,6 +46,9 @@ class RepaymentForm extends Component
 
 	public $collectionTransaction;
 
+	public $missedAmoritizationPaymentCount = 0;
+
+	public $generatedInterests = [];
 
     protected function rules()
     {
@@ -106,7 +111,6 @@ class RepaymentForm extends Component
 			$interestBalanceAfterPayment = $this->interestBalance - $this->interest_amount;
 			$vatBalanceAfterPayment = $this->vatBalance - $this->vat_amount;
 			
-			$parentCollectionTransaction = $collectionTransaction;
 			$loan = $collectionTransaction->loan;
 
             if ($this->principal_amount > 0) {
@@ -190,6 +194,15 @@ class RepaymentForm extends Component
 
 			$receiptLoanBalance->save();
 
+			if ($this->principal_amount <= 0 && $this->interest_amount > 0) {
+				$newDueDateAt = $newDueDateAt = $this->getNewDueDate($collectionTransaction, $collectionTransaction->due_date_at);
+				
+				$collectionTransaction->due_date_at = $newDueDateAt;
+				$collectionTransaction->save();
+
+				$this->adjustLoanCollectionTransactionDueDate($collectionTransaction);
+			}
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -205,11 +218,7 @@ class RepaymentForm extends Component
 
     public function calculateVat()
     {
-        if ($this->interest_amount > 0) {
-            $this->vat_amount = $this->interest_amount * env('TAX');
-        } else {
-            $this->vat_amount = 0;
-        }
+		$this->vat_amount = $this->interest_amount * $this->loan->vat_percentage;
     }
 
     public function mount($collectionId, $collectionTransactionId)
@@ -219,8 +228,6 @@ class RepaymentForm extends Component
 
 		$this->collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 		$this->loan = Loan::find($this->collectionTransaction->loan_id);
-
-		
 
 		$this->amortizationSchedule = AmortizationSchedule::find($this->collectionTransaction->source_id);
 
@@ -247,41 +254,12 @@ class RepaymentForm extends Component
         $this->loanPrincipalBalance = $this->principalBalance;
 
 
-		// $upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $this->loan->id)
-		// 	->where('balance', '>', 0)
-		// 	->where('type', 'add')
-		// 	->where('source_id', '<>', $this->collectionTransaction->source_id)			
-		// 	->orderBy('id', 'asc')->get();
+		if ($this->collectionTransaction->extra_parameter != 'Generated Interest') {
+			$this->generatedInterests = CollectionTransaction::where('loan_id', $this->loan->id)
+				->where('extra_parameter', 'Generated Interest')
+				->get();
+		}
 		
-		// 	// dd($this->collectionTransaction->source_id);
-		// 	// dd($upcomingAmortizationSchedules->pluck('source_id'));
-		// $i = 1;
-		// $principalPayment = 654200.00; //333333.33;
-
-		// $newPrincipalBalance = $this->loan->amount - $principalPayment;
-		// $newMonthlyPrincipal = $newPrincipalBalance/count($upcomingAmortizationSchedules);
-		// $newResult=[];
-		// $runningPrincipalBalance = $newPrincipalBalance;
-		// foreach($upcomingAmortizationSchedules as $upcomingAmortizationSchedule) {
-		// 	$i++;
-		// 	$newInterest = $runningPrincipalBalance * ($this->loan->interest_rate/100);
-		// 	$newVat = $newInterest * ENV('TAX');
-
-		// 	$runningPrincipalBalance = $runningPrincipalBalance - $newMonthlyPrincipal;
-
-		// 	$newResult1 = [
-		// 		'collectionTransactionId' => $upcomingAmortizationSchedule->id,
-		// 		'amortizationScheduleId' => $upcomingAmortizationSchedule->amortizationSchedule->id,
-		// 		'newMonthlyPrincipal' => $newMonthlyPrincipal,
-		// 		'newInterest' => $newInterest,
-		// 		'newVat' => $newVat,
-		// 		'runningPrincipalBalance' => $runningPrincipalBalance,
-		// 	];
-
-		// 	array_push($newResult, $newResult1);
-		// }
-
-		// dd($newResult);
     }
 
     public function render()
@@ -292,6 +270,22 @@ class RepaymentForm extends Component
 
         $amortizationSchedule = AmortizationSchedule::find($collectionTransaction->source_id);
 
+		if ($this->collectionTransaction->reference_id && $this->collectionTransaction->extra_parameter == 'Generated Interest') {
+			$this->missedAmoritizationPaymentCount = CollectionTransaction::where('loan_id', $this->loan->id)->where('amortization_schedule_id', $this->amortizationSchedule->id)->where('extra_parameter', 'Generated Interest')->count();
+			if ($this->missedAmoritizationPaymentCount > 0) {
+				$this->missedAmoritizationPaymentCount = $this->ordinal($this->missedAmoritizationPaymentCount + 1);
+			}
+		}
+
         return view('livewire.payment.repayment-form', compact('collection', 'collectionTransaction', 'paymentTypes', 'amortizationSchedule'));
     }
+
+	public function ordinal($number) {
+		$suffixes = ['th','st','nd','rd','th','th','th','th','th','th'];
+		
+		if ((($number % 100) >= 11) && (($number % 100) <= 13))
+			return $number . 'th';
+		else
+			return $number . $suffixes[$number % 10];
+	}
 }
