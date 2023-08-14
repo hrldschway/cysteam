@@ -1,7 +1,6 @@
 @if ($this->collectionTransaction->reference_id && $this->collectionTransaction->extra_parameter == 'Generated Interest' && $this->collectionTransaction->principal_balance == 0)
 	<div class="card card-custom mb-5">
 		<div class="card-body">
-
 			<div class="d-flex align-items-center">
 				<div class="d-flex flex-column flex-grow-1">
 					<span class="text-warning mb-1 font-size-lg font-weight-bolder">
@@ -34,7 +33,6 @@
 				<span class="text-muted font-weight-bold">Loan Number</span>
 			</div>
 			<!--end::Info-->
-			
 		</div>
 		<div class="">
 			<h4 class="mt-7">{{ ($amortizationSchedule) ? $amortizationSchedule->due_date : '' }}</h4>
