@@ -24,7 +24,7 @@
                         <div class="d-flex justify-content-between">
                             <div class="d-flex flex-col">
                                 <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">
-                                    @money($loan->amount - $loan->paid_principal_amount, 'PHP')
+                                    @money($loan->amount - $totalPrincipalAmountPaid, 'PHP')
                                 </span>
                                 <span class="font-weight-bold text-success font-size-sm">
                                     Balance
@@ -52,7 +52,7 @@
                             </div>
                             <div class="d-flex flex-col">
                                 <span class="text-dark-75 font-weight-bold text-md">
-                                    @money($loan->interest_balance_amount, 'PHP')
+                                    @money($totalInterestAmountPaid, 'PHP')
                                 </span>
                                 <span class="text-dark-50 text-sm">
                                     Balance

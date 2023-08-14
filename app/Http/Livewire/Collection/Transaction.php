@@ -616,10 +616,13 @@ class Transaction extends Component
 										})
 										->sum('amount');
 
-			$totalPenaltyAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', Payment::class)
+			$totalPenaltyAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)
+										->where('source_type', Payment::class)
 										->where('type', 'payment')->whereNull('deleted_at')
-										->where('payment_type', PaymentAmountType::PENALTY)
-										->orWhere('payment_type', PaymentAmountType::PENALTY_VAT)
+										->where(function ($query) {
+											$query->where('payment_type', PaymentAmountType::PENALTY)
+												->orWhere('payment_type', PaymentAmountType::PENALTY_VAT);
+										})
 										->when($this->selectedCollectionGroup && is_numeric($this->selectedCollectionGroup), function ($query) {
 											$query->where('collection_group_id', $this->selectedCollectionGroup);
 										})

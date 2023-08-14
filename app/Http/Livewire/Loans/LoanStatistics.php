@@ -19,12 +19,17 @@ class LoanStatistics extends Component
 
     public function render()
     {
-		$totalAmountPayable = CollectionTransaction::where('loan_id', $this->loan->id)->where('type', 'add')->whereNull('deleted_at')->sum('amount');
-		$totalAmountPayment = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->whereNull('deleted_at')->sum('amount');
-		$totalPrincipalAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->whereNull('deleted_at')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-		$totalInterestAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->whereNull('deleted_at')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-		$totalVatAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->whereNull('deleted_at')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
-		$totalPenaltyAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->whereNull('deleted_at')->where('payment_type', PaymentAmountType::PENALTY)->orWhere('payment_type', PaymentAmountType::PENALTY_VAT)->sum('amount');
+		$totalAmountPayable = CollectionTransaction::where('loan_id', $this->loan->id)->where('type', 'add')->sum('amount');
+		$totalAmountPayment = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->sum('amount');
+		$totalPrincipalAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+		$totalInterestAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+		$totalVatAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+		$totalPenaltyAmountPaid = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', Payment::class)->where('type', 'payment')
+		->where(function ($query) {
+			$query->where('payment_type', PaymentAmountType::PENALTY)
+				->orWhere('payment_type', PaymentAmountType::PENALTY_VAT);
+		})
+		->sum('amount');
 
         $nextDueDate = $this->loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
             ->where('balance', '!=', 0)->where('due_date_at', '>=', Date('Y-m-d'))
@@ -41,6 +46,12 @@ class LoanStatistics extends Component
                 'nextDueDate',
                 'maturityDate',
                 'loanPenalty',
+				'totalAmountPayable',
+				'totalAmountPayment',
+                'totalPrincipalAmountPaid',
+                'totalInterestAmountPaid',
+				'totalVatAmountPaid',
+				'totalPenaltyAmountPaid'
             )
         );
     }
