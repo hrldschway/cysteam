@@ -60,6 +60,8 @@ trait SalespersonFirestoreTrait
             } else {
                 $this->deleteItemInFirestore($sourceSalesperson, $path);
             }
+            $syncFirestore->is_sync = true;
+            $syncFirestore->save();
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
