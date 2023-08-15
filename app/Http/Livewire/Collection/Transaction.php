@@ -73,6 +73,8 @@ class Transaction extends Component
     protected function getListeners()
     {
         return [
+            'refresh' => '$refresh',
+            'updateCollectionGroup' => '$refresh',
             'updateRemarks' => '$refresh',
             'updateDueDate' => '$refresh',
             'addReceipt' => '$refresh',
@@ -667,7 +669,7 @@ class Transaction extends Component
             'totalInterestAmountPaid',
             'totalVatAmountPaid',
             'totalPenaltyAmountPaid',
-            'totalBalance'
+            'totalBalance',
         ));
     }
 }
