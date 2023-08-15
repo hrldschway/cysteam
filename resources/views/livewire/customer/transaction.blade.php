@@ -96,7 +96,6 @@
         @else
             <div wire:loading.remove wire:target="changeTabDisplay" class="w-100 d-flex justify-content-center">
                 <div class="d-flex flex-col align-items-center">
-                    Try lang
                     <span class="svg-icon svg-icon-primary svg-icon-8x">
                         <!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg
                             xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px"
