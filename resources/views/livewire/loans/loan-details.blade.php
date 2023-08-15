@@ -93,9 +93,8 @@
                                 @endswitch
                                 @php
                                     $collectionGroup = App\Models\CollectionGroup::where('name', $loan->loan_number)
-                                        ->whereHas('collectionTransactions', function ($query) use ($loan) {
-                                            $query->where('loan_id', $loan->id);
-                                        })->first();
+                                        ->where('customer_id', $loan->borrower->customer_id)
+                                        ->first();
                                 @endphp
                                 @if ($loan->loan_number)
                                     <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedCollectionGroup' => $collectionGroup->id, 'selectedFilter' => 'outstanding-balance']) }}"
