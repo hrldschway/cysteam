@@ -2,6 +2,7 @@
 
 namespace App\Traits\Firestore;
 
+use App\Models\CustomerSalesperson;
 use App\Models\Salesperson;
 use App\Models\SalespersonItem;
 use App\Models\SyncFirestore;
@@ -35,7 +36,7 @@ trait SalespersonFirestoreTrait
         $this->firebaseService->deleteDocument($path, $salesperson->id);
     }
 
-    protected function getSourceSalesperson(SyncFirestore $syncFirestore)
+    public function getSourceSalesperson(SyncFirestore $syncFirestore)
     {
         switch ($syncFirestore->source_type) {
             case SalespersonItem::class:
@@ -43,6 +44,9 @@ trait SalespersonFirestoreTrait
                 break;
             case Salesperson::class:
                 return $syncFirestore->source;
+                break;
+            case CustomerSalesperson::class:
+                return Salesperson::find($syncFirestore->source->salesperson_id);
                 break;
         }
     }
