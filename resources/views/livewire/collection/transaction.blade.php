@@ -1,278 +1,267 @@
 <div>
-    <x-jet-dialog-modal wire:model="isModal">
-        <x-slot name="title">
-            Attach Collection Group
-        </x-slot>
-        <x-slot name="content">
-            @include('livewire.collection.attach-collection-group')
-        </x-slot>
-    </x-jet-dialog-modal>
-    <h1>Statement of Account</h1>
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
-        <div class="card-toolbar">
-            <a href="{{ route('collections.collectionGroups', $collection->customer->id) }}" class="btn btn-primary mr-5">
-                <span class="navi-icon">
-                    <i class="la la-plus"></i>
-                </span>
-                <span class="navi-text">
-                    Create Collection Group
-                </span>
-            </a>
-            <div class="dropdown dropdown-inline">
-                <a href="#" class="btn btn-white no-printme m-1 dropdown-toggle" data-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false">
-                    Quick Actions
-                </a>
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                    <!--begin::Navigation-->
-                    <ul class="navi navi-hover">
-                        <li class="navi-header pb-1">
-                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
-                                Select Action:
-                            </span>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('collections.export', [
-                                $collection->id,
-                                $selectedFilter,
-                                $selectedCollectionGroup,
-                                'startDate' => $startDateRange,
-                                'endDate' => $endDateRange,
-                            ]) }}"
-                                class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-download"></i>
-                                </span>
-                                <span class="navi-text">Export</span>
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
-                            <a wire:click="checkIfCanGenerateStatementOfAccountExport" class="navi-link cursor-pointer">
-                                <span class="navi-icon">
-                                    <i class="la la-download"></i>
-                                </span>
-                                <span class="navi-text">
-                                    Export Itemized Statement of Account
-                                </span>
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
-                            <a href="{{ route('documentHistories.index', ['documentType' => Str::slug(App\Enums\DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT), 'source' => $collection->customer_id]) }}"
-                                class="navi-link" target="_blank">
-                                <span class="navi-icon">
-                                    <i class="la la-file-excel"></i>
-                                </span>
-                                <span class="navi-text">
-                                    View Statement Of Account Excel Exports
-                                </span>
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
-                            <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}"
-                                class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-eye"></i>
-                                </span>
-                                <span class="navi-text">
-                                    View Documents
-                                </span>
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
-                            <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}"
-                                class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-plus"></i>
-                                </span>
-                                <span class="navi-text">
-                                    Create Debt
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                    <!--end::Navigation-->
-                </div>
-            </div>
-
-            <div class="mt-2">
-                @if ($pendingDocumentHistoryId && !$pendingDocumentHistoryFilePath)
-                    <div wire:poll="checkPendingDocumentHistory({{ $pendingDocumentHistoryId }})">
-                    </div>
-                @endif
-
-                @if ($pendingDocumentHistoryFilePath)
-                    <div class="alert alert-success cursor-pointer" role="alert">
-                        Your requested statement of account document is now ready!
-                        <a href="{{ $completedDocumentHistoryDocumentLink }}" class="alert-link">
-                            Download
-                        </a>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
-
-    <div class="card card-custom mb-10">
+    <div class="card card-custom gutter-b">
         <div class="card-body">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                            <tbody>
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted">
-                                            Customer
-                                        </span>
-                                    </td>
-                                    <td class="align-top">
-                                        <a class="d-flex flex-col"
-                                            href="{{ route('customers.show', $collection->customer->id) }}">
-                                            @switch(1)
-                                                @case(env('LENDING'))
-                                                    <span class="text-md font-weight-bolder">
-                                                        {{ $collection->customer->name }}
+            <div class="d-flex @if(env('LENDING')) mb-9 @endif">
+                <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
+                    @if($collection->image)
+                        <a href="{{ $collection->image }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
+                            <img src="{{ $collection->image }}" alt="image" style="
+                                max-height: 120px;
+                                min-height: 120px;
+                                max-width: 120px;
+                                min-width: 120px;
+                                object-fit: cover;">
+                        </a>
+                    @else
+                        <div class="symbol symbol-50 symbol-lg-120 symbol-light-primary">
+                            <span class="font-size-h1 symbol-label font-weight-boldest">
+                                {{ getNameInitials($collection->name) }}
+                            </span>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between flex-wrap mt-1">
+                        <div class="w-100 d-flex justify-content-between align-items-start">
+                            <div class="d-flex">
+                                <a href="{{ route('customers.show', $collection->customer->id) }}" target="_blank" class="d-flex flex-col">
+                                    <span class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $collection->name }}</span>
+                                    <span class="text-muted text-sm font-weight-bold">{{ $collection->company }}</span>
+                                </a>
+                                <a href="#">
+                                    <i class="flaticon2-correct text-success font-size-h5"></i>
+                                </a>
+                            </div>
+                            <div class="d-flex align-items-start">
+                                <a wire:click="$emit('openModal', 'collection.collection-groups.form', {{ json_encode(['customerId' => $collection->customer->id]) }})" class="btn btn-sm btn-light-primary mr-2">
+                                    <i class="flaticon2-settings icon-md"></i>
+                                    <span class="navi-text">
+                                        Manage Collection Group
+                                    </span>
+                                </a>
+                                <div class="dropdown dropdown-inline">
+                                    <a href="#" class="btn btn-sm btn-primary no-printme dropdown-toggle" data-toggle="dropdown"
+                                        aria-haspopup="true" aria-expanded="false">
+                                        Quick Actions
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                                        <ul class="navi navi-hover">
+                                            <li class="navi-header pb-1">
+                                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                                    Select Action:
+                                                </span>
+                                            </li>
+                                            <li class="navi-item">
+                                                <a href="{{ route('collections.export', [
+                                                    $collection->id,
+                                                    $selectedFilter,
+                                                    $selectedCollectionGroup,
+                                                    'startDate' => $startDateRange,
+                                                    'endDate' => $endDateRange,
+                                                ]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-download"></i>
                                                     </span>
-                                                    @if ($collection->customer->company)
-                                                        <span class="text-sm text-muted">
-                                                            {{ $collection->customer->company }}
-                                                        </span>
-                                                    @endif
-                                                @break
-
-                                                @case(env('RETAIL'))
-                                                    <span class="text-md font-weight-bolder">
-                                                        {{ $collection->customer->name }}
-                                                    </span>
-                                                    @if ($collection->customer->company)
-                                                        <span class="text-sm text-muted">
-                                                            {{ $collection->customer->company }}
-                                                        </span>
-                                                    @endif
-                                                @break
-
-                                                @default
-                                                    @if (env('DISTRIBUTOR_POS'))
-                                                        <span class="text-md font-weight-bolder">
-                                                            {{ $collection->customer->company }}
-                                                        </span>
-                                                        @if ($collection->customer->extension_name)
-                                                            <span class="text-sm text-muted">
-                                                                {{ $collection->customer->extension_name }}
-                                                            </span>
-                                                        @endif
-                                                    @else
-                                                        <span class="text-md font-weight-bolder">
-                                                            {{ $collection->customer->personnel_name }}
-                                                        </span>
-                                                        @if ($collection->customer->company)
-                                                            <span class="text-sm text-muted">
-                                                                {{ $collection->customer->company }}
-                                                            </span>
-                                                        @endif
-                                                    @endif
-                                            @endswitch
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Balance</span>
-                                    </td>
-                                    <td class="align-top">
-                                        @money($totalBalance ?? 0, 'PHP')
-                                    </td>
-                                </tr>
-
-                                @if (env('LENDING'))
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Total Principal Amount Paid</span>
-                                        </td>
-                                        <td class="align-top">
-                                            @money($totalPrincipalAmountPaid ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Total Interest Amount Paid</span>
-                                        </td>
-                                        <td class="align-top">
-                                            @money($totalInterestAmountPaid ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Total VAT Amount Paid</span>
-                                        </td>
-                                        <td class="align-top">
-                                            @money($totalVatAmountPaid ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Total Penalty Amount + Vat Paid</span>
-                                        </td>
-                                        <td class="align-top">
-                                            @money($totalPenaltyAmountPaid ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
-                                @endif
-
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Total Amount Paid</span>
-                                    </td>
-                                    <td class="align-top">
-                                        @money($totalAmountPaid ?? 0, 'PHP')
-                                    </td>
-                                </tr>
-
-                                @if ($loans)
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted">
-                                                Loans
-                                            </span>
-                                        </td>
-                                        <td class="align-top">
-                                            @foreach ($loans as $loan)
-                                                <a href="{{ route('loans.show', $loan->id) }}" target="_blank"
-                                                    class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
-                                                    {{ $loan->loan_number }}
+                                                    <span class="navi-text">Export</span>
                                                 </a>
-                                            @endforeach
-                                        </td>
-                                    </tr>
+                                            </li>
+                    
+                                            <li class="navi-item">
+                                                <a wire:click="checkIfCanGenerateStatementOfAccountExport" class="navi-link cursor-pointer">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-download"></i>
+                                                    </span>
+                                                    <span class="navi-text">
+                                                        Export Itemized Statement of Account
+                                                    </span>
+                                                </a>
+                                            </li>
+                    
+                                            <li class="navi-item">
+                                                <a href="{{ route('documentHistories.index', ['documentType' => Str::slug(App\Enums\DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT), 'source' => $collection->customer_id]) }}"
+                                                    class="navi-link" target="_blank">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-file-excel"></i>
+                                                    </span>
+                                                    <span class="navi-text">
+                                                        View Statement Of Account Excel Exports
+                                                    </span>
+                                                </a>
+                                            </li>
+                    
+                                            <li class="navi-item">
+                                                <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-eye"></i>
+                                                    </span>
+                                                    <span class="navi-text">
+                                                        View Documents
+                                                    </span>
+                                                </a>
+                                            </li>
+                    
+                                            <li class="navi-item">
+                                                <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-plus"></i>
+                                                    </span>
+                                                    <span class="navi-text">
+                                                        Create Debt
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex flex-wrap justify-content-between mt-1" style="width: 65%">
+                        <div class="d-flex flex-column flex-grow-1 pr-8">
+                            <div class="d-flex flex-wrap mb-4">
+                                @if($collection->customer->email)
+                                    <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-new-email mr-2 font-size-lg"></i>
+                                        {{ $collection->customer->email }}
+                                    </span>
                                 @endif
-                            </tbody>
-
-                        </table>
+                                @if($collection->customer->contact_number)
+                                    <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-phone mr-2 font-size-lg"></i>
+                                        {{ $collection->customer->contact_number }}
+                                    </span>
+                                @endif
+                                @if($collection->customer->municipality || $collection->customer->street || $collection->customer->barangay)
+                                    <span class="text-dark-50 font-weight-bold">
+                                        <i class="flaticon2-placeholder mr-2 font-size-lg"></i>
+                                        {{ $collection->address }}
+                                    </span>
+                                @endif
+                            </div>
+                            @if(env('LENDING'))
+                                @if($collection->customer->borrower && $collection->customer->borrower->description)
+                                    <span class="font-weight-bold text-dark-50 mb-2">{{ $collection->customer->borrower->description }}</span>
+                                @endif
+                                @if($loans->isNotEmpty())
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-dark-50 font-weight-bold mr-3">Loans: </span>
+                                        @foreach ($loans as $loan)
+                                            <a href="{{ route('loans.show', $loan->id) }}" target="_blank"
+                                                class="label label-md label-light-primary font-weight-bold label-inline whitespace-no-wrap px-5 mr-2">
+                                                {{ $loan->loan_number }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            @else
+                                <div class="d-flex">
+                                    <div class="d-flex align-items-center mr-10 mb-2">
+                                        <span class="mr-4">
+                                            <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                                        </span>
+                                        <div class="d-flex flex-column text-dark-75">
+                                            <span class="font-weight-bolder font-size-sm">Balance</span>
+                                            <span class="font-weight-bolder font-size-h5">
+                                            <span class="text-dark-50 font-weight-bold">@money($totalBalance ?? 0, 'PHP')
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center mr-5 mb-2">
+                                        <span class="mr-4">
+                                            <i class="la la-money-bill-alt display-4 text-muted font-weight-bold"></i>
+                                        </span>
+                                        <div class="d-flex flex-column text-dark-75">
+                                            <span class="font-weight-bolder font-size-sm">Total Amount Paid</span>
+                                            <span class="font-weight-bolder font-size-h5">
+                                            <span class="text-dark-50 font-weight-bold">@money($totalAmountPaid ?? 0, 'PHP')
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
+            
+            @if(env('LENDING'))
+                <div class="separator separator-solid"></div>
+                
+                <div class="d-flex align-items-center flex-wrap mt-8">
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm">Balance</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalBalance ?? 0, 'PHP')
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="flaticon-confetti display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm line-height-md">Total Principal <br/> Amount Paid</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalPrincipalAmountPaid ?? 0, 'PHP')
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="flaticon-coins display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm line-height-md">Total Interest <br/> Amount Paid</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalInterestAmountPaid ?? 0, 'PHP')
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="flaticon2-percentage display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm line-height-md">Total VAT <br/> Amount Paid</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalVatAmountPaid ?? 0, 'PHP')
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="flaticon-pie-chart display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm line-height-md">Total Penalty <br/> Amount Paid</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalPenaltyAmountPaid ?? 0, 'PHP')
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="la la-money-bill-alt display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm">Total Amount Paid</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalAmountPaid ?? 0, 'PHP')
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 
-    @if (session()->has('message'))
-        <div class="alert alert-success alert-styled-left alert-dismissible">
-            <div>
-                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <span class="text-md">{{ session('message') }}</span>
-            </div>
-        </div>
-    @endif
-
-    <div class="card card-custom mb-10">
+    <div class="card card-custom">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
                 <h3 class="card-label">
