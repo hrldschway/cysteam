@@ -28,7 +28,7 @@ trait SalespersonFirestoreTrait
     protected function patchSalespersonInFirestore(Salesperson $salesperson, string $path)
     {
         $salespersonFirestoreData = $this->mapSalespersonAttributes($salesperson);
-        $this->firebaseService->updateDocument($path, $salesperson->id, $salespersonFirestoreData);
+        $this->firebaseService->patchDocument($path, $salesperson->id, $salespersonFirestoreData);
     }
 
     protected function deleteSalespersonInFirestore(Salesperson $salesperson, string $path)
@@ -62,7 +62,7 @@ trait SalespersonFirestoreTrait
             if ($syncFirestore->event === 'create' || $syncFirestore->event === 'update') {
                 $this->patchSalespersonInFirestore($sourceSalesperson, $path);
             } else {
-                $this->deleteItemInFirestore($sourceSalesperson, $path);
+                $this->deleteSalespersonInFirestore($sourceSalesperson, $path);
             }
             $syncFirestore->is_sync = true;
             $syncFirestore->save();
