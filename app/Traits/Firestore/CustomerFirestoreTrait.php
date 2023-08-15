@@ -37,7 +37,7 @@ trait CustomerFirestoreTrait
     protected function patchCustomerInFirestore(Customer $customer, string $path, ?int $customerSalespersonId = null)
     {
         $customerFirestoreData = $this->mapCustomerAttributes($customer, $customerSalespersonId);
-        $this->firebaseService->updateDocument($path, $customer->id, $customerFirestoreData);
+        $this->firebaseService->patchDocument($path, $customer->id, $customerFirestoreData);
     }
 
     protected function deleteCustomerInFirestore(Customer $customer, string $path)
