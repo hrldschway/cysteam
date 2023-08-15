@@ -102,7 +102,7 @@ trait ItemFirestoreTrait
 		$itemSizePath = $path . '/' . $item->id . '/sizes';
 		foreach ($item->sizes as $size) {
 			$sizeFirestoreData = $this->mapSizeAttributes($size);
-			$this->firebaseService->updateDocument($itemSizePath, $size->id, $sizeFirestoreData);
+			$this->firebaseService->patchDocument($itemSizePath, $size->id, $sizeFirestoreData);
 		}
 	}
 
@@ -111,7 +111,7 @@ trait ItemFirestoreTrait
 		$itemVariantPath = $path . '/' . $item->Id . '/variants';
 		foreach ($item->itemVariants as $itemVariant) {
 			$itemVariantData = $this->mapVariantAttributes($itemVariant);
-			$this->firebaseService->updateDocument($itemVariantPath, $itemVariant->id, $itemVariantData);
+			$this->firebaseService->patchDocument($itemVariantPath, $itemVariant->id, $itemVariantData);
 		}
 	}
 
@@ -120,14 +120,14 @@ trait ItemFirestoreTrait
 		$itemModifierItemPath = $path . '/' . $item->id . '/modifierItems';
 		foreach ($item->modifierItems as $modifierItem) {
 			$modifierItemData = $this->mapModifierItemAttributes($modifierItem);
-			$this->firebaseService->updateDocument($itemModifierItemPath, $modifierItem->id, $modifierItemData);
+			$this->firebaseService->patchDocument($itemModifierItemPath, $modifierItem->id, $modifierItemData);
 		}
 	}
 
 	protected function patchItemInFirestore(Item $item, string $path)
 	{
 		$itemfirestoreData = $this->mapItemAttributes($item);
-		$this->firebaseService->updateDocument($path, $item->id, $itemfirestoreData);
+		$this->firebaseService->patchDocument($path, $item->id, $itemfirestoreData);
 		$this->updateItemSizes($item, $path);
 		$this->updateItemVariants($item, $path);
 	}
