@@ -43,32 +43,27 @@ class SyncFirestoreService
 		return $syncFirestore->delete();
 	}
 
-	public function processPendingItems()
+	public function processUnsyncItem(SyncFirestore $unsyncItem)
 	{
-		$pendingItems = SyncFirestore::where('is_sync', false)
-			->with('source')->limit(50)->get();
-
-		foreach ($pendingItems as $pendingItem) {
-			switch ($pendingItem->source_type) {
-				case Customer::class:
-					$this->syncCustomerInFirestore($pendingItem, 'customers');
-					break;
-				case CustomerSalesperson::class:
-					$this->syncSalespersonInFirestore($pendingItem, 'salespersons');
-					$salesperson = $this->getSourceSalesperson($pendingItem);
-					$salespersonCustomerPath = (string) 'salespersons/' . $salesperson->id . '/customers';
-					$this->syncCustomerInFirestore($pendingItem, $salespersonCustomerPath);
-					break;
-				case Item::class:
-					$this->syncItemInFirestore($pendingItem, 'items');
-					break;
-				case SalespersonItem::class:
-					$this->syncSalespersonInFirestore($pendingItem, 'salespersons');
-					$salesperson = $this->getSourceSalesperson($pendingItem);
-					$salespersonItemPath = (string) 'salespersons/' . $salesperson->id . '/items';
-					$this->syncItemInFirestore($pendingItem, $salespersonItemPath);
-					break;
-			}
+		switch ($unsyncItem->source_type) {
+			case Customer::class:
+				$this->syncCustomerInFirestore($unsyncItem, 'customers');
+				break;
+			case CustomerSalesperson::class:
+				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
+				$salesperson = $this->getSourceSalesperson($unsyncItem);
+				$salespersonCustomerPath = (string) 'salespersons/' . $salesperson->id . '/customers';
+				$this->syncCustomerInFirestore($unsyncItem, $salespersonCustomerPath);
+				break;
+			case Item::class:
+				$this->syncItemInFirestore($unsyncItem, 'items');
+				break;
+			case SalespersonItem::class:
+				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
+				$salesperson = $this->getSourceSalesperson($unsyncItem);
+				$salespersonItemPath = (string) 'salespersons/' . $salesperson->id . '/items';
+				$this->syncItemInFirestore($unsyncItem, $salespersonItemPath);
+				break;
 		}
 	}
 }
