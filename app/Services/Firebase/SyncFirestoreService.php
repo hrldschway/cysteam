@@ -5,6 +5,7 @@ namespace App\Services\Firebase;
 use App\Models\Customer;
 use App\Models\CustomerSalesperson;
 use App\Models\Item;
+use App\Models\Salesperson;
 use App\Models\SyncFirestore;
 use App\Models\SalespersonItem;
 use App\Services\Firebase\FirebaseService;
@@ -57,6 +58,9 @@ class SyncFirestoreService
 				break;
 			case Item::class:
 				$this->syncItemInFirestore($unsyncItem, 'items');
+				break;
+			case Salesperson::class:
+				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
 				break;
 			case SalespersonItem::class:
 				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
