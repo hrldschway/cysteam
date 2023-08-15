@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use App\Scopes\CartReportScope;
+use App\Models\Presenters\CollectionPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Collection extends Model
 {
+    use CollectionPresenter;
     use HasFactory, Loggable;
 
     protected $fillable = [
