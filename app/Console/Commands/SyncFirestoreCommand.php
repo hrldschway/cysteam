@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\SyncFirestore;
 use Illuminate\Console\Command;
 use App\Services\Firebase\SyncFirestoreService;
 
@@ -21,7 +22,7 @@ class SyncFirestoreCommand extends Command
      */
     protected $description = 'Process items with is_sync set to false and sync them to Firestore';
 
-	private $syncFirestoreService;
+    private $syncFirestoreService;
 
     /**
      * Create a new command instance.
@@ -29,10 +30,10 @@ class SyncFirestoreCommand extends Command
      * @return void
      */
     public function __construct(SyncFirestoreService $syncFirestoreService)
-	{
-		parent::__construct();
-		$this->syncFirestoreService = $syncFirestoreService;
-	}
+    {
+        parent::__construct();
+        $this->syncFirestoreService = $syncFirestoreService;
+    }
 
     /**
      * Execute the console command.
@@ -40,9 +41,23 @@ class SyncFirestoreCommand extends Command
      * @return int
      */
     public function handle()
-	{
-		$this->syncFirestoreService->processPendingItems();
-		$this->info('Processed items with is_sync set to false and synced them to Firestore');
-	}
+    {
+        $this->info('Fetching for unsync items...');
+        $unsyncItems = SyncFirestore::where('is_sync', false)
+            ->with('source')->get();
 
+        if (!$unsyncItems->count()) {
+            return $this->info('No unsync items found.');
+        }
+
+        $progressBar = $this->output->createProgressBar($unsyncItems->count());
+        foreach ($unsyncItems as $unsyncItem) {
+            $this->syncFirestoreService->processUnsyncItem($unsyncItem);
+            $progressBar->advance();
+        }
+        $progressBar->finish();
+
+        $this->newLine();
+        $this->info('Finished syncing data to firestore.');
+    }
 }

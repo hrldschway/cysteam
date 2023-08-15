@@ -2,194 +2,72 @@
 
 namespace App\Services\Firebase;
 
-use App\Models\SyncFirestore;
-use App\Models\CustomerSalesperson;
-use App\Traits\Firestore\ItemFirestoreTrait;
-use App\Models\Item;
 use App\Models\Customer;
-use App\Services\Firebase\FirebaseService;
+use App\Models\CustomerSalesperson;
+use App\Models\Item;
+use App\Models\Salesperson;
+use App\Models\SyncFirestore;
 use App\Models\SalespersonItem;
-use Illuminate\Support\Facades\DB;
+use App\Services\Firebase\FirebaseService;
+use App\Traits\Firestore\CustomerFirestoreTrait;
+use App\Traits\Firestore\ItemFirestoreTrait;
+use App\Traits\Firestore\SalespersonFirestoreTrait;
 
 class SyncFirestoreService
 {
-	use ItemFirestoreTrait;
+	use CustomerFirestoreTrait, ItemFirestoreTrait, SalespersonFirestoreTrait;
 
-    public function create(array $data)
-    {
-        return SyncFirestore::create($data);
-    }
+	private $firebaseService;
 
-    public function findBySource($source)
-    {
-        return $source->syncFirestores;
-    }
-
-    public function update(SyncFirestore $syncFirestore, array $data)
-    {
-        return $syncFirestore->update($data);
-    }
-
-    public function delete(SyncFirestore $syncFirestore)
-    {
-        return $syncFirestore->delete();
-    }
-
-	public function processPendingItems()
+	public function __construct(FirebaseService $firebaseService)
 	{
-		$pendingItems = SyncFirestore::where('is_sync', false)->limit(50)->get();
+		$this->firebaseService = $firebaseService;
+	}
 
-		$firebaseService = new FirebaseService;
-		foreach ($pendingItems as $pendingItem) {
-			switch($pendingItem->source_type) {
-				case 'App\Models\Item':
-					$item = Item::find($pendingItem->source_id);
-					if(!$item) {
-						break;
-					}
+	public function create(array $data)
+	{
+		return SyncFirestore::create($data);
+	}
 
-					$path = 'items';
-					$isExist = $firebaseService->getFirestoreDocument("$path/$item->id", $item->id);
+	public function findBySource($source)
+	{
+		return $source->syncFirestores;
+	}
 
-					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
-						if (empty($isExist)) {
-							$this->createItemInFirestore($item, $path);
-						}else{
-							$this->updateItemInFirestore($item, $path);
-						}
-					}else{
-						$this->deleteItemInFirestore($pendingItem->source_id, $path);
-					}
+	public function update(SyncFirestore $syncFirestore, array $data)
+	{
+		return $syncFirestore->update($data);
+	}
+
+	public function delete(SyncFirestore $syncFirestore)
+	{
+		return $syncFirestore->delete();
+	}
+
+	public function processUnsyncItem(SyncFirestore $unsyncItem)
+	{
+		switch ($unsyncItem->source_type) {
+			case Customer::class:
+				$this->syncCustomerInFirestore($unsyncItem, 'customers');
 				break;
-				case 'App\Models\SalespersonItem':
-					$salespersonItem = SalespersonItem::find($pendingItem->source_id);
-
-					$item = Item::find($salespersonItem->item->id);
-					if(!$item) {
-						break;
-					}
-
-					if ($salespersonItem) {
-						$path = "salespersons/$salespersonItem->salesperson_id/items";
-					}else{
-						$salespersonItem = DB::select('SELECT * FROM salesperson_items id = ? ORDER by id DESC', [$pendingItem->source_id]);
-
-						if (!$salespersonItem) {
-							break;
-						}
-
-						$path = "salespersons/$salespersonItem[0]['salesperson_id']/items";
-					}
-					
-					$isExist = $firebaseService->getFirestoreDocument("$path/$item->id", $item->id);
-					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
-						if (empty($isExist)) {
-							$this->createItemInFirestore($item, $path);
-						}else{
-							$this->updateItemInFirestore($item, $path);
-						}
-					}else{
-						$this->deleteItemInFirestore($pendingItem->source_id, $path);
-					}
+			case CustomerSalesperson::class:
+				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
+				$salesperson = $this->getSourceSalesperson($unsyncItem);
+				$salespersonCustomerPath = (string) 'salespersons/' . $salesperson->id . '/customers';
+				$this->syncCustomerInFirestore($unsyncItem, $salespersonCustomerPath);
 				break;
-				case 'App\Models\CustomerSalesperson':
-					$customerSalesperson = CustomerSalesperson::find($pendingItem->source_id);
-					if (!$customerSalesperson) {
-						break;
-					}
-					
-					$isExist = $firebaseService->getFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id, $customerSalesperson->customer->id);
-
-					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
-						$data = [
-							'id' => [
-								'integerValue' => $customerSalesperson->customer->id
-							],
-							'name' => [
-								'stringValue' => $customerSalesperson->customer->name
-							],
-							'query_name' => [
-								'stringValue' => $customerSalesperson->customer->name
-							],
-							'email' => [
-								'stringValue' => $customerSalesperson->customer->email ?? ''
-							],
-							'contact_number' => [
-								'stringValue' => $customerSalesperson->customer->contact_number ?? ''
-							],
-							'credit_limit' => [
-								'doubleValue' => (float)$customerSalesperson->customer->credit_limit ?? 0
-							],
-							'salesperson_name' => [
-								'stringValue' => $customerSalesperson->salesperson->user->name
-							],
-							'salesperson_user_id' => [
-								'integerValue' => $customerSalesperson->salesperson->user->id
-							],
-							'points' => [
-								'integerValue' => $customerSalesperson->customer->points
-							]
-						];
-
-						if (empty($isExist)) {
-							$firebaseService->createFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id, $data);
-						}else{
-							$firebaseService->updateFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id, $data);
-						}
-					}elseif ($pendingItem->event === 'delete') {
-						if (!empty($isExist)) {
-							$firebaseService->deleteFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id);
-						}
-					}
+			case Item::class:
+				$this->syncItemInFirestore($unsyncItem, 'items');
 				break;
-				case 'App\Models\Customer':
-					$customer = Customer::find($pendingItem->source_id);
-					if (!$customer) {
-						break;
-					}
-					
-					$isExist = $firebaseService->getFirestoreDocument("customers", $customer->id);
-
-					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
-						$data = [
-							'id' => [
-								'integerValue' => $customer->id
-							],
-							'name' => [
-								'stringValue' => $customer->name
-							],
-							'query_name' => [
-								'stringValue' => $customer->name
-							],
-							'email' => [
-								'stringValue' => $customer->email ?? ''
-							],
-							'contact_number' => [
-								'stringValue' => $customer->contact_number ?? ''
-							],
-							'credit_limit' => [
-								'doubleValue' => (float)$customer->credit_limit ?? 0
-							],
-							'points' => [
-								'integerValue' => (float) 0
-							],
-						];
-
-						if (empty($isExist)) {
-							$firebaseService->createFirestoreDocument("customers", $customer->id, $data);
-						}else{
-							$firebaseService->updateFirestoreDocument("customers", $customer->id, $data);
-						}
-					}elseif ($pendingItem->event === 'delete') {
-						if (!empty($isExist)) {
-							$firebaseService->deleteFirestoreDocument("customers", $customer->id);
-						}
-					}
+			case Salesperson::class:
+				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
 				break;
-			}
-
-			$pendingItem->is_sync = true;
-			$pendingItem->save();
+			case SalespersonItem::class:
+				$this->syncSalespersonInFirestore($unsyncItem, 'salespersons');
+				$salesperson = $this->getSourceSalesperson($unsyncItem);
+				$salespersonItemPath = (string) 'salespersons/' . $salesperson->id . '/items';
+				$this->syncItemInFirestore($unsyncItem, $salespersonItemPath);
+				break;
 		}
 	}
 }
