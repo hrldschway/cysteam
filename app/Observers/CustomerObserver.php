@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Payable;
 use App\Models\Wallet;
@@ -24,6 +25,13 @@ class CustomerObserver
         $wallet->partner_id = $customer->id;
         $wallet->partner_type = get_class($customer);
         $wallet->save();
+
+        $collection = new Collection([
+            'customer_id' => $customer->id,
+            'balance' => 0,
+            'last_payment' => 0,
+        ]);
+        $collection->save();
         
         if (env('APP_ENABLED') == 1) {
             $this->updateCustomerInFirestore($customer);
