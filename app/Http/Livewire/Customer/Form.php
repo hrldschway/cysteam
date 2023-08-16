@@ -16,7 +16,6 @@ class Form extends ModalComponent
     use LivewireAlert;
 
     public $customer;
-    public $barangays;
     public $customerCategoryName;
     public $municipalityName;
     public $barangayName;
@@ -38,7 +37,7 @@ class Form extends ModalComponent
             'customer.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
             'customer.street' => ['bail', 'nullable'],
             'customer.tin' => ['bail', 'nullable'],
-            'customer.payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
+            'customer.payment_terms' => ['bail', 'nullable', new EnumValue(PaymentTerms::class)],
         ];
 
         switch (1) {
@@ -90,11 +89,6 @@ class Form extends ModalComponent
             $this->municipalityName = $this->customer->municipality->name ?? null;
             $this->oldBirthday = !is_null($this->customer->date_of_birth) ? Carbon::parse($this->customer->date_of_birth)->format('F j, Y') : null;
             $this->isKeyAccount = $this->customer->is_key_account;
-
-            if ($this->customer->municipality_id) {
-                $municipality = $this->customer->municipality;
-                $this->barangays = $municipality->barangays()->orderBy('name')->get();
-            }
         }
     } 
     
@@ -106,9 +100,7 @@ class Form extends ModalComponent
     public function updatedCustomerMunicipalityId($value)
     {
         $municipality = Municipality::find($value);
-
-        $this->barangays = $municipality->barangays()->orderBy('name')->get();
-        $this->dispatchBrowserEvent('render-barangay-select');
+        $this->dispatchBrowserEvent('render-barangay-select', $municipality->id);
     }
 
     public function save()
