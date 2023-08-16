@@ -1,4 +1,12 @@
 <div>
+    <x-jet-dialog-modal wire:model="isModal">
+        <x-slot name="title">
+            Attach Collection Group
+        </x-slot>
+        <x-slot name="content">
+            @include('livewire.collection.attach-collection-group')
+        </x-slot>
+    </x-jet-dialog-modal>
     <div class="card card-custom gutter-b">
         <div class="card-body">
             <div class="d-flex @if(env('LENDING')) mb-9 @endif">
@@ -305,68 +313,141 @@
             </div>
         </div>
 
-        <div class="col-md-12 d-flex mt-5">
-            <div class="col-md-4">
-                <div wire:ignore>
-                    <div class="input-group d-flex flex-nowrap">
-                        <select wire:model="selectedCollectionGroup" name="collectionGroupFilter"
-                            id="collectionGroupFilter" class="form-control searchable-select">
-                            <option value="All">All</option>
-                            @foreach ($collectionGroups as $collectionGroup)
-                                <option value="{{ $collectionGroup->id }}">{{ $collectionGroup->name }}</option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Collection Group
-                                <i class="la la-filter"></i>
-                            </span>
+        @if(env('LENDING'))
+            <div class="col-md-12 d-flex mt-5 px-0">
+                <div class="col-md-6 pr-2">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedCollectionGroup" name="collection-group-select"
+                                id="collection-group-select" class="form-control">
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Collection Group
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-md-4">
-                <div wire:ignore>
-                    <div class="input-group d-flex flex-nowrap">
-                        <select wire:model="selectedFilter" name="filter" id="filter"
-                            class="form-control searchable-select">
-                            <option value="All">All</option>
-                            <option value="outstanding-balance">Outstanding Balance</option>
-                            @if(env('LENDING'))
-                                <option value="amortization">Amortization</option>
-                                <option value="principal">Principal</option>
-                                <option value="interest">Interest</option>
-                                <option value="vat">VAT</option>
-                                <option value="loan-charges">Loan Charges</option>
-                                <option value="loan-penalty">Loan Penalty</option>
-                            @endif
-                            <option value="payment">Payment</option>
-                            <option value='partiallyPaid'>Partially Paid</option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Filter
-                                <i class="la la-filter"></i>
-                            </span>
+                <div class="col-md-6 pl-2">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedLoan"
+                                id="loan-select" class="form-control">
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Loan
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="col-md-12 d-flex mt-5 px-0">
+                <div class="col-md-6 pr-2">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedFilter" name="filter" id="filter"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                <option value="outstanding-balance">Outstanding Balance</option>
+                                @if(env('LENDING'))
+                                    <option value="amortization">Amortization</option>
+                                    <option value="principal">Principal</option>
+                                    <option value="interest">Interest</option>
+                                    <option value="vat">VAT</option>
+                                    <option value="loan-charges">Loan Charges</option>
+                                    <option value="loan-penalty">Loan Penalty</option>
+                                @endif
+                                <option value="payment">Payment</option>
+                                <option value='partiallyPaid'>Partially Paid</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Filter
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    
+                <div class="col-md-6 pl-2">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="sortOrder" name="sort" id="sort"
+                                class="form-control searchable-select">
+                                <option value="desc">Descending</option>
+                                <option value="asc">Ascending</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Sort Order<i class="la la-filter"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @else
+            <div class="col-md-12 d-flex mt-5">
+                <div class="col-md-4">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedCollectionGroup" name="collection-group-select"
+                                id="collection-group-select" class="form-control">
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Group
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            <div class="col-md-4">
-                <div wire:ignore>
-                    <div class="input-group d-flex flex-nowrap">
-                        <select wire:model="sortOrder" name="sort" id="sort"
-                            class="form-control searchable-select">
-                            <option value="desc">Descending</option>
-                            <option value="asc">Ascending</option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Sort order<i class="la la-filter"></i></span>
+                <div class="col-md-4">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedFilter" name="filter" id="filter"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                <option value="outstanding-balance">Outstanding Balance</option>
+                                @if(env('LENDING'))
+                                    <option value="amortization">Amortization</option>
+                                    <option value="principal">Principal</option>
+                                    <option value="interest">Interest</option>
+                                    <option value="vat">VAT</option>
+                                    <option value="loan-charges">Loan Charges</option>
+                                    <option value="loan-penalty">Loan Penalty</option>
+                                @endif
+                                <option value="payment">Payment</option>
+                                <option value='partiallyPaid'>Partially Paid</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Filter
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="sortOrder" name="sort" id="sort"
+                                class="form-control searchable-select">
+                                <option value="desc">Descending</option>
+                                <option value="asc">Ascending</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Sort Order<i class="la la-filter"></i></span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endif
 
         <div class="card-body pt-0">
             <div wire:loading class="col-md-12 mt-8">
@@ -1137,10 +1218,11 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-            renderCollectionGroupSelect();
+            renderCollectionGroupsSelect();
             renderFilterSelect();
             renderSortSelect();
             renderDateFilterSelect();
+            renderLoansSelect();
 
             window.addEventListener('void-cart-password-input', function(event) {
                 Swal.fire({
@@ -1227,17 +1309,6 @@
                 });
             });
         });
-
-        function renderCollectionGroupSelect() {
-            $('#collectionGroupFilter').select2({
-                placeholder: 'Select payment status.',
-                width: "100%",
-            });
-
-            $('#collectionGroupFilter').on('change', function(e) {
-                @this.set('selectedCollectionGroup', e.target.value);
-            });
-        }
 
         function renderFilterSelect() {
             $('#filter').select2({
@@ -1404,5 +1475,80 @@
                 }
             });
         });
+
+        function renderLoansSelect() {
+            $('#loan-select').select2({
+                placeholder: 'Select loan.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('collections.loans', $collection->customer->id) }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1,
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#loan-select').on('change', function(e) {
+                @this.set('selectedLoan', e.target.value);
+            });
+
+            if(@this.selectedLoan) {
+                var $newOption = $("<option selected='selected'></option>")
+                    .val(@this.selectedLoan)
+                    .text(@this.selectedLoanNumber);
+                $("#loan-select").append($newOption).trigger('change');
+                console.log(@this.selectedLoanNumber);
+            }
+        }
+
+        function renderCollectionGroupsSelect() {
+            $('#collection-group-select').select2({
+                placeholder: 'Select group.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('collections.getCollectionGroups', $collection->customer->id) }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1,
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#collection-group-select').on('change', function(e) {
+                @this.set('selectedCollectionGroup', e.target.value);
+            });
+
+            if(@this.selectedCollectionGroup) {
+                var $newOption = $("<option selected='selected'></option>")
+                    .val(@this.selectedCollectionGroup)
+                    .text(@this.selectedGroupName);
+                $("#collection-group-select").append($newOption).trigger('change');
+            }
+        }
     </script>
 @endpush
