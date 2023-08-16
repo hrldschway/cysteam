@@ -1,7 +1,7 @@
 <div>
     <div class="row">
         <div class="col-lg-12">
-            <a class="btn btn-primary m-2 float-right"
+            <a class="btn btn-sm btn-primary m-2 float-right"
                 href="{{ route('customers.export', [
                     'search' => request()->search,
                     'accountType' => request()->accountType,
@@ -9,11 +9,11 @@
                     'municipality' => request()->municipality,
                     'modeOfPayment' => request()->modeOfPayment,
                 ]) }}">
-                <i class="icon-xl la la-download"></i> Export
+                <i class="icon-md la la-download"></i> Export
             </a>
             @if (auth()->user()->hasRole('Super Admin'))
-                <a class="btn btn-primary m-2 float-right" href="{{ route('customers.importForm') }}">
-                    <i class="icon-xl la la-upload"></i> Import
+                <a class="btn btn-sm btn-primary m-2 float-right" href="{{ route('customers.importForm') }}">
+                    <i class="icon-md la la-upload"></i> Import
                 </a>
             @endif
         </div>
@@ -34,12 +34,12 @@
             </div>
         </div>
 
-        <div class="card-body col-12">
-            <div class="col-12 row d-flex justify-content-between">
-                <div class="col-md-6">
+        <div class="card-body">
+            <div class="col-md-12 d-flex px-0">
+                <div class="col-md-6 pr-2 pl-0">
                     <div class="form-group">
                         <div class="input-group">
-                            <input wire:model="search" type="text" class="form-control"
+                            <input wire:model="search" type="search" class="form-control"
                                 placeholder="Search for..." />
                             <div class="input-group-append">
                                 <button class="btn btn-secondary">
@@ -49,10 +49,9 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="col-md-6">
+                <div class="col-md-6 pl-2 pr-0">
                     <div wire:ignore>
-                        <div class="input-group mb-3">
+                        <div class="input-group d-flex flex-nowrap mb-3">
                             <select wire:model="selectedAccount" name="status" id="status"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
@@ -72,10 +71,11 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="col-md-6 mb-6">
+            </div>
+            <div class="col-md-12 d-flex px-0">
+                <div class="col-md-4 px-0">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group d-flex flex-nowrap">
                             <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
@@ -94,10 +94,9 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="col-md-6 mb-3">
+                <div class="col-md-4">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group d-flex flex-nowrap">
                             <select wire:model.lazy="municipality" name="name" id="municipality"
                                 class="form-control searchable-select">
                                 <option>All</option>
@@ -109,17 +108,16 @@
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text">
-                                    Municipality/City
+                                    Municipality
                                     <i class="la la-filter"></i>
                                 </span>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <div class="col-md-6 mb-3">
+                <div class="col-md-4 px-0">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group d-flex flex-nowrap">
                             <select wire:model.lazy="selectedModeOfPayment" name="mode-of-payment" id="mode-of-payment"
                                 class="form-control searchable-select">
                                 @foreach ($modeOfPayments as $modeOfPayment)
@@ -170,9 +168,11 @@
                                             @endswitch
                                             <th>Company</th>
                                             <th>Category</th>
-                                            <th>City/Muncipality</th>
+                                            <th>Muncipality</th>
                                             <th>Contact No.</th>
-                                            <th>Mode Of Payment</th>
+                                            @if(!env('LENDING'))
+                                                <th>Mode Of Payment</th>
+                                            @endif
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -332,15 +332,17 @@
                                                     </div>
                                                 </td>
 
-                                                <td>
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="ml-3">
-                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                {{ $customer->mode_of_payment }}
-                                                            </span>
+                                                @if(!env('LENDING'))
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="ml-3">
+                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                    {{ $customer->mode_of_payment }}
+                                                                </span>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                </td>
+                                                    </td>
+                                                @endif
 
                                                 <td class="text-right">
                                                     <div class="d-flex justify-content-end align-items-center">
