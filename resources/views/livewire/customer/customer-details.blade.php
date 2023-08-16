@@ -115,15 +115,17 @@
                                 <span class="text-dark-50 font-weight-bold">{{ $customer->tin }}</span>
                             </div>
                         @endif
-                        <div class="d-flex align items-center">
-                            <span class="text-muted font-weight-bold mr-2" style="width: 20%">Mode Of Payment:</span>
-                            <span class="text-dark-50 font-weight-bold">{{ $customer->mode_of_payment }}</span>
-                        </div>
-                        @if($customer->payment_terms && !env('LENDING'))
-                            <div class="d-flex align-items-center">
-                                <span class="text-muted font-weight-bold mr-2" style="width: 20%">Payment Terms:</span>
-                                <span class="text-dark-50 font-weight-bold">{{ $customer->payment_terms }}</span>
+                        @if(!env('LENDING'))
+                            <div class="d-flex align items-center">
+                                <span class="text-muted font-weight-bold mr-2" style="width: 20%">Mode Of Payment:</span>
+                                <span class="text-dark-50 font-weight-bold">{{ $customer->mode_of_payment }}</span>
                             </div>
+                            @if($customer->payment_terms)
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted font-weight-bold mr-2" style="width: 20%">Payment Terms:</span>
+                                    <span class="text-dark-50 font-weight-bold">{{ $customer->payment_terms }}</span>
+                                </div>
+                            @endif
                         @endif
                         @if($customer->credit_limit > 0)
                             <div class="d-flex align-items-center">

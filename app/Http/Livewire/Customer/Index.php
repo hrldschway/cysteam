@@ -15,28 +15,22 @@ class Index extends Component
     use LivewireAlert, CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
-    public $modeOfPayments;
-
-    public $search;
-
-    public $customerCategory = 'All';
-
-    public $municipality = 'All';
-
-    public $selectedModeOfPayment = 'All';
-
-    public $selectedAccount = 'All';
-
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
-        'selectedAccount' => ['except' => '', 'as' => 'accountType'],
-        'customerCategory' => ['except' => '', 'as' => 'category'],
-        'selectedModeOfPayment' => ['except' => '', 'as' => 'modeOfPayment'],
-        'municipality' => ['except' => '']
+        'selectedAccount' => ['except' => 'All', 'as' => 'accountType'],
+        'customerCategory' => ['except' => 'All', 'as' => 'category'],
+        'selectedModeOfPayment' => ['except' => 'All', 'as' => 'modeOfPayment'],
+        'municipality' => ['except' => 'All']
     ];
 
+    public $search;
+    public $modeOfPayments;
+    public $municipality = 'All';
+    public $selectedAccount = 'All';
+    public $customerCategory = 'All';
+    public $selectedModeOfPayment = 'All';
+    
     public function getListeners()
     {
         return [
@@ -66,14 +60,17 @@ class Index extends Component
             ->paginate(15);
     }
 
-    public function updatingSearch(): void
+    public function updated($propertyName)
     {
-        $this->resetPage();
-    }
-
-    public function updatedSelectedModeOfPayment(): void
-    {
-        $this->resetPage();
+        if (in_array($propertyName, [
+            'search',
+            'selectedModeOfPayment',
+            'selectedAccount',
+            'municipality',
+            'customerCategory',
+        ])) {
+            $this->resetPage();
+        }
     }
 
     public function confirmDelete($customerId)
@@ -96,9 +93,7 @@ class Index extends Component
     public function render()
     {
         $customerCategories = CustomerCategory::whereHas('customers')->get();
-
         $municipalities = Municipality::whereHas('customers')->get();
-
         $customers = $this->getPaginatedCustomers();
 
         return view('livewire.customer.index', compact('customers', 'customerCategories', 'municipalities'));
