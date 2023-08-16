@@ -140,22 +140,40 @@
                     </div>
                 </div>
         
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2">
-                        Company Details
-                    </label>
-        
-                    <input wire:model.lazy="customer.details" type="text" placeholder="Enter company details (OPTIONAL)"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                    
-                    @error('customer.details')
-                        <span class="text-red-500">
-                            {{ $message }}
-                        </span>
-                    @enderror
-                </div>
+                @if(!env('LENDING'))
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Company Details
+                        </label>
+            
+                        <input wire:model.lazy="customer.details" type="text" placeholder="Enter company details (OPTIONAL)"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        
+                        @error('customer.details')
+                            <span class="text-red-500">
+                                {{ $message }}
+                            </span>
+                        @enderror
+                    </div>
+                @endif
             </div>
             <div class="col-md-4">
+                @if(env('LENDING'))
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Company Details
+                        </label>
+            
+                        <input wire:model.lazy="customer.details" type="text" placeholder="Enter company details (OPTIONAL)"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        
+                        @error('customer.details')
+                            <span class="text-red-500">
+                                {{ $message }}
+                            </span>
+                        @enderror
+                    </div>
+                @endif
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">
                         Street
@@ -192,11 +210,7 @@
                             Barangay
                         </label>
                         <div wire:ignore class="d-flex align-items-center">
-                            <select wire:model.lazy="customer.barangay_id" id="barangay-select" class="form-control searchable-select">
-                                <option value=""></option>
-                                @foreach ($barangays as $barangay)
-                                    <option value="{{ $barangay->id }}">{{ $barangay->name }}</option>
-                                @endforeach
+                            <select wire:model.lazy="customer.barangay_id" id="barangay-select" class="form-control">
                             </select>
                             <a href="{{ route('barangays.index') }}" class="btn-sm btn-light ml-2" target="_blank">
                                 <i class="icon-md la la-plus"></i>
@@ -290,22 +304,24 @@
                     </div>
                 </div>
         
-                <div class="bg-white mb-5">
-                    <div class="mb-3">
-                        <label class="block text-gray-700 text-sm font-bold mb-1">
-                            Payment Terms
-                        </label>
-                        <div wire:ignore class="flex items-center">
-                            <select wire:model.lazy="customer.payment_terms" id="payment-terms-select" class="form-control searchable-select">
-                                <option value=""></option>
-                                @foreach ($paymentTerms as $paymentTerm)
-                                    <option value="{{ $paymentTerm }}">({{ str_replace('_', ' ', App\Enums\PaymentTerms::getKey($paymentTerm)) }}) - {{ $paymentTerm }}</option>
-                                @endforeach
-                            </select>
+                @if(!env('LENDING'))
+                    <div class="bg-white mb-5">
+                        <div class="mb-3">
+                            <label class="block text-gray-700 text-sm font-bold mb-1">
+                                Payment Terms
+                            </label>
+                            <div wire:ignore class="flex items-center">
+                                <select wire:model.lazy="customer.payment_terms" id="payment-terms-select" class="form-control searchable-select">
+                                    <option value=""></option>
+                                    @foreach ($paymentTerms as $paymentTerm)
+                                        <option value="{{ $paymentTerm }}">({{ str_replace('_', ' ', App\Enums\PaymentTerms::getKey($paymentTerm)) }}) - {{ $paymentTerm }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('customer.payment_terms') <span class="text-red-500">{{ $message }}</span> @enderror
                         </div>
-                        @error('customer.payment_terms') <span class="text-red-500">{{ $message }}</span> @enderror
                     </div>
-                </div>
+                @endif
         
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">
@@ -381,8 +397,8 @@
         renderPaymentTermsSelect();
         renderBarangaySelect();
 
-        window.addEventListener('render-barangay-select', function() {
-                renderBarangaySelect();
+        window.addEventListener('render-barangay-select', function(e) {
+                renderBarangaySelect(e.detail);
             });
 
         function renderCustomerCategory()
@@ -461,12 +477,31 @@
             }
         }
 
-        function renderBarangaySelect()
+        function renderBarangaySelect(municipalityId)
         {
             $('#barangay-select').select2({
                 placeholder: 'Select barangay.',
                 width: "100%",
-                allowClear: true
+                allowClear: true,
+                ajax: {
+                    url: "/customers/municipality/" + municipalityId + "/barangays",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
             });
 
             $('#barangay-select').on('change', function(e) {
@@ -502,7 +537,7 @@
         
         function renderModeOfPaymentSelect() {
             $('#mode-of-payment-select').select2({
-                placeholder: 'Select a commission type.',
+                placeholder: 'Select a mode of payment.',
                 width: "100%",
                 allowClear: true,
             });
@@ -514,7 +549,7 @@
         
         function renderPaymentTermsSelect() {
             $('#payment-terms-select').select2({
-                placeholder: 'Select a commission type.',
+                placeholder: 'Select a payment term.',
                 width: "100%",
                 allowClear: true,
             });
