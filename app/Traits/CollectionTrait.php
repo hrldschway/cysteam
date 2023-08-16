@@ -143,13 +143,6 @@ trait CollectionTrait
 					$collectionTransaction->interest_balance = $model->interest;
 					$collectionTransaction->vat_balance = $model->vat;
 
-                    $loan = Loan::find($model->loan->id);
-
-                    if ($loan->loan_number) {
-                        $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
-                        $collectionTransaction->collection_group_id = $collectionGroup->id;
-                    }
-
                     $collectionTransaction->save();
                     break;
             }
