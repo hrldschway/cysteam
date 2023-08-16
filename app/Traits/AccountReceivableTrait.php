@@ -8,6 +8,7 @@ use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
+use App\Models\Loan;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
@@ -255,6 +256,7 @@ trait AccountReceivableTrait
 		$collectionId,
 		$isFullyPaid,
 		$collectionGroupId = 'All',
+		$loanId = 'All',
 		$selectedFilter = 'outstanding-balance',
 		$sortOrder = 'desc',
 		$dateFilter = 'due_date_at',
@@ -322,8 +324,11 @@ trait AccountReceivableTrait
 			->whereNull('collection_transactions.deleted_at')
 			->where('collections.id', $collectionId)
 			->where('collection_transactions.type', '!=', CollectionTransactionType::CANCEL)
-			->when(CollectionGroup::where('id', $collectionGroupId)->exists(), function ($query) use ($collectionGroupId) {
+			->when($collectionGroupId != 'All', function ($query) use ($collectionGroupId) {
 				$query->where('collection_transactions.collection_group_id', $collectionGroupId);
+			})
+			->when($loanId != 'All', function ($query) use ($loanId) {
+				$query->where('collection_transactions.loan_id', $loanId);
 			})
 			->when(
 				checkIfValidDate($startDateRange) && checkIfValidDate($endDateRange),
