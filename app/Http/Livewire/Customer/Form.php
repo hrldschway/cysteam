@@ -34,7 +34,7 @@ class Form extends ModalComponent
             'customer.email' => ['bail', 'email', 'nullable'],
             'customer.date_of_birth' => ['date', 'nullable'],
             'customer.extension_name' => ['bail', 'nullable'],
-            'customer.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
+            'customer.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class), 'default' => ModeOfPayment::CASH],
             'customer.street' => ['bail', 'nullable'],
             'customer.tin' => ['bail', 'nullable'],
             'customer.payment_terms' => ['bail', 'nullable', new EnumValue(PaymentTerms::class)],
@@ -82,6 +82,7 @@ class Form extends ModalComponent
     public function mount($customerId = null)
     {
         $this->customer = Customer::findOrNew($customerId);
+        $this->customer->mode_of_payment = ModeOfPayment::CASH;
 
         if ($this->customer->id) {
             $this->customerCategoryName = $this->customer->customerCategory->category ?? null;
