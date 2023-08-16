@@ -35,108 +35,169 @@
         </div>
 
         <div class="card-body">
-            <div class="col-md-12 d-flex px-0">
-                <div class="col-md-6 pr-2 pl-0">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <input wire:model="search" type="search" class="form-control"
-                                placeholder="Search for..." />
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary">
-                                    Search
-                                </button>
+            @if(env('LENDING'))
+                <div class="col-md-12 d-flex px-0">
+                    <div class="col-md-4 px-0">
+                        <div class="form-group mb-0">
+                            <div class="input-group">
+                                <input wire:model="search" type="search" class="form-control"
+                                    placeholder="Search for..." />
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary">
+                                        Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div wire:ignore>
+                            <div class="input-group d-flex flex-nowrap">
+                                <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
+                                    class="form-control searchable-select">
+                                    <option value="All">All</option>
+                                    @foreach ($customerCategories as $customerCategory)
+                                        <option value="{{ $customerCategory->id }}">
+                                            {{ $customerCategory->category }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        Category
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 px-0">
+                        <div wire:ignore>
+                            <div class="input-group d-flex flex-nowrap">
+                                <select wire:model.lazy="municipality" name="name" id="municipality"
+                                    class="form-control searchable-select">
+                                    <option>All</option>
+                                    @foreach ($municipalities as $municipality)
+                                        <option value="{{ $municipality->id }}">
+                                            {{ ucwords(mb_strtolower($municipality->name)) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        Municipality
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6 pl-2 pr-0">
-                    <div wire:ignore>
-                        <div class="input-group d-flex flex-nowrap mb-3">
-                            <select wire:model="selectedAccount" name="status" id="status"
-                                class="form-control searchable-select">
-                                <option value="All">All</option>
-                                <option value="isKeyAccount">
-                                    Key Account
-                                </option>
-                                <option value="isLocalAccount">
-                                    Local Account
-                                </option>
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text">
-                                    Account Type
-                                    <i class="la la-filter"></i>
-                                </span>
+            @else
+                <div class="col-md-12 d-flex px-0">
+                    <div class="col-md-6 pr-2 pl-0">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input wire:model="search" type="search" class="form-control"
+                                    placeholder="Search for..." />
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary">
+                                        Search
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-12 d-flex px-0">
-                <div class="col-md-4 px-0">
-                    <div wire:ignore>
-                        <div class="input-group d-flex flex-nowrap">
-                            <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
-                                class="form-control searchable-select">
-                                <option value="All">All</option>
-                                @foreach ($customerCategories as $customerCategory)
-                                    <option value="{{ $customerCategory->id }}">
-                                        {{ $customerCategory->category }}
+                    <div class="col-md-6 pl-2 pr-0">
+                        <div wire:ignore>
+                            <div class="input-group d-flex flex-nowrap mb-3">
+                                <select wire:model="selectedAccount" name="status" id="status"
+                                    class="form-control searchable-select">
+                                    <option value="All">All</option>
+                                    <option value="isKeyAccount">
+                                        Key Account
                                     </option>
-                                @endforeach
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text">
-                                    Category
-                                    <i class="la la-filter"></i>
-                                </span>
+                                    <option value="isLocalAccount">
+                                        Local Account
+                                    </option>
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        Account Type
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div wire:ignore>
-                        <div class="input-group d-flex flex-nowrap">
-                            <select wire:model.lazy="municipality" name="name" id="municipality"
-                                class="form-control searchable-select">
-                                <option>All</option>
-                                @foreach ($municipalities as $municipality)
-                                    <option value="{{ $municipality->id }}">
-                                        {{ ucwords(mb_strtolower($municipality->name)) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text">
-                                    Municipality
-                                    <i class="la la-filter"></i>
-                                </span>
+                <div class="col-md-12 d-flex px-0">
+                    <div class="col-md-4 px-0">
+                        <div wire:ignore>
+                            <div class="input-group d-flex flex-nowrap">
+                                <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
+                                    class="form-control searchable-select">
+                                    <option value="All">All</option>
+                                    @foreach ($customerCategories as $customerCategory)
+                                        <option value="{{ $customerCategory->id }}">
+                                            {{ $customerCategory->category }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        Category
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-4 px-0">
-                    <div wire:ignore>
-                        <div class="input-group d-flex flex-nowrap">
-                            <select wire:model.lazy="selectedModeOfPayment" name="mode-of-payment" id="mode-of-payment"
-                                class="form-control searchable-select">
-                                @foreach ($modeOfPayments as $modeOfPayment)
-                                    <option value="{{ $modeOfPayment }}">
-                                        {{ ucwords(mb_strtolower($modeOfPayment)) }}
-                                    </option>
-                                @endforeach
-                            </select>
+                    <div class="col-md-4">
+                        <div wire:ignore>
+                            <div class="input-group d-flex flex-nowrap">
+                                <select wire:model.lazy="municipality" name="name" id="municipality"
+                                    class="form-control searchable-select">
+                                    <option>All</option>
+                                    @foreach ($municipalities as $municipality)
+                                        <option value="{{ $municipality->id }}">
+                                            {{ ucwords(mb_strtolower($municipality->name)) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        Municipality
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 px-0">
+                        <div wire:ignore>
+                            <div class="input-group d-flex flex-nowrap">
+                                <select wire:model.lazy="selectedModeOfPayment" name="mode-of-payment" id="mode-of-payment"
+                                    class="form-control searchable-select">
+                                    @foreach ($modeOfPayments as $modeOfPayment)
+                                        <option value="{{ $modeOfPayment }}">
+                                            {{ ucwords(mb_strtolower($modeOfPayment)) }}
+                                        </option>
+                                    @endforeach
+                                </select>
 
-                            <div class="input-group-append">
-                                <span class="input-group-text">
-                                    Mode Of Payment
-                                    <i class="la la-filter"></i>
-                                </span>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        Mode Of Payment
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
+            
 
             <div class="col-md-12 dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
