@@ -6,9 +6,12 @@ use App\Enums\CollectionTransactionType;
 use App\Exports\Collection\CollectionTransactionsExport;
 use App\Exports\CollectionOverviewExport;
 use App\Exports\StatementOfAccountExport;
+use App\Models\Borrower;
 use App\Models\Collection;
+use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Loan;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -193,5 +196,59 @@ class CollectionController extends Controller
     public function viewAgingReceivableAccounts()
     {
         return view('collection.aging_receivable_accounts');
+    }
+
+    public function loans(Request $request, Customer $customer)
+    {
+        $loans = Loan::where(
+            'borrower_id',
+            Borrower::select('id')
+                ->where('customer_id', $customer->id)
+                ->pluck('id')
+                ->first()
+        );
+
+        $loans->select('id')
+            ->selectRaw('loan_number as text');
+
+        if ($request->search) {
+            $loans->where('loan_number', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $loans = $loans->paginate(5);
+
+        $items = $loans->items();
+        if ($request->page == 1) {
+            $items = collect($loans->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+        }
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $loans->hasMorePages()
+        ]);
+    }
+
+    public function getCollectionGroups(Request $request, Customer $customer)
+    {
+        $query = CollectionGroup::where('customer_id', $customer->id);
+
+        $query->select('id')
+        ->selectRaw('name as text');
+
+        if ($request->search) {
+            $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->paginate(5);
+
+        $items = $query->items();
+        if ($request->page == 1) {
+            $items = collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+        }
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages()
+        ]);
     }
 }

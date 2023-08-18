@@ -292,15 +292,6 @@ class Index extends Component
 				$loan->state = LoanState::OPEN;
 				$loan->save();
 			}
-
-			if ($loan->loan_number) {
-				$customer = Customer::find($loan->borrower->customer->id);
-				
-				$collectionGroup = new CollectionGroup();
-				$collectionGroup->customer_id = $customer->id;
-				$collectionGroup->name = $loan->loan_number;
-				$collectionGroup->save();
-			}
 		}
 	}
 

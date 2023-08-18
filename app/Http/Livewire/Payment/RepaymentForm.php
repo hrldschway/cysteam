@@ -70,7 +70,7 @@ class RepaymentForm extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function savePayment()
+    public function savePayment($isRedirectToCashReceipt = false)
     {
         $this->validate();
 		if ($this->principal_amount > $this->loanPrincipalBalance) {
@@ -82,12 +82,10 @@ class RepaymentForm extends Component
             return  session()->flash('message', 'The amount field is required.');
         }
 
-        $this->payment($this->collectionTransaction);
-
-        return redirect()->route('collections.transactions', $this->collectionTransaction->collection->customer->id);
+        $this->payment($this->collectionTransaction, $isRedirectToCashReceipt);
     }
 
-    private function payment($collectionTransaction)
+    private function payment($collectionTransaction, $isRedirectToCashReceipt)
     {
         $this->validate();
 
@@ -204,6 +202,12 @@ class RepaymentForm extends Component
 			}
 
             DB::commit();
+
+            $paymentCollectionTransactionId = CollectionTransaction::select('id')->where('transaction_code', $transactionCode)->pluck('id')->first();
+    
+            return $isRedirectToCashReceipt ? redirect()->route('loans.printCashReceipt', [$paymentCollectionTransactionId, $this->loan->id]) :
+                redirect()->route('collections.transactions', $this->collectionTransaction->collection->customer->id);
+
         } catch (\Throwable $th) {
             DB::rollBack();
         } catch (\Exception $e) {

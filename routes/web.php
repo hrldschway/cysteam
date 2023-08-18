@@ -398,6 +398,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('collections/collection-transactions', [CollectionController::class, 'collectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('collectionTransactions');
+        Route::get('collections/customers/{customer}/transactions/loans', [CollectionController::class, 'loans'])->name('loans');
+        Route::get('collections/customers/{customer}/transactions/collection-groups', [CollectionController::class, 'getCollectionGroups'])->name('getCollectionGroups');
         Route::get('collections/statement-of-accounts', [CollectionController::class, 'statementOfAccounts'])->middleware('can:viewAny,' . Customer::class)->name('statementOfAccounts');
         Route::get('collections/aging-receivable-accounts', [CollectionController::class, 'viewAgingReceivableAccounts'])->name('viewAgingReceivableAccounts');
         Route::get('collections/collection-groups', [CollectionController::class, 'renderCollectionGroups'])->name('renderCollectionGroups');
@@ -446,6 +448,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/customerTransactionExport', [CustomerController::class, 'customerTransactionExport'])->middleware('can:viewAny,' . Customer::class)->name('customerTransactionExport');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
         Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->middleware('can:viewAny,' . Customer::class)->name('getAttributes');
+        Route::get('customers/municipality/{municipality}/barangays', [CustomerController::class, 'barangays'])->name('barangays');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
         Route::get('customers/{customer}/comments', [CustomerController::class, 'comments'])->name('comments');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');

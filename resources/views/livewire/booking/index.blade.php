@@ -178,20 +178,20 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if($booking->booking_module == App\Enums\BookingModule::BOOKING)
-                                                    @if ($booking->is_done == 1)
-                                                        <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                                                <div class="d-flex align-items-center">
+                                                    @if($booking->booking_module == App\Enums\BookingModule::BOOKING)
+                                                        @if ($booking->is_done == 1)
+                                                            <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                                                        @else
+                                                            <span class="bullet bullet-bar bg-danger align-self-stretch"></span>
+                                                        @endif
                                                     @else
-                                                        <span class="bullet bullet-bar bg-danger align-self-stretch"></span>
+                                                        <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
                                                     @endif
-                                                @else
-                                                    <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
-                                                @endif
-                                                <div class="d-flex align-items-center ml-4">
                                                     @if($booking->customer)
                                                         @if ($booking->customer->file)
                                                             <a href="{{ $booking->customer->file->url }}" target="_blank"
-                                                                class="img-thumbnail mr-3">
+                                                                class="img-thumbnail mr-3 ml-4">
                                                                 <img src="{{ $booking->customer->file->url }}" class="rounded-sm"
                                                                     alt="image"
                                                                     style="
@@ -202,7 +202,7 @@
                                                                     object-fit: cover;">
                                                             </a>
                                                         @else
-                                                            <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                            <div class="symbol symbol-50 symbol-light-success mr-3 ml-4">
                                                                 <div class="symbol-label text-md">
                                                                     {{ getNameInitials($booking->customer->name) }}
                                                                 </div>
