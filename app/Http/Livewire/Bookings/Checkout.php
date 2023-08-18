@@ -39,7 +39,7 @@ class Checkout extends Component
     public $selectedWalletTransactions = [];
     public $isUseWallet = false;
 
-    protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
+    protected $listeners = ['getWalletAmount', 'toggleWalletOff', 'checkout'];
 
     protected function rules()
     {
@@ -189,6 +189,24 @@ class Checkout extends Component
         } catch (\Throwable $th) {
             DB::rollBack();
         }
+    }
+
+    public function confirmCheckout()
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Checkout Booking',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'checkout',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Confirm',
+            'reverseButtons' => true,
+        ]);
     }
 
     public function mount($booking)
