@@ -5,6 +5,7 @@
             <tr>
                 <th>Transaction</th>
                 <th>Group</th>
+                <th>Amount</th>
                 <th class="whitespace-no-wrap">Principal Bal.</th>
                 <th class="whitespace-no-wrap">Interest Bal.</th>
                 <th class="whitespace-no-wrap">VAT Bal.</th>
@@ -71,6 +72,39 @@
                                 {{ $collectionTransaction->collection_group_name }}
                             </span>
                         @endif
+                    </td>
+                    <td class="align-top">
+                        @switch($collectionTransaction->source_type)
+                            @case('App\Models\LoanPenalty')
+                                @money($collectionTransaction->amount ?? 0, 'PHP')
+                            @break
+    
+                            @case('App\Models\Payment')
+                                <span
+                                    class="whitespace-no-wrap">{{ $collectionTransaction->amount > 0 ? '-' : '' }}@money($collectionTransaction->amount ?? 0, 'PHP')</span>
+    
+                                <!-- Todo: Improve payment modal -->
+                                {{-- @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
+                                    <button
+                                        onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                        wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
+                                        class="ml-1">
+                                        <i
+                                            class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                    </button>
+                                @endif --}}
+                            @break
+    
+                            @case('App\Models\CancelTransaction')
+                                -@money($collectionTransaction->amount ?? 0, 'PHP')
+                            @break
+    
+                            @case('App\Models\AmortizationSchedule')
+                                <div class="d-flex flex-col">
+                                    <span class="text-dark-75 mb-1">@money($collectionTransaction->amount ?? 0, 'PHP')</span>
+                                </div>
+                            @break
+                        @endswitch
                     </td>
                     <td class="align-top">
                         @money($collectionTransaction->principal_balance ?? 0, 'PHP')

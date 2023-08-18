@@ -19,12 +19,13 @@ use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 
 trait AdjustmentRequestItemable
 {
-    private function checkTransactionItemAvailability(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $selectedItem) {
+    private function checkTransactionItemAvailability(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $selectedItem)
+    {
         $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest);
 
         return $remainingTransactionItems->contains($selectedItem);
     }
-    
+
     private function getAvailableTransactionItems(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $transaction = $adjustment->transaction;
@@ -50,18 +51,18 @@ trait AdjustmentRequestItemable
     {
         $latestAdjustmentRequest = $adjustment->adjustmentRequests()
             ->where('is_done', true)
-            ->whereHas('adjustmentRequestItems', function($query) use($itemId) {
-                $query->whereHas('item', function($query) use($itemId) {
-                        $query->where('item_id', $itemId);
-                    })->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE);
+            ->whereHas('adjustmentRequestItems', function ($query) use ($itemId) {
+                $query->whereHas('item', function ($query) use ($itemId) {
+                    $query->where('item_id', $itemId);
+                })->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE);
             })->latest()->first();
 
-        $latestAdjustmentRequestItem = $latestAdjustmentRequest 
+        $latestAdjustmentRequestItem = $latestAdjustmentRequest
             ? $latestAdjustmentRequest->adjustmentRequestItems()
-                ->whereHas('item', function($query) use($itemId) {
-                    $query->where('item_id', $itemId);
-                })->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE)
-                ->latest()->first()
+            ->whereHas('item', function ($query) use ($itemId) {
+                $query->where('item_id', $itemId);
+            })->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE)
+            ->latest()->first()
             : null;
 
         return $latestAdjustmentRequestItem;
@@ -91,7 +92,7 @@ trait AdjustmentRequestItemable
         switch ($adjustment->transaction_type) {
             case Cart::class:
                 $price = object_get($transactionItem, 'price_with_tax', 0);
-                if($adjustmentState == AdjustmentStateEnum::BAD_ORDER) {
+                if ($adjustmentState == AdjustmentStateEnum::BAD_ORDER) {
                     $price = object_get($transactionItem, 'unit_price_with_discount', 0);
                 }
                 break;
@@ -110,7 +111,7 @@ trait AdjustmentRequestItemable
 
         $latestAdjustmentRequestItemPrice = object_get($latestAdjustmentRequestItem, 'price', 0);
 
-        if($adjustmentState == AdjustmentStateEnum::BAD_ORDER) {
+        if ($adjustmentState == AdjustmentStateEnum::BAD_ORDER) {
             $latestAdjustmentRequestItemPrice = object_get($latestAdjustmentRequestItem, 'unit_price_with_discount', 0);
         }
 
@@ -136,7 +137,7 @@ trait AdjustmentRequestItemable
 
         switch ($adjustmentRequest->document_type) {
             case DocumentType::CREDIT:
-                $adjustment->transaction_type == Cart::class 
+                $adjustment->transaction_type == Cart::class
                     ? $transactionItemQuantity = object_get($transactionItem, 'quantity', 0)
                     : null;
 
@@ -146,7 +147,7 @@ trait AdjustmentRequestItemable
                 break;
 
             case DocumentType::DEBIT:
-                $adjustment->transaction_type == Cart::class 
+                $adjustment->transaction_type == Cart::class
                     ? $transactionItemQuantity = object_get($transactionItem, 'quantity', 0)
                     : null;
 
@@ -157,7 +158,8 @@ trait AdjustmentRequestItemable
         return ['quantity' => $quantity, 'transactionItemQuantity' => $transactionItemQuantity];
     }
 
-    private function getAmount(Request $request, Adjustment $adjustment) {
+    private function getAmount(Request $request, Adjustment $adjustment)
+    {
         switch ($request->adjustment_state) {
             case AdjustmentStateEnum::ADJUSTMENT_PRICE:
                 $adjustmentTransactionItem = $this->getAdjustmentTransactionItem($adjustment, $request->item_id);
@@ -188,7 +190,7 @@ trait AdjustmentRequestItemable
     private function getTransactionItemSizes(Model $transactionItem, $default = false)
     {
         $sizes = [];
-        foreach($transactionItem->sizes as $size) {
+        foreach ($transactionItem->sizes as $size) {
             $sizes[$size->id] = [
                 'id' => $size->id,
                 'name' => $size->name,
@@ -200,7 +202,7 @@ trait AdjustmentRequestItemable
             ];
         }
 
-        if($transactionItem->quantity_by_piece) {
+        if ($transactionItem->quantity_by_piece) {
             $sizes['piece'] = [
                 'id' => 'piece',
                 'name' => 'Piece',
@@ -213,15 +215,15 @@ trait AdjustmentRequestItemable
         }
         return $sizes;
     }
-    
+
     private function getAdjustmentTransactionItemSizes(Adjustment $adjustment, $itemId)
     {
         $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $itemId);
 
         $sizes = collect();
 
-        if($transactionItem) {
-            foreach($transactionItem->sizes as $size) {
+        if ($transactionItem) {
+            foreach ($transactionItem->sizes as $size) {
                 $sizes[$size->id] = [
                     'id' => $size->id,
                     'name' => $size->name,
@@ -232,7 +234,7 @@ trait AdjustmentRequestItemable
                 ];
             }
 
-            if($transactionItem->quantity_by_piece) {
+            if ($transactionItem->quantity_by_piece) {
                 $sizes['piece'] = [
                     'id' => 'piece',
                     'name' => 'Piece',
@@ -247,15 +249,16 @@ trait AdjustmentRequestItemable
         return $sizes;
     }
 
-    private function calculateSizeTotal($quantityPerSize = 0, $totalQuantity = 0) {
+    private function calculateSizeTotal($quantityPerSize = 0, $totalQuantity = 0)
+    {
         return ceil(AttributeAccessor::divnum($totalQuantity, $quantityPerSize));
     }
 
     private function filterSelectedSizes($selectedSizes = [])
     {
         $filteredSelectedSizes = [];
-        foreach($selectedSizes as $key => $selectedSize) {
-            if(is_numeric($key) && $selectedSize['acquired_quantity']) {
+        foreach ($selectedSizes as $key => $selectedSize) {
+            if (is_numeric($key) && $selectedSize['acquired_quantity']) {
                 $filteredSelectedSizes[$key] = [
                     'total' => $this->calculateSizeTotal($selectedSize['quantity'], $selectedSize['acquired_quantity']),
                     'acquired_quantity' => $selectedSize['acquired_quantity'],
@@ -265,10 +268,11 @@ trait AdjustmentRequestItemable
         return collect($filteredSelectedSizes);
     }
 
-    public function attachAdjustmentRequestItemSizes(AdjustmentRequestItem $adjustmentRequestItem, $selectedSizes) {
-        if($adjustmentRequestItem->adjustment_state == AdjustmentStateEnum::BAD_ORDER) {
+    public function attachAdjustmentRequestItemSizes(AdjustmentRequestItem $adjustmentRequestItem, $selectedSizes)
+    {
+        if ($adjustmentRequestItem->adjustment_state == AdjustmentStateEnum::BAD_ORDER) {
             $selectedSizes = $this->filterSelectedSizes($selectedSizes);
-            foreach($selectedSizes as $sizeId => $selectedSize) {
+            foreach ($selectedSizes as $sizeId => $selectedSize) {
                 $adjustmentRequestItem->sizes()->attach($sizeId, $selectedSize);
             }
         }
@@ -281,9 +285,9 @@ trait AdjustmentRequestItemable
             $adjustment = $adjustmentRequest->adjustment;
             $adjustmentAmount = $this->getAmount($request, $adjustment);
             $adjustmentRequestItem = new AdjustmentRequestItem($request->all());
-            $adjustmentRequestItem->quantity              = ($request->adjustment_state == AdjustmentStateEnum::ADJUSTMENT_PRICE) 
-                                                            ? $transactionItem->quantity
-                                                            : collect($request->selected_sizes)->sum('total_quantity');
+            $adjustmentRequestItem->quantity              = ($request->adjustment_state == AdjustmentStateEnum::ADJUSTMENT_PRICE)
+                ? $transactionItem->quantity
+                : collect($request->selected_sizes)->sum('total_quantity');
             $adjustmentRequestItem->adjustment_request_id = $adjustmentRequest->id;
             $adjustmentRequestItem->item_id               = $transactionItem->id;
             $adjustmentRequestItem->item_type             = get_class($transactionItem);
@@ -297,7 +301,8 @@ trait AdjustmentRequestItemable
 
             $this->attachAdjustmentRequestItemSizes($adjustmentRequestItem, $request->selected_sizes);
             DB::commit();
-        } catch(\Throwable $th) {
+        } catch (\Throwable $th) {
+            throw ($th);
             DB::rollBack();
         }
     }
