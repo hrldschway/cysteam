@@ -215,8 +215,11 @@ class RepaymentForm extends Component
         }
     }
 
-    public function updatedInterestAmount()
+    public function updatedInterestAmount($value)
     {
+        if ($value == '') {
+            $this->interest_amount = 0;
+        }
         $this->calculateVat();
     }
 
