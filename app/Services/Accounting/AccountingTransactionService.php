@@ -71,17 +71,11 @@ class AccountingTransactionService
 
 		// switch($transaction->source_type) {
 		// 	case "App\Models\Cart":
-		// 		if ($transaction->source->payment_type === 'Cash') {
-		// 			$chartOfAccountCash = ChartOfAccount::where('name', AccountTitleTypeEnum::CASH)->first();
-		// 			if ($chartOfAccountCash) {
-		// 				// $chartOfAccountId, $transaction_date, $user_id, $source, $partner, $description, $debit = 0.00, $credit = 0.00
-		// 				$journalEntryService->create($chartOfAccountCash->id, $transaction->id, $transaction->source->total_sales, 0);
-		// 			}
-		// 		}elseif ($transaction->source->payment_type === 'Credit') {
-		// 			$chartOfAccountReceivables = ChartOfAccount::where('name', AccountTitleTypeEnum::ACCOUNTS_RECEIVABLE)->first();
-		// 			if ($chartOfAccountReceivables) {
-		// 				$journalEntryService->create($chartOfAccountReceivables->id, $transaction->id, $transaction->source->total_sales, 0);
-		// 			}
+		// 		foreach($transaction->source->cartItems as $cartItem) {
+		// 			dd($cartItem->item->income_coa_id);
+		// 			// $cartItem->item->income_coa_id
+		// 			// $cartItem->item->expense_coa_id
+		// 			// $cartItem->item->inventory_coa_id
 		// 		}
 		// 		break;
 		// }
