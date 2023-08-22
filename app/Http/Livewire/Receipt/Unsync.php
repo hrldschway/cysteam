@@ -3,8 +3,6 @@
 namespace App\Http\Livewire\Receipt;
 
 use App\Models\Customer;
-use App\Models\Item;
-use App\Models\SyncFirestore;
 use App\Services\Firestore\CartFirestoreService;
 use App\Traits\CheckoutTrait;
 use App\Traits\Customer\Pointable;
@@ -61,7 +59,6 @@ class Unsync extends Component
             throw ($th);
             DB::rollBack();
         }
-        dump($firestoreCart);
     }
 
     public function mount(CartFirestoreService $cartFirestoreService)
