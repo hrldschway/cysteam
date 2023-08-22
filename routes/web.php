@@ -454,7 +454,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
         Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->middleware('can:update,customer')->name('attachPricingForm');
         Route::get('customers/{customer}/wallet', [CustomerController::class, 'wallet'])->middleware('can:view,customer')->name('wallet');
-        
+
         Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('can:update,customer')->name('attachPurchaseOrderStore');
         Route::post('customers/{customer}/pricings', [CustomerController::class, 'attachPricingStore'])->middleware('can:update,customer')->name('attachPricingStore');
         Route::post('customers/import', [CustomerController::class, 'import'])->middleware('can:create,' . Customer::class)->name('import');
@@ -1289,6 +1289,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('receipts.')->group(function () {
         Route::get('receipts/index', [ReceiptController::class, 'index'])->middleware('can:viewAny,' . Receipt::class)->name('index');
+        Route::get('receipts/unsync', [ReceiptController::class, 'unsync'])->middleware('can:viewAny,' . Receipt::class)->name('unsync');
     });
 
     /**
