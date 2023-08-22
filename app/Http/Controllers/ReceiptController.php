@@ -8,4 +8,9 @@ class ReceiptController extends Controller
     {
         return view('receipt.index');
     }
+
+    public function unsync()
+    {
+        return view('receipt.unsync');
+    }
 }
