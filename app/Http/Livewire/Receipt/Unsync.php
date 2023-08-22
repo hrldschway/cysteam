@@ -65,7 +65,9 @@ class Unsync extends Component
     {
         $this->perPage = 15;
         $this->cartFirestoreService = $cartFirestoreService;
-        $this->firestoreCarts = collect($this->cartFirestoreService->getCarts());
+        $this->firestoreCarts = collect(array_filter($this->cartFirestoreService->getCarts(), function ($item) {
+            return isset($item['document']);
+        }));
     }
 
     public function render()
