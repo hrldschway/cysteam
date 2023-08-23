@@ -50,6 +50,9 @@ class Unsync extends Component
             DB::beginTransaction();
             $fields = ['state' => ['stringValue' => 'completed']];
             $this->cartFirestoreService->updateCart($firestoreCartPath, $fields);
+            $this->firestoreCarts = collect(array_filter($this->cartFirestoreService->getCarts(), function ($item) {
+                return isset($item['document']);
+            }));
             DB::commit();
         } catch (\Throwable $th) {
             throw ($th);
