@@ -2,7 +2,6 @@
 
 namespace App\Http\Livewire\Receipt;
 
-use App\Models\Customer;
 use App\Services\Firestore\CartFirestoreService;
 use App\Traits\CheckoutTrait;
 use App\Traits\Customer\Pointable;
@@ -46,14 +45,11 @@ class Unsync extends Component
 
     public function syncCart($data)
     {
-        $firestoreCart = Arr::get($data, 'data.firestoreCart.document.fields');
-
+        $firestoreCartPath = Arr::get($data, 'data.firestoreCart.document.name');
         try {
             DB::beginTransaction();
-            $result = $this->processCart($firestoreCart);
-            if ($result && $customer = Customer::find($firestoreCart['customer']['id'])) {
-                $this->calculateRewardPoints($customer);
-            }
+            $fields = ['state' => ['stringValue' => 'completed']];
+            $this->cartFirestoreService->updateCart($firestoreCartPath, $fields);
             DB::commit();
         } catch (\Throwable $th) {
             throw ($th);
@@ -61,10 +57,14 @@ class Unsync extends Component
         }
     }
 
-    public function mount(CartFirestoreService $cartFirestoreService)
+    public function boot(CartFirestoreService $cartFirestoreService)
+    {
+        $this->cartFirestoreService = $cartFirestoreService;
+    }
+
+    public function mount()
     {
         $this->perPage = 15;
-        $this->cartFirestoreService = $cartFirestoreService;
         $this->firestoreCarts = collect(array_filter($this->cartFirestoreService->getCarts(), function ($item) {
             return isset($item['document']);
         }));
@@ -75,7 +75,6 @@ class Unsync extends Component
         $offset = max(0, ($this->page - 1) * $this->perPage);
         $carts = $this->firestoreCarts->slice($offset, $this->perPage + 1);
         $paginatedCarts = new Paginator($carts, $this->perPage, $this->page);
-
         return view('livewire.receipt.unsync', compact('paginatedCarts'));
     }
 }
