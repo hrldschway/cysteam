@@ -45,11 +45,11 @@ class Unsync extends Component
 
     public function syncCart($data)
     {
-        $firestoreCartPath = Arr::get($data, 'data.firestoreCart.document.name');
         try {
             DB::beginTransaction();
-            $fields = ['state' => ['stringValue' => 'completed']];
-            $this->cartFirestoreService->updateCart($firestoreCartPath, $fields);
+            $firestoreCartPath = Arr::get($data, 'data.firestoreCart.document.name') . '?updateMask.fieldPaths=state';
+            $updatedFields = ['state' => ['stringValue' => 'completed']];
+            $this->cartFirestoreService->updateCart($firestoreCartPath, $updatedFields);
             $this->firestoreCarts = collect(array_filter($this->cartFirestoreService->getCarts(), function ($item) {
                 return isset($item['document']);
             }));
