@@ -1,6 +1,6 @@
 <div>
     @if(env('NFO_MODULE'))
-        @php $count = 0; @endphp
+        {{-- @php $count = 0; @endphp --}}
         <div class="w-100 d-flex justify-content-between flex-wrap mb-4">
             @foreach ($nfoTypes as $nfoType)
                 @php
@@ -11,17 +11,18 @@
                         ->first();
                 @endphp
                 <div class="d-flex justify-content-center" style="width: 19%">
-                    <button wire:click="filterNFOStats('{{ $nfoType }}')"
-                        class="btn btn-info btn-block font-weight-bold gutter-r gutter-l mb-4">
-                        <div class="d-flex flex-col">
-                            <span class="d-flex align-self-start">
-                                {{ $selectedNFOState->nfo_state }}
-                            </span>
-                            <span class="badge badge-white d-flex align-self-end">
-                                {{ number_format($selectedNFOState->count) }}
-                            </span>
+                    <div wire:click="filterNFOStats('{{ $nfoType }}')" class="card card-custom w-100 mb-4 cursor-pointer">
+                        <div class="card-body p-5">
+                            <div class="w-100 d-flex flex-col">
+                                <span class="text-md">
+                                    {{ $selectedNFOState->nfo_state }}
+                                </span>
+                                <span class="badge badge-secondary d-flex align-self-end">
+                                    {{ number_format($selectedNFOState->count) }}
+                                </span>
+                            </div>
                         </div>
-                    </button>
+                    </div>
                 </div>
             @endforeach
         </div>
