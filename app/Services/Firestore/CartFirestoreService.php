@@ -29,10 +29,31 @@ class CartFirestoreService
                         'op' => 'EQUAL',
                         'value' => ['stringValue' => 'firestore']
                     ]
+                ],
+                'orderBy' => [
+                    [
+                        'field' => ['fieldPath' => 'created_at'],
+                        'direction' => 'DESCENDING'
+                    ]
                 ]
             ]
         ];
 
         return $this->firebaseService->getCollectionWithStructuredQuery($structuredQuery);
+    }
+
+    public function updateCart(string $fullCartPath, $fieldsToUpdate = [])
+    {
+        $requestData = [
+            'headers' => $this->firebaseService->getAuthHeader(),
+            'json' => ['fields' => $fieldsToUpdate],
+        ];
+
+        if (!empty($updateMask)) {
+            $requestData['json']['updateMask'] = ['fieldPaths' => $updateMask];
+        }
+
+        $response = $this->firebaseService->client->patch($fullCartPath, $requestData);
+        return json_decode($response->getBody(), true);
     }
 }
