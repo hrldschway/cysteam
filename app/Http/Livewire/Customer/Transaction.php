@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Customer;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\Customer;
 use Livewire\Component;
@@ -36,7 +37,7 @@ class Transaction extends Component
 
     public function render()
     {
-        $transactions = Cart::where('customer_id', $this->customer->id)
+        $transactions = Cart::where('customer_id', $this->customer->id)->where('state', CartState::COMPLETED)
             ->searchCarts($this->search)->latest()->paginate();
 
         return view('livewire.customer.transaction', compact('transactions'));
