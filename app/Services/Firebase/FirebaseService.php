@@ -7,7 +7,7 @@ use Google\Client as GoogleClient;
 
 class FirebaseService
 {
-	private $client;
+	public $client;
 	private $projectID;
 
 	public function __construct()
@@ -34,6 +34,31 @@ class FirebaseService
 			'Authorization' => "Bearer {$accessToken}",
 			'Content-Type' => 'application/json',
 		];
+	}
+
+	public function getCollection(string $collectionPath)
+	{
+		$fullPath = "projects/{$this->projectID}/databases/(default)/documents/sprintydigital/"
+			. env('BUSINESS_CODE') . "/{$collectionPath}";
+
+		$response = $this->client->get($fullPath, [
+			'headers' => $this->getAuthHeader()
+		]);
+
+		return json_decode($response->getBody(), true);
+	}
+
+	public function getCollectionWithStructuredQuery(array $structuredQuery = [])
+	{
+		$projectPath = "projects/{$this->projectID}/databases/(default)/documents"
+			. "/sprintydigital/" . env('BUSINESS_CODE') . ":runQuery";
+
+		$response = $this->client->post($projectPath, [
+			'headers' => $this->getAuthHeader(),
+			'json' => $structuredQuery
+		]);
+
+		return json_decode($response->getBody(), true);
 	}
 
 	public function getDocument(string $collectionPath, string $documentId)
