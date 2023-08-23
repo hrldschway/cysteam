@@ -12,7 +12,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                        @if (empty($paginatedCart))
+                        @if ($paginatedCarts->isEmpty())
                             <div class="h1 text-center mt-12">
                                 No Unsynced Carts
                             </div>
