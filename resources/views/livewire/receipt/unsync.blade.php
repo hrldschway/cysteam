@@ -25,7 +25,6 @@
                                         <th>Reference No.</th>
                                         <th>Customer</th>
                                         <th>User</th>
-                                        <th></th>
                                     </tr>
                                 </thead>
 
@@ -46,13 +45,6 @@
                                                     @if (Arr::get($paginatedCart, 'document.fields.user.mapValue.fields.id.integerValue')) href="{{ route('users.show', ['user' => Arr::get($paginatedCart, 'document.fields.user.mapValue.fields.id.integerValue')]) }}" @endif>
                                                     {{ Arr::get($paginatedCart, 'document.fields.user.mapValue.fields.name.stringValue') }}
                                                 </a>
-                                            </td>
-                                            <td>
-                                                <button wire:click="confirmSyncCart({{ collect($paginatedCart) }})"
-                                                    class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
-                                                    title="Sync Cart">
-                                                    <i class="la la-sync"></i>
-                                                </button>
                                             </td>
                                         </tr>
                                     @endforeach
