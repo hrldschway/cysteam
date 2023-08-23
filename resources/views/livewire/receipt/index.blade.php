@@ -11,7 +11,7 @@
                         ->first();
                 @endphp
                 <div class="d-flex justify-content-center" style="width: 19%">
-                    <div wire:click="filterNFOStats('{{ $nfoType }}')" class="card card-custom w-100 mb-4 cursor-pointer">
+                    <div wire:click="filterNFOStats('{{ $nfoType }}')" class="card card-custom w-100 mb-4 cursor-pointer bg-hover-secondary">
                         <div class="card-body p-5">
                             <div class="w-100 d-flex flex-col">
                                 <span class="text-md">
