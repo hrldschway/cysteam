@@ -3,32 +3,29 @@
 namespace App\Http\Livewire\Section;
 
 use App\Models\Section;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use CustomWithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $sectionId, $name;
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
+            'refresh' => '$refresh',
+            'deleteSection'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
     }
     
     public function updatedSearch()
@@ -36,78 +33,42 @@ class Index extends Component
         $this->resetPage();
     }
 
-    private function resetForm()
+    public function delete(Section $section)
     {
-        $this->reset([
-            'name',
-            'sectionId',
-            'isButtonEnabled',
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Section',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteSection',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['section' => $section->id]
         ]);
     }
 
-    public function openCreateModal()
+    public function deleteSection($data)
     {
-        $this->resetForm();
-        $this->isModal = true;
-    }
+        if ($section = Section::find(Arr::get($data, 'data.section'))) {
+            $section->delete();
 
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($sectionId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $section = Section::find($sectionId);
-        $this->sectionId = $sectionId;
-
-        $this->name = $section->name;
-
-        $this->isModal = true;
-    }
-    
-    public function confirm($sectionId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['sectionId' => $sectionId]);
-    }
-
-    public function confirmDelete($sectionId)
-    {
-        session()->flash('message', 'Section was deleted!');
-
-        Section::find($sectionId)->delete();
-    }
-    
-    public function store()
-    {
-        $validated = $this->validate();
-        
-        if (!$this->isButtonEnabled) {
-            return;
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The section has been deleted.',
+            ]);
         }
-
-        Section::updateOrCreate(['id' => $this->sectionId], [
-            'name' => $validated['name'],
-        ]);
-
-        session()->flash('message', $this->sectionId ? 'Section was updated.' : 'Section was created.');
-        
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
-    }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
     }
 
     public function render()
     {
-        $sections = Section::searchSections($this->search)->latest()->paginate(15);
+        $sections = Section::searchSections($this->search)
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.section.index', compact('sections'));
     }

@@ -3,112 +3,71 @@
 namespace App\Http\Livewire\Category;
 
 use App\Models\Category;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use CustomWithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $categoryId;
-    public $name;
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
+            'refresh' => '$refresh',
+            'deleteCategory'
         ];
     }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
+    
     public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    private function resetForm()
+    public function delete(Category $category)
     {
-        $this->reset([
-            'name',
-            'categoryId',
-            'isButtonEnabled'
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Category',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteCategory',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['category' => $category->id]
         ]);
     }
 
-    public function openCreateModal()
+    public function deleteCategory($data)
     {
-        $this->resetForm();
-        $this->isModal = true;
-    }
+        if ($category = Category::find(Arr::get($data, 'data.category'))) {
+            $category->delete();
 
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($categoryId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $category = Category::find($categoryId);
-        $this->categoryId = $categoryId;
-
-        $this->name = $category->name;
-
-        $this->isModal = true;
-    }
-
-    public function confirm($categoryId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
-    }
-
-    public function confirmDelete($categoryId)
-    {
-        session()->flash('message', 'Category was deleted!');
-
-        Category::find($categoryId)->delete();
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The category has been deleted.',
+            ]);
         }
-
-        Category::updateOrCreate(['id' => $this->categoryId], [
-            'name' => $validated['name'],
-        ]);
-
-        session()->flash('message', $this->categoryId ? 'Category was updated.' : 'Category was created.');
-        
-        $this->isButtonEnabled = false;
-
-        $this->closeCreateModal();
-    }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
     }
 
     public function render()
     {
-        $categories = Category::searchCategories($this->search)->latest()->paginate(15);
+        $categories = Category::searchCategories($this->search)
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.category.index', compact('categories'));
     }
