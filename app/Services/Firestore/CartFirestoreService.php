@@ -42,17 +42,12 @@ class CartFirestoreService
         return $this->firebaseService->getCollectionWithStructuredQuery($structuredQuery);
     }
 
-    public function updateCart(string $fullCartPath, $fieldsToUpdate = [])
+    public function updateCart(string $fullCartPath, $updatedDocument = [])
     {
         $requestData = [
             'headers' => $this->firebaseService->getAuthHeader(),
-            'json' => ['fields' => $fieldsToUpdate],
+            'json' => ['fields' => $updatedDocument]
         ];
-
-        if (!empty($updateMask)) {
-            $requestData['json']['updateMask'] = ['fieldPaths' => $updateMask];
-        }
-
         $response = $this->firebaseService->client->patch($fullCartPath, $requestData);
         return json_decode($response->getBody(), true);
     }
