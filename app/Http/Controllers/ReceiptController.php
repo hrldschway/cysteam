@@ -8,4 +8,9 @@ class ReceiptController extends Controller
     {
         return view('receipt.index');
     }
+
+    public function nfoListView()
+    {
+        return view('receipt.nfo_list_view');
+    }
 }
