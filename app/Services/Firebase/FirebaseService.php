@@ -7,7 +7,7 @@ use Google\Client as GoogleClient;
 
 class FirebaseService
 {
-	private $client;
+	public $client;
 	private $projectID;
 
 	public function __construct()
