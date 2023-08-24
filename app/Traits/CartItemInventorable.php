@@ -40,7 +40,7 @@ trait CartItemInventorable
     {
         $totalQuantity = $quantity;
         foreach ($inventories as $inventory) {
-            if(is_object($inventory) && get_class($inventory) === Inventory::class) {
+            if (is_object($inventory) && get_class($inventory) === Inventory::class) {
                 if ($inventory->quantity >= $quantity) {
                     $pivotQty = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
@@ -50,11 +50,11 @@ trait CartItemInventorable
                     $removeQuantity = 0;
                     $quantity = $quantity - $inventory->quantity;
                 }
-    
+
                 $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ['item_id' => $itemId, 'quantity' => $pivotQty]);
                 $inventory->quantity = $removeQuantity;
                 $inventory->save();
-    
+
                 if ($quantity === 0) {
                     continue;
                 }
@@ -87,16 +87,8 @@ trait CartItemInventorable
 
     public function assignCartItemInventories(CartItem $cartItem)
     {
-        if ($cartItem->quantity <= 0) {
-            return [
-                'type' => 'error',
-                'message' => $cartItem->item->name_with_brand . ' quantity is 0. Consider removing the item.',
-            ];
-        }
-
         $inventories = $this->getItemInventories($cartItem->item);
         $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-
         return $this->getCartItemCostOfSales($cartItem);
     }
 
@@ -145,7 +137,7 @@ trait CartItemInventorable
         }
 
         $cartItemReturnQuantity = $totalReturnQuantity;
-        
+
         foreach ($cartItem->inventories as $inventory) {
             $totalReturnQuantity = $this->adjustCartItemInventoryQuantity($cartItem, $inventory, $totalReturnQuantity, $isReturned);
             if (!$totalReturnQuantity) {
@@ -186,7 +178,7 @@ trait CartItemInventorable
         $totalReturnQuantity = ($returnQuantity * $unitQuantity);
         $floatingInventory->quantity -= $totalReturnQuantity;
         $floatingInventory->save();
-        
+
         if ($floatingInventory->inventory) {
             $inventory = $floatingInventory->inventory;
             $inventory->quantity -= $totalReturnQuantity;
