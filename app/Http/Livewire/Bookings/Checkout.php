@@ -187,6 +187,7 @@ class Checkout extends Component
                 ]);
             }
         } catch (\Throwable $th) {
+            throw ($th);
             DB::rollBack();
         }
     }
