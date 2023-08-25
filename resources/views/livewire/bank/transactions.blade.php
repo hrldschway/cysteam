@@ -23,10 +23,15 @@
                 </div>
             </div>
             <span class="text-dark-75 text-xl font-weight-bolder mx-2">=</span>
-            <span class="text-dark-75 font-weight-bolder">
-                <span class="text-dark-50 text-md">{{ ($bankTransactions->sum('amount') - $bankTransactions->sum('source_amount') < 0 ? '-' : '') }}₱</span> 
-                <span class="text-xl">{{ number_format(abs($bankTransactions->sum('amount') - $bankTransactions->sum('source_amount')), 2) }}</span>
-            </span>
+            <div class="d-flex flex-col line-height-md px-2">
+                <span class="text-xs text-muted">Unreconciled</span>
+                <span class="text-dark-75 font-weight-bolder">
+                    <span class="text-dark-50 text-md">{{ ($bankTransactions->sum('amount') - $bankTransactions->sum('source_amount')) < 0 ? '-' : '' }}₱</span>
+                    <span class="text-xl">
+                        {{ number_format(abs($bankTransactions->sum('amount') - $bankTransactions->sum('source_amount')), 2) }}
+                    </span>
+                </span>
+            </div>
         </div>
     </div>
     <div class="w-100 d-flex align-items justify-content-end mb-5">
