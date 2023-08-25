@@ -64,6 +64,8 @@ trait CheckoutTrait
 		$newCart->reference_number = $cart['reference_number'];
 		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at'] / 1000));
 		$newCart->payment_type = $cart['payment']['payment_type'];
+		$newCart->latitude = $cart['latitude'] ?? null;
+		$newCart->longitude = $cart['longitude'] ?? null;
 
 		switch ($newCart->payment_type) {
 			case CartPaymentType::CASH:
