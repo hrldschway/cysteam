@@ -269,4 +269,22 @@ class CustomerController extends Controller
             'hasMorePages' => $pricings->hasMorePages(),
         ]);
     }
+
+    public function barangays(Request $request, Municipality $municipality)
+    {
+        $query = Barangay::where('municipality_id', $municipality->id);
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->orderBy('name')->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
 }

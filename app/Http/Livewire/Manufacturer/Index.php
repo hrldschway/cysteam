@@ -3,36 +3,28 @@
 namespace App\Http\Livewire\Manufacturer;
 
 use App\Models\Manufacturer;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;    
-    
-    protected $paginationTheme = 'bootstrap';
+    use CustomWithPagination, LivewireAlert;
 
+    protected $paginationTheme  = 'bootstrap';
     protected $queryString = [
-        'search' => ['except' => ''],
+        'search' => ['except' => '']
     ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $manufacturerId, $name;
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required', 'unique:manufacturers,name,' . $this->manufacturerId],
+            'refresh' => '$refresh',
+            'deleteManufacturer'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
     }
     
     public function updatedSearch()
@@ -40,78 +32,42 @@ class Index extends Component
         $this->resetPage();
     }
 
-    private function resetForm()
+    public function delete(Manufacturer $manufacturer)
     {
-        $this->reset([
-            'name',
-            'manufacturerId',
-            'isButtonEnabled',
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Manufacturer',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteManufacturer',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['manufacturer' => $manufacturer->id]
         ]);
     }
 
-    public function openCreateModal()
+    public function deleteManufacturer($data)
     {
-        $this->resetForm();
-        $this->isModal = true;
-    }
+        if ($manufacturer = Manufacturer::find(Arr::get($data, 'data.manufacturer'))) {
+            $manufacturer->delete();
 
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($manufacturerId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $manufacturer = Manufacturer::find($manufacturerId);
-        $this->manufacturerId = $manufacturerId;
-
-        $this->name = $manufacturer->name;
-
-        $this->isModal = true;
-    }
-
-    public function confirm($manufacturerId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['manufacturerId' => $manufacturerId]);
-    }
-    
-    public function confirmDelete($manufacturerId)
-    {
-        session()->flash('message', 'Manufacturer was deleted!');
-
-        Manufacturer::find($manufacturerId)->delete();
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-        
-        if (!$this->isButtonEnabled) {
-            return;
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The manufacturer has been deleted.',
+            ]);
         }
-
-        Manufacturer::updateOrCreate(['id' => $this->manufacturerId], [
-            'name' => $validated['name'],
-        ]);
-
-        session()->flash('message', $this->manufacturerId ? 'Manufacturer was updated.' : 'Manufacturer was created.');
-        
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
-    }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
     }
 
     public function render()
     {
-        $manufacturers = Manufacturer::searchManufacturers($this->search)->latest()->paginate();
+        $manufacturers = Manufacturer::searchManufacturers($this->search)
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.manufacturer.index', compact('manufacturers'));
     }

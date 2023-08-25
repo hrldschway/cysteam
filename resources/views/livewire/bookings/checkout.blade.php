@@ -395,13 +395,13 @@
             </div>
             @if (!$booking->cart && $booking->bookingItems()->exists())
                 <div class="card-footer text-right">
-                    <button wire:click="checkout" class="btn btn-success px-8 mr-8" wire:loading.attr="disabled"
+                    <button wire:click="confirmCheckout" class="btn btn-success px-8 mr-8" wire:loading.attr="disabled"
                         @if ($isCreditLimitReached) disabled @endif>
-                        <span wire:loading wire:target="checkout">
+                        <span wire:loading wire:target="confirmCheckout">
                             <i class="spinner-border spinner-border-sm mr-2"></i>
                             Checking Out...
                         </span>
-                        <span wire:loading.remove wire:target="checkout">
+                        <span wire:loading.remove wire:target="confirmCheckout">
                             Check Out
                         </span>
                     </button>

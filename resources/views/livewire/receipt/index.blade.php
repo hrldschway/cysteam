@@ -1,29 +1,32 @@
 <div>
-    @php $count = 0; @endphp
-    <div class="w-100 d-flex justify-content-between flex-wrap mb-4">
-        @foreach ($nfoTypes as $nfoType)
-            @php
-                $selectedNFOState = $nfoStats
-                    ->filter(function ($nfoStat) use ($nfoType) {
-                        return $nfoStat->nfo_state === $nfoType;
-                    })
-                    ->first();
-            @endphp
-            <div class="d-flex justify-content-center" style="width: 19%">
-                <button wire:click="filterNFOStats('{{ $nfoType }}')"
-                    class="btn btn-info btn-block font-weight-bold gutter-r gutter-l mb-4">
-                    <div class="d-flex flex-col">
-                        <span class="d-flex align-self-start">
-                            {{ $selectedNFOState->nfo_state }}
-                        </span>
-                        <span class="badge badge-white d-flex align-self-end">
-                            {{ number_format($selectedNFOState->count) }}
-                        </span>
+    @if(env('NFO_MODULE'))
+        {{-- @php $count = 0; @endphp --}}
+        <div class="w-100 d-flex justify-content-between flex-wrap mb-4">
+            @foreach ($nfoTypes as $nfoType)
+                @php
+                    $selectedNFOState = $nfoStats
+                        ->filter(function ($nfoStat) use ($nfoType) {
+                            return $nfoStat->nfo_state === $nfoType;
+                        })
+                        ->first();
+                @endphp
+                <div class="d-flex justify-content-center" style="width: 19%">
+                    <div wire:click="filterNFOStats('{{ $nfoType }}')" class="card card-custom w-100 mb-4 cursor-pointer bg-hover-secondary">
+                        <div class="card-body p-5">
+                            <div class="w-100 d-flex flex-col">
+                                <span class="text-md">
+                                    {{ $selectedNFOState->nfo_state }}
+                                </span>
+                                <span class="badge badge-secondary d-flex align-self-end">
+                                    {{ number_format($selectedNFOState->count) }}
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                </button>
-            </div>
-        @endforeach
-    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <div class="card card-custom">
         <div class="card-header flex-wrap">
@@ -66,93 +69,166 @@
         </div>
 
         <div class="w-100 d-flex justify-content-between align-items-center py-5 px-5">
+            @if (env('NFO_MODULE'))
+                <div class="row">
+                    <div class="col-md-6 mb-5" wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedAccountType" name="selectedAccountType" id="selectedAccountType"
+                                class="form-control searchable-select">
+                                <option value="All">
+                                    All
+                                </option>
+                                <option value="keyAccount">
+                                    Key Account
+                                </option>
+                                <option value="localAccount">
+                                    Local Account
+                                </option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    Customer Type
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-5" wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedReceiptNumber" name="filterReceiptNumber" id="filterReceiptNumber"
+                                class="form-control searchable-select">
+                                <option value="All">
+                                    All
+                                </option>
+                                <option value="si_number">
+                                    SI Number
+                                </option>
+                                <option value="dr_number">
+                                    DR Number
+                                </option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    SI/DR Number
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6" wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedModeOfPayment" name="filterModeOfPayment" id="filterModeOfPayment"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($modeOfPayments as $modeOfPayment)
+                                    <option value="{{ $modeOfPayment }}">
+                                        {{ $modeOfPayment }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    Mode Of Payment
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6" wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedNFOType" name="filterNFOType" id="filterNFOType"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($nfoTypes as $nfoType)
+                                    <option value="{{ $nfoType }}">
+                                        {{ $nfoType }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    NFO Type
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @else
             <div class="row">
-                <div class="col-md-6 mb-5" wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedAccountType" name="selectedAccountType" id="selectedAccountType"
-                            class="form-control searchable-select">
-                            <option value="All">
-                                All
-                            </option>
-                            <option value="keyAccount">
-                                Key Account
-                            </option>
-                            <option value="localAccount">
-                                Local Account
-                            </option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text">
-                                Customer Type
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="col-md-6 mb-5" wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedReceiptNumber" name="filterReceiptNumber" id="filterReceiptNumber"
-                            class="form-control searchable-select">
-                            <option value="All">
-                                All
-                            </option>
-                            <option value="si_number">
-                                SI Number
-                            </option>
-                            <option value="dr_number">
-                                DR Number
-                            </option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text">
-                                SI/DR Number
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6" wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedModeOfPayment" name="filterModeOfPayment" id="filterModeOfPayment"
-                            class="form-control searchable-select">
-                            <option value="All">All</option>
-                            @foreach ($modeOfPayments as $modeOfPayment)
-                                <option value="{{ $modeOfPayment }}">
-                                    {{ $modeOfPayment }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text">
-                                Mode Of Payment
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6" wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedNFOType" name="filterNFOType" id="filterNFOType"
-                            class="form-control searchable-select">
-                            <option value="All">All</option>
-                            @foreach ($nfoTypes as $nfoType)
-                                <option value="{{ $nfoType }}">
-                                    {{ $nfoType }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text">
-                                NFO Type
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
             </div>
+                <div class="col-md-12 d-flex px-0">
+                    <div class="col-md-4 pr-2 pl-0" wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedAccountType" name="selectedAccountType" id="selectedAccountType"
+                                class="form-control searchable-select">
+                                <option value="All">
+                                    All
+                                </option>
+                                <option value="keyAccount">
+                                    Key Account
+                                </option>
+                                <option value="localAccount">
+                                    Local Account
+                                </option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    Customer Type
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 px-2" wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedReceiptNumber" name="filterReceiptNumber" id="filterReceiptNumber"
+                                class="form-control searchable-select">
+                                <option value="All">
+                                    All
+                                </option>
+                                <option value="si_number">
+                                    SI Number
+                                </option>
+                                <option value="dr_number">
+                                    DR Number
+                                </option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    SI/DR Number
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 pl-2 pr-0" wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model="selectedModeOfPayment" name="filterModeOfPayment" id="filterModeOfPayment"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($modeOfPayments as $modeOfPayment)
+                                    <option value="{{ $modeOfPayment }}">
+                                        {{ $modeOfPayment }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    Mode Of Payment
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <div class="card-body pt-0">
@@ -191,7 +267,9 @@
                                     <th>Customer</th>
                                     <th>Total Sales</th>
                                     <th>Payment Type</th>
-                                    <th>NFO State</th>
+                                    @if(env('NFO_MODULE'))
+                                        <th>NFO State</th>
+                                    @endif
                                     <th></th>
                                 </tr>
                             </thead>
@@ -232,12 +310,14 @@
                                             </div>
                                         </td>
                                         <td>{{ $cart->payment_type }}</td>
-                                        <td>
-                                            <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
-                                                target="_blank">
-                                                {{ $cart->nfo_state ?? '' }}
-                                            </a>
-                                        </td>
+                                        @if(env('NFO_MODULE'))
+                                            <td>
+                                                <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
+                                                    target="_blank">
+                                                    {{ $cart->nfo_state ?? '' }}
+                                                </a>
+                                            </td>
+                                        @endif
                                         <td class="text-right">
                                             <div class="d-flex justify-content-end align-items-center">
                                                 @can('carts_show')

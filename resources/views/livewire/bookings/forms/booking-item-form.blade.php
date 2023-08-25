@@ -177,38 +177,41 @@
                 </div>
                 <div style="border-right: 1px solid #eee"></div>
                 <div class="col-md-6 pr-0">
-                    <div class="mb-4 w-100">
-                        <label class="block text-gray-700 text-sm font-bold mb-1">
-                            Discount
-                        </label>
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="input-group">
-                                <input wire:model="discount" type="text"
-                                    class="form-control text-right">
+                    @if(!$hasPricingItem)
+                        <div class="mb-4 w-100">
+                            <label class="block text-gray-700 text-sm font-bold mb-1">
+                                Discount
+                            </label>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="input-group">
+                                    <input wire:model="discount" type="text"
+                                        class="form-control text-right">
 
-                                <div class="input-group-append">
-                                    <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
-                                        <span class="text-dark-50 font-weight-bolder">
-                                            {{ $isPercentage ? '%' : '₱' }}
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
+                                            <span class="text-dark-50 font-weight-bolder">
+                                                {{ $isPercentage ? '%' : '₱' }}
+                                            </span>
                                         </span>
-                                    </span>
-                                </div>
+                                    </div>
 
-                                @error('discount')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                                    @error('discount')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+            
+                                <span class="switch switch-success switch-sm ml-3">
+                                    <label>
+                                        <input wire:model="isPercentage" type="checkbox" name="select" />
+                                        <span></span>
+                                    </label>
+                                </span>
                             </div>
-        
-                            <span class="switch switch-success switch-sm ml-3">
-                                <label>
-                                    <input wire:model="isPercentage" type="checkbox" name="select" />
-                                    <span></span>
-                                </label>
-                            </span>
                         </div>
-                    </div>
+                    @endif
+
                     <div class="d-flex align-items-center mb-4">
                         <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
                             Discount @if ($isPercentage) Rate @endif:

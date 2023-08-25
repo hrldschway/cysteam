@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
+use Illuminate\Support\Facades\DB;
 
 class AdjustmentRequestItem extends Model
 {
@@ -28,27 +29,34 @@ class AdjustmentRequestItem extends Model
 
     public function getQuantityByPieceAttribute()
     {
-        return $this->quantity - $this->sizes->sum('total_quantity');
+        $itemQuantity = $this->item()->select('quantity')
+            ->pluck('quantity')->first();
+        $sizeTotalQuantity = (float) DB::table('adjustment_request_item_size')
+            ->selectRaw('(adjustment_request_item_size.total * sizes.quantity) AS total_quantity')
+            ->join('sizes', 'sizes.id', 'adjustment_request_item_size.size_id')
+            ->where('adjustment_request_item_size.adjustment_request_item_id', $this->id)
+            ->pluck('total_quantity')->first();
+        return $itemQuantity - $sizeTotalQuantity;
     }
 
     public function getAcquiredQuantityAttribute()
     {
-        return $this->quantity_by_piece + $this->sizes->sum('pivot.acquired_quantity');
+        return $this->quantity;
     }
 
     public function adjustmentRequest()
     {
         return $this->belongsTo(AdjustmentRequest::class);
     }
-    
+
     public function scopeSearchAdjustmentRequestItems($query, $searchQuery = '')
     {
         return $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('amount', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhereHas('item', function ($query) use ($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                    });
+            ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
+            ->orWhere('amount', 'LIKE', '%' . $searchQuery . '%')
+            ->orWhereHas('item', function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+            });
     }
 
     public function generalInventory()
