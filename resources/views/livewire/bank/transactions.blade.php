@@ -1,21 +1,53 @@
 <div class="w-100">
-    <div class="col-md-12 d-flex justify-content-end align-items-center mb-5 px-0">
-        <div class="col-md-3 input-group mr-3 px-0">
-            <input wire:model="search" type="search" class="form-control bg-transparent" placeholder="Search for..." />
-            <div class="input-group-append">
-                <button class="btn btn-secondary" type="submit">Search</button>
-            </div>
-        </div>
-        <div wire:ignore class="col-md-3 px-0">
-            <div class="input-group d-flex flex-nowrap">
-                <select wire:model="selectedBank" name="filter" id="bank-select"
-                    class="form-control bg-transparent">
-                </select>
-
-                <div class="input-group-append">
-                    <span class="input-group-text" type="submit">Filter
-                        <i class="la la-filter"></i>
+    <div class="w-100">
+        <div class="w-50 d-flex align-items-center">
+            <div class="d-flex flex-col">
+                <div class="d-flex flex-col line-height-md px-2">
+                    <span class="text-xs text-muted">Statement Balance</span>
+                    <span class="text-dark-75 font-weight-bolder">
+                        <span class="text-dark-50 text-md">{{ $bankTransactions->sum('amount') < 0 ? '-' : '' }}₱</span>
+                        <span class="text-xl">
+                            {{ number_format($bankTransactions->sum('amount'), 2) }}
+                        </span>
                     </span>
+                </div>
+                <div class="my-2" style="border-bottom: 1px solid #ddd"></div>
+                <div class="d-flex flex-col line-height-md px-2">
+                    <span class="text-xs text-muted">System Balance</span>
+                    <span class="text-dark-75 font-weight-bolder">
+                        <span class="text-dark-50 text-md">{{ $bankTransactions->sum('source_amount') < 0 ? '-' : '' }}₱</span>
+                        <span class="text-xl">
+                            {{ number_format($bankTransactions->sum('source_amount'), 2) }}
+                        </span>
+                    </span>
+                </div>
+            </div>
+            <span class="text-dark-75 text-xl font-weight-bolder mx-2">=</span>
+            <span class="text-dark-75 font-weight-bolder">
+                <span class="text-dark-50 text-md">{{ ($bankTransactions->sum('amount') - $bankTransactions->sum('source_amount') < 0 ? '-' : '') }}₱</span> 
+                <span class="text-xl">{{ number_format(abs($bankTransactions->sum('amount') - $bankTransactions->sum('source_amount')), 2) }}</span>
+            </span>
+        </div>
+    </div>
+    <div class="w-100 d-flex align-items justify-content-end mb-5">
+        <div class="w-50 d-flex align-items-center">
+            <div class="input-group mr-3 px-0">
+                <input wire:model="search" type="search" class="form-control bg-transparent" placeholder="Search for..." />
+                <div class="input-group-append">
+                    <button class="btn btn-secondary" type="submit">Search</button>
+                </div>
+            </div>
+            <div wire:ignore class="px-0">
+                <div class="input-group d-flex flex-nowrap">
+                    <select wire:model="selectedBank" name="filter" id="bank-select"
+                        class="form-control bg-transparent">
+                    </select>
+    
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Filter
+                            <i class="la la-filter"></i>
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
