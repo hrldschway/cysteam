@@ -1291,6 +1291,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('receipts/index', [ReceiptController::class, 'index'])->middleware('can:viewAny,' . Receipt::class)->name('index');
         Route::get('receipts/unsync', [ReceiptController::class, 'unsync'])->middleware('can:viewAny,' . Receipt::class)->name('unsync');
         Route::get('receipts/network-flow-operation-list-view', [ReceiptController::class, 'nfoListView'])->name('nfoListView');
+        Route::get('receipts/network-flow-operation-board-view', [ReceiptController::class, 'nfoBoardView'])->name('nfoBoardView');
     });
 
     /**

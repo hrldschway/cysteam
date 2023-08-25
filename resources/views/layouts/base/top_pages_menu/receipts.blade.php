@@ -15,6 +15,12 @@
                     <i class="menu-arrow"></i>
                 </a>
             </li>
+            <li class="menu-item">
+                <a href="{{ route('receipts.nfoBoardView') }}" class="menu-link">
+                    <span class="menu-text">NFO Board View</span>
+                    <i class="menu-arrow"></i>
+                </a>
+            </li>
         @endif
     </ul>
 </div>
