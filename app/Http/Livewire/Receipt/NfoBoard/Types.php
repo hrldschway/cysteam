@@ -7,11 +7,11 @@ use Livewire\Component;
 
 class Types extends Component
 {
-    public $perPage = 5;
+    public $perPage = 10;
 
     public function loadMore()
     {
-        $this->perPage += 5;
+        $this->perPage += 10;
     }
 
     public function render()
