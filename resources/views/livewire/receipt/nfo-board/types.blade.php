@@ -7,10 +7,11 @@
             @endphp
             <div class="h-100">
                 @if($receipts->isNotEmpty())
-                    <div class="d-flex flex-col mr-5 board">
-                        <div class="board-title d-flex justify-content-between">
-                            <span class="text-dark-75">{{ $state }}</span>
-                            <span class="text-dark-50"></span>
+                    <div class="d-flex flex-col mr-3 board">
+                        <div class="px-2">
+                            <div class="board-title {{ Illuminate\Support\Str::slug($state, '-') }}">
+                                <span class="text-dark-75">{{ $state }}</span>
+                            </div>
                         </div>
                         <div class="board-receipts overflow-y-auto px-2" id="scroll-element">
                             @foreach ($receipts as $receipt)
@@ -74,6 +75,19 @@
                             @endif
                         </div>
                     </div>
+                @else
+                    <div class="d-flex flex-col mr-5 board">
+                        <div class="board-fold-empty {{ Illuminate\Support\Str::slug($state, '-') }}">
+                            <span class="text-dark-75">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                                  </svg>
+                            </span>
+                        </div>
+                        <div class="board-fold {{ Illuminate\Support\Str::slug($state, '-') }}">
+                            <span class="vertical-text">{{ $state }}</span>
+                        </div>
+                    </div>
                 @endif
             </div>
         @endforeach
@@ -97,12 +111,11 @@
 
     .board-title {
         margin-bottom: 15px;
-        border-top: 2px solid #1BC5BD;
         padding: 10px;
         border-radius: 5px;
-        font-size: 15px;
-        font-weight: 400;
+        font-size: 13px;
         width: 250px;
+        text-transform: uppercase;
         background-color: #fff;
         box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
     }
@@ -124,6 +137,84 @@
         margin-bottom: 10px;
         border-radius: 5px;
         box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+    }
+
+    .board-fold-empty {
+        margin-bottom: 15px;
+        padding: 10px;
+        border-radius: 5px;
+        background-color: #fff;
+        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+    }
+
+    .board-fold {
+        height: 59vh;
+        margin-top: 5px;
+        background-color: #fff;
+        padding: 15px 10px;
+        border-radius: 5px;
+        text-transform: uppercase;
+        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+    }
+
+    .vertical-text {
+        writing-mode: vertical-lr;
+    }
+
+    .booking {
+        border-top: 3px solid #7F77F0;
+    }
+
+    .cart {
+        border-top: 3px solid #F4C37C;
+    }
+
+    .due-date {
+        border-top: 3px solid #1190E1;
+    }
+
+    .delivery-schedule {
+        border-top: 3px solid #AB8C80;
+    }
+
+    .warehouse {
+        border-top: 3px solid #3DB98A;
+    }
+
+    .pick-up {
+        border-top: 3px solid #E16B17;
+    }
+
+    .delivered {
+        border-top: 3px solid #EF5F99;
+    }
+
+    .bad-order {
+        border-top: 3px solid #B661E1;
+    }
+
+    .sales-return {
+        border-top: 3px solid #6885FF;
+    }
+
+    .countering {
+        border-top: 3px solid #595C66;
+    }
+
+    .collection {
+        border-top: 3px solid #F64E60;
+    }
+
+    .remittance {
+        border-top: 3px solid #53C5BD;
+    }
+
+    .bank-deposit {
+        border-top: 3px solid #FEE666;
+    }
+    
+    .match-point-verification {
+        border-top: 3px solid #0F9D9F;
     }
 </style>
             
