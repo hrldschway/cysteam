@@ -1,5 +1,5 @@
 <div style="height: 100%">
-    <div class="board-container overflow-x-auto d-flex pl-5" style="height: 100%">
+    <div class="board-container overflow-x-auto d-flex" style="height: 100%; padding-left: 5px;">
         @foreach ($states as $state)
             @php
                 $receipts = App\Models\Cart::where('nfo_state', $state)
@@ -121,7 +121,7 @@
         width: 250px;
         text-transform: uppercase;
         background-color: #fff;
-        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
     }
 
     .board-receipts {
@@ -140,15 +140,16 @@
         padding: 10px;
         margin-bottom: 10px;
         border-radius: 5px;
-        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
     }
 
     .board-fold-empty {
         margin-bottom: 15px;
         padding: 10px;
-        border-radius: 5px;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
         background-color: #fff;
-        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
     }
 
     .board-fold {
@@ -156,9 +157,10 @@
         margin-top: 5px;
         background-color: #fff;
         padding: 15px 10px;
-        border-radius: 5px;
+        border-end-start-radius: 5px;
+        border-end-end-radius: 5px;
         text-transform: uppercase;
-        box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
     }
 
     .vertical-text {
