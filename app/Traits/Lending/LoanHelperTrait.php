@@ -14,13 +14,14 @@ trait LoanHelperTrait
 		$carbonDate = Carbon::parse($collectionTransaction->due_date_at);
 		$repaymentFrequency = $collectionTransaction->amortizationSchedule->loan->repayment_frequency;
 		
-		if ($repaymentFrequency == RepaymentFrequencyEnum::DAILY) {
+		
+		if ($repaymentFrequency === RepaymentFrequencyEnum::DAILY) {
 			$newDueDateAt = $carbonDate->addDay();
-		}else if ($repaymentFrequency == RepaymentFrequencyEnum::WEEKLY) {
+		}elseif ($repaymentFrequency === RepaymentFrequencyEnum::WEEKLY) {
 			$newDueDateAt = $carbonDate->addWeek();
-		}else if ($repaymentFrequency == RepaymentFrequencyEnum::BIMONTHLY) {
+		}elseif ($repaymentFrequency === RepaymentFrequencyEnum::BIMONTHLY) {
 			$newDueDateAt = $carbonDate->day(15);
-		}else if ($repaymentFrequency == RepaymentFrequencyEnum::MONTHLY) {
+		}elseif ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
 			$newDueDateAt = $carbonDate->addMonth();
 		}
 

@@ -93,7 +93,7 @@
 
 									<div class="d-flex flex-col align-items-end">
 										<span class="text-muted text-xs mt-2">
-											Amortization Principal Balance: @money($this->collectionTransaction->amortizationSchedule->latest_principal ?? 0, 'PHP')
+											Amortization Principal Balance: @money(($this->collectionTransaction->amortizationSchedule->latest_principal - $totalPrincipalAmountPaid) ?? 0, 'PHP')
 										</span>
 		
 										@error('principal_amount')
@@ -107,47 +107,50 @@
 						@endif
                         {{-- Principal Amount --}}
 
-                        {{-- Interest Amount --}}
-                        <div class="form-group row">
-                            <label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest
-                                Amount:</label>
-                            <div class="col-md-6">
-                                <input type="text" wire:model="interest_amount" id="interest_amount" class="form-control text-right" placeholder="Enter interest amount" autocomplete="off" autofocus>
+						{{-- Interest Amount --}}
+						<div class="form-group row">
+							<label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest
+								Amount:</label>
+							<div class="col-md-6">
+								<input type="text" wire:model="interest_amount" id="interest_amount" class="form-control text-right" placeholder="Enter interest amount" autocomplete="off" autofocus>
 
-                                <div class="d-flex flex-col align-items-end">
-                                    <span class="text-muted text-xs mt-2">
-                                        Amortization Interest Balance: @money($this->collectionTransaction->amortizationSchedule->latest_interest ?? 0, 'PHP')
-                                    </span>
-    
-                                    @error('interest_amount')
-                                        <span class="text-red-500">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-                        {{-- Interest Amount --}}
+								<div class="d-flex flex-col align-items-end">
+									<span class="text-muted text-xs mt-2">
+										Amortization Interest Balance: @money(($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) ?? 0, 'PHP')
+										{{-- @if ($generatedInterests)
+											Amortization Interest Balance + Generated Interest: @money((($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) + $totalPayableInterestAmount) ?? 0, 'PHP')
+										@else
+											Amortization Interest Balance: @money((($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) + $totalPayableInterestAmount) ?? 0, 'PHP')
+										@endif --}}
+									</span>
+	
+									@error('interest_amount')
+										<span class="text-red-500">
+											<strong>{{ $message }}</strong>
+										</span>
+									@enderror
+								</div>
+							</div>
+						</div>
+						{{-- Interest Amount --}}
 
-                        {{-- Vat Amount --}}
-                        <div class="form-group row">
-                            <label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
-                            <div class="col-md-6">
-                                <input type="text" value="{{ number_format($vat_amount, 2) }}" readonly id="vat_amount" class="form-control text-right" placeholder="Enter VAT amount" autocomplete="off" autofocus>
+						{{-- Vat Amount --}}
+						<div class="form-group row">
+							<label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
+							<div class="col-md-6">
+								<input type="text" value="{{ number_format($vat_amount, 2) }}" readonly id="vat_amount" class="form-control text-right" placeholder="Enter VAT amount" autocomplete="off" autofocus>
 
-                                <div class="d-flex flex-col align-items-end">
-                                    <span class="text-muted text-xs mt-2">
-                                        Amortization Vat Balance: @money($this->collectionTransaction->amortizationSchedule->latest_interest * $this->loan->vat_percentage ?? 0, 'PHP')
-                                    </span>
-                                    @error('vat_amount')
-                                        <span class="text-red-500">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-                        {{-- Vat Amount --}}
+								<div class="d-flex flex-col align-items-end">
+									@error('vat_amount')
+										<span class="text-red-500">
+											<strong>{{ $message }}</strong>
+										</span>
+									@enderror
+								</div>
+							</div>
+						</div>
+						{{-- Vat Amount --}}
+					
 
                         {{-- Date --}}
                         <div class="form-group row">
@@ -238,10 +241,10 @@
 									<p class="text-danger font-size-lg font-weight-normal pt-5 mb-2 text-primary">
 										You can't make this repayment because you're paying back a sum that exceeds the principal balance.
 									</p>
-								@elseif ($interest_amount && $interest_amount !== $collectionTransaction->amortizationSchedule->latest_interest)
+								{{-- @elseif (($interest_amount + $totalInterestAmountPaid) > ($collectionTransaction->amortizationSchedule->latest_interest + $totalPayableInterestAmount))
 									<p class="text-danger font-size-lg font-weight-normal pt-5 mb-2 text-primary">
-										You can't make this repayment because you're entered invalid interest amount.
-									</p>
+										You can't make this repayment because you're paying back a sum that exceeds the interest balance of @money(($collectionTransaction->amortizationSchedule->latest_interest + $totalPayableInterestAmount) - $totalInterestAmountPaid, 'PHP').
+									</p> --}}
 								@elseif ($principal_amount <= $loanPrincipalBalance)
 									<button wire:click.prevent="savePayment({{ false }})" class="btn btn-primary py-2 px-4 rounded mr-3" wire:loading.attr="disabled" wire:target="savePayment({{ false }})">
 										<div class="d-flex align-items-center">

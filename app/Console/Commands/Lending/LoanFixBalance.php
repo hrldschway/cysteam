@@ -56,11 +56,12 @@ class LoanFixBalance extends Command
                     ->where('type', CollectionTransactionType::PAYMENT)
                     ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
                     ->where('loan_id', $loan->id)
+					->whereNull('deleted_at')
                     ->pluck('paid_principal')
                     ->first();
 
-                $loan->balance = $loan->amount - $paidPrincipalAmount;
-                $loan->state = $loan->balance == 0 ? LoanState::FULLY_PAID : $loan->state;
+                $loan->balance = max($loan->amount - $paidPrincipalAmount,0);
+                $loan->state = $loan->balance <= 0 ? LoanState::FULLY_PAID : $loan->state;
                 $loan->save();
                 $progressBar->advance();
             }

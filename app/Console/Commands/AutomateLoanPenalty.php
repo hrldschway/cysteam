@@ -50,62 +50,62 @@ class AutomateLoanPenalty extends Command
      */
     public function handle()
     {
-        $this->info('Searching for overdue amortizations...');
-        $collectionTransactions = CollectionTransaction::with(['loan', 'loan.loanSetting', 'loan.amortizationSchedules'])
-			->whereHas('loan', function ($query) {
-				$query->whereHas('loanSetting', function ($subQuery) {
-					$subQuery->where('is_automated_penalty', 1);
-				})
-				->has('amortizationSchedules');  // Ensures there's a related record in the amortization_schedules table
-			})
-			->where('source_type', 'App\\Models\\AmortizationSchedule')
-			->where('type', 'add')
-			->where('balance', '>', 0)
-			->where('principal_balance', '>', 0)
-			->whereNull('reference_id')
-			->whereNull('extra_parameter')
-			->whereDate('due_date_at', '<', now())
-			->orderByDesc('id')
-			->limit(150)
-			->get();
+        // $this->info('Searching for overdue amortizations...');
+        // $collectionTransactions = CollectionTransaction::with(['loan', 'loan.loanSetting', 'loan.amortizationSchedules'])
+		// 	->whereHas('loan', function ($query) {
+		// 		$query->whereHas('loanSetting', function ($subQuery) {
+		// 			$subQuery->where('is_automated_penalty', 1);
+		// 		})
+		// 		->has('amortizationSchedules');  // Ensures there's a related record in the amortization_schedules table
+		// 	})
+		// 	->where('source_type', 'App\\Models\\AmortizationSchedule')
+		// 	->where('type', 'add')
+		// 	->where('balance', '>', 0)
+		// 	->where('principal_balance', '>', 0)
+		// 	->whereNull('reference_id')
+		// 	->whereNull('extra_parameter')
+		// 	->whereDate('due_date_at', '<', now())
+		// 	->orderByDesc('id')
+		// 	->limit(150)
+		// 	->get();
 	
-		DB::beginTransaction();
-		try {
-			$progressBar = $this->output->createProgressBar($collectionTransactions->count());
-			foreach($collectionTransactions as $collectionTransaction) {
-					$customer = $collectionTransaction->borrower->customer;
-					$penalty = $collectionTransaction->amount * ($collectionTransaction->loan->loanSetting->penalty_percentage / 100);
+		// DB::beginTransaction();
+		// try {
+		// 	$progressBar = $this->output->createProgressBar($collectionTransactions->count());
+		// 	foreach($collectionTransactions as $collectionTransaction) {
+		// 			$customer = $collectionTransaction->borrower->customer;
+		// 			$penalty = $collectionTransaction->amount * ($collectionTransaction->loan->loanSetting->penalty_percentage / 100);
 		
-					$loanPenalty = new LoanPenalty([
-													'amortization_schedule_id' => $collectionTransaction->amortization_schedule_id,
-													'loan_id' => $collectionTransaction->loan_id,
-													'charge_type' => ChargeType::PENALTY,
-													'description' => 'Automated Loan Penalty for date of ' . (string)$collectionTransaction->due_date_at->format('Y-m-d'),
-													'amount' => $penalty,
-													'is_submitted' => true,
-													'is_automated' => true
-												]);
-					$loanPenalty->save();
+		// 			$loanPenalty = new LoanPenalty([
+		// 											'amortization_schedule_id' => $collectionTransaction->amortization_schedule_id,
+		// 											'loan_id' => $collectionTransaction->loan_id,
+		// 											'charge_type' => ChargeType::PENALTY,
+		// 											'description' => 'Automated Loan Penalty for date of ' . (string)$collectionTransaction->due_date_at->format('Y-m-d'),
+		// 											'amount' => $penalty,
+		// 											'is_submitted' => true,
+		// 											'is_automated' => true
+		// 										]);
+		// 			$loanPenalty->save();
 		
-					$this->loanAddcollectionTransaction(
-												$loanPenalty,
-												$customer,
-												CollectionTransactionType::ADD(),
-												$penalty,
-												$collectionTransaction->due_date_at->format('Y-m-d'),
-												'Automated Loan Penalty for date of ' . $collectionTransaction->due_date_at->format('Y-m-d'),
-												$collectionTransaction
-											);
-				$progressBar->advance();
-			}
-			$progressBar->finish();
-			DB::commit();
-		} catch (\Exception $e) {
-			DB::rollBack();
-			dd($e);
-		} catch (\Throwable $th) {
-			DB::rollBack();
-			dd($th);
-		}
+		// 			$this->loanAddcollectionTransaction(
+		// 										$loanPenalty,
+		// 										$customer,
+		// 										CollectionTransactionType::ADD(),
+		// 										$penalty,
+		// 										$collectionTransaction->due_date_at->format('Y-m-d'),
+		// 										'Automated Loan Penalty for date of ' . $collectionTransaction->due_date_at->format('Y-m-d'),
+		// 										$collectionTransaction
+		// 									);
+		// 		$progressBar->advance();
+		// 	}
+		// 	$progressBar->finish();
+		// 	DB::commit();
+		// } catch (\Exception $e) {
+		// 	DB::rollBack();
+		// 	dd($e);
+		// } catch (\Throwable $th) {
+		// 	DB::rollBack();
+		// 	dd($th);
+		// }
     }
 }

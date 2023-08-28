@@ -13,6 +13,7 @@ use App\Enums\CollectionTransactionType;
 use App\Models\LoanPenalty;
 use App\Enums\ChargeType;
 use App\Models\AmortizationSchedule;
+use Illuminate\Support\Facades\Log;
 
 class GenerateInterestCommand extends Command
 {
@@ -53,21 +54,25 @@ class GenerateInterestCommand extends Command
 
 		$today = Carbon::today();
         $collectionTransactions = CollectionTransaction::with('amortizationSchedule')
-						->where('collection_transactions.source_type', AmortizationSchedule::class)
+						->where('collection_transactions.source_type', 'App\Models\AmortizationSchedule')
 						->where('collection_transactions.type', 'add')
 						->where('collection_transactions.balance', '>', 0)
 						->where('collection_transactions.principal_balance', '>', 0)
 						->whereDate('collection_transactions.due_date_at', '<', $today)
 						->whereNull('collection_transactions.reference_id')
 						->whereNull('collection_transactions.extra_parameter')
-						->orderBy('collection_transactions.id', 'desc')
-						->limit(50)
+						->orderBy('collection_transactions.due_date_at', 'asc')
+						->limit(100)
 						->get();
 
+		$earliestCollectionTransactions = $collectionTransactions->groupBy('loan_id')->map(function ($transactions) {
+			return $transactions->first();
+		});
+		
 		DB::beginTransaction();
         try {
             $progressBar = $this->output->createProgressBar($collectionTransactions->count());
-            foreach ($collectionTransactions as $collectionTransaction) {
+            foreach ($earliestCollectionTransactions as $collectionTransaction) {
 				$dueDate = $collectionTransaction->due_date_at;
 				$newDueDateAt = $this->getNewDueDate($collectionTransaction, $dueDate);
 				$originalDueDate = $collectionTransaction->original_due_date_at;
@@ -86,7 +91,7 @@ class GenerateInterestCommand extends Command
 				$collectionTransaction->due_date_at = $newDueDateAt; // para hindi ma pick up ulit ng cronjob until mag due sya
 				$collectionTransaction->save();
 
-				$this->adjustLoanCollectionTransactionDueDate($collectionTransaction);
+				$this->adjustLoanCollectionTransactionDueDate($collectionTransaction, $dueDate);
 
 				//Todo: move this to a trait or service
 				if ($collectionTransaction->loan->loanSetting->is_automated_penalty) {

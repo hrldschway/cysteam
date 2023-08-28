@@ -10,7 +10,6 @@ use App\Models\CollectionTransaction;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class PenaltyForm extends Component
@@ -24,7 +23,7 @@ class PenaltyForm extends Component
     public $totalPenaltyAmount = 0;
     public $totalPenaltyVatAmount = 0;
 
-    public $penalty_amount;
+    public $penalty_amount=0;
     public $penalty_vat_amount = 0;
 
 	public $loan;
@@ -38,7 +37,7 @@ class PenaltyForm extends Component
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
             'payment.payment_amount_type' => ['nullable'],
-            'penalty_amount' => ['required', 'numeric', 'between:0,9999999999.99', 'gt:0', function ($attr, $val, $fail) {
+            'penalty_amount' => ['required', 'numeric', 'between:0,9999999999.99', 'gt:0', 'min:0', function ($attr, $val, $fail) {
                 if (bccomp($val, $this->totalPenaltyAmount) === 1) {
                     $fail('The paid amount exceeds the penalty balance.');  
                 }
@@ -46,8 +45,11 @@ class PenaltyForm extends Component
         ];
     }
 
-    public function updatedPenaltyAmount()
+    public function updatedPenaltyAmount($value)
     {
+		if (!$value || !is_numeric($value)) {
+            $this->penalty_amount = 0;
+        }
         $this->calculatePenaltyVatAmount();
     }
 

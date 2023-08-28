@@ -66,7 +66,8 @@ class LoanCalculator extends Component
             $this->interest,
             $this->firstDueDate,
             $this->noOfTerms,
-            $this->selectedRepaymentFrequency
+            $this->selectedRepaymentFrequency,
+			0 // To do: get vat
         );
 
         $this->totalInterestAmount = Arr::get($amortizationSchedules, 'totalInterest', 0);
