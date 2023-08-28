@@ -42,7 +42,9 @@ class Cart extends Model
         'ship_to',
         'has_network_flow_operation',
         'nfo_state',
-        'points'
+        'points',
+		'latitude',
+		'longitude'
     ];
 
     protected $appends = [
