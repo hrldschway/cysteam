@@ -6,9 +6,7 @@ use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
 use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
-use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
-use App\Models\Loan;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
@@ -352,7 +350,7 @@ trait AccountReceivableTrait
 				case 'outstanding-balance':
 					$query->where('collection_transactions.type', 'add')
 						->where('collection_transactions.balance', '>', 0)
-							->orderBy('collection_transactions.balance', $sortOrder);
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
 					break;
 	
 				case 'payment':

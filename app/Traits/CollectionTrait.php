@@ -86,27 +86,6 @@ trait CollectionTrait
                     $collectionTransaction->save();
                     break;
 
-                // case LoanPenalty::class:
-                //     $collectionTransaction->borrower_id = $model->loan->borrower_id;
-                //     $collectionTransaction->loan_id = $model->loan->id;
-                //     $collectionTransaction->balance = $amount;
-                //     $collectionTransaction->remarks = $model->description;
-                //     $collectionTransaction->extra_parameter = $model->charge_type;
-                //     $collectionTransaction->payment_type = $model->charge_type;
-                //     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
-                //     $collectionTransaction->due_date_at = $due_date_at;
-				// 	$collectionTransaction->reference_id = $due_date_at;
-
-                //     $loan = Loan::find($model->loan->id);
-
-                //     if ($loan->loan_number) {
-                //         $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
-                //         $collectionTransaction->collection_group_id = $collectionGroup->id;
-                //     }
-
-                //     $collectionTransaction->save();
-                //     break;
-
                 case CancelTransaction::class:
                     $collectionTransaction->reference_id = $model->source_id;
 
@@ -178,26 +157,33 @@ trait CollectionTrait
 				$collection->last_payment_at = now();
 				$collection->save();
 	
+				// ParentCollectionTransaction(Amortization balance)
+				$totalPrincipalAmountPaid = CollectionTransaction::where('loan_id', $loan->id)->where('reference_id', $parentCollectionTransaction->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+				$totalInterestAmountPaid = CollectionTransaction::where('loan_id', $loan->id)->where('reference_id', $parentCollectionTransaction->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+				$totalVatAmountPaid = CollectionTransaction::where('loan_id', $loan->id)->where('reference_id', $parentCollectionTransaction->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+
+				$parentCollectionTransaction->principal_balance = max($parentCollectionTransaction->amortizationSchedule->latest_principal - $totalPrincipalAmountPaid, 0);
+				$parentCollectionTransaction->interest_balance = max($parentCollectionTransaction->amortizationSchedule->latest_interest- $totalInterestAmountPaid, 0);
+				$parentCollectionTransaction->vat_balance = max($parentCollectionTransaction->amortizationSchedule->latest_vat- $totalVatAmountPaid, 0);
+
 				if (PaymentAmountType::LENDING_LOAN_PRINCIPAL == $payment_amount_type) {
 					if ($amount > $parentCollectionTransaction->balance && $amount > 0) {
 						$parentCollectionTransaction->balance = 0;
-						$parentCollectionTransaction->principal_balance = 0;
 					}else{
 						$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
 						$parentCollectionTransaction->principal_balance = max($parentCollectionTransaction->principal_balance - $amount, 0);
 					}
 				}else if (PaymentAmountType::LENDING_LOAN_INTEREST == $payment_amount_type && $parentCollectionTransaction->interest_balance > 0) {
 					$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
-					$parentCollectionTransaction->interest_balance = max($parentCollectionTransaction->interest_balance - $amount, 0);
 				}else if (PaymentAmountType::LENDING_LOAN_VAT == $payment_amount_type && $parentCollectionTransaction->vat_balance > 0) {
 					$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
-					$parentCollectionTransaction->vat_balance = max($parentCollectionTransaction->vat_balance - $amount, 0);
 				}
 				$parentCollectionTransaction->save();
 
-				$totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-				$totalInterestAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-				$totalVatAmountPaid = CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+
+				$totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $parentCollectionTransaction->collection->id)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+				$totalInterestAmountPaid = CollectionTransaction::where('collection_id', $parentCollectionTransaction->collection->id)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+				$totalVatAmountPaid = CollectionTransaction::where('collection_id', $parentCollectionTransaction->collection->id)->where('loan_id', $loan->id)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
 										
 				if ($totalInterestAmountPaid > $loan->total_interest) {$totalInterestAmountPaid = $loan->total_interest; }
 				if ($totalVatAmountPaid > $loan->total_vat) { $totalVatAmountPaid = $loan->total_vat; }
@@ -371,25 +357,36 @@ trait CollectionTrait
         });
     }
 
-	public function adjustLoanCollectionTransactionDueDate(CollectionTransaction $collectionTransaction) {
+	public function adjustLoanCollectionTransactionDueDate(CollectionTransaction $collectionTransaction, $dueDate) {
+		// Initialize a variable to keep track of the last updated due date
+		$lastUpdatedDueDate = $dueDate;
+	
 		// Get all upcoming due except the current transaction
 		$upcomingCollectionTransactions = CollectionTransaction::with('amortizationSchedule')
-				->where('collection_transactions.source_type', 'App\\Models\\AmortizationSchedule')
+				->where('collection_transactions.source_type', 'App\Models\AmortizationSchedule')
 				->where('collection_transactions.type', 'add')
 				->where('collection_transactions.balance', '>', 0)
 				->where('collection_transactions.principal_balance', '>', 0)
 				->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
 				->where('collection_transactions.id', '<>', $collectionTransaction->id)
+				->whereDate('collection_transactions.due_date_at', '>', $dueDate)
 				->orderBy('collection_transactions.due_date_at', 'asc')
 				->get();
-
+	
 		foreach($upcomingCollectionTransactions as $upcomingCollectionTransaction) {
-			$newDueDateAt = $this->getNewDueDate($upcomingCollectionTransaction, $upcomingCollectionTransaction->due_date_at);
+			// Calculate the new due date based on the last updated due date
+			$newDueDateAt = $this->getNewDueDate($upcomingCollectionTransaction, $lastUpdatedDueDate);
+	
+			// Update the upcoming transaction's due date
 			$upcomingCollectionTransaction->due_date_at = $newDueDateAt;
 			$upcomingCollectionTransaction->original_due_date_at = $newDueDateAt;
 			$upcomingCollectionTransaction->save();
+	
+			// Update the last updated due date
+			$lastUpdatedDueDate = $newDueDateAt;
 		}
 	}
+	
 
     public function setCartDueDate(Cart $cart)
     {
