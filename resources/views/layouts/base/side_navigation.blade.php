@@ -567,6 +567,19 @@
                     @endif
                     {{-- Items --}}
 
+                    {{-- Assets --}}
+                    @if(env('ASSETS_MODULE'))
+                        <li class="menu-item menu-item-submenu @route('assets.*')
+                            menu-item-active
+                            @endroute"
+                            aria-haspopup="true" data-menu-toggle="hover">
+                            <a href="{{ route('assets.index') }}" class="menu-link menu-toggle">
+                                <span class="menu-text">Assets</span>
+                            </a>
+                        </li>
+                    @endif
+                    {{-- Assets --}}
+
                     @if (ENV('PURCHASE_MODULE'))
                     {{-- Purchases --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']))
