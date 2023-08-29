@@ -43,8 +43,10 @@ class Index extends Component
     public $employees;
 
     public $suppliers;
+    
+    public $selectedAsset;
 
-    public $employee_id, $supplier_id, $reference, $particulars, $expense_at, $is_paid = 0;
+    public $employee_id, $supplier_id, $asset_id, $reference, $particulars, $expense_at, $is_paid = 0;
     public $isButtonEnabled = true;
 
     protected function rules()
@@ -81,6 +83,7 @@ class Index extends Component
     {
         $this->reset([
             'supplier_id',
+            'asset_id',
             'reference',
             'particulars',
             'expense_at',
@@ -136,9 +139,16 @@ class Index extends Component
         $this->reference = $expense->reference;
         $this->particulars = $expense->particulars;
         $this->expense_at = $expense->expense_at;
+        $this->asset_id = $expense->asset_id;
 
-        $employee = Employee::find($expense->employee->id);
-        $this->selectedEmployee = $employee->full_name;
+        if ($expense->asset) {
+            $this->selectedAsset = $expense->asset->name;
+        }
+
+        if ($expense->employee) {
+            $employee = Employee::find($expense->employee->id);
+            $this->selectedEmployee = $employee->full_name;
+        }
 
         $supplier = Supplier::find($expense->supplier->id);
         $this->selectedSupplier = $supplier->name;
@@ -156,6 +166,7 @@ class Index extends Component
 
         $expense = Expense::updateOrCreate(['id' => $this->expenseId], [
             'supplier_id' => $this->supplier_id,
+            'asset_id'    => $this->asset_id,
             'reference'   => $this->reference,
             'particulars' => $this->particulars,
             'expense_at'  => $this->expense_at,
