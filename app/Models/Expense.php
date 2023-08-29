@@ -22,6 +22,7 @@ class Expense extends Model
         'document_id',
         'employee_id',
         'supplier_id',
+        'asset_id',
         'reference',
         'particulars',
         'trucking_id',
@@ -153,5 +154,10 @@ class Expense extends Model
     public function employee()
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function asset()
+    {
+        return $this->belongsTo(Asset::class);
     }
 }

@@ -19,6 +19,20 @@
                     @error('supplier_id') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
 
+                @if(env('ASSETS_MODULE'))
+                    <div class="mb-3">
+                        <label class="block text-gray-700 text-sm font-bold mb-1">
+                            Asset
+                        </label>
+                        <div wire:ignore class="flex items-center">
+                            <select wire:model.lazy="asset_id" id="asset-select"
+                                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            </select>
+                        </div>
+                        @error('asset_id') <span class="text-red-500">{{ $message }}</span> @enderror
+                    </div>
+                @endif
+
                 <div class="mb-3">
                     <label for="exampleFormControlInput1"
                         class="block text-gray-700 text-sm font-bold mb-1">Reference</label>
@@ -79,6 +93,7 @@
             window.addEventListener('load-suppliers', event => {
                 console.log('open');
                 renderEmployeeSelect();
+                renderAssetsSelect();
 
                 function renderEmployeeSelect()
                 {
@@ -106,6 +121,47 @@
                             }
                         },
                     });
+                }
+
+                function renderAssetsSelect()
+                {
+                    $('#asset-select').select2({
+                        placeholder: 'Select asset.',
+                        width: "100%",
+                        allowClear: true,
+                        ajax: {
+                            url: "{{ route('expenses.assets') }}",
+                            data: function (params) {
+                                var query = {
+                                    search: params.term,
+                                    page: params.page || 1
+                                }
+
+                                console.log('hey: ', params);
+
+                                return query;
+                            },
+                            processResults: function (data) {
+                                return {
+                                    results: data.results,
+                                    pagination: {
+                                        more: data.hasMorePages,
+                                    },
+                                };
+                            }
+                        },
+                    });
+
+                    $('#asset-select').on('change', function(e) {
+                        @this.set('asset_id', e.target.value);
+                    });
+
+                    if(@this.expense.asset_id) {
+                        var $newOption = $("<option selected='selected'></option>")
+                            .val(@this.expense.asset_id)
+                            .text(@this.selectedAsset);
+                        $("#asset-select").append($newOption).trigger('change');
+                    }
                 }
             })
         });

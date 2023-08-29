@@ -80,6 +80,19 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Asset</span>
+                                </td>
+                                <td>
+                                    @if ($expense->asset)
+                                        <a href="{{ route('assets.show', $expense->asset->id) }}">
+                                            {{ $expense->asset->name }}    
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Reference</span>
                                 </td>
                                 <td>

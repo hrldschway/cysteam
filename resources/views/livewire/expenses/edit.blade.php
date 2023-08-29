@@ -5,21 +5,23 @@
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">
-                        Employee
-                    </label>
-
-                    <input type="text" value="{{ $selectedEmployee }}"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
-                </div>
-
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2">
                         Supplier
                     </label>
 
                     <input type="text" value="{{ $selectedSupplier }}"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
                 </div>
+
+                @if(env('ASSETS_MODULE'))
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Asset
+                        </label>
+
+                        <input type="text" value="{{ $selectedAsset }}"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
+                    </div>
+                @endif
 
                 <div class="mb-3">
                     <label for="exampleFormControlInput1"
