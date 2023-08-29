@@ -45,7 +45,7 @@ trait CheckoutTrait
 		$newCart->user_id = $cart['user_id'];
 
 		$user = User::find($cart['user_id']);
-		$newCart->salesperson_id = $user->salesperson->id;
+		$newCart->salesperson_id = $user->salesperson ? $user->salesperson->id : null;
 		// Todo: pag na update na yung app, doon na kukunin salesperson
 		$newCart->salesman_id = $cart['user_id'];
 
