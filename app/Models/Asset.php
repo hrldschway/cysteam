@@ -23,7 +23,8 @@ class Asset extends Model
         'serial_number',
         'manufacturer',
         'model',
-        'status'
+        'status',
+        'url'
     ];
 
     public function scopeSearchAssets($query, $search = '')
@@ -46,5 +47,10 @@ class Asset extends Model
     public function assignTo()
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function files()
+    {
+        return $this->morphMany(File::class, 'file');
     }
 }

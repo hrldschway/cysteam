@@ -30,6 +30,11 @@ class Index extends Component
         ];
     }
 
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
     public function mount($assetId)
     {
         $this->assetId = $assetId;
@@ -104,7 +109,7 @@ class Index extends Component
     public function render()
     {
         $assetMaintenances = AssetMaintenance::searchAssetMaintenances($this->search)
-            ->orderByDesc('id')->paginate();
+            ->where('asset_id', $this->assetId)->orderByDesc('id')->paginate(10);
 
         return view('livewire.assets.maintenances.index', 
             compact('assetMaintenances'));
