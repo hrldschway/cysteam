@@ -55,25 +55,33 @@
                                                     href="{{ route('customers.show', $payable->partner->id) }}">
                                                 @break
 
-                                                @case(App\Models\Supplier::class)
-                                                    <a target="_blank"
-                                                        href="{{ route('suppliers.show', $payable->partner->id) }}">
-                                                    @break
+                                            @case(App\Models\Supplier::class)
+                                                <a target="_blank"
+                                                    href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                                @break
 
-                                                    @case(App\Models\Employee::class)
-                                                        <a target="_blank"
-                                                            href="{{ route('employees.show', $payable->partner->id) }}">
-                                                        @break
+                                            @case(App\Models\Employee::class)
+                                                <a target="_blank"
+                                                    href="{{ route('employees.show', $payable->partner->id) }}">
+                                                @break
 
-                                                        @case(App\Models\CompanyDetail::class)
-                                                            <a target="_blank" href="{{ route('companyDetails.index') }}">
-                                                            @break
+                                            @case(App\Models\AssetMaintenance::class)
+                                                @php
+                                                    $assetMaintenance = App\Models\AssetMaintenance::find($payable->partner->id);
+                                                @endphp
+                                                <a target="_blank"
+                                                    href="{{ route('assets.maintenanceDetails', [$assetMaintenance->asset_id, $payable->partner->id]) }}">
+                                                @break
 
-                                                            @default
-                                                                <a>
-                                                            @endswitch
-                                                            {{ $payable->partner->name ?? $payable->partner->full_name }}
-                                                        </a>
+                                            @case(App\Models\CompanyDetail::class)
+                                                <a target="_blank" href="{{ route('companyDetails.index') }}">
+                                                @break
+
+                                            @default
+                                                <a>
+                                        @endswitch
+                                        {{ $payable->partner_name }}
+                                        </a>
                                     </td>
                                 </tr>
 
@@ -174,6 +182,15 @@
                                         @case(App\Models\Expense::class)
                                             <a href="{{ route('expenses.show', $payableTransaction->source->id) }}">
                                                 <span> Expenses </span>
+                                            </a>
+                                        @break
+
+                                        @case(App\Models\AssetMaintenance::class)
+                                            @php
+                                                $assetMaintenance = App\Models\AssetMaintenance::find($payable->partner->id);
+                                            @endphp
+                                            <a href="{{ route('assets.maintenanceDetails', [$assetMaintenance->asset_id, $payable->partner->id]) }}">
+                                                <span> Asset Maintenance </span>
                                             </a>
                                         @break
 
@@ -288,6 +305,10 @@
                                         @break
 
                                         @case(App\Models\CashAdvanceTransaction::class)
+                                            {{ $payableTransaction->source->description }}
+                                        @break
+
+                                        @case(App\Models\AssetMaintenance::class)
                                             {{ $payableTransaction->source->description }}
                                         @break
 
