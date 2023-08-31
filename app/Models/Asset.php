@@ -53,4 +53,9 @@ class Asset extends Model
     {
         return $this->morphMany(File::class, 'file');
     }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }
