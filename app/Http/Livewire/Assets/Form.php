@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Assets;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Employee;
+use App\Models\Payable;
 use Carbon\Carbon;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
@@ -74,6 +75,19 @@ class Form extends ModalComponent
 
         $this->asset->purchase_date = Carbon::parse($this->asset->purchase_date)->format('Y-m-d');
         $this->asset->save();
+
+        $assetAlreadyExists = Payable::where('partner_id', $this->asset->id)
+            ->where('partner_type', Asset::class)->exists();
+
+        if (!$assetAlreadyExists) {
+            $payable = new Payable();
+            $payable->partner_id = $this->asset->id;
+            $payable->partner_type = Asset::class;
+            $payable->balance = 0;
+            $payable->last_payment = 0;
+            $payable->save();
+        }
+
 
         $this->closeModal();
         $this->emitTo('assets.index', 'refresh');
