@@ -54,7 +54,7 @@
                                                         @if ($asset->url)
                                                             <a href="{{ $asset->url }}" target="_blank">
                                                                 <img src="{{ $asset->url }}"
-                                                                    class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:fill">
+                                                                    class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:cover">
                                                             </a>
                                                         @else
                                                             <div class="symbol symbol-45 symbol-light-primary">
