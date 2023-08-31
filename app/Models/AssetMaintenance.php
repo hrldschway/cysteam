@@ -31,9 +31,4 @@ class AssetMaintenance extends Model
     {
         return $this->belongsTo(Asset::class);
     }
-
-    public function payable()
-    {
-        return $this->morphOne(Payable::class, 'partner');
-    }
 }
