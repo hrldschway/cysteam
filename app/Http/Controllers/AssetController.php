@@ -8,6 +8,7 @@ use App\Models\AssetLocation;
 use App\Models\AssetMaintenance;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Expense;
 use Illuminate\Http\Request;
 
 class AssetController extends Controller
@@ -56,6 +57,11 @@ class AssetController extends Controller
     public function maintenanceDetails(Asset $asset, AssetMaintenance $assetMaintenance)
     {
         return view('asset.asset_maintenance.show', compact('asset', 'assetMaintenance'));
+    }
+
+    public function expenseDetails(Asset $asset, Expense $expense)
+    {
+        return view('asset.expense_details', compact('asset', 'expense'));
     }
 
     public function departments(Request $request)

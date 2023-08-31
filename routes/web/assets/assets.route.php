@@ -19,4 +19,5 @@ use App\Http\Controllers\AssetController;
         Route::get('assets/categories/{assetCategory}', [AssetController::class, 'categoryDetails'])->name('categoryDetails');
         Route::get('assets/locations/{assetLocation}', [AssetController::class, 'locationDetails'])->name('locationDetails');
         Route::get('assets/{asset}/maintenances/{assetMaintenance}', [AssetController::class, 'maintenanceDetails'])->name('maintenanceDetails');
+        Route::get('assets/{asset}/expenses/{expense}', [AssetController::class, 'expenseDetails'])->name('expenseDetails');
     });

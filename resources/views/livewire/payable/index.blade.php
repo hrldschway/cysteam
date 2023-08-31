@@ -129,9 +129,9 @@
                                                 @break
                                             @case(App\Models\AssetMaintenance::class)
                                                 @php
-                                                    $asset = App\Models\Asset::find($payable->partner->id);
+                                                    $assetMaintenance = App\Models\AssetMaintenance::find($payable->partner->id);
                                                 @endphp
-                                                <a href="{{ route('assets.maintenanceDetails', [$asset->id, $payable->partner->id]) }}" target="_blank">
+                                                <a href="{{ route('assets.maintenanceDetails', [$assetMaintenance->asset_id, $payable->partner->id]) }}" target="_blank">
                                                 @break
                                         @endswitch
                                             {{ $payable->partner_name }}
