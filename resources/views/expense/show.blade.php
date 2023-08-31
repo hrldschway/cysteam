@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')<!--begin::Card-->
-<div class="card card-custom gutter-b row">
+<div class="card card-custom gutter-b">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">

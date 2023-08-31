@@ -2,6 +2,7 @@
 
 namespace App\Models\Presenters;
 
+use App\Models\Asset;
 use App\Models\AssetMaintenance;
 use App\Models\CompanyDetail;
 use App\Models\Customer;
@@ -46,11 +47,11 @@ trait PayablePresenter
                     ->where('cd.id', $this->partner_id)
                     ->pluck('content')->first();
                 break;
-            case AssetMaintenance::class:
-                $partnerName = DB::table('asset_maintenances as am')
-                    ->select('am.description')
-                    ->where('am.id', $this->partner_id)
-                    ->pluck('description')->first();
+            case Asset::class:
+                $partnerName = DB::table('assets as asset')
+                    ->select('asset.name')
+                    ->where('asset.id', $this->partner_id)
+                    ->pluck('name')->first();
                 break;
         }
         return $partnerName;

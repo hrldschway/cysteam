@@ -6,7 +6,7 @@
                     <div class="d-flex">
                         @if ($asset->url)
                             <a href="{{ $asset->url }}" target="_blank"
-                                class="symbol symbol-60 symbol-lg-60 mr-5">
+                                class="symbol symbol-60 symbol-lg-60 mr-5 border border-muted">
                                 <img src="{{ $asset->url }}" alt="image"
                                     style="
                                 max-height: 60px;

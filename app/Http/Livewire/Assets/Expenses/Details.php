@@ -53,7 +53,7 @@ class Details extends Component
     {
         if ($expense = Expense::find(Arr::get($data, 'data.expense'))) {
 
-            $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+            $this->createPayableTransaction($expense, $expense->asset->payable->id, $expense->amount, 'add');
     
             $expense->is_submitted = 1;
             $expense->save();
