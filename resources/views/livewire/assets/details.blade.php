@@ -132,8 +132,7 @@
                                 <span class="navi-text font-size-lg">Maintenances</span>
                             </div>
                         </div>
-                        <!-- Todo: Add Expenses -->
-                        {{-- <div class="navi-item mb-2">
+                        <div class="navi-item mb-2">
                             <div wire:click="changeNavDisplay('expenses')" 
                                 class="navi-link py-4 cursor-pointer @if ($selectedNav == 'expenses') active @endif">
                                 <span class="navi-icon mr-2">
@@ -152,7 +151,7 @@
                                 </span>
                                 <span class="navi-text font-size-lg">Expenses</span>
                             </div>
-                        </div> --}}
+                        </div>
                         <div class="navi-item mb-2">
                             <a href="/assets/{{ $asset->id }}?selectedNav={{ urldecode('supporting-files') }}"
                                 class="navi-link py-4 cursor-pointer @if ($selectedNav == 'supporting-files') active @endif">
@@ -238,6 +237,9 @@
                 @switch($selectedNav)
                     @case('maintenances')
                         @livewire('assets.maintenances.index', ['assetId' => $asset->id])
+                        @break
+                    @case('expenses')
+                        @livewire('assets.expenses.index', ['assetId' => $asset->id])
                         @break
                     @case('supporting-files')
                         @livewire('supporting-files.index', ['fileId' => $asset->id, 'fileType' => get_class($asset)])
