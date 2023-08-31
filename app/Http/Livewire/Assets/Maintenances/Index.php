@@ -94,9 +94,8 @@ class Index extends Component
         $assetMaintenance = AssetMaintenance::find(Arr::get($data, 'data.assetMaintenance'));
         $assetMaintenance->is_submitted = 1;
         $assetMaintenance->save();
-
 		
-        $this->createPayableTransaction($assetMaintenance, $assetMaintenance->payable->id, $assetMaintenance->cost, 'add');
+        $this->createPayableTransaction($assetMaintenance, $assetMaintenance->asset->payable->id, $assetMaintenance->cost, 'add');
 
         $this->alert('success', '', [
             'position' => 'center',
