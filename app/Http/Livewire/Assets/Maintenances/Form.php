@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\Assets\Maintenances;
 
 use App\Models\AssetMaintenance;
-use App\Models\Payable;
 use Carbon\Carbon;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
@@ -53,13 +52,6 @@ class Form extends ModalComponent
         $this->assetMaintenance->start_date = Carbon::parse($this->assetMaintenance->start_date)->format('Y-m-d');
         $this->assetMaintenance->end_date = Carbon::parse($this->assetMaintenance->end_date)->format('Y-m-d');
         $this->assetMaintenance->save();
-
-        $payable = new Payable();
-        $payable->partner_id = $this->assetMaintenance->id;
-        $payable->partner_type = AssetMaintenance::class;
-        $payable->balance = 0;
-        $payable->last_payment = 0;
-        $payable->save();
 
         $this->closeModal();
         $this->emitTo('assets.maintenances.index', 'refresh');
