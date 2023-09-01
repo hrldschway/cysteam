@@ -94,7 +94,6 @@ class Index extends Component
             $this->hasInventoryWithdrawals,
             $this->hasPayableTransactions
         );
-        // dd($dates);
 
         return view('livewire.accounting.cash-flow.index', 
             compact('dates'));
