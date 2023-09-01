@@ -60,6 +60,8 @@ class CashflowStatementService
         $hasSalesReturns = true,
         $hasInventoryWithdrawals = true,
         $hasPayableTransactions = true,
+        $hasReleasedLoans = true,
+        $hasForReleaseLoans = true,
         $hasAdvanceCashOutProjections = true
     ) {
 		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
@@ -88,6 +90,7 @@ class CashflowStatementService
         // Fetch and sum data for each date from the 'purchase_orders' table
         $purchaseOrders = !$hasPurchaseOrders ? [] : DB::table('purchase_orders')
             ->whereBetween('due_date_at', [$startDate, $endDate])
+            ->whereNull('deleted_at')
             ->select(DB::raw('SUM(payable_amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
@@ -112,6 +115,7 @@ class CashflowStatementService
 		// Fetch and sum data for each date from the 'inventory_withdrawals' table
 		$inventoryWithdrawals = !$hasInventoryWithdrawals ? [] :  DB::table('inventory_withdrawals')
 			->whereBetween('date', [$startDate, $endDate])
+            ->whereNull('deleted_at')
 			->select(DB::raw('SUM(total_amount) as total_amount'), 'date')
 			->groupBy('date')
 			->get();
@@ -119,13 +123,33 @@ class CashflowStatementService
         // Fetch and sum data for each date from the 'payable_transactions' table
         $payableTransactions = !$hasPayableTransactions ? [] :  DB::table('payable_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
+            ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
+            ->get();
+        
+        $releasedLoans = !$hasReleasedLoans ? [] :  DB::table('borrower_applications')
+            ->whereBetween('released_date', [$startDate, $endDate])
+            ->whereNotNull('released_date')
+            ->whereNotNull('received_date')
+            ->whereNull('deleted_at')
+            ->select(DB::raw('SUM(approved_amount) as total_amount'), 'released_date')
+            ->groupBy('released_date')
+            ->get();
+        
+        $forReleaseLoans = !$hasForReleaseLoans ? [] :  DB::table('borrower_applications')
+            ->whereBetween('released_date', [$startDate, $endDate])
+            ->whereNotNull('released_date')
+            ->whereNull('received_date')
+            ->whereNull('deleted_at')
+            ->select(DB::raw('SUM(approved_amount) as total_amount'), 'released_date')
+            ->groupBy('released_date')
             ->get();
         
 		$advanceCashOutProjections = !$hasAdvanceCashOutProjections ? [] :  DB::table('advance_cashflow_projections')
             ->whereBetween('date', [$startDate, $endDate])
             ->where('type', CashflowType::CASH_OUT)
+            ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'date')
             ->groupBy('date')
             ->get();
@@ -142,6 +166,7 @@ class CashflowStatementService
         $acountReceivables = !$hasAccountReceivables ? [] :  DB::table('collection_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
 			->where('balance', '>', 0)
+            ->whereNull('deleted_at')
             ->select(DB::raw('SUM(balance) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
@@ -150,6 +175,7 @@ class CashflowStatementService
             ->whereBetween('due_date_at', [$startDate, $endDate])
 			->where('balance', '>', 0)
 			->where('type', 'payment')
+            ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
@@ -157,6 +183,7 @@ class CashflowStatementService
         $advanceCashInProjections = !$hasAdvanceCashInProjections ? [] :  DB::table('advance_cashflow_projections')
             ->whereBetween('date', [$startDate, $endDate])
             ->where('type', CashflowType::CASH_IN)
+            ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'date')
             ->groupBy('date')
             ->get();
@@ -183,6 +210,12 @@ class CashflowStatementService
         foreach ($payableTransactions as $transaction) {
             $dates[$transaction->due_date_at]['out'] += $transaction->total_amount;
         }
+        foreach ($releasedLoans as $releasedLoan) {
+            $dates[$releasedLoan->released_date]['out'] += $releasedLoan->total_amount;
+        }
+        foreach ($forReleaseLoans as $forReleaseLoan) {
+            $dates[$forReleaseLoan->released_date]['out'] += $forReleaseLoan->total_amount;
+        }
 		foreach ($advanceCashOutProjections as $advanceCashOutProjection) {
             $dates[$advanceCashOutProjection->date]['out'] += $advanceCashOutProjection->total_amount;
         }
@@ -193,8 +226,7 @@ class CashflowStatementService
         }
 		foreach ($acountReceivables as $transaction) {
             $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
-        }
-        
+        }        
         foreach ($collectionTransactions as $transaction) {
             $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
         }
@@ -316,9 +348,6 @@ class CashflowStatementService
         }
 		foreach ($inventoryWithdrawals as $inventoryWithdrawal) {
             $dates[$inventoryWithdrawal->date_at]['out'] += $inventoryWithdrawal->total_amount;
-        }
-		foreach ($purchaseOrders as $order) {
-            $dates[$order->due_date_at]['out'] += $order->total_amount;
         }
         foreach ($payableTransactions as $transaction) {
             $dates[$transaction->due_date_at]['out'] += $transaction->total_amount;
