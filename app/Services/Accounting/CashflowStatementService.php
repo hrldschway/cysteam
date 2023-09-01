@@ -5,8 +5,6 @@ namespace App\Services\Accounting;
 use App\Enums\AccountType;
 use App\Enums\AccountTitleTypeEnum;
 use App\Models\JournalEntry;
-use App\Models\ChartOfAccount;
-use App\Models\AccountingTransaction;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -45,23 +43,39 @@ class CashflowStatementService
         ];
     }
 
-	public function getCashflowData() {
-		$startDate = Carbon::now()->startOfMonth();
-        $endDate = Carbon::now()->addMonth()->endOfMonth();
-		$beginningBalance = 0;
+	public function getCashflowData(
+        $startDateRange = null,
+        $endDateRange = null,
+        $beginningBalance = 0,
+        $projectedSales = 0,
+        $projectedExpenses = 0,
+        $hasCarts = true,
+        $hasAccountReceivables = true,
+        $hasCollectionTransactions = true,
+        $hasExpenses = true,
+        $hasPurchaseOrders = true,
+        $hasBadOrders = true,
+        $hasSalesReturns = true,
+        $hasInventoryWithdrawals = true,
+        $hasPayableTransactions = true
+    ) {
+		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
+        $endDate = $endDateRange ? $endDateRange : Carbon::now()->addMonth()->endOfMonth();
         $dates = [];
         $carryOverIn = $beginningBalance; // Initialize with the beginning balance
+        
 	
         for ($date = new Carbon($startDate); $date->lte(new Carbon($endDate)); $date->addDay()) {
             $dates[$date->format('Y-m-d')] = [
-                'in' => $carryOverIn, // Initialize with the carry-over "In" value
-                'out' => 0,
+                'in' => $carryOverIn + $projectedSales, // Initialize with the carry-over "In" value
+                'out' => $projectedExpenses,
                 'balance' => 0,
             ];
+            $carryOverIn = 0;
         }
 
         // Fetch and sum data for each date from the 'expenses' table
-        $expenses = DB::table('expenses')
+        $expenses = !$hasExpenses ? [] : DB::table('expenses')
             ->whereBetween('expense_at', [$startDate, $endDate])
 			->where('is_submitted', false)
             ->select(DB::raw('SUM(amount) as total_amount'), 'expense_at')
@@ -69,14 +83,14 @@ class CashflowStatementService
             ->get();
 
         // Fetch and sum data for each date from the 'purchase_orders' table
-        $purchaseOrders = DB::table('purchase_orders')
+        $purchaseOrders = !$hasPurchaseOrders ? [] : DB::table('purchase_orders')
             ->whereBetween('due_date_at', [$startDate, $endDate])
             ->select(DB::raw('SUM(payable_amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
 
 		// Fetch and sum data for each date from the 'bad_orders' table
-		$badOrders = DB::table('bad_orders')
+		$badOrders = !$hasBadOrders ? [] :  DB::table('bad_orders')
             ->whereBetween('date', [$startDate, $endDate])
 			->where('is_returned', false)
 			->where('is_submitted', false)
@@ -85,7 +99,7 @@ class CashflowStatementService
             ->get();
 
 		// Fetch and sum data for each date from the 'sales_returns' table
-		$salesReturns = DB::table('sales_returns')
+		$salesReturns = !$hasSalesReturns ? [] :  DB::table('sales_returns')
 			->whereBetween('date_at', [$startDate, $endDate])
 			->where('is_submitted', false)
 			->select(DB::raw('SUM(amount) as total_amount'), 'date_at')
@@ -93,21 +107,21 @@ class CashflowStatementService
 			->get();
 
 		// Fetch and sum data for each date from the 'inventory_withdrawals' table
-		$inventoryWithdrawals = DB::table('inventory_withdrawals')
+		$inventoryWithdrawals = !$hasInventoryWithdrawals ? [] :  DB::table('inventory_withdrawals')
 			->whereBetween('date', [$startDate, $endDate])
 			->select(DB::raw('SUM(total_amount) as total_amount'), 'date')
 			->groupBy('date')
 			->get();
 
         // Fetch and sum data for each date from the 'payable_transactions' table
-        $payableTransactions = DB::table('payable_transactions')
+        $payableTransactions = !$hasPayableTransactions ? [] :  DB::table('payable_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
             ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
 
         // Fetch and sum data for each date from the 'carts' table
-        $carts = DB::table('carts')
+        $carts = !$hasCarts ? [] :  DB::table('carts')
             ->whereBetween('receipt_date', [$startDate, $endDate])
 			->where('payment_type', 'Cash')
             ->select(DB::raw('SUM(total_sales) as total_sales'), 'receipt_date')
@@ -115,14 +129,14 @@ class CashflowStatementService
             ->get();
 
         // Fetch and sum data for each date from the 'collection_transactions' table
-        $acountReceivables = DB::table('collection_transactions')
+        $acountReceivables = !$hasAccountReceivables ? [] :  DB::table('collection_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
 			->where('balance', '>', 0)
             ->select(DB::raw('SUM(balance) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
 
-		$collectionTransactions = DB::table('collection_transactions')
+		$collectionTransactions = !$hasCollectionTransactions ? [] :  DB::table('collection_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
 			->where('balance', '>', 0)
 			->where('type', 'payment')
@@ -144,7 +158,7 @@ class CashflowStatementService
             $dates[$salesReturn->date_at]['out'] += $salesReturn->total_amount;
         }
 		foreach ($inventoryWithdrawals as $inventoryWithdrawal) {
-            $dates[$inventoryWithdrawal->date_at]['out'] += $inventoryWithdrawal->total_amount;
+            $dates[$inventoryWithdrawal->date]['out'] += $inventoryWithdrawal->total_amount;
         }
 		foreach ($purchaseOrders as $order) {
             $dates[$order->due_date_at]['out'] += $order->total_amount;
@@ -155,11 +169,12 @@ class CashflowStatementService
 
         // Update 'in' values based on fetched data
         foreach ($carts as $cart) {
-            $dates[$cart->receipt_date]['in'] += $cart->total_sales;
+            $dates[Carbon::parse($cart->receipt_date)->format('Y-m-d')]['in'] += $cart->total_sales;
         }
 		foreach ($acountReceivables as $transaction) {
             $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
         }
+        
         foreach ($collectionTransactions as $transaction) {
             $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
         }
@@ -191,6 +206,7 @@ class CashflowStatementService
             ];
         }
 
+        // OUT
         // Fetch and sum data for each date from the 'expenses' table
         $expenses = DB::table('expenses')
             ->whereBetween('expense_at', [$startDate, $endDate])
@@ -237,6 +253,7 @@ class CashflowStatementService
             ->groupBy(DB::raw('DATE_FORMAT(due_date_at, "%Y-%m")'))
             ->get();
 
+        // IN
         // Fetch and sum data for each date from the 'carts' table
         $carts = DB::table('carts')
             ->whereBetween('receipt_date', [$startDate, $endDate])
