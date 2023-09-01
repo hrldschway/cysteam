@@ -30,6 +30,11 @@ class Index extends Component
         ];
     }
 
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
     public function mount($assetId)
     {
         $this->assetId = $assetId;
@@ -89,9 +94,8 @@ class Index extends Component
         $assetMaintenance = AssetMaintenance::find(Arr::get($data, 'data.assetMaintenance'));
         $assetMaintenance->is_submitted = 1;
         $assetMaintenance->save();
-
 		
-        $this->createPayableTransaction($assetMaintenance, $assetMaintenance->payable->id, $assetMaintenance->cost, 'add');
+        $this->createPayableTransaction($assetMaintenance, $assetMaintenance->asset->payable->id, $assetMaintenance->cost, 'add');
 
         $this->alert('success', '', [
             'position' => 'center',
@@ -104,7 +108,7 @@ class Index extends Component
     public function render()
     {
         $assetMaintenances = AssetMaintenance::searchAssetMaintenances($this->search)
-            ->orderByDesc('id')->paginate();
+            ->where('asset_id', $this->assetId)->orderByDesc('id')->paginate(10);
 
         return view('livewire.assets.maintenances.index', 
             compact('assetMaintenances'));

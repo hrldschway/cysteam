@@ -137,7 +137,8 @@ class ExpenseController extends Controller
             return redirect()->route('expenses.show', $expense->id)->withStatus('This is already submitted.');
         }
 
-        $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+        $payableId = $expense->asset_id ? $expense->asset->payable->id : $expense->supplier->payable->id;
+        $this->createPayableTransaction($expense, $payableId, $expense->amount, 'add');
 
         $expense->is_submitted = 1;
         $expense->save();

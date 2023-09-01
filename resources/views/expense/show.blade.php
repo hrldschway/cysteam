@@ -4,20 +4,20 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('expenses.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('expenses.index') }}" class="text-muted">Overview</a>
     </li>
     @if ($expense->trucking)
         <li class="breadcrumb-item">
-            <a href="{{ route('truckings.show', $expense->trucking) }}" class="text-primary">Trucking Details</a>
+            <a href="{{ route('truckings.show', $expense->trucking) }}" class="text-muted">Trucking Details</a>
         </li>
     @endif
     <li class="breadcrumb-item">
-        <a class="text-muted">Expense Details</a>
+        <span class="text-muted">Expense Details</span>
     </li>
 @endsection
 
 @section('content')<!--begin::Card-->
-<div class="card card-custom gutter-b row">
+<div class="card card-custom gutter-b">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -34,7 +34,7 @@
 			@endif
         </div>
     </div>
-    <div class="card-body">
+    <div class="card-body pt-0">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
@@ -182,7 +182,7 @@
 <!--end::Card-->
 
 @if($expense->expenseDistributions->isEmpty())
-    <div class="card card-custom gutter-b row">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">

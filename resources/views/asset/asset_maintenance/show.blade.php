@@ -7,7 +7,7 @@
         <a href="{{ route('assets.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('assets.show', $asset->id) }}" class="text-muted">
+        <a href="{{ route('assets.show', [$asset->id, 'selectedNav' => 'maintenances']) }}" class="text-muted">
             {{ $asset->name }}
         </a>
     </li>

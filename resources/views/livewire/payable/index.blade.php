@@ -127,11 +127,8 @@
                                             @case(App\Models\EmployeeCommission::class)
                                                 <a href="{{ route('employeeCommissions.show', $payable->partner->id) }}" target="_blank">
                                                 @break
-                                            @case(App\Models\AssetMaintenance::class)
-                                                @php
-                                                    $asset = App\Models\Asset::find($payable->partner->id);
-                                                @endphp
-                                                <a href="{{ route('assets.maintenanceDetails', [$asset->id, $payable->partner->id]) }}" target="_blank">
+                                            @case(App\Models\Asset::class)
+                                                <a href="{{ route('assets.show', $payable->partner->id) }}" target="_blank">
                                                 @break
                                         @endswitch
                                             {{ $payable->partner_name }}

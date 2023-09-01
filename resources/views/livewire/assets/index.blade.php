@@ -51,19 +51,27 @@
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     <div class="d-flex align-items-center">
-                                                        <div class="symbol symbol-45 symbol-light-primary">
-                                                            <div class="symbol-label text-md">
-                                                                {{ getNameInitials($asset->name) }}
+                                                        @if ($asset->url)
+                                                            <a href="{{ $asset->url }}" target="_blank">
+                                                                <img src="{{ $asset->url }}"
+                                                                    class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:cover">
+                                                            </a>
+                                                        @else
+                                                            <div class="symbol symbol-45 symbol-light-primary">
+                                                                <div class="symbol-label text-md">
+                                                                    {{ getNameInitials($asset->name) }}
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="ml-3 d-flex flex-col line-height-md">
-                                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-1">
-                                                                {{ $asset->name }}
-                                                            </span>
-                                                            <span class="text-md">
-                                                                <span class="text-dark-75 font-weight-bold">
-                                                                    <span class="text-muted">#</span>{{ $asset->id }}</span>
-                                                            </span>
+                                                        @endif
+                                                        <div class="ml-3 d-flex">
+                                                            <div>
+                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                    {{ $asset->name }}
+                                                                </span>
+                                                                <span class="text-muted font-weight-bold">
+                                                                    #{{ $asset->id }}
+                                                                </span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>

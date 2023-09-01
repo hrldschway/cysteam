@@ -34,7 +34,7 @@
                             <span class="text-dark-75 text-xl">Loading...</span>
                         </div>
                     </div>
-                    <div wire:loading.remove class="col-md-12">
+                    <div wire:loading.remove class="col-md-12 px-0">
                         @if ($assetMaintenances->isNotEmpty())
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
@@ -52,10 +52,10 @@
                                                 {{ $assetMaintenance->description }}
                                             </td>
                                             <td>
-                                                {{ date('F j, Y', strtotime($assetMaintenance->start_date)) }}
+                                                {{ date('M j, Y', strtotime($assetMaintenance->start_date)) }}
                                             </td>
                                             <td>
-                                                {{ date('F j, Y', strtotime($assetMaintenance->end_date)) }}
+                                                {{ date('M j, Y', strtotime($assetMaintenance->end_date)) }}
                                             </td>
                                             <td>
                                                 @money($assetMaintenance->cost, 'PHP')
