@@ -90,6 +90,7 @@ class CashflowStatementService
         // Fetch and sum data for each date from the 'purchase_orders' table
         $purchaseOrders = !$hasPurchaseOrders ? [] : DB::table('purchase_orders')
             ->whereBetween('due_date_at', [$startDate, $endDate])
+			->where('state', 'In Progress')
             ->whereNull('deleted_at')
             ->select(DB::raw('SUM(payable_amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
