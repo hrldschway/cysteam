@@ -205,6 +205,7 @@ class CashflowStatementService
             ->whereBetween('inventory_withdrawal_date', [$startDate, $endDate])
             ->where('type', CashflowType::CASH_IN)
             ->whereNull('deleted_at')
+			->whereNotNull('inventory_withdrawal_date')
             ->select(DB::raw('SUM(amount) as total_amount'), 'inventory_withdrawal_date')
             ->groupBy('inventory_withdrawal_date')
             ->get();
@@ -251,6 +252,7 @@ class CashflowStatementService
         foreach ($collectionTransactions as $transaction) {
             $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
         }
+
 		foreach ($advanceCashInProjections as $advanceCashInProjection) {
             $dates[$advanceCashInProjection->date]['in'] += $advanceCashInProjection->total_amount;
         }
@@ -272,7 +274,7 @@ class CashflowStatementService
 				if (isset($projectedInventoryPurchases[$formattedDate])) {
 					$inventory += $projectedInventoryPurchases[$formattedDate]->value;
 				}
-				
+
 				if (isset($advanceCashInProjectionsInventoryWithdrawals[$formattedDate])) {
 					$inventory -= $advanceCashInProjectionsInventoryWithdrawals[$formattedDate]['total_amount'];
 				}
@@ -283,13 +285,7 @@ class CashflowStatementService
 					if ($inventory < 0) {
 						$inventory = 0;
 					}
-				}
-				
-				// If inventory is depleted, projected sales will not add anymore in 'in'
-				if ($inventory > 0) {
 					$data['in'] += $projectedSales;
-				} else {
-					$data['in'] -= $projectedSales;
 				}
 				
 				$data['inventory'] = $inventory; // Update the inventory value for this date

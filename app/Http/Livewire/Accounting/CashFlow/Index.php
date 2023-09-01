@@ -26,7 +26,7 @@ class Index extends Component
     public $hasCarts = true;
     public $hasAccountReceivables = true;
     public $hasCollectionTransactions = true;
-    public $hasAdvanceCashInProjections = false;
+    public $hasAdvanceCashInProjections = true;
     public $hasExpenses = true;
     public $hasPurchaseOrders = true;
     public $hasBadOrders = true;
@@ -35,7 +35,7 @@ class Index extends Component
     public $hasPayableTransactions = true;
     public $hasReleasedLoans = true;
     public $hasForReleaseLoans = true;
-    public $hasAdvanceCashOutProjections = false;
+    public $hasAdvanceCashOutProjections = true;
     protected $cashflowStatementService;
 
     public function boot(CashflowStatementService $cashflowStatementService) 
