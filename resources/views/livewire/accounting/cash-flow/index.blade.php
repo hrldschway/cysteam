@@ -51,8 +51,8 @@
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight text-right focus:outline-none text-md">
                     </div>
 
-                    <div class="mb-3">
-                        <span class="text-md text-dark-75 font-weight-bolder mb-3">Cash In</span>
+                    <div class="d-flex flex-col mb-3">
+                        <span class="text-md text-dark-75 font-weight-bolder mb-2">Cash In</span>
                         <div class="d-flex flex-col pl-3">
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
@@ -72,8 +72,8 @@
                         </div>
                     </div>
 
-                    <div class="mb-5">
-                        <span class="text-md text-dark-75 font-weight-bolder mb-3">Cash Out</span>
+                    <div class="d-flex flex-col mb-5">
+                        <span class="text-md text-dark-75 font-weight-bolder mb-2">Cash Out</span>
                         <div class="d-flex flex-col pl-3">
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
@@ -110,7 +110,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-9 d-flex justify-content-center pr-0 pl-4">
+        <div class="col-md-9 pr-0 pl-4">
             <div wire:loading class="col-md-12 mt-8">
                 <div class="w-100 d-flex justify-content-center align-items-center">
                     <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
