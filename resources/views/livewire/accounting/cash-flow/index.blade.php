@@ -74,11 +74,13 @@
                     <div class="d-flex flex-col mb-3">
                         <span class="text-md text-dark-75 font-weight-bolder mb-2">Cash In</span>
                         <div class="d-flex flex-col pl-3">
-                            <div class="d-flex mb-2">
-                                <label class="checkbox checkbox-square">
-                                    <input wire:model="hasCarts" type="checkbox" name="Checkboxes13_1">
-                                    <span class="mr-2"></span>Cash Sales</label>
-                            </div>
+                            @if(!env('LENDING'))
+                                <div class="d-flex mb-2">
+                                    <label class="checkbox checkbox-square">
+                                        <input wire:model="hasCarts" type="checkbox" name="Checkboxes13_1">
+                                        <span class="mr-2"></span>Cash Sales</label>
+                                </div>
+                            @endif
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
                                     <input wire:model="hasAccountReceivables" type="checkbox" name="Checkboxes13_1">
@@ -105,16 +107,18 @@
                                     <input wire:model="hasPurchaseOrders" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>Purchase Orders</label>
                             </div>
-                            <div class="d-flex mb-2">
-                                <label class="checkbox checkbox-square">
-                                    <input wire:model="hasBadOrders" type="checkbox" name="Checkboxes13_1">
-                                    <span class="mr-2"></span>Bad Orders</label>
-                            </div>
-                            <div class="d-flex mb-2">
-                                <label class="checkbox checkbox-square">
-                                    <input wire:model="hasSalesReturns" type="checkbox" name="Checkboxes13_1">
-                                    <span class="mr-2"></span>Sales Returns</label>
-                            </div>
+                            @if(!env('LENDING'))
+                                <div class="d-flex mb-2">
+                                    <label class="checkbox checkbox-square">
+                                        <input wire:model="hasBadOrders" type="checkbox" name="Checkboxes13_1">
+                                        <span class="mr-2"></span>Bad Orders</label>
+                                </div>
+                                <div class="d-flex mb-2">
+                                    <label class="checkbox checkbox-square">
+                                        <input wire:model="hasSalesReturns" type="checkbox" name="Checkboxes13_1">
+                                        <span class="mr-2"></span>Sales Returns</label>
+                                </div>
+                            @endif
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
                                     <input wire:model="hasInventoryWithdrawals" type="checkbox" name="Checkboxes13_1">
@@ -125,6 +129,18 @@
                                     <input wire:model="hasPayableTransactions" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>Payable Transactions</label>
                             </div>
+                            @if(env('LENDING'))
+                                <div class="d-flex mb-2">
+                                    <label class="checkbox checkbox-square">
+                                        <input wire:model="hasReleasedLoans" type="checkbox" name="Checkboxes13_1">
+                                        <span class="mr-2"></span>Released Loans</label>
+                                </div>
+                                <div class="d-flex mb-2">
+                                    <label class="checkbox checkbox-square">
+                                        <input wire:model="hasForReleaseLoans" type="checkbox" name="Checkboxes13_1">
+                                        <span class="mr-2"></span>For Release Loans</label>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
