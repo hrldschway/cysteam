@@ -5,8 +5,8 @@ namespace App\Services\Accounting;
 use App\Enums\AccountType;
 use App\Enums\AccountTitleTypeEnum;
 use App\Models\JournalEntry;
-use App\Models\ChartOfAccount;
-use App\Models\AccountingTransaction;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class CashflowStatementService
 {
@@ -41,5 +41,286 @@ class CashflowStatementService
             'cash_inflows' => (float) $totalInflows,
             'net_cash_flow' => (float) $netCashFlow,
         ];
+    }
+
+	public function getCashflowData(
+        $startDateRange = null,
+        $endDateRange = null,
+        $beginningBalance = 0,
+        $projectedSales = 0,
+        $projectedExpenses = 0,
+        $hasCarts = true,
+        $hasAccountReceivables = true,
+        $hasCollectionTransactions = true,
+        $hasExpenses = true,
+        $hasPurchaseOrders = true,
+        $hasBadOrders = true,
+        $hasSalesReturns = true,
+        $hasInventoryWithdrawals = true,
+        $hasPayableTransactions = true
+    ) {
+		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
+        $endDate = $endDateRange ? $endDateRange : Carbon::now()->addMonth()->endOfMonth();
+        $dates = [];
+        $carryOverIn = $beginningBalance; // Initialize with the beginning balance
+        
+	
+        for ($date = new Carbon($startDate); $date->lte(new Carbon($endDate)); $date->addDay()) {
+            $dates[$date->format('Y-m-d')] = [
+                'in' => $carryOverIn + $projectedSales, // Initialize with the carry-over "In" value
+                'out' => $projectedExpenses,
+                'balance' => 0,
+            ];
+            $carryOverIn = 0;
+        }
+
+        // Fetch and sum data for each date from the 'expenses' table
+        $expenses = !$hasExpenses ? [] : DB::table('expenses')
+            ->whereBetween('expense_at', [$startDate, $endDate])
+			->where('is_submitted', false)
+            ->select(DB::raw('SUM(amount) as total_amount'), 'expense_at')
+            ->groupBy('expense_at')
+            ->get();
+
+        // Fetch and sum data for each date from the 'purchase_orders' table
+        $purchaseOrders = !$hasPurchaseOrders ? [] : DB::table('purchase_orders')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+            ->select(DB::raw('SUM(payable_amount) as total_amount'), 'due_date_at')
+            ->groupBy('due_date_at')
+            ->get();
+
+		// Fetch and sum data for each date from the 'bad_orders' table
+		$badOrders = !$hasBadOrders ? [] :  DB::table('bad_orders')
+            ->whereBetween('date', [$startDate, $endDate])
+			->where('is_returned', false)
+			->where('is_submitted', false)
+            ->select(DB::raw('SUM(amount) as total_amount'), 'date')
+            ->groupBy('date')
+            ->get();
+
+		// Fetch and sum data for each date from the 'sales_returns' table
+		$salesReturns = !$hasSalesReturns ? [] :  DB::table('sales_returns')
+			->whereBetween('date_at', [$startDate, $endDate])
+			->where('is_submitted', false)
+			->select(DB::raw('SUM(amount) as total_amount'), 'date_at')
+			->groupBy('date_at')
+			->get();
+
+		// Fetch and sum data for each date from the 'inventory_withdrawals' table
+		$inventoryWithdrawals = !$hasInventoryWithdrawals ? [] :  DB::table('inventory_withdrawals')
+			->whereBetween('date', [$startDate, $endDate])
+			->select(DB::raw('SUM(total_amount) as total_amount'), 'date')
+			->groupBy('date')
+			->get();
+
+        // Fetch and sum data for each date from the 'payable_transactions' table
+        $payableTransactions = !$hasPayableTransactions ? [] :  DB::table('payable_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+            ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
+            ->groupBy('due_date_at')
+            ->get();
+
+        // Fetch and sum data for each date from the 'carts' table
+        $carts = !$hasCarts ? [] :  DB::table('carts')
+            ->whereBetween('receipt_date', [$startDate, $endDate])
+			->where('payment_type', 'Cash')
+            ->select(DB::raw('SUM(total_sales) as total_sales'), 'receipt_date')
+            ->groupBy('receipt_date')
+            ->get();
+
+        // Fetch and sum data for each date from the 'collection_transactions' table
+        $acountReceivables = !$hasAccountReceivables ? [] :  DB::table('collection_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+			->where('balance', '>', 0)
+            ->select(DB::raw('SUM(balance) as total_amount'), 'due_date_at')
+            ->groupBy('due_date_at')
+            ->get();
+
+		$collectionTransactions = !$hasCollectionTransactions ? [] :  DB::table('collection_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+			->where('balance', '>', 0)
+			->where('type', 'payment')
+            ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
+            ->groupBy('due_date_at')
+            ->get();
+
+        // Update 'out' values based on fetched data
+        foreach ($expenses as $expense) {
+            $dates[$expense->expense_at]['out'] += $expense->total_amount;
+        }
+        foreach ($badOrders as $badOrder) {
+            $dates[$badOrder->date]['out'] += $badOrder->total_amount;
+        }
+		foreach ($purchaseOrders as $order) {
+            $dates[$order->due_date_at]['out'] += $order->total_amount;
+        }
+		foreach ($salesReturns as $salesReturn) {
+            $dates[$salesReturn->date_at]['out'] += $salesReturn->total_amount;
+        }
+		foreach ($inventoryWithdrawals as $inventoryWithdrawal) {
+            $dates[$inventoryWithdrawal->date]['out'] += $inventoryWithdrawal->total_amount;
+        }
+		foreach ($purchaseOrders as $order) {
+            $dates[$order->due_date_at]['out'] += $order->total_amount;
+        }
+        foreach ($payableTransactions as $transaction) {
+            $dates[$transaction->due_date_at]['out'] += $transaction->total_amount;
+        }
+
+        // Update 'in' values based on fetched data
+        foreach ($carts as $cart) {
+            $dates[Carbon::parse($cart->receipt_date)->format('Y-m-d')]['in'] += $cart->total_sales;
+        }
+		foreach ($acountReceivables as $transaction) {
+            $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
+        }
+        
+        foreach ($collectionTransactions as $transaction) {
+            $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
+        }
+
+        // Calculate balance for each date
+        foreach ($dates as $date => &$data) {
+            $data['balance'] = $data['in'] - $data['out'];
+            $carryOverIn = $data['balance']; // Update the carry-over "In" value for the next date
+            if (isset($dates[Carbon::parse($date)->addDay()->format('Y-m-d')])) {
+                $dates[Carbon::parse($date)->addDay()->format('Y-m-d')]['in'] += $carryOverIn;
+            }
+        }
+
+        return $dates;
+    }
+
+	public function getCashflowDataMonthly($beginningBalance) {
+        $dates = [];
+        $carryOverIn = $beginningBalance; // Initialize with the beginning balance
+
+		$startDate = Carbon::now()->startOfMonth();
+        $endDate = Carbon::now()->endOfYear();
+
+        for ($month = $startDate; $month->lte($endDate); $month->addMonth()) {
+            $dates[$month->format('Y-m')] = [
+                'in' => $carryOverIn, // Initialize with the carry-over "In" value
+                'out' => 0,
+                'balance' => 0,
+            ];
+        }
+
+        // OUT
+        // Fetch and sum data for each date from the 'expenses' table
+        $expenses = DB::table('expenses')
+            ->whereBetween('expense_at', [$startDate, $endDate])
+			->where('is_submitted', false)
+            ->select(DB::raw('SUM(amount) as total_amount, DATE_FORMAT(expense_at, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(expense_at, "%Y-%m")'))
+            ->get();
+
+        // Fetch and sum data for each date from the 'purchase_orders' table
+        $purchaseOrders = DB::table('purchase_orders')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+			->select(DB::raw('SUM(payable_amount) as total_amount, DATE_FORMAT(due_date_at, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(due_date_at, "%Y-%m")'))
+            ->get();
+
+		// Fetch and sum data for each date from the 'bad_orders' table
+		$badOrders = DB::table('bad_orders')
+            ->whereBetween('date', [$startDate, $endDate])
+			->where('is_returned', false)
+			->where('is_submitted', false)
+			->select(DB::raw('SUM(amount) as total_amount, DATE_FORMAT(date, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(date, "%Y-%m")'))
+            ->get();
+
+		// Fetch and sum data for each date from the 'sales_returns' table
+		$salesReturns = DB::table('sales_returns')
+			->whereBetween('date_at', [$startDate, $endDate])
+			->where('is_submitted', false)
+			->select(DB::raw('SUM(amount) as total_amount, DATE_FORMAT(date_at, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(date_at, "%Y-%m")'))
+			->get();
+
+		// Fetch and sum data for each date from the 'inventory_withdrawals' table
+		$inventoryWithdrawals = DB::table('inventory_withdrawals')
+			->whereBetween('date', [$startDate, $endDate])
+			->select(DB::raw('SUM(total_amount) as total_amount, DATE_FORMAT(date, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(date, "%Y-%m")'))
+			->get();
+
+        // Fetch and sum data for each date from the 'payable_transactions' table
+        $payableTransactions = DB::table('payable_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+			->select(DB::raw('SUM(amount) as total_amount, DATE_FORMAT(due_date_at, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(due_date_at, "%Y-%m")'))
+            ->get();
+
+        // IN
+        // Fetch and sum data for each date from the 'carts' table
+        $carts = DB::table('carts')
+            ->whereBetween('receipt_date', [$startDate, $endDate])
+			->where('payment_type', 'Cash')
+			->select(DB::raw('SUM(total_sales) as total_sales, DATE_FORMAT(receipt_date, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(receipt_date, "%Y-%m")'))
+            ->get();
+
+        // Fetch and sum data for each date from the 'collection_transactions' table
+        $accountReceivables = DB::table('collection_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+			->where('balance', '>', 0)
+			->select(DB::raw('SUM(balance) as total_amount, DATE_FORMAT(due_date_at, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(due_date_at, "%Y-%m")'))
+            ->get();
+
+		$collectionTransactions = DB::table('collection_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+			->where('balance', '>', 0)
+			->where('type', 'payment')
+            ->select(DB::raw('SUM(balance) as total_amount, DATE_FORMAT(due_date_at, "%Y-%m") as month'))
+            ->groupBy(DB::raw('DATE_FORMAT(due_date_at, "%Y-%m")'))
+            ->get();
+
+        // Update 'out' values based on fetched data
+        foreach ($expenses as $expense) {
+            $dates[$expense->expense_at]['out'] += $expense->total_amount;
+        }
+        foreach ($badOrders as $badOrder) {
+            $dates[$badOrder->date]['out'] += $badOrder->total_amount;
+        }
+		foreach ($purchaseOrders as $order) {
+            $dates[$order->due_date_at]['out'] += $order->total_amount;
+        }
+		foreach ($salesReturns as $salesReturn) {
+            $dates[$salesReturn->date_at]['out'] += $salesReturn->total_amount;
+        }
+		foreach ($inventoryWithdrawals as $inventoryWithdrawal) {
+            $dates[$inventoryWithdrawal->date_at]['out'] += $inventoryWithdrawal->total_amount;
+        }
+		foreach ($purchaseOrders as $order) {
+            $dates[$order->due_date_at]['out'] += $order->total_amount;
+        }
+        foreach ($payableTransactions as $transaction) {
+            $dates[$transaction->due_date_at]['out'] += $transaction->total_amount;
+        }
+
+        // Update 'in' values based on fetched data
+        foreach ($carts as $cart) {
+            $dates[$cart->receipt_date]['in'] += $cart->total_sales;
+        }
+        foreach ($accountReceivables as $transaction) {
+            $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
+        }
+		foreach ($collectionTransactions as $transaction) {
+            $dates[$transaction->due_date_at]['in'] += $transaction->total_amount;
+        }
+
+        // Calculate balance for each month
+        foreach ($dates as $month => &$data) {
+            $data['balance'] = $data['in'] - $data['out'];
+            $carryOverIn = $data['balance']; // Update the carry-over "In" value for the next month
+            if (isset($dates[Carbon::parse($month)->addMonth()->format('Y-m')])) {
+                $dates[Carbon::parse($month)->addMonth()->format('Y-m')]['in'] += $carryOverIn;
+            }
+        }
+
+        return $dates;
     }
 }
