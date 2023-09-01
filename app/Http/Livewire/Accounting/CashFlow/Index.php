@@ -26,12 +26,14 @@ class Index extends Component
     public $hasCarts = true;
     public $hasAccountReceivables = true;
     public $hasCollectionTransactions = true;
+    public $hasAdvanceCashInProjections = true;
     public $hasExpenses = true;
     public $hasPurchaseOrders = true;
     public $hasBadOrders = true;
     public $hasSalesReturns = true;
     public $hasInventoryWithdrawals = true;
     public $hasPayableTransactions = true;
+    public $hasAdvanceCashOutProjections = true;
     protected $cashflowStatementService;
 
     public function boot(CashflowStatementService $cashflowStatementService) 
@@ -87,12 +89,14 @@ class Index extends Component
             $this->hasCarts,
             $this->hasAccountReceivables,
             $this->hasCollectionTransactions,
+            $this->hasAdvanceCashInProjections,
             $this->hasExpenses,
             $this->hasPurchaseOrders,
             $this->hasBadOrders,
             $this->hasSalesReturns,
             $this->hasInventoryWithdrawals,
-            $this->hasPayableTransactions
+            $this->hasPayableTransactions,
+            $this->hasAdvanceCashOutProjections
         );
 
         return view('livewire.accounting.cash-flow.index', 
