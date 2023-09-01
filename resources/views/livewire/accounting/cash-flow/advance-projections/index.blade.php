@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
                 <h3 class="card-label">
-                    Advance {{ $type }} Cashflow Projections
+                    Advance {{ $type }} Projections
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -43,6 +43,7 @@
                                     <th>Amount</th>
                                     <th>Type</th>
                                     <th>Date</th>
+									<th>Inventory Withdrawal Date</th>
                                     <th></th>
                                 </thead>
                                 <tbody>
@@ -59,6 +60,9 @@
                                             </td>
                                             <td>
                                                 {{ date('F j, Y', strtotime($advanceCashflowProjection->date)) }}
+                                            </td>
+											<td>
+                                                {{ date('F j, Y', strtotime($advanceCashflowProjection->inventory_withdrawal_date)) }}
                                             </td>
                                             <td>
                                                 <div class="d-flex justify-content-end align-items-center">
