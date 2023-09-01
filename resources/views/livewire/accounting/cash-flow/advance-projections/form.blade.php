@@ -43,30 +43,12 @@
             @enderror
         </div>
 
-        <div class="mb-4">
-            <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Inventory Withdrawal Date</label>
-
-            <div wire:ignore class="input-group inventory_withdrawal_date">
-                <input wire:model="advanceCashflowProjection.inventory_withdrawal_date" id="cashflow-datepicker" type="text" class="form-control datepicker field"
-                    name="inventory_withdrawal_date" readonly placeholder="Select date" />
-                <div class="input-group-append">
-                    <span class="input-group-text">
-                        <i class="la la-calendar-check-o"></i>
-                    </span>
-                </div>
-            </div>
-            @error('advanceCashflowProjection.date')
-                <span class="text-red-500">{{ $message }}</span>
-            @enderror
-        </div>
 		<div class="mb-4">
             <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Date</label>
+                class="block text-gray-700 text-sm font-bold mb-2">{{ $type == 'Cash In' ? 'Sales' : 'Expense' }} Date</label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="advanceCashflowProjection.date" id="cashflow-datepicker" type="text" class="form-control datepicker field"
-                    name="date" readonly placeholder="Select date" />
+                <input wire:model="advanceCashflowProjection.date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
@@ -77,6 +59,26 @@
                 <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
+
+		@if ($type == 'Cash In')
+			<div class="mb-4">
+				<label for="exampleFormControlInput1"
+					class="block text-gray-700 text-sm font-bold mb-2">Inventory Withdrawal Date</label>
+
+				<div wire:ignore class="input-group inventory_withdrawal_date">
+					<input wire:model="advanceCashflowProjection.inventory_withdrawal_date" id="cashflow-datepicker-inventory_withdrawal_date" type="text" class="form-control datepicker field" name="inventory_withdrawal_date" readonly placeholder="Select date" />
+					<div class="input-group-append">
+						<span class="input-group-text">
+							<i class="la la-calendar-check-o"></i>
+						</span>
+					</div>
+				</div>
+				@error('advanceCashflowProjection.inventory_withdrawal_date')
+					<span class="text-red-500">{{ $message }}</span>
+				@enderror
+			</div>
+		@endif
+		
 
         <div class="bg-white-50 flex justify-end mt-8">
             <span class="flex w-full rounded-md mt-0 w-auto">
@@ -120,6 +122,10 @@
 
             $('#cashflow-datepicker').on('change', function(e) {
                 @this.set('advanceCashflowProjection.date', e.target.value);
+            });
+
+			$('#cashflow-datepicker-inventory_withdrawal_date').on('change', function(e) {
+                @this.set('advanceCashflowProjection.inventory_withdrawal_date', e.target.value);
             });
         }
     });

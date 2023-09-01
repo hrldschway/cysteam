@@ -23,9 +23,9 @@ class Index extends Component
     public $beginningBalance = 0;
     public $projectedSales = 0;
     public $projectedExpenses = 0;
-    public $hasCarts = false;
-    public $hasAccountReceivables = false;
-    public $hasCollectionTransactions = false;
+    public $hasCarts = true;
+    public $hasAccountReceivables = true;
+    public $hasCollectionTransactions = true;
     public $hasAdvanceCashInProjections = false;
     public $hasExpenses = true;
     public $hasPurchaseOrders = true;
