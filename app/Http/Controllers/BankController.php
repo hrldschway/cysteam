@@ -4,16 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Bank;
 use Illuminate\Http\Request;
-use App\Services\Accounting\CashflowStatementService;
 
 class BankController extends Controller
 {
-	protected $cashflowStatementService;
-
-    public function __construct(CashflowStatementService $cashflowStatementService) {
-        $this->cashflowStatementService = $cashflowStatementService;
-    }
-
     /**
      * Display a listing of the resource.
      *
@@ -21,8 +14,6 @@ class BankController extends Controller
      */
     public function index()
     {
-		$dates = $this->cashflowStatementService->getCashflowData();
-        dd($dates);
         return view('bank.index');
     }
 

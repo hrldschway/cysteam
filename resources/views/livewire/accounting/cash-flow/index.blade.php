@@ -48,7 +48,7 @@
                                 <span class="mr-2"></span></label>
 
                             <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_IN]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
-                                Advance Cashflow Projection
+                                Advance Cash In Projection
                             </span>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                                 <span class="mr-2"></span></label>
 
                             <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_OUT]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
-                                Advance Cashflow Projection
+                                Advance Cash Out Projection
                             </span>
                         </div>
                     </div>
@@ -157,6 +157,10 @@
                 @foreach ($dates as $key => $value)
                     <div class="cash-flow-card">
                         <span class="cash-flow-date font-weight-bolder mb-2">{{ date('F j, Y', strtotime($key)) }}</span>
+						<div class="d-flex align-items-center">
+                            <span class="text-sm text-muted font-weight-bold mr-2">Inventory:</span>
+                            <span class="text-sm text-dark-75">@money($value['inventory'], 'PHP')</span>
+                        </div>
                         <div class="d-flex align-items-center">
                             <span class="text-sm text-muted font-weight-bold mr-2">Cash In:</span>
                             <span class="text-sm text-dark-75">@money($value['in'], 'PHP')</span>

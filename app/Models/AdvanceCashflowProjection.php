@@ -13,6 +13,7 @@ class AdvanceCashflowProjection extends Model
 
     protected $fillable = [
         'date',
+		'inventory_withdrawal_date',
         'amount',
         'description',
         'type'

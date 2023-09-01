@@ -18,6 +18,7 @@ class Form extends ModalComponent
     {
         return [
             'advanceCashflowProjection.date' => ['bail', 'required', 'date'],
+			'advanceCashflowProjection.inventory_withdrawal_date' => ['bail', 'nullable', 'date'],
             'advanceCashflowProjection.description' => ['bail', 'required'],
             'advanceCashflowProjection.amount' => ['bail', 'required', 'numeric', 'gt:0'],
         ];
@@ -29,8 +30,8 @@ class Form extends ModalComponent
         $this->advanceCashflowProjection = AdvanceCashflowProjection::findOrNew($advanceCashflowProjectionId);
 
         if ($this->advanceCashflowProjection->id) {
-            $this->advanceCashflowProjection->date = 
-                Carbon::parse($this->advanceCashflowProjection->date)->format('F j, Y');
+            $this->advanceCashflowProjection->date = Carbon::parse($this->advanceCashflowProjection->date)->format('F j, Y');
+			$this->advanceCashflowProjection->inventory_withdrawal_date = Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('F j, Y');
         }
     }
 
@@ -43,12 +44,13 @@ class Form extends ModalComponent
         'The advance cashflow maintenance was successfully created.';
 
         $this->advanceCashflowProjection->type = $this->type;
-        $this->advanceCashflowProjection->date = 
-            Carbon::parse($this->advanceCashflowProjection->date)->format('Y-m-d');
+        $this->advanceCashflowProjection->date = Carbon::parse($this->advanceCashflowProjection->date)->format('Y-m-d');
+		$this->advanceCashflowProjection->inventory_withdrawal_date = Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('Y-m-d');
         $this->advanceCashflowProjection->save();
 
         $this->advanceCashflowProjection->id = null;
         $this->advanceCashflowProjection->date = null;
+		$this->advanceCashflowProjection->inventory_withdrawal_date = null;
         $this->advanceCashflowProjection->amount = null;
         $this->advanceCashflowProjection->description = null;
 
