@@ -51,18 +51,18 @@ class Index extends Component
     public function updatedProjectedSales($value)
     {
         if (!is_numeric($value)) {
-            $this->beginningBalance = 0;
+            $this->projectedSales = 0;
         } else {
-            $this->beginningBalance = $value;
+            $this->projectedSales = $value;
         }
     }
 
     public function updatedProjectedExpenses($value)
     {
         if (!is_numeric($value)) {
-            $this->beginningBalance = 0;
+            $this->projectedExpenses = 0;
         } else {
-            $this->beginningBalance = $value;
+            $this->projectedExpenses = $value;
         }
     }
 
