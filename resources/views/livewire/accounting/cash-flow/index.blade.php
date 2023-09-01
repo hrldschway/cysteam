@@ -41,6 +41,16 @@
                         
                         <input wire:model.lazy="projectedSales" type="number" placeholder="Enter projected sales"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight text-right focus:outline-none text-md">
+                        
+                        <div class="d-flex align-items-center mt-2">
+                            <label class="checkbox checkbox-square checkbox-sm">
+                                <input wire:model="hasAdvanceCashInProjections" type="checkbox" name="Checkboxes13_1">
+                                <span class="mr-2"></span></label>
+
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_IN]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
+                                Advance Cashflow Projection
+                            </span>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="block text-gray-700 text-sm font-bold mb-1">
@@ -49,6 +59,16 @@
                         
                         <input wire:model.lazy="projectedExpenses" type="number" placeholder="Enter projected sales"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight text-right focus:outline-none text-md">
+                        
+                        <div class="d-flex align-items-center mt-2">
+                            <label class="checkbox checkbox-square checkbox-sm">
+                                <input wire:model="hasAdvanceCashOutProjections" type="checkbox" name="Checkboxes13_1">
+                                <span class="mr-2"></span></label>
+
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_OUT]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
+                                Advance Cashflow Projection
+                            </span>
+                        </div>
                     </div>
 
                     <div class="d-flex flex-col mb-3">
@@ -57,7 +77,7 @@
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
                                     <input wire:model="hasCarts" type="checkbox" name="Checkboxes13_1">
-                                    <span class="mr-2"></span>Cart</label>
+                                    <span class="mr-2"></span>Cash Sales</label>
                             </div>
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
