@@ -33,6 +33,8 @@ class Index extends Component
     public $hasSalesReturns = true;
     public $hasInventoryWithdrawals = true;
     public $hasPayableTransactions = true;
+    public $hasReleasedLoans = true;
+    public $hasForReleaseLoans = true;
     public $hasAdvanceCashOutProjections = true;
     protected $cashflowStatementService;
 
@@ -96,6 +98,8 @@ class Index extends Component
             $this->hasSalesReturns,
             $this->hasInventoryWithdrawals,
             $this->hasPayableTransactions,
+            $this->hasReleasedLoans,
+            $this->hasForReleaseLoans,
             $this->hasAdvanceCashOutProjections
         );
 
