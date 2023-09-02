@@ -56,7 +56,9 @@
                                                 {{ $advanceCashflowProjection->amount }}
                                             </td>
 											<td>
-                                                {{ date('F j, Y', strtotime($advanceCashflowProjection->inventory_withdrawal_date)) }}
+                                                @if($advanceCashflowProjection->inventory_withdrawal_date)
+                                                    {{ date('F j, Y', strtotime($advanceCashflowProjection->inventory_withdrawal_date)) }}
+                                                @endif
                                             </td>
 											<td>
                                                 {{ date('F j, Y', strtotime($advanceCashflowProjection->date)) }}
@@ -121,7 +123,7 @@
 
             <div class="bg-white-50 flex justify-end">
                 <span class="flex w-full rounded-md mt-0 w-auto">
-                    <button wire:click="$emit('closeModal')" type="button"
+                    <button wire:click="close" type="button"
                         class="inline-flex justify-center w-full rounded-md bg-red-500 text-md px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                         Close
                     </button>

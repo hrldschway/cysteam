@@ -75,6 +75,12 @@ class Index extends ModalComponent
         }
     }
 
+    public function close()
+    {
+        $this->emitTo('accounting.cash-flow.index', 'refresh');
+        $this->closeModal();
+    }
+
     public function render()
     {
         $advanceCashflowProjections = AdvanceCashflowProjection::
