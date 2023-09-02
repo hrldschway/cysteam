@@ -63,19 +63,21 @@ class CashflowStatementService
         $hasReleasedLoans = true,
         $hasForReleaseLoans = true,
         $hasAdvanceCashOutProjections = true,
-		$projectedSalesDepletedInventory = true
+		$hasProjectedSalesDepletedInventory = true
     ) {
 		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
         $endDate = $endDateRange ? $endDateRange : Carbon::now()->addMonth()->endOfMonth();
         $dates = [];
         $carryOverIn = $beginningBalance; // Initialize with the beginning balance
         
-		$initialInventory = !$projectedSalesDepletedInventory ? 0 : DB::table('inventories')->whereNull('deleted_at')->select(DB::raw('SUM(quantity * purchase_price) as total_value'))->first()->total_value ?? 0;
+		$initialInventory = !$hasProjectedSalesDepletedInventory ? 0 : DB::table('inventories')->whereNull('deleted_at')->select(DB::raw('SUM(quantity * purchase_price) as total_value'))->first()->total_value ?? 0;
 		$inventory = $initialInventory;
 
 		// Fetch projected inventory purchases
-		$projectedInventoryPurchases = !$projectedSalesDepletedInventory ? [] : DB::table('purchase_inventory_projections')
+		$projectedInventoryPurchases = !$hasProjectedSalesDepletedInventory ? [] : DB::table('purchase_inventory_projections')
 			->whereBetween('date', [$startDate, $endDate])
+            ->where('is_confirmed', 1)
+            ->whereNull('deleted_at')
 			->select('date', 'value')
 			->get()
 			->keyBy('date')
@@ -83,7 +85,7 @@ class CashflowStatementService
 	
         for ($date = new Carbon($startDate); $date->lte(new Carbon($endDate)); $date->addDay()) {
             $dates[$date->format('Y-m-d')] = [
-                'in' => $projectedSalesDepletedInventory ? $carryOverIn : $carryOverIn + $projectedSales, // Initialize with the carry-over "In" value
+                'in' => $hasProjectedSalesDepletedInventory ? $carryOverIn : $carryOverIn + $projectedSales, // Initialize with the carry-over "In" value
                 'out' => $projectedExpenses,
 				'inventory' => $inventory,
                 'balance' => 0,
@@ -267,7 +269,7 @@ class CashflowStatementService
 
         // Calculate balance for each date
         foreach ($dates as $date => &$data) {
-			if ($projectedSalesDepletedInventory) {
+			if ($hasProjectedSalesDepletedInventory) {
 				$formattedDate = Carbon::parse($date)->format('Y-m-d');
 		
 				// Add projected inventory purchases if available for this date
