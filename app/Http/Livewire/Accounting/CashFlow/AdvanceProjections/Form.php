@@ -40,12 +40,13 @@ class Form extends ModalComponent
         $this->validate();
 
         $statusMessage = $this->advanceCashflowProjection->id ?
-        'The advance cashflow maintenance was successfully updated.' :
-        'The advance cashflow maintenance was successfully created.';
+        'The advance cashflow projection was successfully updated.' :
+        'The advance cashflow projection was successfully created.';
 
         $this->advanceCashflowProjection->type = $this->type;
         $this->advanceCashflowProjection->date = Carbon::parse($this->advanceCashflowProjection->date)->format('Y-m-d');
-		$this->advanceCashflowProjection->inventory_withdrawal_date = Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('Y-m-d');
+		$this->advanceCashflowProjection->inventory_withdrawal_date = isset($this->advanceCashflowProjection->inventory_withdrawal_date) ?
+            Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('Y-m-d') : null;
         $this->advanceCashflowProjection->save();
 
         $this->advanceCashflowProjection->id = null;

@@ -143,6 +143,26 @@
                             @endif
                         </div>
                     </div>
+
+                    <div class="d-flex flex-col mb-3">
+                        <span class="text-md text-dark-75 font-weight-bolder mb-2">Inventory</span>
+                        <div class="d-flex flex-col pl-3">
+                            @if($projectedSales > 0)
+                                <div class="d-flex">
+                                    <label class="checkbox checkbox-square">
+                                            <input wire:model="hasProjectedSalesDepletedInventory" type="checkbox" name="Checkboxes13_1">
+                                        <span class="mr-2"></span>Depleted Inventory</label>
+                                </div>
+                            @else
+                                <div class="d-flex">
+                                    <label wire:click="validationMessage" class="checkbox checkbox-square">
+                                        <span class="mr-2"></span>Depleted Inventory</label>
+                                </div>
+                            @endif
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index')" 
+                                class="text-muted text-hover-primary text-sm mb-2 cursor-pointer mt-1">Purchase Inventory Projections</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
