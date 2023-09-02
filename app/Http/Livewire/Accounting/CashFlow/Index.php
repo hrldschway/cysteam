@@ -36,11 +36,19 @@ class Index extends Component
     public $hasReleasedLoans = true;
     public $hasForReleaseLoans = true;
     public $hasAdvanceCashOutProjections = true;
+    public $hasProjectedSalesDepletedInventory = false;
     protected $cashflowStatementService;
 
     public function boot(CashflowStatementService $cashflowStatementService) 
     {
         $this->cashflowStatementService = $cashflowStatementService;
+    }
+
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
     }
 
     public function updatedBeginningBalance($value)
@@ -80,6 +88,20 @@ class Index extends Component
         $this->endDateRange = $value;
     }
 
+    public function validationMessage()
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Cannot Proceed',
+            'text' => 'The value of projected sales must be greater than 0.',
+            'showConfirmButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Okay',
+        ]);
+    }
+
     public function render()
     {
         $dates = $this->cashflowStatementService->getCashflowData(
@@ -100,7 +122,8 @@ class Index extends Component
             $this->hasPayableTransactions,
             $this->hasReleasedLoans,
             $this->hasForReleaseLoans,
-            $this->hasAdvanceCashOutProjections
+            $this->hasAdvanceCashOutProjections,
+            $this->hasProjectedSalesDepletedInventory
         );
 
         return view('livewire.accounting.cash-flow.index', 
