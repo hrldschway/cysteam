@@ -2,6 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccountTitleController;
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\CashFlowController;
 
 Route::group(['middleware' => ['auth']], function () {
 	/**
@@ -22,6 +23,10 @@ Route::group(['middleware' => ['auth']], function () {
 	Route::name('budgets.')->group(function () {
 		Route::get('/accounting/budgets', [BudgetController::class, 'index'])->name('budgets.index');
 		Route::get('/accounting/budgets/create', [BudgetController::class, 'create'])->name('create');
+    });
+
+	Route::name('cashFlows.')->group(function () {
+		Route::get('cash-flows', [CashFlowController::class, 'index'])->name('index');
     });
 
 });

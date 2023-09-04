@@ -24,6 +24,7 @@ class BankController extends Controller
      */
     public function transactions(Bank $bank)
     {
+
         return view('bank.bank-transaction', compact('bank'));
     }
 

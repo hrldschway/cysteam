@@ -102,6 +102,7 @@ class BorrowerController extends Controller
 		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency, $vatPercentage);
 
 		$loan->amortizationSchedules()->delete();
+		$loan->collectionTransactions()->delete();
 
 		$totalInterest = 0;
 		$totalVat = 0;

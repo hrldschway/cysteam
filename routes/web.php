@@ -875,6 +875,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('expenses.')->group(function () {
         Route::get('purchases/expenses', [ExpenseController::class, 'index'])->middleware('can:viewAny,' . Expense::class)->name('index');
         Route::get('expenses/accountTitles', [ExpenseController::class, 'accountTitles'])->name('accountTitles');
+        Route::get('expenses/assets', [ExpenseController::class, 'assets'])->name('assets');
         Route::get('expenses/create/{payable?}', [ExpenseController::class, 'create'])->middleware('can:create,' . Expense::class)->name('create');
         Route::get('expenses/suppliers', [ExpenseController::class, 'suppliers'])->name('suppliers');
         Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->middleware('can:update,expense')->name('edit');
@@ -1290,6 +1291,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('receipts.')->group(function () {
         Route::get('receipts/index', [ReceiptController::class, 'index'])->middleware('can:viewAny,' . Receipt::class)->name('index');
         Route::get('receipts/unsync', [ReceiptController::class, 'unsync'])->middleware('can:viewAny,' . Receipt::class)->name('unsync');
+        Route::get('receipts/network-flow-operation-list-view', [ReceiptController::class, 'nfoListView'])->name('nfoListView');
+        Route::get('receipts/network-flow-operation-board-view', [ReceiptController::class, 'nfoBoardView'])->name('nfoBoardView');
     });
 
     /**
@@ -2023,3 +2026,4 @@ include 'web/accounting/accounting.route.php';
 include 'web/lending/dashboard.route.php';
 include 'web/lending/loans.route.php';
 include 'web/payables/payable_vouchers.route.php';
+include 'web/assets/assets.route.php';

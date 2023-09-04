@@ -13,4 +13,14 @@ class ReceiptController extends Controller
     {
         return view('receipt.unsync');
     }
+    
+    public function nfoListView()
+    {
+        return view('receipt.nfo_list_view');
+    }
+    
+    public function nfoBoardView()
+    {
+        return view('receipt.nfo_board_view');
+    }
 }

@@ -30,8 +30,8 @@ class RepaymentForm extends Component
 	public $loan;
 	public $amortizationSchedule;
 
-    public $principal_amount;
-    public $interest_amount;
+    public $principal_amount=0;
+    public $interest_amount=0;
     public $vat_amount=0;
     public $remainingAmount;
 
@@ -47,6 +47,10 @@ class RepaymentForm extends Component
 	public $collectionTransaction;
 
 	public $missedAmoritizationPaymentCount = 0;
+	public $totalPrincipalAmountPaid = 0;
+	public $totalInterestAmountPaid = 0;
+	public $totalVatAmountPaid = 0;
+	public $totalPayableInterestAmount = 0;
 
 	public $generatedInterests = [];
 
@@ -127,18 +131,87 @@ class RepaymentForm extends Component
             }
 
             if ($this->interest_amount > 0) {
-                $this->makeRepayment($collectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_INTEREST,
-                    $transactionCode,
-                    [
-                        'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
-                        'amount' => $this->interest_amount,
-                        'payment_type' => $this->payment->payment_type,
-                        'user_id' => auth()->user()->id,
-						'principal_balance' => $principalBalanceAfterPayment,
-						'interest_balance' => $interestBalanceAfterPayment,
-						'vat_balance' => $vatBalanceAfterPayment
-                    ]
-                );
+
+				$this->makeRepayment($collectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_INTEREST,
+						$transactionCode,
+						[
+							'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+							'amount' => $this->interest_amount,
+							'payment_type' => $this->payment->payment_type,
+							'user_id' => auth()->user()->id,
+							'principal_balance' => $principalBalanceAfterPayment,
+							'interest_balance' => $interestBalanceAfterPayment,
+							'vat_balance' => $vatBalanceAfterPayment
+						]
+					);
+
+				// Make repayment for generated interest if interest is more than amortization schedule interest balance
+				// $paymentAmountForGeneratedInterest = $this->interest_amount - $collectionTransaction->interest_balance;
+				// if ($paymentAmountForGeneratedInterest > 0 && $collectionTransaction->extra_parameter != 'Generated Interest') {
+				// 	$this->generatedInterests = CollectionTransaction::where('loan_id', $this->loan->id)->where('reference_id', $this->collectionTransactionId)->where('extra_parameter', 'Generated Interest')->where('balance', '>', 0)->get();
+
+				// 	foreach($this->generatedInterests as $generatedInterestCollectionTransaction) {
+				// 		if ($paymentAmountForGeneratedInterest >= $generatedInterestCollectionTransaction->balance) {
+				// 			$this->makeRepayment($generatedInterestCollectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_INTEREST,
+				// 				$transactionCode,
+				// 				[
+				// 					'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+				// 					'amount' => $generatedInterestCollectionTransaction->balance,
+				// 					'payment_type' => $this->payment->payment_type,
+				// 					'user_id' => auth()->user()->id,
+				// 					'principal_balance' => 0,
+				// 					'interest_balance' => 0,
+				// 					'vat_balance' => 0
+				// 				]
+				// 			);
+
+				// 			if ($loan->vat_percentage > 0) {
+				// 				$this->makeRepayment($generatedInterestCollectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_VAT,
+				// 					$transactionCode,
+				// 					[
+				// 						'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+				// 						'amount' => $generatedInterestCollectionTransaction->balance * $loan->vat_percentage,
+				// 						'payment_type' => $this->payment->payment_type,
+				// 						'user_id' => auth()->user()->id,
+				// 						'principal_balance' => 0,
+				// 						'interest_balance' => 0,
+				// 						'vat_balance' => 0
+				// 					]
+				// 				);
+				// 			}
+
+				// 			$paymentAmountForGeneratedInterest -= $generatedInterestCollectionTransaction->balance;
+				// 		}else{
+				// 			$this->makeRepayment($generatedInterestCollectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_INTEREST,
+				// 				$transactionCode,
+				// 				[
+				// 					'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+				// 					'amount' => $paymentAmountForGeneratedInterest,
+				// 					'payment_type' => $this->payment->payment_type,
+				// 					'user_id' => auth()->user()->id,
+				// 					'principal_balance' => 0,
+				// 					'interest_balance' => 0,
+				// 					'vat_balance' => 0
+				// 				]
+				// 			);
+
+				// 			if ($loan->vat_percentage > 0) {
+				// 				$this->makeRepayment($generatedInterestCollectionTransaction, $loan, PaymentAmountType::LENDING_LOAN_VAT,
+				// 					$transactionCode,
+				// 					[
+				// 						'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+				// 						'amount' => $paymentAmountForGeneratedInterest * $loan->vat_percentage,
+				// 						'payment_type' => $this->payment->payment_type,
+				// 						'user_id' => auth()->user()->id,
+				// 						'principal_balance' => 0,
+				// 						'interest_balance' => 0,
+				// 						'vat_balance' => 0
+				// 					]
+				// 				);
+				// 			}
+				// 		}
+				// 	}
+				// }
             }
 
             if ($this->vat_amount > 0) {
@@ -169,11 +242,9 @@ class RepaymentForm extends Component
 												->whereNull('deleted_at')
 												->sum('amount');
 
-			$totalPaymentCount = CollectionTransaction::whereHas('receiptLoanBalance', function ($query) use ($loan) {
-															$query->where('loan_id', $loan->id)->where('type', 'payment');
-														})->count();
+			$totalPaymentCount = ReceiptLoanBalance::where('loan_id', $loan->id)->count();
 
-			$references = $totalPaymentCount + 1 . '-' . $loan->loan_number;
+			$references = ($totalPaymentCount + 1) . '-' . $loan->loan_number . '-' . $loan->borrower->borrower_no;
 
 			$receiptLoanBalance = new ReceiptLoanBalance;
 
@@ -192,14 +263,15 @@ class RepaymentForm extends Component
 
 			$receiptLoanBalance->save();
 
-			if ($this->principal_amount <= 0 && $this->interest_amount > 0) {
-				$newDueDateAt = $newDueDateAt = $this->getNewDueDate($collectionTransaction, $collectionTransaction->due_date_at);
+			// Disabled auto adjustment of due date after payment
+			// if ($this->principal_amount <= 0 && $this->interest_amount > 0) {
+			// 	$newDueDateAt = $newDueDateAt = $this->getNewDueDate($collectionTransaction, $collectionTransaction->due_date_at);
 				
-				$collectionTransaction->due_date_at = $newDueDateAt;
-				$collectionTransaction->save();
+			// 	$collectionTransaction->due_date_at = $newDueDateAt;
+			// 	$collectionTransaction->save();
 
-				$this->adjustLoanCollectionTransactionDueDate($collectionTransaction);
-			}
+			// 	$this->adjustLoanCollectionTransactionDueDate($collectionTransaction, $collectionTransaction->due_date_at);
+			// }
 
             DB::commit();
 
@@ -217,7 +289,7 @@ class RepaymentForm extends Component
 
     public function updatedInterestAmount($value)
     {
-        if ($value == '') {
+        if (!$value || !is_numeric($value)) {
             $this->interest_amount = 0;
         }
         $this->calculateVat();
@@ -239,30 +311,31 @@ class RepaymentForm extends Component
 		$this->amortizationSchedule = AmortizationSchedule::find($this->collectionTransaction->source_id);
 
 		$this->totalPrincipalPayment = (Float)CollectionTransaction::where('loan_id', $this->loan->id)
-			->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
-			->sum('amount');
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
 		
 		$this->totalInterestPayment = (Float)CollectionTransaction::where('loan_id', $this->loan->id)
-			->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
-			->sum('amount');
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
 
 		$this->totalVatPayment = (Float)CollectionTransaction::where('loan_id', $this->loan->id)
-			->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)
-			->sum('amount');
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
 
 		$this->principalBalance = $this->loan->amount - $this->totalPrincipalPayment;
 		$this->interestBalance = $this->loan->total_interest - $this->totalInterestPayment;
 		$this->vatBalance = $this->loan->total_vat - $this->totalVatPayment;
 		
-
 		$this->remainingAmount = ($this->loan->amount + $this->loan->total_interest + $this->loan->total_vat) - ($this->totalPrincipalPayment + $this->totalInterestPayment + $this->totalVatPayment);
-
         $this->payment = new Payment();
         $this->loanPrincipalBalance = $this->principalBalance;
+		
+		$this->totalPrincipalAmountPaid = (float)CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $this->loan->id)->where('reference_id', $this->collectionTransactionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+		$this->totalInterestAmountPaid = (float)CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $this->loan->id)->where('reference_id', $this->collectionTransactionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+		$this->totalVatAmountPaid = (float)CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $this->loan->id)->where('reference_id', $this->collectionTransactionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
 
+		$this->totalPayableInterestAmount  = (float)CollectionTransaction::where('collection_id', $this->collectionId)->where('loan_id', $this->loan->id)->where('source_type', 'App\Models\AmortizationSchedule')->where('reference_id', $this->collectionTransactionId)->where('type', 'add')->where('extra_parameter', 'Generated Interest')->where('balance', '>', 0)->sum('balance');
 
 		if ($this->collectionTransaction->extra_parameter != 'Generated Interest') {
 			$this->generatedInterests = CollectionTransaction::where('loan_id', $this->loan->id)
+				->where('reference_id', $this->collectionTransactionId)
 				->where('extra_parameter', 'Generated Interest')
 				->get();
 		}

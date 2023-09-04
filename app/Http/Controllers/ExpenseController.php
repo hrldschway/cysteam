@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\AccountTitle;
+use App\Models\Asset;
 use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\Expense;
@@ -136,7 +137,8 @@ class ExpenseController extends Controller
             return redirect()->route('expenses.show', $expense->id)->withStatus('This is already submitted.');
         }
 
-        $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+        $payableId = $expense->asset_id ? $expense->asset->payable->id : $expense->supplier->payable->id;
+        $this->createPayableTransaction($expense, $payableId, $expense->amount, 'add');
 
         $expense->is_submitted = 1;
         $expense->save();
@@ -220,5 +222,24 @@ class ExpenseController extends Controller
         } 
 
         return redirect()->route('expenses.show', compact('expense'));
+    }
+
+    public function assets(Request $request)
+    {
+        $assets = Asset::query();
+
+        $assets->select('id')
+            ->selectRaw('name as text');
+    
+        if ($request->search) {
+            $assets->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+    
+        $assets = $assets->paginate(5);
+    
+        return response()->json([
+            'results' => $assets->items(),
+            'hasMorePages' => $assets->hasMorePages()
+        ]);
     }
 }
