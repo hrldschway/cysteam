@@ -52,7 +52,7 @@
                                                 {{ $purchaseInventoryProjection->description }}
                                             </td>
                                             <td>
-                                                {{ $purchaseInventoryProjection->value }}
+                                                @money($purchaseInventoryProjection->value ?? 0, 'PHP')
                                             </td>
 											<td>
                                                 {{ date('F j, Y', strtotime($purchaseInventoryProjection->date)) }}
