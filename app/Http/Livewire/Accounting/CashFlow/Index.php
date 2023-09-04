@@ -36,7 +36,10 @@ class Index extends Component
     public $hasReleasedLoans = false;
     public $hasForReleaseLoans = false;
     public $hasAdvanceCashOutProjections = false;
-    public $hasProjectedSalesDepletedInventory = true;
+    public $hasProjectedSalesDepletedInventory = false;
+    public $daysForProjectedSales = 1;
+    public $hasProjectedInventoryWithdrawalCreditMemo = false;
+    public $hasProjectedInventoryWithdrawal = false;
     protected $cashflowStatementService;
 
     public function boot(CashflowStatementService $cashflowStatementService) 
@@ -123,7 +126,10 @@ class Index extends Component
             $this->hasReleasedLoans,
             $this->hasForReleaseLoans,
             $this->hasAdvanceCashOutProjections,
-            $this->hasProjectedSalesDepletedInventory
+            $this->hasProjectedSalesDepletedInventory,
+            $this->daysForProjectedSales,
+            $this->hasProjectedInventoryWithdrawalCreditMemo,
+            $this->hasProjectedInventoryWithdrawal
         );
 
         return view('livewire.accounting.cash-flow.index', 
