@@ -19,6 +19,7 @@ class Index extends ModalComponent
 
     public $search;
     public $type;
+    public $cashflowTemplateId;
 
     protected function getListeners()
     {
@@ -38,9 +39,14 @@ class Index extends ModalComponent
         return '7xl';
     }
 
-    public function mount($type)
+    public function mount($type, $cashflowTemplateId)
     {
         $this->type = $type;
+        if ($cashflowTemplateId != 'Default') {
+            $this->cashflowTemplateId = $cashflowTemplateId;
+        } else {
+            $this->cashflowTemplateId = null;
+        }
     }
 
     public function delete(AdvanceCashflowProjection $advanceCashflowProjection)
@@ -85,6 +91,7 @@ class Index extends ModalComponent
     {
         $advanceCashflowProjections = AdvanceCashflowProjection::
             searchAdvanceCashflowProjections($this->search)
+            ->where('cashflow_template_id', $this->cashflowTemplateId)
             ->where('type', $this->type)->orderByDesc('date')
             ->paginate(10);
 
