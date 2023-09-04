@@ -66,7 +66,8 @@ class CashflowStatementService
         $hasAdvanceCashOutProjections = true,
 		$hasProjectedSalesDepletedInventory = true,
 		$daysForProjectedSales = 21,
-		$hasProjectedInventoryWithdrawalCreditMemo = true
+		$hasProjectedInventoryWithdrawalCreditMemo = true,
+        $hasProjectedInventoryWithdrawal = true
     ) {
 		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
         $endDate = $endDateRange ? $endDateRange : Carbon::now()->addMonth()->endOfMonth();
@@ -297,7 +298,7 @@ class CashflowStatementService
 			];
         }
 
-		$projectedInventoryWithdrawals = !$hasProjectedSalesDepletedInventory ? [] : DB::table('projected_inventory_withdrawals')
+		$projectedInventoryWithdrawals = !$hasProjectedInventoryWithdrawal ? [] : DB::table('projected_inventory_withdrawals')
 			->whereBetween('date', [$startDate, $endDate])
             ->where('is_confirmed', 1)
             ->whereNull('deleted_at')
