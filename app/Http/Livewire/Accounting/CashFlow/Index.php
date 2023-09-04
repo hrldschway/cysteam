@@ -40,6 +40,8 @@ class Index extends Component
     public $daysForProjectedSales = 1;
     public $hasProjectedInventoryWithdrawalCreditMemo = false;
     public $hasProjectedInventoryWithdrawal = false;
+	public $hasInventory = true;
+	public $hasProjectedInventoryPurchases = false;
     protected $cashflowStatementService;
 
     public function boot(CashflowStatementService $cashflowStatementService) 
@@ -126,6 +128,8 @@ class Index extends Component
             $this->hasReleasedLoans,
             $this->hasForReleaseLoans,
             $this->hasAdvanceCashOutProjections,
+			$this->hasInventory,
+			$this->hasProjectedInventoryPurchases,
             $this->hasProjectedSalesDepletedInventory,
             $this->daysForProjectedSales,
             $this->hasProjectedInventoryWithdrawalCreditMemo,
