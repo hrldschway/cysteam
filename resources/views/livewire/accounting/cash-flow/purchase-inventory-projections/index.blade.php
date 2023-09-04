@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
-                wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.form')">
+                wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.form', {{ json_encode(['cashflowTemplateId' => $cashflowTemplateId]) }})">
                     <i class="la la-plus"></i>
                     Create Projection
                 </button>
@@ -66,7 +66,7 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex justify-content-end align-items-center">
-                                                    <a wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.form', {{ json_encode(['purchaseInventoryProjectionId' => $purchaseInventoryProjection->id]) }})"
+                                                    <a wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.form', {{ json_encode(['purchaseInventoryProjectionId' => $purchaseInventoryProjection->id, 'cashflowTemplateId' => $cashflowTemplateId]) }})"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="Update purchase inventory projection" data-toggle="tooltip">
                                                         <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
