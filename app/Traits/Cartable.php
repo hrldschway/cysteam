@@ -4,10 +4,12 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
+use App\Enums\GeneralInventoryType;
 use App\Enums\WalletTransactionType;
 use App\Models\Booking;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\GeneralInventory;
 use App\Models\PaymentAmountDetail;
 use App\Models\Trucking;
 use App\Models\WalletTransaction;
@@ -181,34 +183,48 @@ trait Cartable
         }
     }
 
-    public function assignCartItemsInventories($cart)
+    public function assignCartItemsInventories(Cart $cart)
     {
-        if (get_class($cart) === Cart::class) {
-            DB::transaction(function () use ($cart) {
-                $totalCartGrossProfit = 0;
-                $totalCartCostOfSales = 0;
-                foreach ($cart->cartItems as $cartItem) {
-                    $cartItemCostDetails = $this->assignCartItemInventories($cartItem);
+        DB::transaction(function () use ($cart) {
+            $totalCartGrossProfit = 0;
+            $totalCartCostOfSales = 0;
+            foreach ($cart->cartItems as $cartItem) {
+                $cartItemCostDetails = $this->assignCartItemInventories($cartItem);
 
-                    $totalCartItemCostOfSales = $cartItemCostDetails['cartItemCostOfSales'];
-                    $totalCartItemGrossProfit = $cartItem->bookingItem->served_quantity_total_price
-                        - $cartItemCostDetails['cartItemCostOfSales'];
-                    $totalCartItemCost = $cartItemCostDetails['cartItemCost'];
+                $totalCartItemCostOfSales = $cartItemCostDetails['cartItemCostOfSales'];
+                $totalCartItemGrossProfit = $cartItem->bookingItem->served_quantity_total_price
+                    - $cartItemCostDetails['cartItemCostOfSales'];
+                $totalCartItemCost = $cartItemCostDetails['cartItemCost'];
 
-                    $cartItem->gross_profit = $totalCartItemGrossProfit;
-                    $cartItem->cost_of_sales = $totalCartItemCostOfSales;
-                    $cartItem->cost = $totalCartItemCost;
-                    $cartItem->save();
+                $cartItem->gross_profit = $totalCartItemGrossProfit;
+                $cartItem->cost_of_sales = $totalCartItemCostOfSales;
+                $cartItem->cost = $totalCartItemCost;
+                $cartItem->save();
 
-                    $totalCartCostOfSales += $totalCartItemCostOfSales;
-                    $totalCartGrossProfit += $totalCartItemGrossProfit;
-                }
-                $cart->gross_profit = $totalCartGrossProfit;
-                $cart->cost_of_sales = $totalCartCostOfSales;
-                $cart->save();
-            });
-        } else {
-            return 'Select a valid cart.';
+                $totalCartCostOfSales += $totalCartItemCostOfSales;
+                $totalCartGrossProfit += $totalCartItemGrossProfit;
+            }
+            $cart->gross_profit = $totalCartGrossProfit;
+            $cart->cost_of_sales = $totalCartCostOfSales;
+            $cart->save();
+        });
+    }
+
+    public function assignCartGeneralInventories(Cart $cart)
+    {
+        foreach ($cartItems = $cart->cartItems as $cartItem) {
+            if ($hasNoExistingGeneralInventory = GeneralInventory::where('source_id', $cartItem)
+                ->where('source_type', get_class($cartItem))
+                ->doesntExist()
+            ) {
+                $generalInventory = $this->generateGeneralInventory(
+                    $cartItem,
+                    GeneralInventoryType::CREDIT(),
+                    $cartItem->quantity,
+                    $cartItem->item_id
+                );
+                $this->assignCartItemsInventories($cart);
+            }
         }
     }
 }
