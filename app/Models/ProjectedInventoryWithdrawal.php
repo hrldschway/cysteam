@@ -19,12 +19,10 @@ class ProjectedInventoryWithdrawal extends Model
 		'is_claimed',
     ];
 
-    protected $casts = [
-        'date' => 'date',
-		'claimed_date' => 'date',
-        'is_confirmed' => 'boolean',
-		'is_claimed' => 'boolean',
-    ];
-
-	protected $dates = ['deleted_at'];
+    public function scopeSearchProjectedInventoryWithdrawals($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->where('description', 'LIKE', '%' . $search . '%');
+        });
+    }
 }
