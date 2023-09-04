@@ -27,6 +27,7 @@ Route::group(['middleware' => ['auth']], function () {
 
 	Route::name('cashFlows.')->group(function () {
 		Route::get('cash-flows', [CashFlowController::class, 'index'])->name('index');
+		Route::get('cash-flows/cashflow-templates', [CashFlowController::class, 'cashflowTemplates'])->name('cashflowTemplates');
     });
 
 });
