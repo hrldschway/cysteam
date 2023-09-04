@@ -1,4 +1,62 @@
 <div>
+    <div class="col-md 12 d-flex justify-content-between px-0 mb-3">
+        <div>
+            @if (
+                    $startDateRange != null ||
+                    $endDateRange != null ||
+                    $beginningBalance != 0 ||
+                    $projectedSales != 0 ||
+                    $projectedExpenses != 0 ||
+                    $hasCarts != true || 
+                    $hasAccountReceivables != true ||
+                    $hasCollectionTransactions != true ||
+                    $hasAdvanceCashInProjections != true ||
+                    $hasExpenses != true ||
+                    $hasPurchaseOrders != true ||
+                    $hasBadOrders != true ||
+                    $hasSalesReturns != true ||
+                    $hasInventoryWithdrawals != true || 
+                    $hasPayableTransactions != true ||
+                    $hasReleasedLoans != true ||
+                    $hasForReleaseLoans != true ||
+                    $hasAdvanceCashOutProjections != true ||
+                    $hasProjectedSalesDepletedInventory != false ||
+                    $daysForProjectedSales != 1 ||
+                    $hasProjectedInventoryWithdrawalCreditMemo != true ||
+                    $hasProjectedInventoryWithdrawal != true ||
+                    $hasInventory != true || 
+                    $hasProjectedInventoryPurchases != true
+                )
+                <div class="d-flex align-items-center">
+                    <input wire:model="description" type="text" class="form-control mr-3" placeholder="Enter description">
+                    <div class="d-flex align-items-center">
+                        <span class="text-dark-50 whitespace-no-wrap text-sm line-height-md mr-2">Save this cashflow <br/> template settings?&nbsp;</span>
+                        <button wire:click="save" wire:target="save" wire:loading.attr="disabled" class="btn btn-sm btn-primary">
+                            <div class="d-flex align-items-center">
+                                <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                <span wire:loading wire:target="save">Saving...</span>
+                            </div>
+                            <span wire:loading.remove wire:target="save">Save</span>
+                        </button>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+
+        <div wire:ignore>
+            <div class="input-group d-flex flex-nowrap">
+                <select wire:model.lazy="selectedCashflowTemplate" id="cashflow-select"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                </select>
+                <div class="input-group-append">
+                    <span class="input-group-text" type="submit">Cashflow Template
+                        <i class="la la-filter"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="col-md-12 d-flex px-0">
         <div class="col-md-3 pl-0 pr-0">
             <div class="card card-custom">
@@ -47,7 +105,7 @@
                                 <input wire:model="hasAdvanceCashInProjections" type="checkbox" name="Checkboxes13_1">
                                 <span class="mr-2"></span></label>
 
-                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_IN]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_IN, 'cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
                                 Advance Cash In Projection
                             </span>
                         </div>
@@ -65,7 +123,7 @@
                                 <input wire:model="hasAdvanceCashOutProjections" type="checkbox" name="Checkboxes13_1">
                                 <span class="mr-2"></span></label>
 
-                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_OUT]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_OUT, 'cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
                                 Advance Cash Out Projection
                             </span>
                         </div>
@@ -183,7 +241,7 @@
                                     <input wire:model="hasProjectedInventoryPurchases" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>
                                 </label>
-                                <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index')" class="text-hover-primary cursor-pointer line-height-md">
+                                <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-hover-primary cursor-pointer line-height-md">
                                     Projected Inventory Purchases
                                 </span>
                             </div>
@@ -192,7 +250,7 @@
                                         <input wire:model="hasProjectedInventoryWithdrawal" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>
                                 </label>
-                                <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index')" class="text-hover-primary cursor-pointer line-height-md">
+                                <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-hover-primary cursor-pointer line-height-md">
                                     Projected Inventory Withdrawals
                                 </span>
                             </div>
@@ -255,7 +313,7 @@
     }
 
     .cash-flow-card {
-        width: 23.5%;
+        width: 23.65%;
         padding: 10px;
         margin-right: 5px;
         margin-left: 5px;
@@ -283,8 +341,40 @@
 
 <script>
     $(document).ready(function() {
+        renderCashflowTemplatesSelect();
         renderStartDatepicker();
         renderEndDatepicker();
+
+        function renderCashflowTemplatesSelect()
+        {
+            $('#cashflow-select').select2({
+                placeholder: 'Select cashflow template.',
+                width: '220px',
+                ajax: {
+                    url: "{{ route('cashFlows.cashflowTemplates') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#cashflow-select').on('change', function(e) {
+                @this.set('selectedCashflowTemplate', e.target.value);
+            });
+        }
 
         function renderStartDatepicker() {
             var arrows;

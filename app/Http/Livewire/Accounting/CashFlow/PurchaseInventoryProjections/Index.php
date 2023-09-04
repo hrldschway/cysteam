@@ -18,6 +18,7 @@ class Index extends ModalComponent
     ];
 
     public $search;
+    public $cashflowTemplateId;
 
     protected function getListeners()
     {
@@ -31,6 +32,15 @@ class Index extends ModalComponent
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function mount($cashflowTemplateId)
+    {
+        if ($cashflowTemplateId != 'Default') {
+            $this->cashflowTemplateId = $cashflowTemplateId;
+        } else {
+            $this->cashflowTemplateId = null;
+        }
     }
     
     public static function modalMaxWidth(): string
@@ -120,6 +130,7 @@ class Index extends ModalComponent
     {
         $purchaseInventoryProjections = PurchaseInventoryProjection::
             searchPurchaseInventoryProjections($this->search)
+            ->where('cashflow_template_id', $this->cashflowTemplateId)
             ->orderByDesc('date')
             ->paginate(10);
 

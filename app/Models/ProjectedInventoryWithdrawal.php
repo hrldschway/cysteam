@@ -11,6 +11,7 @@ class ProjectedInventoryWithdrawal extends Model
     use HasFactory, SoftDeletes;
 
 	protected $fillable = [
+        'cashflow_template_id',
         'description',
         'value',
         'date',
@@ -24,5 +25,10 @@ class ProjectedInventoryWithdrawal extends Model
         return $query->where(function ($query) use ($search) {
             $query->where('description', 'LIKE', '%' . $search . '%');
         });
+    }
+
+    public function cashflowTemplate()
+    {
+        return $this->belongsTo(CashflowTemplate::class);
     }
 }
