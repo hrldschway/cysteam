@@ -178,12 +178,12 @@
                                         <span class="mr-2"></span>Depleted Inventory</label>
                                 </div>
                             @endif
-                            <div class="d-flex align-items-center">
+                            <div class="d-flex align-items-center mb-2">
                                 <label class="checkbox checkbox-square">
-                                        <input wire:model="hasProjectedInventoryPurchases" type="checkbox" name="Checkboxes13_1">
+                                    <input wire:model="hasProjectedInventoryPurchases" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>
                                 </label>
-                                <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index')" class="text-hover-primary cursor-pointer">
+                                <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index')" class="text-hover-primary cursor-pointer line-height-md">
                                     Projected Inventory Purchases
                                 </span>
                             </div>
@@ -192,7 +192,7 @@
                                         <input wire:model="hasProjectedInventoryWithdrawal" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>
                                 </label>
-                                <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index')" class="text-hover-primary cursor-pointer">
+                                <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index')" class="text-hover-primary cursor-pointer line-height-md">
                                     Projected Inventory Withdrawals
                                 </span>
                             </div>
