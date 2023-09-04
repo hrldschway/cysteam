@@ -67,7 +67,7 @@ class CashflowStatementService
 		$hasInventory = true,
 		$hasProjectedInventoryPurchases = true,
 		$hasProjectedSalesDepletedInventory = true,
-		$daysForProjectedSales = 21,
+		$daysForProjectedSales = 1,
 		$hasProjectedInventoryWithdrawalCreditMemo = true,
         $hasProjectedInventoryWithdrawal = true
     ) {
@@ -286,7 +286,6 @@ class CashflowStatementService
 		foreach ($advanceCashInProjections as $advanceCashInProjection) {
             $dates[$advanceCashInProjection->date]['in'] += $advanceCashInProjection->total_amount;
         }
-
 		
 		foreach ($projectedInventoryWithdrawalCreditMemos as $projectedInventoryWithdrawalCreditMemo) {
             $dates[$projectedInventoryWithdrawalCreditMemo->claimed_date]['in'] += $projectedInventoryWithdrawalCreditMemo->total_amount;
@@ -312,22 +311,22 @@ class CashflowStatementService
 		$carryOverInventoryWithdrawalReceivables = 0;
         // Calculate balance for each date
         foreach ($dates as $date => &$data) {
-			if ($hasProjectedSalesDepletedInventory) {
-				$formattedDate = Carbon::parse($date)->format('Y-m-d');
-		
-				// Add projected inventory purchases if available for this date
-				if (isset($projectedInventoryPurchases[$formattedDate])) {
-					$inventory += $projectedInventoryPurchases[$formattedDate]->value;
-				}
+			$formattedDate = Carbon::parse($date)->format('Y-m-d');
 
-				// Deduct projected inventory withdrawals
-				if (isset($projectedInventoryWithdrawals[$formattedDate])) {
-					$inventory -= $projectedInventoryWithdrawals[$formattedDate]->value;
-					$carryOverInventoryWithdrawalReceivables += $projectedInventoryWithdrawals[$formattedDate]->value;
-				}
-				
-				$data['inventory_withdrawal_receivables'] = $carryOverInventoryWithdrawalReceivables;
-		
+			// Add projected inventory purchases if available for this date
+			if (isset($projectedInventoryPurchases[$formattedDate])) {
+				$inventory += $projectedInventoryPurchases[$formattedDate]->value;
+			}
+			
+			// Deduct projected inventory withdrawals
+			if (isset($projectedInventoryWithdrawals[$formattedDate])) {
+				$inventory -= $projectedInventoryWithdrawals[$formattedDate]->value;
+				$carryOverInventoryWithdrawalReceivables += $projectedInventoryWithdrawals[$formattedDate]->value;
+			}
+			
+			$data['inventory_withdrawal_receivables'] = $carryOverInventoryWithdrawalReceivables;
+
+			if ($hasProjectedSalesDepletedInventory) {
 				// Existing logic for advanceCashInProjectionsInventoryWithdrawals
 				if (isset($advanceCashInProjectionsInventoryWithdrawals[$formattedDate])) {
 					$inventory -= $advanceCashInProjectionsInventoryWithdrawals[$formattedDate]['total_amount'];
@@ -347,11 +346,9 @@ class CashflowStatementService
 						$dates[$futureDate]['in'] += $projectedSales;
 					}
 				}
-				
-				$data['inventory'] = $inventory; // Update the inventory value for this date
 			}
 
-			
+			$data['inventory'] = $inventory; // Update the inventory value for this date
             $data['balance'] = $data['in'] - $data['out'];
 			
             $carryOverIn = $data['balance']; // Update the carry-over "In" value for the next date
