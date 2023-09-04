@@ -1282,61 +1282,57 @@
                                     </li>
                                 </ul>
                             </div>
-
-                            @if (auth()->user()->hasAnyRole(['Super Admin']))
-                                <div class="menu-submenu ">
-                                    <ul class="menu-subnav">
-                                        <i class="menu-arrow"></i>
-                                        <li class="menu-item menu-item-submenu
-                                            @route('manualJournals.index') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('manualJournals.index') }}"
-                                                class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Manual Journals</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-
-                                <div class="menu-submenu ">
+                            
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
                                     <i class="menu-arrow"></i>
-                                    <ul class="menu-subnav">
-                                        <li class="menu-item menu-item-submenu
-                                            @route('banks.*') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('bankTransactions.transactions') }}"
-                                                class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Bank Accounts</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            @endif
+                                    <li class="menu-item menu-item-submenu
+                                        @route('manualJournals.index') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('manualJournals.index') }}"
+                                            class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Manual Journals</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
 
-                            @if (auth()->user()->hasAnyRole(['Super Admin']))
-                                <div class="menu-submenu ">
-                                    <i class="menu-arrow"></i>
-                                    <ul class="menu-subnav">
-                                        <li class="menu-item menu-item-submenu
-                                            @route('cashFlows.*') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('cashFlows.index') }}"
-                                                class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Cash Flow</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            @endif
+                            <div class="menu-submenu ">
+                                <i class="menu-arrow"></i>
+                                <ul class="menu-subnav">
+                                    <li class="menu-item menu-item-submenu
+                                        @route('banks.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('bankTransactions.transactions') }}"
+                                            class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Bank Accounts</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="menu-submenu ">
+                                <i class="menu-arrow"></i>
+                                <ul class="menu-subnav">
+                                    <li class="menu-item menu-item-submenu
+                                        @route('cashFlows.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('cashFlows.index') }}"
+                                            class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Cash Flow</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
 
                             @can('account_titles_access')
                                 <div class="menu-submenu ">
@@ -1356,27 +1352,7 @@
                                 </div>
                             @endcan
 
-                            @if (env('ACCOUNTING_MENU') &&
-                                    auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']))
-                                @can('chart_of_accounts_access')
-                                    <div class="menu-submenu ">
-                                        <ul class="menu-subnav">
-                                            <i class="menu-arrow"></i>
-                                            <li class="menu-item menu-item-submenu
-                                                @route('chartOfAccounts.*') menu-item-active @endroute"
-                                                aria-haspopup="true" data-menu-toggle="hover">
-                                                <a href="{{ route('chartOfAccounts.index') }}"
-                                                    class="menu-link menu-toggle">
-                                                    <i class="menu-bullet menu-bullet-line">
-                                                        <span></span>
-                                                    </i>
-                                                    <span class="menu-text">Chart Of Accounts</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                @endcan
-
+                            @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']))
                                 @can('claim_types_access')
                                     <div class="menu-submenu ">
                                         <ul class="menu-subnav">
