@@ -181,6 +181,15 @@
                             <span class="text-sm text-muted font-weight-bold mr-2">Inventory:</span>
                             <span class="text-sm text-dark-75">@money($value['inventory'], 'PHP')</span>
                         </div>
+						<div class="d-flex align-items-center">
+                            <span class="text-sm text-muted font-weight-bold mr-2">NKA Withdrawal:</span>
+                            <span class="text-sm text-dark-75">@money($value['inventory_withdrawal'], 'PHP')</span>
+                        </div>
+						<div class="d-flex align-items-center">
+                            <span class="text-sm text-muted font-weight-bold mr-2">NKA Receivables:</span>
+                            <span class="text-sm text-dark-75">@money($value['inventory_withdrawal_receivables'], 'PHP')</span>
+                        </div>
+						
                         <div class="d-flex align-items-center">
                             <span class="text-sm text-muted font-weight-bold mr-2">Cash In:</span>
                             <span class="text-sm text-dark-75">@money($value['in'], 'PHP')</span>
@@ -189,6 +198,7 @@
                             <span class="text-sm text-muted font-weight-bold mr-2">Cash Out:</span>
                             <span class="text-sm text-dark-75">@money($value['out'], 'PHP')</span>
                         </div>
+						
                         <div class="d-flex align-items-center">
                             <span class="text-sm text-muted font-weight-bold mr-2">Balance:</span>
                             <span class="text-sm font-weight-bolder @if ($value['balance'] < 0) text-danger @endif">

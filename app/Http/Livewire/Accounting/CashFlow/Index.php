@@ -23,20 +23,20 @@ class Index extends Component
     public $beginningBalance = 0;
     public $projectedSales = 0;
     public $projectedExpenses = 0;
-    public $hasCarts = true;
-    public $hasAccountReceivables = true;
-    public $hasCollectionTransactions = true;
-    public $hasAdvanceCashInProjections = true;
-    public $hasExpenses = true;
-    public $hasPurchaseOrders = true;
-    public $hasBadOrders = true;
-    public $hasSalesReturns = true;
-    public $hasInventoryWithdrawals = true;
-    public $hasPayableTransactions = true;
-    public $hasReleasedLoans = true;
-    public $hasForReleaseLoans = true;
-    public $hasAdvanceCashOutProjections = true;
-    public $hasProjectedSalesDepletedInventory = false;
+    public $hasCarts = false;
+    public $hasAccountReceivables = false;
+    public $hasCollectionTransactions = false;
+    public $hasAdvanceCashInProjections = false;
+    public $hasExpenses = false;
+    public $hasPurchaseOrders = false;
+    public $hasBadOrders = false;
+    public $hasSalesReturns = false;
+    public $hasInventoryWithdrawals = false;
+    public $hasPayableTransactions = false;
+    public $hasReleasedLoans = false;
+    public $hasForReleaseLoans = false;
+    public $hasAdvanceCashOutProjections = false;
+    public $hasProjectedSalesDepletedInventory = true;
     protected $cashflowStatementService;
 
     public function boot(CashflowStatementService $cashflowStatementService) 
