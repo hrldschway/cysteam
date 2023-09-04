@@ -2,8 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\CartItems;
-use App\Models\ItemHisoty;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
