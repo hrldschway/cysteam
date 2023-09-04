@@ -66,12 +66,16 @@
                                             </td>
 											<td>
                                                 @if($projectedInventoryWithdrawal->is_confirmed)
-                                                    <i class="la la-check text-success"></i>
+                                                    <i wire:click="markAsConfirm({{ $projectedInventoryWithdrawal->id }})" class="far fa-check-square text-success cursor-pointer"></i>
+                                                @else
+                                                    <i wire:click="markAsConfirm({{ $projectedInventoryWithdrawal->id }})" class="far fa-square text-success cursor-pointer"></i>
                                                 @endif
                                             </td>
 											<td>
                                                 @if($projectedInventoryWithdrawal->is_claimed)
-                                                    <i class="la la-check text-success"></i>
+                                                    <i wire:click="markAsClaim({{ $projectedInventoryWithdrawal->id }})" class="far fa-check-square text-success cursor-pointer"></i>
+                                                @else
+                                                    <i wire:click="markAsClaim({{ $projectedInventoryWithdrawal->id }})" class="far fa-square text-success cursor-pointer"></i>
                                                 @endif
                                             </td>
                                             <td>
