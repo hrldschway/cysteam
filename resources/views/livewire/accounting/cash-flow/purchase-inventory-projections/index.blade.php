@@ -52,14 +52,16 @@
                                                 {{ $purchaseInventoryProjection->description }}
                                             </td>
                                             <td>
-                                                {{ $purchaseInventoryProjection->value }}
+                                                @money($purchaseInventoryProjection->value ?? 0, 'PHP')
                                             </td>
 											<td>
                                                 {{ date('F j, Y', strtotime($purchaseInventoryProjection->date)) }}
                                             </td>
 											<td>
                                                 @if($purchaseInventoryProjection->is_confirmed)
-                                                    <i class="la la-check text-success"></i>
+                                                    <i wire:click="mark({{ $purchaseInventoryProjection->id }})" class="far fa-check-square text-success cursor-pointer"></i>
+                                                @else
+                                                    <i wire:click="mark({{ $purchaseInventoryProjection->id }})" class="far fa-square text-success cursor-pointer"></i>
                                                 @endif
                                             </td>
                                             <td>
