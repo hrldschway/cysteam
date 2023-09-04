@@ -70,6 +70,14 @@
                             </span>
                         </div>
                     </div>
+                    <div class="mb-3">
+                        <label class="block text-gray-700 text-sm font-bold mb-1">
+                            Days for projected sales
+                        </label>
+
+                        <input wire:model.lazy="daysForProjectedSales" type="number" placeholder="Enter number of days"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight text-right focus:outline-none text-md">
+                    </div>
 
                     <div class="d-flex flex-col mb-3">
                         <span class="text-md text-dark-75 font-weight-bolder mb-2">Cash In</span>
@@ -90,6 +98,11 @@
                                 <label class="checkbox checkbox-square">
                                     <input wire:model="hasCollectionTransactions" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>Collection Transactions</label>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <label class="checkbox checkbox-square">
+                                    <input wire:model="hasProjectedInventoryWithdrawalCreditMemo" type="checkbox" name="Checkboxes13_1">
+                                    <span class="mr-2"></span>Credit Memo</label>
                             </div>
                         </div>
                     </div>
@@ -160,7 +173,16 @@
                                 </div>
                             @endif
                             <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index')" 
-                                class="text-muted text-hover-primary text-sm mb-2 cursor-pointer mt-1">Purchase Inventory Projections</span>
+                                class="text-muted text-hover-primary text-sm mb-2 cursor-pointer mt-1">Projected Purchase Inventory</span>
+                        </div>
+                        <div class="d-flex flex-col pl-3">
+                            <div class="d-flex">
+                                <label class="checkbox checkbox-square">
+                                        <input wire:model="hasProjectedInventoryWithdrawal" type="checkbox" name="Checkboxes13_1">
+                                    <span class="mr-2"></span>Inventory Withdrawals</label>
+                            </div>
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index')" 
+                                class="text-muted text-hover-primary text-sm mb-2 cursor-pointer mt-1">Projected Inventory Withdrawals</span>
                         </div>
                     </div>
                 </div>
@@ -182,11 +204,11 @@
                             <span class="text-sm text-dark-75">@money($value['inventory'], 'PHP')</span>
                         </div>
 						<div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold mr-2">NKA Withdrawal:</span>
+                            <span class="text-sm text-muted font-weight-bold line-height-sm mr-2">NKA Withdrawal:</span>
                             <span class="text-sm text-dark-75">@money($value['inventory_withdrawal'], 'PHP')</span>
                         </div>
 						<div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold mr-2">NKA Receivables:</span>
+                            <span class="text-sm text-muted font-weight-bold line-height-sm mr-2">NKA Receivables:</span>
                             <span class="text-sm text-dark-75">@money($value['inventory_withdrawal_receivables'], 'PHP')</span>
                         </div>
 						
