@@ -12,6 +12,7 @@ class PurchaseInventoryProjection extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'cashflow_template_id',
         'description',
         'date',
         'value',
@@ -23,5 +24,10 @@ class PurchaseInventoryProjection extends Model
         return $query->where(function ($query) use ($search) {
             $query->where('description', 'LIKE', '%' . $search . '%');
         });
+    }
+
+    public function cashflowTemplate()
+    {
+        return $this->belongsTo(CashflowTemplate::class);
     }
 }

@@ -12,6 +12,7 @@ class Form extends ModalComponent
     use LivewireAlert;
     
     public $type;
+    public $cashflowTemplateId;
     public $purchaseInventoryProjection;
 
     protected function rules()
@@ -24,9 +25,14 @@ class Form extends ModalComponent
         ];
     }
 
-    public function mount($purchaseInventoryProjectionId = null)
+    public function mount($cashflowTemplateId, $purchaseInventoryProjectionId = null)
     {
         $this->purchaseInventoryProjection = PurchaseInventoryProjection::findOrNew($purchaseInventoryProjectionId);
+        if ($cashflowTemplateId != 'Default') {
+            $this->cashflowTemplateId = $cashflowTemplateId;
+        } else {
+            $this->cashflowTemplateId = null;
+        }
 
         if ($this->purchaseInventoryProjection->id) {
             $this->purchaseInventoryProjection->date = Carbon::parse($this->purchaseInventoryProjection->date)->format('F j, Y');
@@ -41,6 +47,7 @@ class Form extends ModalComponent
         'The purchase inventory projection was successfully updated.' :
         'The purchase inventory projection was successfully created.';
 
+        $this->purchaseInventoryProjection->cashflow_template_id = $this->cashflowTemplateId;
         $this->purchaseInventoryProjection->date = Carbon::parse($this->purchaseInventoryProjection->date)->format('Y-m-d');
         $this->purchaseInventoryProjection->save();
 

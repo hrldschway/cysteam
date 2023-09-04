@@ -12,6 +12,7 @@ class Form extends ModalComponent
     use LivewireAlert;
     
     public $type;
+    public $cashflowTemplateId;
     public $advanceCashflowProjection;
 
     protected function rules()
@@ -24,9 +25,14 @@ class Form extends ModalComponent
         ];
     }
 
-    public function mount($type, $advanceCashflowProjectionId = null)
+    public function mount($type, $cashflowTemplateId, $advanceCashflowProjectionId = null)
     {
         $this->type = $type;
+        if ($cashflowTemplateId != 'Default') {
+            $this->cashflowTemplateId = $cashflowTemplateId;
+        } else {
+            $this->cashflowTemplateId = null;
+        }
         $this->advanceCashflowProjection = AdvanceCashflowProjection::findOrNew($advanceCashflowProjectionId);
 
         if ($this->advanceCashflowProjection->id) {
@@ -44,6 +50,7 @@ class Form extends ModalComponent
         'The advance cashflow projection was successfully created.';
 
         $this->advanceCashflowProjection->type = $this->type;
+        $this->advanceCashflowProjection->cashflow_template_id = $this->cashflowTemplateId;
         $this->advanceCashflowProjection->date = Carbon::parse($this->advanceCashflowProjection->date)->format('Y-m-d');
 		$this->advanceCashflowProjection->inventory_withdrawal_date = isset($this->advanceCashflowProjection->inventory_withdrawal_date) ?
             Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('Y-m-d') : null;
