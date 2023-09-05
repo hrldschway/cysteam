@@ -55,7 +55,7 @@
                                                 {{ $advanceCashflowProjection->description }}
                                             </td>
                                             <td>
-                                                {{ $advanceCashflowProjection->amount }}
+                                                @money($advanceCashflowProjection->amount ?? 0, 'PHP')
                                             </td>
                                             @if($type == App\Enums\CashflowType::CASH_IN)
                                                 <td>
