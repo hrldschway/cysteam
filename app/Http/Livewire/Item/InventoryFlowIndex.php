@@ -37,6 +37,11 @@ class InventoryFlowIndex extends Component
         return [];
     }
 
+    protected function updatedSelectedSource()
+    {
+        $this->reset('inventoryFlowPage');
+    }
+
     protected function getItemGeneralInventories()
     {
         return $generalInventories = GeneralInventory::where('item_id', $this->itemId)
