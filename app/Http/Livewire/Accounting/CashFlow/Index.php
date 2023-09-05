@@ -102,6 +102,7 @@ class Index extends Component
         $this->cashflowTemplate->has_advance_cash_out_projections = $this->hasAdvanceCashOutProjections;
         $this->cashflowTemplate->has_inventory = $this->hasInventory;
         $this->cashflowTemplate->has_projected_inventory_purchases = $this->hasProjectedInventoryPurchases;
+        $this->cashflowTemplate->has_projected_sales_depleted_inventory = $this->hasProjectedSalesDepletedInventory;
         $this->cashflowTemplate->days_for_projected_sales = $this->daysForProjectedSales;
         $this->cashflowTemplate->has_projected_inventory_withdrawal_credit_memo = $this->hasProjectedInventoryWithdrawalCreditMemo;
         $this->cashflowTemplate->has_projected_inventory_withdrawal = $this->hasProjectedInventoryWithdrawal;
