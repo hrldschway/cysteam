@@ -10,6 +10,10 @@ class GeneralInventory extends Model
 {
     use HasFactory, Loggable;
 
+    protected $casts = [
+        'date' => 'datetime:Y-m-d'
+    ];
+
     public function getDebitAttribute($value)
     {
         if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $value)) {

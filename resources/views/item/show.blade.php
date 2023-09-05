@@ -13,53 +13,41 @@
 
 @section('content')
     @livewire('item.item-details', ['itemId' => $item->id])
-    <div class="col-12">
-        <div class="row">
-            <div class="col-md-4">
-                @livewire('histories.item-price', ['itemId' => $item->id])
-            </div>
-            <div class="col-md-4">
-                @livewire('histories.item-purchase-price', ['itemId' => $item->id])
-            </div>
-            <div class="col-md-4">
-                @livewire('histories.item-supplier-price', ['itemId' => $item->id])
-            </div>
+
+    @livewire('item.inventory-flow-index', ['itemId' => $item->id], key('item-inventory-flow'))
+
+    <div class="row">
+        <div class="col-md-4">
+            @livewire('histories.item-price', ['itemId' => $item->id])
+        </div>
+        <div class="col-md-4">
+            @livewire('histories.item-purchase-price', ['itemId' => $item->id])
+        </div>
+        <div class="col-md-4">
+            @livewire('histories.item-supplier-price', ['itemId' => $item->id])
         </div>
     </div>
 
-    <div class="col-12">
-        @livewire('inventories.item-inventories', ['itemId' => $item->id])
-    </div>
+    @livewire('inventories.item-inventories', ['itemId' => $item->id])
 
-    <div class="col-12">
-        @livewire('item.variants', ['itemId' => $item->id])
-    </div>
+    @livewire('item.variants', ['itemId' => $item->id])
 
-    <div class="col-12">
-        @include('item.item-insights', ['itemId' => $item->id])
-    </div>
+    @include('item.item-insights', ['itemId' => $item->id])
 
-    <div class="col-12">
-        @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
-    </div>
+    @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
 
-    <div class="col-12">
-        @livewire('items.sizes', ['itemId' => $item->id], key(now()))
-    </div>
+    @livewire('items.sizes', ['itemId' => $item->id], key(now()))
 
     @if ($item->item_type != App\Enums\ItemType::GOODS)
-        <div class="col-12">
-            @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
-        </div>
+        @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
     @endif
 
-    <div class="col-sm-12 table-responsive">
-        @include('item.related.supplier')
-    </div>
+    @include('item.related.supplier')
 
-    <div class="col-sm-12 table-responsive">
-        <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']"
-            :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]"
-            :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]" />
-    </div>
+    <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="[
+        'routeText' => 'Attach Manufacturer',
+        'routeName' => 'items.attachManufacturerForm',
+        'routeParameters' => $item->id,
+    ]" :actionLinks="['show', 'destroy']"
+        :detachParameters="[$item->id]" />
 @endsection

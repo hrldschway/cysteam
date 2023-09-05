@@ -16,11 +16,14 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
+        'startDateRange' => ['except' => '', 'as' => 'start'],
+        'endDateRange' => ['except' => '', 'as' => 'end'],
         'search' => ['except' => ''],
         'page' => ['except' => 1],
     ];
 
-    protected function getListeners() {
+    protected function getListeners()
+    {
         return ['saveToGeneralInventory'];
     }
 
@@ -44,34 +47,38 @@ class Index extends Component
 
     public function mount()
     {
-        $this->startDateRange = date('Y-m-d');
-        $this->endDateRange = date('Y-m-d');
+        $this->startDateRange = request()->start ?? Carbon::today()->format('Y-m-d');
+        $this->endDateRange = request()->end ?? Carbon::today()->format('Y-m-d');
     }
 
     public function render()
     {
         $totalNegativeInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '<', 0)
-            ->whereDate('created_at', '>=' , $this->startDateRange)
-            ->whereDate('created_at', '<=' , $this->endDateRange)
+            ->whereDate('created_at', '>=', $this->startDateRange)
+            ->whereDate('created_at', '<=', $this->endDateRange)
             ->count();
         $totalPositiveInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '>', 0)
-            ->whereDate('created_at', '>=' , $this->startDateRange)
-            ->whereDate('created_at', '<=' , $this->endDateRange)
+            ->whereDate('created_at', '>=', $this->startDateRange)
+            ->whereDate('created_at', '<=', $this->endDateRange)
             ->count();
         $totalEqualInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '=', 0)
-            ->whereDate('created_at', '>=' , $this->startDateRange)
-            ->whereDate('created_at', '<=' , $this->endDateRange)
+            ->whereDate('created_at', '>=', $this->startDateRange)
+            ->whereDate('created_at', '<=', $this->endDateRange)
             ->count();
 
         $inventoryCountDiscrepancies = InventoryCountDiscrepancy::searchInventoryCountDiscrepancies($this->search)
-            ->whereDate('date', '>=' , $this->startDateRange)
-            ->whereDate('date', '<=' , $this->endDateRange)
-            ->when(request()->id, function($query) {
+            ->whereDate('date', '>=', $this->startDateRange)
+            ->whereDate('date', '<=', $this->endDateRange)
+            ->when(request()->id, function ($query) {
                 $query->where('id', request()->id);
             })->orderByDesc('date', 'id')
             ->paginate();
 
-        return view('livewire.inventory-count-discrepancies.index', compact('inventoryCountDiscrepancies', 
-            'totalNegativeInventoryDiscrepancy', 'totalPositiveInventoryDiscrepancy', 'totalEqualInventoryDiscrepancy'));
+        return view('livewire.inventory-count-discrepancies.index', compact(
+            'inventoryCountDiscrepancies',
+            'totalNegativeInventoryDiscrepancy',
+            'totalPositiveInventoryDiscrepancy',
+            'totalEqualInventoryDiscrepancy'
+        ));
     }
 }
