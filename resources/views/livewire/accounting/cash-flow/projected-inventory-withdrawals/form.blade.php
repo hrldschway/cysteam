@@ -2,12 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                @if ($projectedInventoryWithdrawal->id)
-                    Update
-                @else
-                    Create
-                @endif 
-                Projected Inventory Withdrawal
+                Create Projected Inventory Withdrawal
             </h3>
         </div>
     </div>
@@ -18,10 +13,10 @@
                 Description:
             </label>
 
-            <input wire:model.lazy="projectedInventoryWithdrawal.description" type="text" placeholder="Enter description"
+            <input wire:model.lazy="description" type="text" placeholder="Enter description"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
-            @error('projectedInventoryWithdrawal.description')
+            @error('description')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -33,10 +28,10 @@
                 Value:
             </label>
 
-            <input wire:model.lazy="projectedInventoryWithdrawal.value" type="number" placeholder="Enter value"
+            <input wire:model.lazy="value" type="number" placeholder="Enter value"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
-            @error('projectedInventoryWithdrawal.value')
+            @error('value')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -48,14 +43,14 @@
                 class="block text-gray-700 text-sm font-bold mb-2">Date</label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="projectedInventoryWithdrawal.date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
+                <input wire:model="date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
                     </span>
                 </div>
             </div>
-            @error('projectedInventoryWithdrawal.date')
+            @error('date')
                 <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
@@ -65,27 +60,27 @@
                 class="block text-gray-700 text-sm font-bold mb-2">Claimed Date</label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="projectedInventoryWithdrawal.claimed_date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
+                <input wire:model="claimedDate" id="claim-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
                     </span>
                 </div>
             </div>
-            @error('projectedInventoryWithdrawal.claimed_date')
+            @error('claimedDate')
                 <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
 
         <div class="d-flex mb-4">
             <label class="checkbox checkbox-square">
-                <input wire:model="projectedInventoryWithdrawal.is_confirmed" type="checkbox" name="Checkboxes13_1">
+                <input wire:model="isConfirmed" type="checkbox" name="Checkboxes13_1">
                 <span class="mr-2"></span>Check if it is confirmed</label>
         </div>
 
         <div class="d-flex mb-4">
             <label class="checkbox checkbox-square">
-                <input wire:model="projectedInventoryWithdrawal.is_claimed" type="checkbox" name="Checkboxes13_1">
+                <input wire:model="isClaimed" type="checkbox" name="Checkboxes13_1">
                 <span class="mr-2"></span>Check if it is claimed</label>
         </div>
 		
@@ -114,6 +109,12 @@
 <script>
     $(document).ready(function() {
         renderCashflowDatepicker();
+        renderClaimDatepicker();
+
+        window.addEventListener('reset-datepicker', function() {
+                $('#cashflow-datepicker').datepicker('setDate', null);
+                $('#claim-datepicker').datepicker('setDate', null);
+            });
 
         function renderCashflowDatepicker() {
             var arrows;
@@ -131,11 +132,27 @@
             });
 
             $('#cashflow-datepicker').on('change', function(e) {
-                @this.set('projectedInventoryWithdrawal.date', e.target.value);
+                @this.set('date', e.target.value);
+            });
+        }
+
+        function renderClaimDatepicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "top left",
+                    templates: arrows,
+                    width: "150px"
+                });
             });
 
-            $('#cashflow-datepicker').on('change', function(e) {
-                @this.set('projectedInventoryWithdrawal.claimed_date', e.target.value);
+            $('#claim-datepicker').on('change', function(e) {
+                @this.set('claimedDate', e.target.value);
             });
         }
     });

@@ -13,35 +13,27 @@ class Form extends ModalComponent
     
     public $type;
     public $cashflowTemplateId;
-    public $projectedInventoryWithdrawal;
+    public $description, $value, $date,
+        $claimedDate, $isConfirmed, $isClaimed;
 
     protected function rules()
     {
         return [
-            'projectedInventoryWithdrawal.description' => ['bail', 'required'],
-            'projectedInventoryWithdrawal.value' => ['bail', 'required', 'numeric', 'gt:0'],
-            'projectedInventoryWithdrawal.date' => ['bail', 'required', 'date'],
-            'projectedInventoryWithdrawal.claimed_date' => ['bail', 'nullable', 'date'],
-			'projectedInventoryWithdrawal.is_confirmed' => ['bail', 'boolean'],
-			'projectedInventoryWithdrawal.is_claimed' => ['bail', 'boolean'],
+            'description' => ['bail', 'required'],
+            'value' => ['bail', 'required', 'numeric', 'gt:0'],
+            'date' => ['bail', 'required', 'date'],
+            'claimedDate' => ['bail', 'nullable', 'date'],
+			'isConfirmed' => ['bail', 'boolean'],
+			'isClaimed' => ['bail', 'boolean'],
         ];
     }
 
-    public function mount($cashflowTemplateId, $projectedInventoryWithdrawalId = null)
+    public function mount($cashflowTemplateId)
     {
-        $this->projectedInventoryWithdrawal = ProjectedInventoryWithdrawal::findOrNew($projectedInventoryWithdrawalId);
         if ($cashflowTemplateId != 'Default') {
             $this->cashflowTemplateId = $cashflowTemplateId;
         } else {
             $this->cashflowTemplateId = null;
-        }
-
-        if ($this->projectedInventoryWithdrawal->id) {
-            $this->projectedInventoryWithdrawal->date = Carbon::parse($this->projectedInventoryWithdrawal->date)->format('F j, Y');
-        }
-
-        if ($this->projectedInventoryWithdrawal->id && $this->projectedInventoryWithdrawal->claimed_date) {
-            $this->projectedInventoryWithdrawal->claimed_date = Carbon::parse($this->projectedInventoryWithdrawal->claimed_date)->format('F j, Y');
         }
     }
 
@@ -49,21 +41,19 @@ class Form extends ModalComponent
     {
         $this->validate();
 
-        $statusMessage = $this->projectedInventoryWithdrawal->id ?
-        'The purchase inventory projection was successfully updated.' :
-        'The purchase inventory projection was successfully created.';
+        $projectedInventoryWithdrawal = new ProjectedInventoryWithdrawal();
+        $projectedInventoryWithdrawal->cashflow_template_id = $this->cashflowTemplateId;
+        $projectedInventoryWithdrawal->description = $this->description;
+        $projectedInventoryWithdrawal->value = $this->value;
+        $projectedInventoryWithdrawal->is_confirmed = $this->isConfirmed;
+        $projectedInventoryWithdrawal->is_claimed = $this->isClaimed;
+        $projectedInventoryWithdrawal->date = Carbon::parse($this->date)->format('Y-m-d');
+        $projectedInventoryWithdrawal->claimed_date = isset($this->claimedDate) ? 
+            Carbon::parse($this->claimedDate)->format('Y-m-d') : null;
+        $projectedInventoryWithdrawal->save();
 
-        $this->projectedInventoryWithdrawal->cashflow_template_id = $this->cashflowTemplateId;
-        $this->projectedInventoryWithdrawal->date = Carbon::parse($this->projectedInventoryWithdrawal->date)->format('Y-m-d');
-        $this->projectedInventoryWithdrawal->claimed_date = isset($this->projectedInventoryWithdrawal->claimed_date) ? 
-            Carbon::parse($this->projectedInventoryWithdrawal->claimed_date)->format('Y-m-d') : null;
-        $this->projectedInventoryWithdrawal->save();
-
-        $this->projectedInventoryWithdrawal->id = null;
-        $this->projectedInventoryWithdrawal->date = null;
-        $this->projectedInventoryWithdrawal->value = null;
-        $this->projectedInventoryWithdrawal->description = null;
-        $this->projectedInventoryWithdrawal->is_confirmed = 0;
+        $projectedInventoryWithdrawal->id = null;
+        $this->resetInputs();
 
         $this->closeModal();
         $this->emitTo('accounting.cash-flow.index', 'refresh');
@@ -72,9 +62,19 @@ class Form extends ModalComponent
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => $statusMessage,
+            'text' => 'The purchase inventory projection was successfully created.',
         ]);
+    }
 
+    public function resetInputs()
+    {
+        $this->description = null;
+        $this->value = null;
+        $this->date = null;
+        $this->claimedDate = null;
+        $this->isClaimed = 0;
+        $this->isConfirmed = 0;
+        $this->dispatchBrowserEvent('reset-datepicker');
     }
 
     public function render()

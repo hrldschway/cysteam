@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Accounting\CashFlow\AdvanceProjections;
 
+use App\Enums\CashflowType;
 use App\Models\AdvanceCashflowProjection;
 use Carbon\Carbon;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -13,19 +14,26 @@ class Form extends ModalComponent
     
     public $type;
     public $cashflowTemplateId;
-    public $advanceCashflowProjection;
+    public $date, $inventoryWithdrawalDate, $description, $amount;
 
     protected function rules()
     {
         return [
-            'advanceCashflowProjection.date' => ['bail', 'required', 'date'],
-			'advanceCashflowProjection.inventory_withdrawal_date' => ['bail', 'nullable', 'date'],
-            'advanceCashflowProjection.description' => ['bail', 'required'],
-            'advanceCashflowProjection.amount' => ['bail', 'required', 'numeric', 'gt:0'],
+            'date' => ['bail', 'required', 'date'],
+			'inventoryWithdrawalDate' => ['bail', 'nullable', 'date'],
+            'description' => ['bail', 'required'],
+            'amount' => ['bail', 'required', 'numeric', 'gt:0'],
         ];
     }
 
-    public function mount($type, $cashflowTemplateId, $advanceCashflowProjectionId = null)
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
+    public function mount($type, $cashflowTemplateId)
     {
         $this->type = $type;
         if ($cashflowTemplateId != 'Default') {
@@ -33,34 +41,29 @@ class Form extends ModalComponent
         } else {
             $this->cashflowTemplateId = null;
         }
-        $this->advanceCashflowProjection = AdvanceCashflowProjection::findOrNew($advanceCashflowProjectionId);
-
-        if ($this->advanceCashflowProjection->id) {
-            $this->advanceCashflowProjection->date = Carbon::parse($this->advanceCashflowProjection->date)->format('F j, Y');
-			$this->advanceCashflowProjection->inventory_withdrawal_date = Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('F j, Y');
-        }
     }
 
     public function save()
     {
         $this->validate();
 
-        $statusMessage = $this->advanceCashflowProjection->id ?
-        'The advance cashflow projection was successfully updated.' :
-        'The advance cashflow projection was successfully created.';
+        $advanceCashflowProjection = new AdvanceCashflowProjection();
+        $advanceCashflowProjection->type = $this->type;
+        $advanceCashflowProjection->cashflow_template_id = $this->cashflowTemplateId;
+        $advanceCashflowProjection->description = $this->description;
+        $advanceCashflowProjection->date = Carbon::parse($this->date)->format('Y-m-d');
+        $advanceCashflowProjection->amount = $this->amount;
+        if ($this->type == CashflowType::CASH_IN) {
+            $advanceCashflowProjection->inventory_withdrawal_date = 
+            ($this->inventoryWithdrawalDate != null && $this->inventoryWithdrawalDate != '') ?
+                Carbon::parse($this->inventoryWithdrawalDate)->format('Y-m-d') : null;
+        } else {
+            $advanceCashflowProjection->inventory_withdrawal_date = null;
+        }
+        $advanceCashflowProjection->save();
 
-        $this->advanceCashflowProjection->type = $this->type;
-        $this->advanceCashflowProjection->cashflow_template_id = $this->cashflowTemplateId;
-        $this->advanceCashflowProjection->date = Carbon::parse($this->advanceCashflowProjection->date)->format('Y-m-d');
-		$this->advanceCashflowProjection->inventory_withdrawal_date = isset($this->advanceCashflowProjection->inventory_withdrawal_date) ?
-            Carbon::parse($this->advanceCashflowProjection->inventory_withdrawal_date)->format('Y-m-d') : null;
-        $this->advanceCashflowProjection->save();
-
-        $this->advanceCashflowProjection->id = null;
-        $this->advanceCashflowProjection->date = null;
-		$this->advanceCashflowProjection->inventory_withdrawal_date = null;
-        $this->advanceCashflowProjection->amount = null;
-        $this->advanceCashflowProjection->description = null;
+        $advanceCashflowProjection->id = null;
+        $this->resetInputs();
 
         $this->closeModal();
         $this->emitTo('accounting.cash-flow.index', 'refresh');
@@ -69,9 +72,17 @@ class Form extends ModalComponent
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => $statusMessage,
+            'text' => 'The advance cashflow projection was successfully created.',
         ]);
+    }
 
+    public function resetInputs()
+    {
+        $this->date = null;
+        $this->inventoryWithdrawalDate = null;
+        $this->description = null;
+        $this->amount = null;
+        $this->dispatchBrowserEvent('reset-datepicker');
     }
 
     public function render()
