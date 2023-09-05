@@ -2,12 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                @if ($purchaseInventoryProjection->id)
-                    Update
-                @else
-                    Create
-                @endif 
-                Purchase Inventory Projection
+                Create Purchase Inventory Projection
             </h3>
         </div>
     </div>
@@ -18,10 +13,10 @@
                 Description:
             </label>
 
-            <input wire:model.lazy="purchaseInventoryProjection.description" type="text" placeholder="Enter description"
+            <input wire:model.lazy="description" type="text" placeholder="Enter description"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
-            @error('purchaseInventoryProjection.description')
+            @error('description')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -33,10 +28,10 @@
                 Value:
             </label>
 
-            <input wire:model.lazy="purchaseInventoryProjection.value" type="number" placeholder="Enter value"
+            <input wire:model.lazy="value" type="number" placeholder="Enter value"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
-            @error('purchaseInventoryProjection.value')
+            @error('value')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -48,21 +43,21 @@
                 class="block text-gray-700 text-sm font-bold mb-2">Date</label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="purchaseInventoryProjection.date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
+                <input wire:model="date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
                     </span>
                 </div>
             </div>
-            @error('purchaseInventoryProjection.date')
+            @error('date')
                 <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
 
         <div class="d-flex mb-4">
             <label class="checkbox checkbox-square">
-                <input wire:model="purchaseInventoryProjection.is_confirmed" type="checkbox" name="Checkboxes13_1">
+                <input wire:model="isConfirmed" type="checkbox" name="Checkboxes13_1">
                 <span class="mr-2"></span>Check if it is confirmed</label>
         </div>
 		
@@ -92,6 +87,10 @@
     $(document).ready(function() {
         renderCashflowDatepicker();
 
+        window.addEventListener('reset-datepicker', function() {
+                $('#cashflow-datepicker').datepicker('setDate', null);
+            });
+
         function renderCashflowDatepicker() {
             var arrows;
             arrows = {
@@ -108,7 +107,7 @@
             });
 
             $('#cashflow-datepicker').on('change', function(e) {
-                @this.set('purchaseInventoryProjection.date', e.target.value);
+                @this.set('date', e.target.value);
             });
         }
     });

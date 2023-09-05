@@ -10,37 +10,31 @@ use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ModifierItem;
 use App\Models\Variant;
+use Illuminate\Database\Eloquent\Collection;
 
 trait CartItemInventorable
 {
     use GeneralInventorable;
 
-    public function getItemInventories(Item $item)
+    public function getItemInventories(Item $item): Collection
     {
+        $inventories = Inventory::where('item_id', $item->id)
+            ->where('quantity', '>', 0);
         switch ($item->costing_method) {
             case CostingMethod::FIFO:
-                $inventories = $item->inventories->sortBy('purchase_date');
+                $inventories = $inventories->orderBy('purchase_date');
                 break;
             case CostingMethod::LIFO:
-                $inventories = $item->inventories->sortByDesc('purchase_date');
+                $inventories = $inventories->orderByDesc('purchase_date');
                 break;
         }
-
-        if ($inventories->sum('quantity') == 0) {
-            return [
-                'type' => 'error',
-                'message' => $item->name_with_brand . ' is out of stock.',
-            ];
-        }
-
-        return $inventories;
+        return $inventories->get();
     }
 
-    public function assignInventories(CartItem $cartItem, $inventories, $quantity, $itemId = null)
+    public function assignInventories(CartItem $cartItem, Collection $inventories, float $quantity, $itemId = null)
     {
-        $totalQuantity = $quantity;
         foreach ($inventories as $inventory) {
-            if(is_object($inventory) && get_class($inventory) === Inventory::class) {
+            if (get_class($inventory) === Inventory::class) {
                 if ($inventory->quantity >= $quantity) {
                     $pivotQty = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
@@ -50,18 +44,16 @@ trait CartItemInventorable
                     $removeQuantity = 0;
                     $quantity = $quantity - $inventory->quantity;
                 }
-    
+
                 $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ['item_id' => $itemId, 'quantity' => $pivotQty]);
                 $inventory->quantity = $removeQuantity;
                 $inventory->save();
-    
+
                 if ($quantity === 0) {
                     continue;
                 }
             }
         }
-
-        $this->generateGeneralInventory($cartItem, GeneralInventoryType::CREDIT, $totalQuantity, $itemId);
     }
 
     public function getCartItemCostOfSales(CartItem $cartItem)
@@ -87,16 +79,8 @@ trait CartItemInventorable
 
     public function assignCartItemInventories(CartItem $cartItem)
     {
-        if ($cartItem->quantity <= 0) {
-            return [
-                'type' => 'error',
-                'message' => $cartItem->item->name_with_brand . ' quantity is 0. Consider removing the item.',
-            ];
-        }
-
         $inventories = $this->getItemInventories($cartItem->item);
-        $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-
+        $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item_id);
         return $this->getCartItemCostOfSales($cartItem);
     }
 
@@ -145,7 +129,7 @@ trait CartItemInventorable
         }
 
         $cartItemReturnQuantity = $totalReturnQuantity;
-        
+
         foreach ($cartItem->inventories as $inventory) {
             $totalReturnQuantity = $this->adjustCartItemInventoryQuantity($cartItem, $inventory, $totalReturnQuantity, $isReturned);
             if (!$totalReturnQuantity) {
@@ -186,13 +170,13 @@ trait CartItemInventorable
         $totalReturnQuantity = ($returnQuantity * $unitQuantity);
         $floatingInventory->quantity -= $totalReturnQuantity;
         $floatingInventory->save();
-        
+
         if ($floatingInventory->inventory) {
             $inventory = $floatingInventory->inventory;
             $inventory->quantity -= $totalReturnQuantity;
             $inventory->save();
 
-            $this->generateGeneralInventory($floatingInventory, GeneralInventoryType::DEBIT, $totalReturnQuantity, $floatingInventory->inventory->item_id);
+            $this->generateGeneralInventory($floatingInventory, GeneralInventoryType::DEBIT(), $totalReturnQuantity, $floatingInventory->inventory->item_id);
         }
     }
 

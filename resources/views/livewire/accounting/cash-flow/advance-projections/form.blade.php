@@ -2,12 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                @if ($advanceCashflowProjection->id)
-                    Update
-                @else
-                    Create
-                @endif 
-                Advance {{ $type }} Projection
+                Create Advance {{ $type }} Projection
             </h3>
         </div>
     </div>
@@ -18,10 +13,10 @@
                 Description:
             </label>
 
-            <input wire:model.lazy="advanceCashflowProjection.description" type="text" placeholder="Enter description"
+            <input wire:model.lazy="description" type="text" placeholder="Enter description"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
-            @error('advanceCashflowProjection.description')
+            @error('description')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -33,10 +28,10 @@
                 Amount:
             </label>
 
-            <input wire:model.lazy="advanceCashflowProjection.amount" type="number" placeholder="Enter amount"
+            <input wire:model.lazy="amount" type="number" placeholder="Enter amount"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
-            @error('advanceCashflowProjection.amount')
+            @error('amount')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -48,32 +43,32 @@
                 class="block text-gray-700 text-sm font-bold mb-2">{{ $type == 'Cash In' ? 'Sales' : 'Expense' }} Date</label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="advanceCashflowProjection.date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
+                <input wire:model="date" id="cashflow-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
                     </span>
                 </div>
             </div>
-            @error('advanceCashflowProjection.date')
+            @error('date')
                 <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
 
-		@if ($type == 'Cash In')
+		@if ($type == App\Enums\CashflowType::CASH_IN)
 			<div class="mb-4">
 				<label for="exampleFormControlInput1"
 					class="block text-gray-700 text-sm font-bold mb-2">Inventory Withdrawal Date</label>
 
 				<div wire:ignore class="input-group inventory_withdrawal_date">
-					<input wire:model="advanceCashflowProjection.inventory_withdrawal_date" id="cashflow-datepicker-inventory_withdrawal_date" type="text" class="form-control datepicker field" name="inventory_withdrawal_date" readonly placeholder="Select date" />
+					<input wire:model="inventoryWithdrawalDate" id="withdrawal-datepicker" type="text" class="form-control datepicker field" name="inventory_withdrawal_date" readonly placeholder="Select date" />
 					<div class="input-group-append">
 						<span class="input-group-text">
 							<i class="la la-calendar-check-o"></i>
 						</span>
 					</div>
 				</div>
-				@error('advanceCashflowProjection.inventory_withdrawal_date')
+				@error('inventoryWithdrawalDate')
 					<span class="text-red-500">{{ $message }}</span>
 				@enderror
 			</div>
@@ -104,6 +99,12 @@
 <script>
     $(document).ready(function() {
         renderCashflowDatepicker();
+        renderWithDrawalDatepicker();  
+
+        window.addEventListener('reset-datepicker', function() {
+                $('#cashflow-datepicker').datepicker('setDate', null);
+                $('#withdrawal-datepicker').datepicker('setDate', null);
+            });
 
         function renderCashflowDatepicker() {
             var arrows;
@@ -121,11 +122,27 @@
             });
 
             $('#cashflow-datepicker').on('change', function(e) {
-                @this.set('advanceCashflowProjection.date', e.target.value);
+                @this.set('date', e.target.value);
+            });
+        }
+
+        function renderWithDrawalDatepicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "top left",
+                    templates: arrows,
+                    width: "150px"
+                });
             });
 
-			$('#cashflow-datepicker-inventory_withdrawal_date').on('change', function(e) {
-                @this.set('advanceCashflowProjection.inventory_withdrawal_date', e.target.value);
+            $('#withdrawal-datepicker').on('change', function(e) {
+                @this.set('inventoryWithdrawalDate', e.target.value);
             });
         }
     });
