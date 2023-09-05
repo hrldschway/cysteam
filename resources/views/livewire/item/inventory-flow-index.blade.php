@@ -58,7 +58,7 @@
                                                             @if ($generalInventory->debit)
                                                                 +{{ $generalInventory->debit }}
                                                             @else
-                                                                +{{ $generalInventory->credit }}
+                                                                -{{ $generalInventory->credit }}
                                                             @endif
                                                         </span>
                                                     </div>
