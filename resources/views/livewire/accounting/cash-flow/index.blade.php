@@ -105,7 +105,7 @@
                                 <input wire:model="hasAdvanceCashInProjections" type="checkbox" name="Checkboxes13_1">
                                 <span class="mr-2"></span></label>
 
-                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_IN, 'cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_IN, 'cashflowTemplateId' => $selectedCashflowTemplate, 'start' => $startDateRange, 'end' => $endDateRange]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
                                 Advance Cash In Projection
                             </span>
                         </div>
@@ -123,7 +123,7 @@
                                 <input wire:model="hasAdvanceCashOutProjections" type="checkbox" name="Checkboxes13_1">
                                 <span class="mr-2"></span></label>
 
-                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_OUT, 'cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
+                            <span wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.index', {{ json_encode(['type' => App\Enums\CashflowType::CASH_OUT, 'cashflowTemplateId' => $selectedCashflowTemplate, 'start' => $startDateRange, 'end' => $endDateRange]) }})" class="text-muted text-hover-primary cursor-pointer text-sm">
                                 Advance Cash Out Projection
                             </span>
                         </div>
@@ -241,7 +241,7 @@
                                     <input wire:model="hasProjectedInventoryPurchases" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>
                                 </label>
-                                <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-hover-primary cursor-pointer line-height-md">
+                                <span wire:click="$emit('openModal', 'accounting.cash-flow.purchase-inventory-projections.index', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate, 'start' => $startDateRange, 'end' => $endDateRange]) }})" class="text-hover-primary cursor-pointer line-height-md">
                                     Projected Inventory Purchases
                                 </span>
                             </div>
@@ -250,7 +250,7 @@
                                         <input wire:model="hasProjectedInventoryWithdrawal" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>
                                 </label>
-                                <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="text-hover-primary cursor-pointer line-height-md">
+                                <span wire:click="$emit('openModal', 'accounting.cash-flow.projected-inventory-withdrawals.index', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate, 'start' => $startDateRange, 'end' => $endDateRange]) }})" class="text-hover-primary cursor-pointer line-height-md">
                                     Projected Inventory Withdrawals
                                 </span>
                             </div>
