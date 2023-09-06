@@ -74,7 +74,7 @@ class Index extends Component
             $this->cashflowTemplate->description = $this->description != '' ? $this->description : $this->cashflowTemplate->description;
         } else {
             $this->cashflowTemplate = new CashflowTemplate();
-            $this->cashflowTemplate->description = isset($this->description) ? 
+            $this->cashflowTemplate->description = trim($this->description) ? 
                 $this->description : 'Cashflow' . ' ' . ($cashflowTemplateCount + 1);
         }
         $this->cashflowTemplate->start_date = isset($this->startDateRange) ? 
