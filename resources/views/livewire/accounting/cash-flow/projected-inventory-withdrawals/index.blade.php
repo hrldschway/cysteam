@@ -16,18 +16,62 @@
         </div>
   
         <div class="card-body pt-5">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="w-100 d-flex align-items-center">
-                        <div class="form-group mb-0" style="width: 100%">
-                            <div class="input-group">
-                                <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
+            <div class="col-md-12 px-0 d-flex justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="form-group mb-0" style="width: 100%">
+                        <div class="input-group">
+                            <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div> 
+                    </div>
+                </div>
+                <div class="d-flex rounded border border-gray-500 p-1">
+                    <div class="d-flex flex-col mr-5">
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-75 font-weight-bold mr-1">From: </span>
+                            <div wire:ignore class="input-group date">
+                                <input wire:model="startDateRange" id="from-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                                 <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
                                 </div>
-                            </div> 
+                            </div>
+                        </div>
+                        @error('startDateRange')
+                            <span class="text-red-500">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class="d-flex flex-col mr-5">
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-75 font-weight-bold mr-1">To: </span>
+                            <div wire:ignore class="input-group date">
+                                <input wire:model="endDateRange" id="to-datepicker" type="text" class="form-control datepicker field" name="date" readonly placeholder="Select date" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @error('endDateRange')
+                            <span class="text-red-500">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model.lazy="dateType" id="date-type" name="date-type" class="form-control searchable-select">
+                                <option value="date">Date</option>
+                                <option value="claimed_date">Claimed Date</option>
+                            </select>
                         </div>
                     </div>
+                </div>
+            </div>
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
                     <div wire:loading class="col-md-12 mt-8">
                         <div class="w-100 d-flex justify-content-center align-items-center">
                             <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
@@ -134,3 +178,66 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        renderDateTypeSelect();
+        renderFromDatepicker();
+        renderToDatepicker();
+
+        function renderDateTypeSelect() {
+            $('#date-type').select2({
+                placeholder: 'Select date.',
+                width: "100%",
+            });
+
+            $('#date-type').on('change', function(e) {
+                @this.set('dateType', e.target.value);
+            });
+        }
+
+        function renderFromDatepicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>', 
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "bottom right",
+                    templates: arrows,
+                    width: "150px",
+                    format: 'yyyy-mm-dd',
+                    autoclose: true
+                });
+            });
+
+            $('#from-datepicker').on('change', function(e) {
+                @this.set('startDateRange', e.target.value);
+            });
+        }
+
+        function renderToDatepicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "bottom right",
+                    templates: arrows,
+                    width: "150px",
+                    format: 'yyyy-mm-dd',
+                    autoclose: true
+                });
+            });
+
+            $('#to-datepicker').on('change', function(e) {
+                @this.set('endDateRange', e.target.value);
+            });
+        }
+    })
+</script>
