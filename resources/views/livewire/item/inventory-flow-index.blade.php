@@ -41,7 +41,7 @@
                                                 Source
                                             </th>
                                             <th class="text-center">
-                                                Date
+                                                Date Created
                                             </th>
                                             <th class="text-center">
                                                 User
@@ -169,7 +169,7 @@
 
                                                 <td class="text-center">
                                                     <div class="d-inline-flex">
-                                                        {{ $generalInventory->date->format('F j, Y') }}
+                                                        {{ $generalInventory->created_at->format('F j, Y H:i:s') }}
                                                     </div>
                                                 </td>
 
