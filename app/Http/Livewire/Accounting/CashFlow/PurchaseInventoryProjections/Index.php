@@ -18,18 +18,29 @@ class Index extends ModalComponent
     ];
 
     public $search;
+    public $cashflowTemplateId;
 
     protected function getListeners()
     {
         return [
             'refresh' => '$refresh',
-            'deletePurchaseInventoryProjection'
+            'deletePurchaseInventoryProjection',
+            'markPurchaseInventoryProjection'
         ];
     }
 
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function mount($cashflowTemplateId)
+    {
+        if ($cashflowTemplateId != 'Default') {
+            $this->cashflowTemplateId = $cashflowTemplateId;
+        } else {
+            $this->cashflowTemplateId = null;
+        }
     }
     
     public static function modalMaxWidth(): string
@@ -69,6 +80,46 @@ class Index extends ModalComponent
         }
     }
 
+    public function mark(PurchaseInventoryProjection $purchaseInventoryProjection)
+    {
+        $title = $purchaseInventoryProjection->is_confirmed ? 'Mark as Uncheck' : 'Mark as Check';
+        $buttonText = $purchaseInventoryProjection->is_confirmed ? 'Uncheck' : 'Check';
+
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => $title,
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'markPurchaseInventoryProjection',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => $buttonText,
+            'reverseButtons' => true,
+            'data' => ['purchaseInventoryProjection' => $purchaseInventoryProjection->id]
+        ]);
+    }
+
+    public function markPurchaseInventoryProjection($data)
+    {
+        if ($purchaseInventoryProjection = PurchaseInventoryProjection::find(Arr::get($data, 'data.purchaseInventoryProjection'))) {
+            if ($purchaseInventoryProjection->is_confirmed) {
+                $purchaseInventoryProjection->is_confirmed = 0;
+            } else {
+                $purchaseInventoryProjection->is_confirmed = 1;
+            }
+            $purchaseInventoryProjection->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The purchase inventory projection was successfully updated.',
+            ]);
+        }
+    }
+
     public function close()
     {
         $this->emitTo('accounting.cash-flow.index', 'refresh');
@@ -79,6 +130,7 @@ class Index extends ModalComponent
     {
         $purchaseInventoryProjections = PurchaseInventoryProjection::
             searchPurchaseInventoryProjections($this->search)
+            ->where('cashflow_template_id', $this->cashflowTemplateId)
             ->orderByDesc('date')
             ->paginate(10);
 

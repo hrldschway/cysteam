@@ -6,6 +6,7 @@ use App\Enums\AccountType;
 use App\Enums\AccountTitleTypeEnum;
 use App\Enums\CashflowType;
 use App\Models\JournalEntry;
+use App\Models\ProjectedInventoryWithdrawal;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -63,18 +64,23 @@ class CashflowStatementService
         $hasReleasedLoans = true,
         $hasForReleaseLoans = true,
         $hasAdvanceCashOutProjections = true,
-		$hasProjectedSalesDepletedInventory = true
+		$hasInventory = true,
+		$hasProjectedInventoryPurchases = true,
+		$hasProjectedSalesDepletedInventory = true,
+		$daysForProjectedSales = 1,
+		$hasProjectedInventoryWithdrawalCreditMemo = true,
+        $hasProjectedInventoryWithdrawal = true
     ) {
 		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
         $endDate = $endDateRange ? $endDateRange : Carbon::now()->addMonth()->endOfMonth();
         $dates = [];
         $carryOverIn = $beginningBalance; // Initialize with the beginning balance
         
-		$initialInventory = !$hasProjectedSalesDepletedInventory ? 0 : DB::table('inventories')->whereNull('deleted_at')->select(DB::raw('SUM(quantity * purchase_price) as total_value'))->first()->total_value ?? 0;
+		$initialInventory = !$hasInventory ? 0 : DB::table('inventories')->whereNull('deleted_at')->select(DB::raw('SUM(quantity * purchase_price) as total_value'))->first()->total_value ?? 0;
 		$inventory = $initialInventory;
 
 		// Fetch projected inventory purchases
-		$projectedInventoryPurchases = !$hasProjectedSalesDepletedInventory ? [] : DB::table('purchase_inventory_projections')
+		$projectedInventoryPurchases = !$hasProjectedInventoryPurchases ? [] : DB::table('purchase_inventory_projections')
 			->whereBetween('date', [$startDate, $endDate])
             ->where('is_confirmed', 1)
             ->whereNull('deleted_at')
@@ -85,13 +91,26 @@ class CashflowStatementService
 	
         for ($date = new Carbon($startDate); $date->lte(new Carbon($endDate)); $date->addDay()) {
             $dates[$date->format('Y-m-d')] = [
-                'in' => $hasProjectedSalesDepletedInventory ? $carryOverIn : $carryOverIn + $projectedSales, // Initialize with the carry-over "In" value
+                'in' => $carryOverIn, // Initialize with the carry-over "In" value
                 'out' => $projectedExpenses,
 				'inventory' => $inventory,
+				'inventory_withdrawal' => 0,
+        		'inventory_withdrawal_receivables' => 0,
                 'balance' => 0,
             ];
             $carryOverIn = 0;
         }
+
+		
+		foreach ($dates as $date => $data) {
+			$currentDate = new Carbon($date);
+			$futureDate = $currentDate->copy()->addDays($daysForProjectedSales - 1)->format('Y-m-d');
+			
+			if (isset($dates[$futureDate])) {
+				$dates[$futureDate]['in'] += $hasProjectedSalesDepletedInventory ? 0 : $projectedSales;
+			}
+		}
+		
 
         // Fetch and sum data for each date from the 'expenses' table
         $expenses = !$hasExpenses ? [] : DB::table('expenses')
@@ -203,6 +222,15 @@ class CashflowStatementService
             ->groupBy('date')
             ->get();
 
+		$projectedInventoryWithdrawalCreditMemos = !$hasProjectedInventoryWithdrawalCreditMemo ? [] :  DB::table('projected_inventory_withdrawals')
+            ->whereBetween('claimed_date', [$startDate, $endDate])
+            ->where('is_confirmed', 1)
+			->where('is_claimed', 1)
+            ->whereNull('deleted_at')
+            ->select(DB::raw('SUM(value) as total_amount'), 'claimed_date')
+            ->groupBy('claimed_date')
+            ->get();
+
 		$advanceCashInProjectionsInventories = !$hasAdvanceCashInProjections ? [] :  DB::table('advance_cashflow_projections')
             ->whereBetween('inventory_withdrawal_date', [$startDate, $endDate])
             ->where('type', CashflowType::CASH_IN)
@@ -258,6 +286,10 @@ class CashflowStatementService
 		foreach ($advanceCashInProjections as $advanceCashInProjection) {
             $dates[$advanceCashInProjection->date]['in'] += $advanceCashInProjection->total_amount;
         }
+		
+		foreach ($projectedInventoryWithdrawalCreditMemos as $projectedInventoryWithdrawalCreditMemo) {
+            $dates[$projectedInventoryWithdrawalCreditMemo->claimed_date]['in'] += $projectedInventoryWithdrawalCreditMemo->total_amount;
+        }
 
 		$advanceCashInProjectionsInventoryWithdrawals = [];
 		foreach ($advanceCashInProjectionsInventories as $advanceCashInProjectionsInventory) {
@@ -267,33 +299,56 @@ class CashflowStatementService
 			];
         }
 
+		$projectedInventoryWithdrawals = !$hasProjectedInventoryWithdrawal ? [] : DB::table('projected_inventory_withdrawals')
+			->whereBetween('date', [$startDate, $endDate])
+            ->where('is_confirmed', 1)
+            ->whereNull('deleted_at')
+			->select('date', 'value')
+			->get()
+			->keyBy('date')
+			->toArray();
+		
+		$carryOverInventoryWithdrawalReceivables = 0;
         // Calculate balance for each date
         foreach ($dates as $date => &$data) {
-			if ($hasProjectedSalesDepletedInventory) {
-				$formattedDate = Carbon::parse($date)->format('Y-m-d');
-		
-				// Add projected inventory purchases if available for this date
-				if (isset($projectedInventoryPurchases[$formattedDate])) {
-					$inventory += $projectedInventoryPurchases[$formattedDate]->value;
-				}
+			$formattedDate = Carbon::parse($date)->format('Y-m-d');
 
+			// Add projected inventory purchases if available for this date
+			if (isset($projectedInventoryPurchases[$formattedDate])) {
+				$inventory += $projectedInventoryPurchases[$formattedDate]->value;
+			}
+			
+			// Deduct projected inventory withdrawals
+			if (isset($projectedInventoryWithdrawals[$formattedDate])) {
+				$inventory -= $projectedInventoryWithdrawals[$formattedDate]->value;
+				$carryOverInventoryWithdrawalReceivables += $projectedInventoryWithdrawals[$formattedDate]->value;
+			}
+			
+			$data['inventory_withdrawal_receivables'] = $carryOverInventoryWithdrawalReceivables;
+
+			if ($hasProjectedSalesDepletedInventory) {
+				// Existing logic for advanceCashInProjectionsInventoryWithdrawals
 				if (isset($advanceCashInProjectionsInventoryWithdrawals[$formattedDate])) {
 					$inventory -= $advanceCashInProjectionsInventoryWithdrawals[$formattedDate]['total_amount'];
 				}
-			
+		
 				// Deplete inventory based on projected sales
 				if ($inventory > 0) {
 					$inventory -= $projectedSales;
 					if ($inventory < 0) {
 						$inventory = 0;
 					}
-					$data['in'] += $projectedSales;
+		
+					$currentDate = new Carbon($formattedDate);
+					$futureDate = $currentDate->copy()->addDays($daysForProjectedSales - 1)->format('Y-m-d');
+		
+					if (isset($dates[$futureDate])) {
+						$dates[$futureDate]['in'] += $projectedSales;
+					}
 				}
-				
-				$data['inventory'] = $inventory; // Update the inventory value for this date
 			}
 
-			
+			$data['inventory'] = $inventory; // Update the inventory value for this date
             $data['balance'] = $data['in'] - $data['out'];
 			
             $carryOverIn = $data['balance']; // Update the carry-over "In" value for the next date

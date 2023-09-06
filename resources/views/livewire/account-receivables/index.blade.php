@@ -90,13 +90,41 @@
                                     @foreach ($accountReceivables as $accountReceivable)
                                         <tr>
                                             <td>
-                                                <span class="d-block font-weight-bold whitespace-no-wrap">
-                                                {{ $accountReceivable->name }}
-                                                </span>
-                                                <div class="line-height-sm">
-                                                    <span class="text-muted text-xs">
-                                                        {{ $accountReceivable->municipality }} {{ $accountReceivable->barangay ? '(' .$accountReceivable->barangay .')' : '' }}
-                                                    </span>
+                                                @php
+                                                    $customer = App\Models\Customer::find($accountReceivable->id);
+                                                @endphp
+                                                <div class="d-flex align-items-center">
+                                                    <div class="mr-2">
+                                                        @if($customer)
+                                                            @if ($customer->file)
+                                                                <img src="{{ $customer->file->url }}"
+                                                                    class="img-thumbnail img-fluid text-center" 
+                                                                    style="min-height: 45px; min-width: 45px; max-height: 45px; max-width: 45px; object-fit:cover">
+                                                            @else
+                                                                <div class="symbol symbol-45 symbol-light-primary">
+                                                                    <div class="symbol-label text-md">
+                                                                        {{ getNameInitials($customer->name) }}
+                                                                    </div>
+                                                                </div>
+                                                            @endif
+                                                        @else
+                                                            <div class="symbol symbol-45 symbol-light-primary">
+                                                                <div class="symbol-label text-md">
+                                                                    {{ getNameInitials($accountReceivable->municipality) }}
+                                                                </div>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                    <div class="d-flex flex-col">
+                                                        <span class="d-block font-weight-bold whitespace-no-wrap">
+                                                        {{ $accountReceivable->name }}
+                                                        </span>
+                                                        <div class="line-height-sm">
+                                                            <span class="text-muted text-xs">
+                                                                {{ $accountReceivable->municipality }} {{ $accountReceivable->barangay ? '(' .$accountReceivable->barangay .')' : '' }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </td>
                                             <td>
@@ -132,10 +160,10 @@
                                             <td>
                                                 @money($accountReceivable->ar_61_90_days ?? 0, 'PHP')
                                             </td>
-                                            <td>
+                                            <td class="pr-15">
                                                 @money($accountReceivable->ar_91_plus_days ?? 0, 'PHP')
                                             </td>
-                                            <td class="text-right">
+                                            <td class="text-right align-center position-absolute bg-white pl-3 border-0 mt-2" style="right: 15px;">
                                                 <a href="{{ route('collections.transactions', $accountReceivable->id) }}"
                                                     class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                                     <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Visible.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
