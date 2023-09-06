@@ -31,13 +31,18 @@
                     <input wire:model="description" type="text" class="form-control mr-3" placeholder="Enter description">
                     <div class="d-flex align-items-center">
                         <span class="text-dark-50 whitespace-no-wrap text-sm line-height-md mr-2">Save this cashflow <br/> template settings?&nbsp;</span>
-                        <button wire:click="save" wire:target="save" wire:loading.attr="disabled" class="btn btn-sm btn-primary">
+                        <button wire:click="save" wire:target="save" wire:loading.attr="disabled" class="btn btn-sm btn-primary mr-2">
                             <div class="d-flex align-items-center">
                                 <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
                                 <span wire:loading wire:target="save">Saving...</span>
                             </div>
                             <span wire:loading.remove wire:target="save">Save</span>
                         </button>
+                        @if($selectedCashflowTemplate != 'Default')
+                            <button wire:click="$emit('openModal', 'accounting.cash-flow.templates.duplicate-form', {{ json_encode(['cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="btn btn-sm btn-primary">
+                                Duplicate
+                            </button>
+                        @endif
                     </div>
                 </div>
             @endif
