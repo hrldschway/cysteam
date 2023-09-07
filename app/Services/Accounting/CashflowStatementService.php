@@ -60,7 +60,8 @@ class CashflowStatementService
         $hasBadOrders = true,
         $hasSalesReturns = true,
         $hasInventoryWithdrawals = true,
-        $hasPayableTransactions = true,
+        $hasPayables = true,
+        $hasDisbursements = true,
         $hasReleasedLoans = true,
         $hasForReleaseLoans = true,
         $hasAdvanceCashOutProjections = true,
@@ -149,14 +150,25 @@ class CashflowStatementService
 		// Fetch and sum data for each date from the 'inventory_withdrawals' table
 		$inventoryWithdrawals = !$hasInventoryWithdrawals ? [] :  DB::table('inventory_withdrawals')
 			->whereBetween('date', [$startDate, $endDate])
+            ->where('is_submitted', true)
             ->whereNull('deleted_at')
 			->select(DB::raw('SUM(total_amount) as total_amount'), 'date')
 			->groupBy('date')
 			->get();
 
         // Fetch and sum data for each date from the 'payable_transactions' table
-        $payableTransactions = !$hasPayableTransactions ? [] :  DB::table('payable_transactions')
+        $payables = !$hasPayables ? [] :  DB::table('payable_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
+            ->where('type', 'add')
+            ->whereNull('deleted_at')
+            ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
+            ->groupBy('due_date_at')
+            ->get();
+
+        // Fetch and sum data for each date from the 'payable_transactions' table
+        $disbursements = !$hasDisbursements ? [] :  DB::table('payable_transactions')
+            ->whereBetween('due_date_at', [$startDate, $endDate])
+            ->where('type', 'payment')
             ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
@@ -200,6 +212,7 @@ class CashflowStatementService
         $acountReceivables = !$hasAccountReceivables ? [] :  DB::table('collection_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
 			->where('balance', '>', 0)
+			->where('type', 'add')
             ->whereNull('deleted_at')
             ->select(DB::raw('SUM(balance) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
@@ -207,7 +220,7 @@ class CashflowStatementService
 
 		$collectionTransactions = !$hasCollectionTransactions ? [] :  DB::table('collection_transactions')
             ->whereBetween('due_date_at', [$startDate, $endDate])
-			->where('balance', '>', 0)
+			->where('amount', '>', 0)
 			->where('type', 'payment')
             ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
@@ -259,7 +272,10 @@ class CashflowStatementService
 		foreach ($purchaseOrders as $order) {
             $dates[$order->due_date_at]['out'] += $order->total_amount;
         }
-        foreach ($payableTransactions as $transaction) {
+        foreach ($payables as $transaction) {
+            $dates[$transaction->due_date_at]['out'] += $transaction->total_amount;
+        }
+        foreach ($disbursements as $transaction) {
             $dates[$transaction->due_date_at]['out'] += $transaction->total_amount;
         }
         foreach ($releasedLoans as $releasedLoan) {

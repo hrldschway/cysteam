@@ -16,7 +16,8 @@
                     $hasBadOrders != true ||
                     $hasSalesReturns != true ||
                     $hasInventoryWithdrawals != true || 
-                    $hasPayableTransactions != true ||
+                    $hasPayables != true ||
+                    $hasDisbursements != true ||
                     $hasReleasedLoans != true ||
                     $hasForReleaseLoans != true ||
                     $hasAdvanceCashOutProjections != true ||
@@ -202,8 +203,13 @@
                             </div>
                             <div class="d-flex mb-2">
                                 <label class="checkbox checkbox-square">
-                                    <input wire:model="hasPayableTransactions" type="checkbox" name="Checkboxes13_1">
-                                    <span class="mr-2"></span>Payable Transactions</label>
+                                    <input wire:model="hasPayables" type="checkbox" name="Checkboxes13_1">
+                                    <span class="mr-2"></span>Payables</label>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <label class="checkbox checkbox-square">
+                                    <input wire:model="hasDisbursements" type="checkbox" name="Checkboxes13_1">
+                                    <span class="mr-2"></span>Disbursements</label>
                             </div>
                             @if(env('LENDING'))
                                 <div class="d-flex mb-2">
@@ -273,7 +279,7 @@
             </div>
             <div wire:loading.remove class="col-md-12 px-0 cash-flow-container">
                 @foreach ($dates as $key => $value)
-                    <div class="cash-flow-card @if ($value['balance'] < 0) border-red @elseif ($value['balance'] == 0) border-orange @else border-green @endif">
+                    <div wire:click="$emit('openModal', 'accounting.cash-flow.details', {{ json_encode(['date' => $key, 'cashflowTemplateId' => $selectedCashflowTemplate]) }})" class="cash-flow-card @if ($value['balance'] < 0) border-red @elseif ($value['balance'] == 0) border-orange @else border-green @endif">
                         <span class="cash-flow-card-title @if ($value['balance'] < 0) bg-red @elseif ($value['balance'] == 0) bg-orange @else bg-green @endif">
                             {{ date('F j, Y', strtotime($key)) }}
                         </span>
@@ -323,6 +329,7 @@
 
     .cash-flow-card {
         width: 23.65%;
+        cursor: pointer;
         margin-right: 5px;
         margin-left: 5px;
         margin-bottom: 10px;
