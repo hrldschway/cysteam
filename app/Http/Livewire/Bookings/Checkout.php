@@ -170,7 +170,6 @@ class Checkout extends Component
                 if ($cart->receipts()->doesntExist()) {
                     $this->generateReceipt($cart, true);
                 }
-
                 DB::commit();
                 session()->flash('message', 'The booking was successfully booked.');
 
@@ -190,8 +189,8 @@ class Checkout extends Component
                 ]);
             }
         } catch (\Throwable $th) {
-            throw ($th);
             DB::rollBack();
+            throw ($th);
         }
     }
 
