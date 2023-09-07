@@ -43,7 +43,8 @@ class Index extends Component
     public $hasBadOrders = true;
     public $hasSalesReturns = true;
     public $hasInventoryWithdrawals = true;
-    public $hasPayableTransactions = true;
+    public $hasPayables = true;
+    public $hasDisbursements = true;
     public $hasReleasedLoans = true;
     public $hasForReleaseLoans = true;
     public $hasAdvanceCashOutProjections = true;
@@ -109,7 +110,8 @@ class Index extends Component
         $this->cashflowTemplate->has_bad_orders = $this->hasBadOrders;
         $this->cashflowTemplate->has_sales_returns = $this->hasSalesReturns;
         $this->cashflowTemplate->has_inventory_withdrawals = $this->hasInventoryWithdrawals;
-        $this->cashflowTemplate->has_payable_transactions = $this->hasPayableTransactions;
+        $this->cashflowTemplate->has_payable_transactions = $this->hasPayables;
+        $this->cashflowTemplate->has_disbursements = $this->hasDisbursements;
         $this->cashflowTemplate->has_released_loans = $this->hasReleasedLoans;
         $this->cashflowTemplate->has_for_release_loans = $this->hasForReleaseLoans;
         $this->cashflowTemplate->has_advance_cash_out_projections = $this->hasAdvanceCashOutProjections;
@@ -191,7 +193,8 @@ class Index extends Component
             $this->hasBadOrders = $this->cashflowTemplate->has_bad_orders;
             $this->hasSalesReturns = $this->cashflowTemplate->has_sales_returns;
             $this->hasInventoryWithdrawals = $this->cashflowTemplate->has_inventory_withdrawals;
-            $this->hasPayableTransactions = $this->cashflowTemplate->has_payable_transactions;
+            $this->hasPayables = $this->cashflowTemplate->has_payable_transactions;
+            $this->hasDisbursements = $this->cashflowTemplate->has_disbursements;
             $this->hasReleasedLoans = $this->cashflowTemplate->has_released_loans;
             $this->hasForReleaseLoans = $this->cashflowTemplate->has_for_release_loans;
             $this->hasAdvanceCashOutProjections = $this->cashflowTemplate->has_advance_cash_out_projections;
@@ -224,7 +227,8 @@ class Index extends Component
         $this->hasBadOrders = true;
         $this->hasSalesReturns = true;
         $this->hasInventoryWithdrawals = true;
-        $this->hasPayableTransactions = true;
+        $this->hasPayables = true;
+        $this->hasDisbursements = true;
         $this->hasReleasedLoans = true;
         $this->hasForReleaseLoans = true;
         $this->hasAdvanceCashOutProjections = true;
@@ -311,7 +315,8 @@ class Index extends Component
             $this->hasBadOrders,
             $this->hasSalesReturns,
             $this->hasInventoryWithdrawals,
-            $this->hasPayableTransactions,
+            $this->hasPayables,
+            $this->hasDisbursements,
             $this->hasReleasedLoans,
             $this->hasForReleaseLoans,
             $this->hasAdvanceCashOutProjections,
