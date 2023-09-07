@@ -332,6 +332,7 @@ Route::name('api.')->group(function () {
     });
 
     Route::name('customers.')->group(function () {
+        Route::get('customers/{customer}/reward-points', [CustomerController::class, 'customerRewardPoints'])->name('customerRewardPoints');
         Route::get('customers/{customer}/collection-transactions', [CustomerController::class, 'collectionTransactions'])->name('collectionTransactions');
         Route::get('collection-transactions/{collectionTransaction}/references', [CustomerController::class, 'collectionTransactionReferences'])->name('collectionTransactionReferences');
 

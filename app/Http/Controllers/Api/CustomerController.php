@@ -226,4 +226,11 @@ class CustomerController extends Controller
             'message' => 'Your personal information was updated successfully!'
         ]);
     }
+
+    public function customerRewardPoints(Customer $customer)
+    {
+        return response()->json([
+            'reward_points' => object_get($customer, 'points', 0)
+        ]);
+    }
 }

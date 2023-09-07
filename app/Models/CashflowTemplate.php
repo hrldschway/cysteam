@@ -28,6 +28,7 @@ class CashflowTemplate extends Model
         'has_sales_returns',
         'has_inventory_withdrawals',
         'has_payable_transactions',
+        'has_disbursements',
         'has_released_loans',
         'has_for_release_loans',
         'has_advance_cash_out_projections',
