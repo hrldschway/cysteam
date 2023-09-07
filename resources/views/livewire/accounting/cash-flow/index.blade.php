@@ -273,35 +273,39 @@
             </div>
             <div wire:loading.remove class="col-md-12 px-0 cash-flow-container">
                 @foreach ($dates as $key => $value)
-                    <div class="cash-flow-card">
-                        <span class="cash-flow-date font-weight-bolder mb-2">{{ date('F j, Y', strtotime($key)) }}</span>
-						<div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold mr-2">Inventory:</span>
-                            <span class="text-sm text-dark-75">@money($value['inventory'], 'PHP')</span>
-                        </div>
-						<div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold line-height-sm mr-2">NKA Withdrawal:</span>
-                            <span class="text-sm text-dark-75">@money($value['inventory_withdrawal'], 'PHP')</span>
-                        </div>
-						<div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold line-height-sm mr-2">NKA Receivables:</span>
-                            <span class="text-sm text-dark-75">@money($value['inventory_withdrawal_receivables'], 'PHP')</span>
-                        </div>
-						
-                        <div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold mr-2">Cash In:</span>
-                            <span class="text-sm text-dark-75">@money($value['in'], 'PHP')</span>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold mr-2">Cash Out:</span>
-                            <span class="text-sm text-dark-75">@money($value['out'], 'PHP')</span>
-                        </div>
-						
-                        <div class="d-flex align-items-center">
-                            <span class="text-sm text-muted font-weight-bold mr-2">Balance:</span>
-                            <span class="text-sm font-weight-bolder @if ($value['balance'] < 0) text-danger @endif">
-                                @money($value['balance'], 'PHP')
-                            </span>
+                    <div class="cash-flow-card @if ($value['balance'] < 0) border-red @elseif ($value['balance'] == 0) border-orange @else border-green @endif">
+                        <span class="cash-flow-card-title @if ($value['balance'] < 0) bg-red @elseif ($value['balance'] == 0) bg-orange @else bg-green @endif">
+                            {{ date('F j, Y', strtotime($key)) }}
+                        </span>
+                        <div class="d-flex flex-col" style="padding: 10px">
+                            <div class="d-flex align-items-center">
+                                <span class="text-sm text-muted font-weight-bold mr-2">Inventory:</span>
+                                <span class="text-sm text-dark-75">@money($value['inventory'], 'PHP')</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="text-sm text-muted font-weight-bold line-height-sm mr-2">NKA Withdrawal:</span>
+                                <span class="text-sm text-dark-75">@money($value['inventory_withdrawal'], 'PHP')</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="text-sm text-muted font-weight-bold line-height-sm mr-2">NKA Receivables:</span>
+                                <span class="text-sm text-dark-75">@money($value['inventory_withdrawal_receivables'], 'PHP')</span>
+                            </div>
+                            
+                            <div class="d-flex align-items-center">
+                                <span class="text-sm text-muted font-weight-bold mr-2">Cash In:</span>
+                                <span class="text-sm text-dark-75">@money($value['in'], 'PHP')</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="text-sm text-muted font-weight-bold mr-2">Cash Out:</span>
+                                <span class="text-sm text-dark-75">@money($value['out'], 'PHP')</span>
+                            </div>
+                            
+                            <div class="d-flex align-items-center">
+                                <span class="text-sm text-muted font-weight-bold mr-2">Balance:</span>
+                                <span class="text-sm font-weight-bolder @if ($value['balance'] < 0) text-danger @elseif ($value['balance'] == 0) text-warning @else text-success @endif">
+                                    @money($value['balance'], 'PHP')
+                                </span>
+                            </div>
                         </div>
                     </div>
                 @endforeach
@@ -319,7 +323,6 @@
 
     .cash-flow-card {
         width: 23.65%;
-        padding: 10px;
         margin-right: 5px;
         margin-left: 5px;
         margin-bottom: 10px;
@@ -328,6 +331,42 @@
         display: flex;
         flex-direction: column;
         box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 5px 0px, rgba(0, 0, 0, 0.1) 0px 0px 1px 0px;
+    }
+
+    .border-green {
+        border-bottom: 5px solid #0E9F6E !important;
+    }
+    .bg-green {
+        background-color: #0E9F6E !important;
+    }
+
+    .border-red {
+        border-bottom: 5px solid #F05252 !important;
+    }
+    .bg-red {
+        background-color: #F05252 !important;
+    }
+
+    .border-orange {
+        border-bottom: 5px solid #FFA800 !important;
+    }
+    .bg-orange {
+        background-color: #FFA800 !important;
+    }
+
+    .cash-flow-card-title {
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 7px;
+        font-size: 12px;
+        color: #fff;
+        text-align: center;
+        font-weight: 600;
+        text-transform: uppercase;
+        border-top-left-radius: 5px; 
+        border-top-right-radius: 5px;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
     }
 
     input[type="number"]::-webkit-inner-spin-button,
