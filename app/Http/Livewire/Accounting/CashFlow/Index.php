@@ -60,6 +60,19 @@ class Index extends Component
         return ['cashflowTemplate.description' => ['bail', 'nullable']];
     }
 
+    public function mount()
+    {
+        if ($this->selectedCashflowTemplate != 'Default') {
+            $cashflowTemplate = CashflowTemplate::find($this->selectedCashflowTemplate);
+            $this->startDateRange = !is_null($cashflowTemplate->start_date) ? 
+                Carbon::parse($cashflowTemplate->start_date)->format('Y-m-d') : 
+                    Carbon::now()->startOfMonth();
+            $this->endDateRange = !is_null($cashflowTemplate->end_date) ? 
+                Carbon::parse($cashflowTemplate->end_date)->format('Y-m-d') : 
+                    Carbon::now()->addMonth()->endOfMonth();
+        }
+    }
+
     public function boot(CashflowStatementService $cashflowStatementService) 
     {
         $this->cashflowStatementService = $cashflowStatementService;

@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Accounting\CashFlow\PurchaseInventoryProjections;
 
 use App\Models\PurchaseInventoryProjection;
 use App\Traits\CustomWithPagination;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
@@ -14,11 +15,15 @@ class Index extends ModalComponent
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'search' => ['except' => '']
+        'search' => ['except' => ''],
+        'startDateRange' => ['except' => null],
+        'endDateRange' => ['except' => null]
     ];
 
     public $search;
     public $cashflowTemplateId;
+    public $startDateRange;
+    public $endDateRange;
 
     protected function getListeners()
     {
@@ -34,13 +39,49 @@ class Index extends ModalComponent
         $this->resetPage();
     }
 
-    public function mount($cashflowTemplateId)
+    public function mount($cashflowTemplateId, $start, $end)
     {
         if ($cashflowTemplateId != 'Default') {
             $this->cashflowTemplateId = $cashflowTemplateId;
         } else {
             $this->cashflowTemplateId = null;
         }
+        $this->startDateRange = Carbon::parse($start)->format('Y-m-d');
+        $this->endDateRange = Carbon::parse($end)->format('Y-m-d');
+    }
+
+    public function updatedStartDateRange($value)
+    {
+        if ($this->startDateRange > $this->endDateRange) {
+            $this->errorAlertMessage('start');
+        } else {
+            $this->startDateRange = Carbon::parse($value)->format('Y-m-d');
+        }
+    }
+
+    public function updatedEndDateRange($value)
+    {
+        if ($this->startDateRange > $this->endDateRange) {
+            $this->errorAlertMessage('end');
+        } else {
+            $this->endDateRange = Carbon::parse($value)->format('Y-m-d');
+        }
+    }
+
+    public function errorAlertMessage($date)
+    {
+        $message = $date == 'start' ? 
+        'The start date must be before or equal to the end date.' :
+        'The end date must be after or equal to the start date.';
+
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'showConfirmButton' => true,
+            'confirmButtonText' => 'Okay',
+            'text' => $message,
+        ]);
     }
     
     public static function modalMaxWidth(): string
@@ -130,6 +171,9 @@ class Index extends ModalComponent
     {
         $purchaseInventoryProjections = PurchaseInventoryProjection::
             searchPurchaseInventoryProjections($this->search)
+            ->when($this->startDateRange <= $this->endDateRange, function ($query) {
+                $query->whereBetween('date', [$this->startDateRange, $this->endDateRange]);
+            })
             ->where('cashflow_template_id', $this->cashflowTemplateId)
             ->orderByDesc('date')
             ->paginate(10);
