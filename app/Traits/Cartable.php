@@ -223,8 +223,8 @@ trait Cartable
                     $cartItem->quantity,
                     $cartItem->item_id
                 );
-                $this->assignCartItemsInventories($cart);
             }
         }
+        $this->assignCartItemsInventories($cart);
     }
 }
