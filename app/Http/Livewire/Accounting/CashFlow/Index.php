@@ -301,6 +301,7 @@ class Index extends Component
     public function render()
     {
         $dates = $this->cashflowStatementService->getCashflowData(
+            $this->selectedCashflowTemplate,
             $this->startDateRange,
             $this->endDateRange,
             $this->beginningBalance,
