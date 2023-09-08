@@ -15,6 +15,7 @@ class Index extends Component
         'search' => ['except' => ''],
         'selectedBrand' => ['except' => 'All'],
         'selectedSupplier' => ['except' => 'All'],
+        'selectedPurchaseOrder' => ['except' => 'All'],
         'sortBy',
         'page' => ['except' => 1],
     ];
@@ -22,6 +23,7 @@ class Index extends Component
     public $search;
     public $selectedBrand = 'All';
     public $selectedSupplier = 'All';
+    public $selectedPurchaseOrder = 'All';
     public $selectedFilter = 'All';
     public $sortBy = 'quantity-desc';
 
@@ -66,6 +68,11 @@ class Index extends Component
                     $query->whereHas('purchaseOrder', function ($query) {
                         $query->where('supplier_id', $this->selectedSupplier);
                     });
+                });
+            })
+            ->when($this->selectedPurchaseOrder != 'All', function ($query) {
+                $query->whereHas('purchaseOrderItem', function ($query) {
+                    $query->where('purchase_order_id', $this->selectedPurchaseOrder);
                 });
             })
             ->paginate();
