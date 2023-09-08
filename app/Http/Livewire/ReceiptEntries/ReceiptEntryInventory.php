@@ -114,8 +114,6 @@ class ReceiptEntryInventory extends ModalComponent
         $this->validate();
 
         DB::transaction(function () {
-
-
             $receiptEntryInventory = $this->getReceiptEntryInventory();
             $freeQuantity = $receiptEntryInventory->free_quantity;
 
@@ -195,7 +193,7 @@ class ReceiptEntryInventory extends ModalComponent
                 $this->generateHistory($inventory);
 
                 if ($receiptEntry->received_quantity > 0) {
-                    $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT, $receiptEntry->received_quantity);
+                    $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT(), $receiptEntry->received_quantity);
                 }
 
                 $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
@@ -227,7 +225,6 @@ class ReceiptEntryInventory extends ModalComponent
     public function mount($receiptEntryId, $isLate = false)
     {
         $this->receiptEntryId = $receiptEntryId;
-        $this->receiptEntryInventory = new ModelsReceiptEntryInventory();
         $this->purchase_date = Carbon::today()->format('y/m/d');
         $this->receivedAt = Carbon::today()->format('y/m/d');
         $this->isLate = $isLate;
