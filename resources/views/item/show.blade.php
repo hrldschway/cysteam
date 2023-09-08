@@ -13,9 +13,6 @@
 
 @section('content')
     @livewire('item.item-details', ['itemId' => $item->id])
-
-    @livewire('item.inventory-flow-index', ['itemId' => $item->id], key('item-inventory-flow'))
-
     <div class="row">
         <div class="col-md-4">
             @livewire('histories.item-price', ['itemId' => $item->id])
