@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\Brand;
 use App\Models\NotServedItem;
+use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Traits\InventoryTrait;
 use Illuminate\Support\Arr;
@@ -411,4 +412,28 @@ class InventoryController extends Controller
             'hasMorePages' => $query->hasMorePages(),
         ]);
 	}
+
+    public function purchaseOrders(Request $request)
+    {
+        $query = PurchaseOrder::whereHas('supplier');
+
+		$query->select('id')->selectRaw("CONCAT(name, ' (', purchase_order_no, ')') as text");
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('purchase_order_no', 'LIKE', '%' . $request->search . '%');
+		}
+        
+		$perPage = 5;
+        $query = $query->paginate($perPage);
+        $currentPage = $query->currentPage();
+        $items = ($currentPage === 1) ? 
+        collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true])
+        : collect($query->items());
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
 }
