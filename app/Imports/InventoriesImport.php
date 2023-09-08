@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Enums\GeneralInventoryType;
 use App\Enums\InventoryState;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -15,7 +16,7 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
+class InventoriesImport implements ToModel, WithHeadingRow, WithValidation
 {
     use Importable, GeneralInventorable;
 
@@ -26,7 +27,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
 
         return $item;
     }
-    
+
     public function getInventory($row)
     {
         $warehouse = $this->getWarehouse($row['warehouse']);
@@ -38,9 +39,9 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
             'lot_number' => $row['lot_number'],
             'expiration_at' => $row['expiration_at']
         ];
-        
-        array_key_exists('id', $row) 
-            ? $attributesToCheck = array_merge($attributesToCheck, ['id' => $row['id']]) 
+
+        array_key_exists('id', $row)
+            ? $attributesToCheck = array_merge($attributesToCheck, ['id' => $row['id']])
             : null;
 
         $inventory = Inventory::firstOrNew($attributesToCheck);
@@ -61,7 +62,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
     {
         $inventory = $this->getInventory($row);
         $inventory->save();
-        $this->generateGeneralInventory($inventory);
+        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT());
 
         return $inventory;
     }
@@ -69,7 +70,8 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.item' => ['required', function ($attribute, $value, $fail) {
+            '*.item' => [
+                'required', function ($attribute, $value, $fail) {
                     $itemName = Str::beforeLast($value, ' (');
                     $itemDoesntExist = Item::whereName($itemName)->doesntExist();
                     if ($itemDoesntExist) {
@@ -85,7 +87,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
             '*.expiration_at' => ['nullable', 'integer'],
         ];
     }
-    
+
     public function customValidationMessages()
     {
         return [

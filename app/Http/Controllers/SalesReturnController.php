@@ -43,7 +43,7 @@ class SalesReturnController extends Controller
     public function show(SalesReturn $salesReturn)
     {
         $totalSalesreturnItems = $salesReturn->salesReturnItems()->count();
-         
+
         return view('sales_return.show', compact('salesReturn', 'totalSalesreturnItems'));
     }
 
@@ -60,8 +60,10 @@ class SalesReturnController extends Controller
 
         $suppliers = $suppliers->orderBy('name')->simplePaginate(5);
 
-        return response()->json(['results' => SupplierResource::collection($suppliers),
-            'hasMorePages' => $suppliers->hasMorePages()]);
+        return response()->json([
+            'results' => SupplierResource::collection($suppliers),
+            'hasMorePages' => $suppliers->hasMorePages()
+        ]);
     }
 
     public function categories(Request $request, SalesReturn $salesReturn)
@@ -73,20 +75,22 @@ class SalesReturnController extends Controller
         $categories->select('id', 'name as text')
             ->where('name', 'LIKE', '%' . $request->search . '%');
 
-        if($supplier) {
-          $categoryIds = collect();
+        if ($supplier) {
+            $categoryIds = collect();
 
-          foreach($supplier->supplierItems as $supplierItem) {
-              $categoryIds->push($supplierItem->item->category_id);
-          }
+            foreach ($supplier->supplierItems as $supplierItem) {
+                $categoryIds->push($supplierItem->item->category_id);
+            }
 
-          $categories->whereIn('id', $categoryIds->unique());
+            $categories->whereIn('id', $categoryIds->unique());
         }
 
         $categories = $categories->orderBy('name')->simplePaginate(5);
 
-        return response()->json(['results' => CategoryResource::collection($categories),
-            'hasMorePages' => $categories->hasMorePages()]);
+        return response()->json([
+            'results' => CategoryResource::collection($categories),
+            'hasMorePages' => $categories->hasMorePages()
+        ]);
     }
 
     public function items(Request $request, SalesReturn $salesReturn)
@@ -99,13 +103,13 @@ class SalesReturnController extends Controller
             ->where('name', 'LIKE', '%' . $request->search . '%');
 
         $items->whereNotIn('id', $salesReturnItems)
-            ->when($supplier && !$category, function($query) use($supplier, $salesReturnItems) {
+            ->when($supplier && !$category, function ($query) use ($supplier, $salesReturnItems) {
                 $supplierItems = $supplier->supplierItems()
                     ->pluck('item_id')->diff($salesReturnItems);
                 $query->whereIn('id', $supplierItems);
-            })->when($category && !$supplier, function($query) use($category) {
+            })->when($category && !$supplier, function ($query) use ($category) {
                 $query->where('category_id', $category->id);
-            })->when($category && $supplier, function($query) use($category, $supplier) {
+            })->when($category && $supplier, function ($query) use ($category, $supplier) {
                 $supplierItemIds = $supplier->supplierItems->pluck('item_id');
                 $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
             });
@@ -129,17 +133,16 @@ class SalesReturnController extends Controller
                 $inventory->purchase_date = $salesReturnItem->salesReturn->date_at;
                 $inventory->save();
 
-                $this->generateGeneralInventory($inventory);
+                $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT());
             }
-                
-                $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
 
-                $salesReturn->is_submitted = true;
-                $salesReturn->save();
+            $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
 
-                DB::commit();
-                return redirect()->route('salesReturns.show', $salesReturn->id)->withStatus('Sales Return was submitted and Sales Return Item was recorded to Inventory!');
-            
+            $salesReturn->is_submitted = true;
+            $salesReturn->save();
+
+            DB::commit();
+            return redirect()->route('salesReturns.show', $salesReturn->id)->withStatus('Sales Return was submitted and Sales Return Item was recorded to Inventory!');
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;

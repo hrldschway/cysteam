@@ -52,7 +52,7 @@ trait CartVoidable
                     'lot_number' => object_get($sourceInventory, 'lot_number'),
                 ]);
                 $inventory->save();
-                $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventoryQuantity);
+                $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT(), $inventoryQuantity);
             }
         }
     }
