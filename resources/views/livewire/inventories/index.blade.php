@@ -87,6 +87,19 @@
                 </div>
                 <div wire:ignore class="col-md-4">
                     <div class="input-group d-flex flex-nowrap">
+                        <select wire:model.lazy="selectedPurchaseOrder" id="purchase-order-select"
+                            class="form-control">
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">
+                                <i class="la la-filter"></i>
+                                Order
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div wire:ignore class="col-md-4 pr-0">
+                    <div class="input-group d-flex flex-nowrap">
                         <select wire:model.lazy="selectedFilter" id="zero-cost-select"
                             class="form-control">
                             <option value="All">All</option>
@@ -198,7 +211,7 @@
                                     </span>
                                 @else
                                     <span class="text-lg text-dark mt-5">
-                                        There are currently no general inventory.
+                                        There are currently no inventories.
                                     </span>
                                 @endif
                             </div>
@@ -231,6 +244,7 @@
         $(document).ready(function() {
             renderBrandsSelect();
             renderSuppliersSelect();
+            renderPurchaseOrdersSelect();
             renderSourceSelect();
             renderZeroCostSelect();
 
@@ -293,6 +307,37 @@
 
                 $('#supplier-select').on('change', function(e) {
                     @this.set('selectedSupplier', e.target.value);
+                });
+            }
+
+            function renderPurchaseOrdersSelect()
+            {
+                $('#purchase-order-select').select2({
+                    placeholder: 'Select purchase order.',
+                    width: '220px',
+                    ajax: {
+                        url: "{{ route('inventories.purchaseOrders') }}",
+                        data: function (params) {
+                            var query = {
+                                search: params.term,
+                                page: params.page || 1
+                            }
+
+                            return query;
+                        },
+                        processResults: function (data) {
+                            return {
+                                results: data.results,
+                                pagination: {
+                                    more: data.hasMorePages,
+                                },
+                            };
+                        }
+                    },
+                });
+
+                $('#purchase-order-select').on('change', function(e) {
+                    @this.set('selectedPurchaseOrder', e.target.value);
                 });
             }
 
