@@ -19,9 +19,13 @@ class InventoryFlowIndex extends Component
     use LivewireAlert;
     use CustomWithPagination;
 
-    public $itemId, $search, $selectedSource;
-    protected $pageName = 'inventoryFlowPage';
     protected $paginationTheme = 'bootstrap';
+    protected $pageName = 'inventoryFlowPage';
+    protected $queryString = [
+        'selectedSource' => ['except' => 'All']
+    ];
+
+    public $itemId, $search, $selectedSource = 'All';
     public $generalInventorySources = [
         'Adjustment Request Item' => AdjustmentRequestItem::class,
         'Cart Item' => CartItem::class,
@@ -37,6 +41,11 @@ class InventoryFlowIndex extends Component
         return [];
     }
 
+    public function mount($itemId)
+    {
+        $this->itemId = $itemId;
+    }
+
     protected function updatedSelectedSource()
     {
         $this->reset('inventoryFlowPage');
@@ -44,7 +53,7 @@ class InventoryFlowIndex extends Component
 
     protected function getItemGeneralInventories()
     {
-        return $generalInventories = GeneralInventory::where('item_id', $this->itemId)
+        return GeneralInventory::where('item_id', $this->itemId)
             ->when(in_array($this->selectedSource, $this->generalInventorySources), function ($query) {
                 $query->where('source_type', $this->selectedSource);
             })->latest()->paginate();
