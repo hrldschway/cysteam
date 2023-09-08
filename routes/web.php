@@ -340,24 +340,28 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/stocking-level-monitoring', [InventoryController::class, 'stockingLevelMonitoring'])->name('stockingLevelMonitoring');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/expiryWatcher', [InventoryController::class, 'expiryWatcher'])->middleware('can:viewAny,' . Inventory::class)->name('expiryWatcher');
+        Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
         Route::get('inventories/warehouses', [InventoryController::class, 'warehouses'])->middleware('can:view,inventory')->name('warehouses');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
         Route::get('inventories/not-served-items/{item}', [InventoryController::class, 'notServedItemDetails'])->middleware('can:viewAny,' . Inventory::class)->name('notServedItemDetails');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
+        Route::get('inventories/{inventory}/edit', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
         Route::get('inventories/{inventory}/split-inventory', [InventoryController::class, 'splitInventory'])->name('splitInventory');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
         Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
         Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('can:update,inventory')->name('attachWaybillForm');
         Route::get('inventories/{inventory}/warehouses/attach', [InventoryController::class, 'attachWarehouseForm'])->middleware('can:update,inventory')->name('attachWarehouseForm');
         Route::get('inventories/{inventory}/warehouses/detach', [InventoryController::class, 'detachWarehouse'])->middleware('can:update,inventory')->name('detachWarehouse');
-        
+
+        Route::post('inventories', [InventoryController::class, 'store'])->middleware('can:create,' . Inventory::class)->name('store');
         Route::post('inventories/import', [InventoryController::class, 'import'])->middleware('can:create,' . Inventory::class)->name('import');
         Route::post('inventories/{inventory}/lot', [InventoryController::class, 'attachLotStore'])->middleware('can:update,inventory')->name('attachLotStore');
         Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('can:update,inventory')->name('attachShelveStore');
         Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('can:update,inventory')->name('attachWaybillStore');
         
+        Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('can:update,inventory')->name('update');
         Route::put('inventories/{inventory}/warehouses/detach', [InventoryController::class, 'attachWarehouseStore'])->middleware('can:update,inventory')->name('attachWarehouseStore');
 
         Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('can:update,inventory')->name('detachLot');
