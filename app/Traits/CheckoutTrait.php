@@ -115,6 +115,21 @@ trait CheckoutTrait
 		$newCart->redeemed_reward_point_amount = Arr::get($cart, 'sales.redeemed_reward_point_amount', 0);
 		$newCart->save();
 
+		if ($customer = Customer::find($newCart->customer_id)) {
+			$totalEarnedPoints = Cart::select('points')
+				->where('customer_id', $customer->id)
+				->where('state', CartState::COMPLETED)
+				->pluck('points')
+				->first();
+			$totalRedeemedPoints = Cart::select('redeemed_reward_points')
+				->where('customer_id', $customer->id)
+				->where('state', CartState::COMPLETED)
+				->pluck('redeemed_reward_points')
+				->first();
+			$customer->points = bcsub($totalEarnedPoints, $totalRedeemedPoints, 2);
+			$customer->save();
+		}
+
 		$totalCostOfSales = 0;
 		$totalItemDiscount = 0;
 
