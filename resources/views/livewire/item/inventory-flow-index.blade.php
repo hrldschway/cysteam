@@ -161,7 +161,7 @@
                                                     @break
 
                                                     @case(App\Models\Refund::class)
-                                                        <a href="{{ router('reports.refundShow', ['refund' => $generalInventory->source_id]) }}"
+                                                        <a href="{{ route('reports.refundShow', ['refund' => $generalInventory->source_id]) }}"
                                                             target="_blank">
                                                             Refund
                                                         </a>
