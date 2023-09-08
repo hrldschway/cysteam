@@ -24,12 +24,12 @@ class ApplyItemAdjustment
         $cartItem = $sourceModel->cartItem;
         $item = $cartItem->item;
 
-        if($item->item_type === ItemType::SERVICES && $item->itemVariants->isNotEmpty()) {
+        if ($item->item_type === ItemType::SERVICES && $item->itemVariants->isNotEmpty()) {
             return true;
         }
 
-        $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT);
-        
+        $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT());
+
         return $result;
     }
 
@@ -39,48 +39,52 @@ class ApplyItemAdjustment
             DB::beginTransaction();
             switch ($event->state) {
                 case CartItemState::REFUND:
-                        $refund = new Refund();
-                        $refund->cart_item_id = $event->cartItem->id;
-                        $refund->quantity = $event->quantity;
-                        $refund->amount = $event->amount;
-                        $refund->remarks = $event->notes;
-                        $refund->save();
+                    $refund = new Refund();
+                    $refund->cart_item_id = $event->cartItem->id;
+                    $refund->quantity = $event->quantity;
+                    $refund->amount = $event->amount;
+                    $refund->remarks = $event->notes;
+                    $refund->save();
 
-                        $customer = $refund->cartItem->cart->customer;
+                    $customer = $refund->cartItem->cart->customer;
 
-                        if($customer && $customer->wallet) {
-                            $this->transaction($refund, $customer, WalletTransactionType::FUND() , $refund->amount );
-                        }
+                    if ($customer && $customer->wallet) {
+                        $this->transaction($refund, $customer, WalletTransactionType::FUND(), $refund->amount);
+                    }
 
-                        $generalInventoryResult = $this->generateCartItemGeneralInventories($refund, $refund->cartItem, $event->quantity);
+                    $generalInventoryResult = $this->generateCartItemGeneralInventories($refund, $refund->cartItem, $event->quantity);
                     break;
-    
+
                 case CartItemState::BAD_ORDER:
-                        $badOrder = new BadOrder();
-                        $badOrder->cart_item_id = $event->cartItem->id;
-                        $badOrder->quantity = $event->quantity;
-                        $badOrder->amount = $event->amount;
-                        $badOrder->remarks = $event->notes;
-                        $badOrder->is_returned = $event->isReturned;
-                        $badOrder->save();
+                    $badOrder = new BadOrder();
+                    $badOrder->cart_item_id = $event->cartItem->id;
+                    $badOrder->quantity = $event->quantity;
+                    $badOrder->amount = $event->amount;
+                    $badOrder->remarks = $event->notes;
+                    $badOrder->is_returned = $event->isReturned;
+                    $badOrder->save();
 
-                        $customer = $badOrder->cartItem->cart->customer;
+                    $customer = $badOrder->cartItem->cart->customer;
 
-                        if($customer && $customer->wallet) {
-                            $this->transaction($badOrder, $customer, WalletTransactionType::FUND() , $badOrder->amount );
-                        }
-    
-                        if($event->isReturned) {
-                            $generalInventoryResult = $this->generateCartItemGeneralInventories($badOrder, $badOrder->cartItem, $event->quantity);
-                        }
+                    if ($customer && $customer->wallet) {
+                        $this->transaction($badOrder, $customer, WalletTransactionType::FUND(), $badOrder->amount);
+                    }
+
+                    if ($event->isReturned) {
+                        $generalInventoryResult = $this->generateCartItemGeneralInventories($badOrder, $badOrder->cartItem, $event->quantity);
+                    }
                     break;
             }
             DB::commit();
-            if(request()->is('api/*')) { return $generalInventoryResult; }
-        } catch(\Throwable $th) {
-            DB::rollBack();
+            if (request()->is('api/*')) {
+                return $generalInventoryResult;
+            }
+        } catch (\Throwable $th) {
             throw $th;
-            if(request()->is('api/*')) { return $th; }
+            if (request()->is('api/*')) {
+                return $th;
+            }
+            DB::rollBack();
         }
     }
 }
