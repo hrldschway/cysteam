@@ -155,8 +155,8 @@ trait AdjustmentRequestable
 
             DB::commit();
         } catch (\Throwable $th) {
-            throw ($th);
             DB::rollBack();
+            throw ($th);
         }
     }
 }
