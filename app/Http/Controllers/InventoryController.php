@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\InventoryState;
-use App\Enums\TradeType;
 use App\Exports\InventoriesExport;
-use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -15,15 +12,12 @@ use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\Brand;
 use App\Models\NotServedItem;
 use App\Models\Supplier;
 use App\Traits\InventoryTrait;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 
 class InventoryController extends Controller
 {
@@ -48,82 +42,6 @@ class InventoryController extends Controller
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
         return view('inventory.item', compact('item', 'inventories'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Request $request)
-    {
-        $items = Item::orderBy('name')->get();
-
-        $inventoryStates = InventoryState::getValues();
-
-        $tradeTypes = TradeType::getValues();
-
-        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
-
-        $waybills = Waybill::all('id', 'transaction_number', 'consignee');
-
-        return view('inventory.create', compact('items', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\InventoryRequest $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(InventoryRequest $request)
-    {
-        $inventory = new Inventory($request->validated());
-        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
-        $inventory->user()->associate($request->user())->save();
-
-        $hasException = $this->storeInventory($inventory);
-
-        if ($hasException) {
-            return redirect()->back()->withError('Unable to generate general inventory and inventory history.');
-        }
-
-        return request()->from
-            ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
-            : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
-    }
-
-    public function edit(Inventory $inventory)
-    {
-        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
-
-        return view('inventory.edit', compact('inventory', 'warehouses'));
-    }
-
-    public function update(InventoryRequest $request, Inventory $inventory)
-    {
-        $inventory->fill($request->validated());
-
-        try {
-            DB::beginTransaction();
-            $previousPrice = Arr::get($inventory->getOriginal(), 'purchase_price', 0);
-            $inventory->purchase_price = $request->purchase_price;
-            $inventory->save();
-
-            $hasException = $this->updateInventory($inventory, $previousPrice);
-
-            if ($hasException) {
-                return redirect()->back()->withError('Unable to generate item and inventory histories.');
-            }
-
-            DB::commit();
-            return redirect()->route('inventories.show', $inventory->id)
-                ->withStatus('The inventory was updated.');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            throw $th;
-        }
     }
 
     /**
