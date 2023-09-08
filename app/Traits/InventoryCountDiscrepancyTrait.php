@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 trait InventoryCountDiscrepancyTrait
 {
     use GeneralInventorable;
-    
+
     public function adjustInventoryQuantities(Item $item, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
         try {
@@ -56,7 +56,7 @@ trait InventoryCountDiscrepancyTrait
 
                     $this->generateGeneralInventory(
                         $inventoryCountDiscrepancy,
-                        GeneralInventoryType::CREDIT,
+                        GeneralInventoryType::CREDIT(),
                         $totalDiscrepancyQuantity
                     );
                 } elseif ($actualInventoryQuantity > $selectedItemInventoryQuantity) {
@@ -86,12 +86,13 @@ trait InventoryCountDiscrepancyTrait
 
                     $this->generateGeneralInventory(
                         $inventoryCountDiscrepancy,
-                        GeneralInventoryType::DEBIT,
+                        GeneralInventoryType::DEBIT(),
                         $discrepancyQuantity
                     );
                 }
             });
         } catch (\Throwable $th) {
+            throw ($th);
             return $th;
         }
     }
