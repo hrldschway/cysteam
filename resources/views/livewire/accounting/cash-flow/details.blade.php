@@ -21,7 +21,9 @@
             <div class="col-md-6 pr-4 pl-0 d-flex flex-col">
                 <span class="text-lg font-weight-bolder mb-3 text-center">Cash In</span>
                 @include('livewire.accounting.cash-flow.details.cash-in.advance-cash-in-projections')
-                @include('livewire.accounting.cash-flow.details.cash-in.carts')
+                @if(!env('LENDING'))
+                    @include('livewire.accounting.cash-flow.details.cash-in.carts')
+                @endif
                 @include('livewire.accounting.cash-flow.details.cash-in.account-receivables')
                 @include('livewire.accounting.cash-flow.details.cash-in.collection-transactions')
                 @include('livewire.accounting.cash-flow.details.cash-in.credit-memo')
@@ -31,10 +33,16 @@
                 @include('livewire.accounting.cash-flow.details.cash-out.advance-cash-out-projections')
                 @include('livewire.accounting.cash-flow.details.cash-out.expenses')
                 @include('livewire.accounting.cash-flow.details.cash-out.purchase-orders')
-                @include('livewire.accounting.cash-flow.details.cash-out.bad-orders')
-                @include('livewire.accounting.cash-flow.details.cash-out.sales-returns')
+                @if(!env('LENDING'))
+                    @include('livewire.accounting.cash-flow.details.cash-out.bad-orders')
+                    @include('livewire.accounting.cash-flow.details.cash-out.sales-returns')
+                @endif
                 @include('livewire.accounting.cash-flow.details.cash-out.payables')
                 @include('livewire.accounting.cash-flow.details.cash-out.disbursements')
+                @if(env('LENDING'))
+                    @include('livewire.accounting.cash-flow.details.cash-out.released-loans')
+                    @include('livewire.accounting.cash-flow.details.cash-out.for-release-loans')
+                @endif
             </div>
         </div>
         <div class="w-100 mb-5" style="border-bottom: 1px solid #ddd"></div>

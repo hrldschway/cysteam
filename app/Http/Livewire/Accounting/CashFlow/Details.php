@@ -7,6 +7,7 @@ use App\Enums\CashflowType;
 use App\Enums\PaymentType;
 use App\Models\AdvanceCashflowProjection;
 use App\Models\BadOrder;
+use App\Models\BorrowerApplication;
 use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\Expense;
@@ -139,6 +140,18 @@ class Details extends ModalComponent
             ->orderByDesc('due_date_at')
             ->paginate(3);
 
+        $releasedLoans = BorrowerApplication::where('released_date', $this->date)
+            ->whereNotNull('released_date')
+            ->whereNotNull('received_date')
+            ->orderByDesc('released_date')
+            ->paginate(3);
+
+        $forReleaseLoans = BorrowerApplication::where('released_date', $this->date)
+            ->whereNotNull('released_date')
+            ->whereNull('received_date')
+            ->orderByDesc('released_date')
+            ->paginate(3);
+
         // Inventory
         $totalInventoryValue = DB::table('inventories')->whereNull('deleted_at')
             ->select(DB::raw('SUM(quantity * purchase_price) as total_value'))->first()->total_value;
@@ -170,6 +183,8 @@ class Details extends ModalComponent
                 'inventoryWithdrawals',
                 'payables',
                 'disbursements',
+                'releasedLoans',
+                'forReleaseLoans',
                 'totalInventoryValue',
                 'purchaseInventoryProjections',
                 'projectedInventoryWithdrawals'
