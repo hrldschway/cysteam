@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\GeneralInventoryType;
 use App\Enums\ItemHistoryType;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\History;
@@ -14,9 +15,10 @@ trait InventoryTrait
     public function storeInventory($inventory)
     {
         try {
-            $this->generateGeneralInventory($inventory);
+            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT());
             event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
         } catch (\Throwable $th) {
+            throw ($th);
             return $th;
         }
     }
