@@ -54,8 +54,8 @@ trait GeneralInventorable
             $generalInventory->save();
             DB::commit();
         } catch (\Throwable $th) {
-            throw ($th);
             DB::rollBack();
+            throw ($th);
         }
     }
 }

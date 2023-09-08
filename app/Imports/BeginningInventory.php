@@ -99,7 +99,7 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithCalc
             $inventory->warehouse_id = object_get($warehouse, 'id', null);
             $inventory->state = InventoryState::PUBLISHED;
             $inventory->save();
-            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
+            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT());
             return $inventory;
         }
         return null;

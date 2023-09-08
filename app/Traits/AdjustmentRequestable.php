@@ -13,7 +13,8 @@ use App\Models\Size;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-trait AdjustmentRequestable {
+trait AdjustmentRequestable
+{
     use CartItemInventorable;
     use ItemAdjustmentTrait;
     use Receiptable;
@@ -26,7 +27,7 @@ trait AdjustmentRequestable {
 
         $transactionItem->sizes()->updateExistingPivot($transactionItemSize->id, ['total' => $remainingPivotTotal]);
 
-        if($remainingPivotTotal == 0) {
+        if ($remainingPivotTotal == 0) {
             $transactionItem->sizes()->detach($transactionItemSize);
         }
     }
@@ -36,17 +37,17 @@ trait AdjustmentRequestable {
         $totalReturnQuantity = $adjustmentRequestItem->acquired_quantity;
         $removeTransactionItemQuantity = $totalReturnQuantity;
 
-        if(get_class($transactionItem) === CartItem::class) {
+        if (get_class($transactionItem) === CartItem::class) {
             $this->adjustCartItemInventories($transactionItem, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
-            if($adjustmentRequestItem->is_returned) {
-                $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalReturnQuantity, $transactionItem->item->id);
+            if ($adjustmentRequestItem->is_returned) {
+                $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT(), $totalReturnQuantity, $transactionItem->item->id);
             }
         } else {
-            foreach($transactionItem->inventories as $inventory) {
+            foreach ($transactionItem->inventories as $inventory) {
                 $inventoryQuantity = $inventory->pivot->quantity;
-                if($inventoryQuantity >= $totalReturnQuantity) {
+                if ($inventoryQuantity >= $totalReturnQuantity) {
                     $remainingQuantity = $inventoryQuantity - $totalReturnQuantity;
-                    if($remainingQuantity > 0) {
+                    if ($remainingQuantity > 0) {
                         $transactionItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
                     } else {
                         $transactionItem->inventories()->detach($inventory->id);
@@ -54,13 +55,13 @@ trait AdjustmentRequestable {
                     $this->returnStocksToInventory($inventory, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
                     $totalReturnQuantity = 0;
                 }
-    
+
                 if ($totalReturnQuantity > $inventoryQuantity) {
                     $totalReturnQuantity -= $inventoryQuantity;
                     $transactionItem->inventories()->detach($inventory->id);
                     $this->returnStocksToInventory($inventory, $inventoryQuantity, $adjustmentRequestItem->is_returned);
                 }
-    
+
                 if (!$totalReturnQuantity) {
                     $transactionItem->quantity -= $removeTransactionItemQuantity;
                     $transactionItem->save();
@@ -73,7 +74,7 @@ trait AdjustmentRequestable {
 
     private function adjustTransactionItem(Model $transactionItem, AdjustmentRequestItem $adjustmentRequestItem)
     {
-        foreach($adjustmentRequestItem->sizes as $size) {
+        foreach ($adjustmentRequestItem->sizes as $size) {
             $this->updateSizeAndGetQuantity($transactionItem, $size, $size->pivot->total);
         }
 
@@ -82,7 +83,7 @@ trait AdjustmentRequestable {
 
     private function processBadOrders($badOrders)
     {
-        foreach($badOrders as $badOrder) {
+        foreach ($badOrders as $badOrder) {
             $transactionItem = $badOrder->item;
             $this->adjustTransactionItem($transactionItem, $badOrder);
         }
@@ -97,8 +98,9 @@ trait AdjustmentRequestable {
         $transactionItem->refresh();
     }
 
-    private function processAdjustmentPrices($adjustmentPrices) {
-        foreach($adjustmentPrices as $adjustmentPrice) {
+    private function processAdjustmentPrices($adjustmentPrices)
+    {
+        foreach ($adjustmentPrices as $adjustmentPrice) {
             $this->changeTransactionItemPrice($adjustmentPrice);
         }
     }
@@ -108,14 +110,14 @@ trait AdjustmentRequestable {
         $adjustmentPrices = $adjustmentRequest->adjustmentRequestItems()
             ->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE)->get();
 
-        if($adjustmentPrices->isNotEmpty()) {
+        if ($adjustmentPrices->isNotEmpty()) {
             $this->processAdjustmentPrices($adjustmentPrices);
         }
 
         $badOrders = $adjustmentRequest->adjustmentRequestItems()
             ->where('adjustment_state', AdjustmentStateEnum::BAD_ORDER)->get();
 
-        if($badOrders->isNotEmpty()) {
+        if ($badOrders->isNotEmpty()) {
             $this->processBadOrders($badOrders);
         }
     }
@@ -131,7 +133,7 @@ trait AdjustmentRequestable {
                 case DocumentType::CREDIT:
                     $this->processAdjustmentRequestItems($adjustmentRequest);
                     break;
-                
+
                 case DocumentType::DEBIT:
                     $this->processAdjustmentRequestItems($adjustmentRequest);
                     break;
@@ -140,7 +142,7 @@ trait AdjustmentRequestable {
             $adjustmentRequest->save();
 
             // Generate Receipt
-            if($transaction && get_class($transaction) == Cart::class) {
+            if ($transaction && get_class($transaction) == Cart::class) {
                 $this->recalculateSales($transaction);
                 $this->generateReceipt($transaction, false, $adjustmentRequest);
                 $adjustment->latest_amount = $adjustmentRequest->receipt->total_sales;
@@ -148,13 +150,13 @@ trait AdjustmentRequestable {
             }
             // Add to Wallet the amount difference.
 
-            
+
             // Add to Receivable.
 
             DB::commit();
-        } catch(\Throwable $th) {
+        } catch (\Throwable $th) {
             DB::rollBack();
-            throw $th;
+            throw ($th);
         }
     }
 }
