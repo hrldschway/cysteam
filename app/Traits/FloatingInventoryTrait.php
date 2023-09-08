@@ -49,7 +49,7 @@ trait FloatingInventoryTrait
         $inventory->quantity = $floatingInventory->quantity;
         $inventory->state = InventoryState::PUBLISHED;
         $inventory->save();
-        
-        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity, $item->id);
+
+        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT(), $inventory->quantity, $item->id);
     }
 }

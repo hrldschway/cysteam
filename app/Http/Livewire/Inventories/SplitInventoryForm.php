@@ -80,8 +80,8 @@ class SplitInventoryForm extends Component
             $sourceInventory->quantity -= $inventory->quantity;
             $sourceInventory->save();
             $inventory->save();
-            $this->generateGeneralInventory($sourceInventory, GeneralInventoryType::CREDIT, $inventory->quantity);
-            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity);
+            $this->generateGeneralInventory($sourceInventory, GeneralInventoryType::CREDIT(), $inventory->quantity);
+            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT(), $inventory->quantity);
         });
 
         session()->flash('status', 'The split inventory was created.');

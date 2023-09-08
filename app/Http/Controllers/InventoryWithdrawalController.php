@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GeneralInventoryType;
 use App\Enums\InventoryState;
 use App\Enums\ItemType;
 use App\Exports\InventoryWithdrawalItemExport;
@@ -70,17 +71,17 @@ class InventoryWithdrawalController extends Controller
         if ($inventoryWithdrawal->is_submitted) {
             return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('This was already submitted.');
         }
-        
+
         $response = json_decode($this->withdrawItem($inventoryWithdrawal)->content(), true);
-        
+
         return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->with($response['type'], $response['message']);
     }
 
-	// Todo: Add validation. Item with type of goods only.
+    // Todo: Add validation. Item with type of goods only.
     public function createInventory(Request $request, InventoryWithdrawal $inventoryWithdrawal)
     {
         $items = Item::where('item_type', ItemType::GOODS)->get();
-        
+
         $inventoryStates = InventoryState::getValues();
 
         $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
@@ -90,7 +91,7 @@ class InventoryWithdrawalController extends Controller
         return view('inventory_withdrawal.add_inventory.inventory', compact('items', 'inventoryStates', 'warehouses', 'waybills', 'inventoryWithdrawal'));
     }
 
-	// Todo: Add validation. Item with type of goods only.
+    // Todo: Add validation. Item with type of goods only.
     public function storeInventory(InventoryRequest $request, InventoryWithdrawal $inventoryWithdrawal)
     {
         $inventory = new Inventory($request->validated());
@@ -101,8 +102,8 @@ class InventoryWithdrawalController extends Controller
         $inventory->source_id = $inventoryWithdrawal->id;
 
         $inventory->user()->associate($request->user())->save();
-        
-        $this->generateGeneralInventory($inventory);
+
+        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT());
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
@@ -127,7 +128,7 @@ class InventoryWithdrawalController extends Controller
             'hasMorePages' => $items->hasMorePages()
         ]);
     }
-    
+
     public function inventoryWithdrawalPrint(InventoryWithdrawal $inventoryWithdrawal, InventoryWithdrawalItem $inventoryWithdrawalItem)
     {
         return view('inventory_withdrawal.print', compact('inventoryWithdrawal', 'inventoryWithdrawalItem'));
@@ -143,7 +144,7 @@ class InventoryWithdrawalController extends Controller
         if ($request->search) {
             $suppliers->where('name', 'LIKE', '%' . $request->search . '%');
         }
-        
+
         $suppliers = $suppliers->paginate(5);
 
         return response()->json([
@@ -162,7 +163,7 @@ class InventoryWithdrawalController extends Controller
         if ($request->search) {
             $customers->where('name', 'LIKE', '%' . $request->search . '%');
         }
-        
+
         $customers = $customers->paginate(5);
 
         return response()->json([
@@ -178,11 +179,11 @@ class InventoryWithdrawalController extends Controller
 
     public function supplierInventoryWithdrawal(Request $request, Supplier $supplier)
     {
-        if (!$request->start && !$request->filter=='range') {
-			$now = Carbon::now();
-			// Todo: get url from route
-			return redirect("supplier-inventory-withdrawals/suppliers-list/" . $supplier->id . "?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
-		}
+        if (!$request->start && !$request->filter == 'range') {
+            $now = Carbon::now();
+            // Todo: get url from route
+            return redirect("supplier-inventory-withdrawals/suppliers-list/" . $supplier->id . "?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
+        }
         return view('inventory_withdrawal.supplier_inventory_withdrawal', compact('supplier'));
     }
 }

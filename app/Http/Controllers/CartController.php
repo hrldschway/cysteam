@@ -150,7 +150,7 @@ class CartController extends Controller
                     }
                 }
 
-                $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
+                $this->generateGeneralInventory($cartItem, GeneralInventoryType::CREDIT());
             });
         }
 
