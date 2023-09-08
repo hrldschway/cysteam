@@ -46,6 +46,7 @@ class CashflowStatementService
     }
 
 	public function getCashflowData(
+        $selectedCashflowTemplate = 'Default',
         $startDateRange = null,
         $endDateRange = null,
         $beginningBalance = 0,
@@ -83,6 +84,9 @@ class CashflowStatementService
 		// Fetch projected inventory purchases
 		$projectedInventoryPurchases = !$hasProjectedInventoryPurchases ? [] : DB::table('purchase_inventory_projections')
 			->whereBetween('date', [$startDate, $endDate])
+            ->when($selectedCashflowTemplate != 'Default', function ($query) use ($selectedCashflowTemplate) {
+                $query->where('cashflow_template_id', $selectedCashflowTemplate);
+            })
             ->where('is_confirmed', 1)
             ->whereNull('deleted_at')
 			->select('date', 'value')
@@ -194,6 +198,9 @@ class CashflowStatementService
         
 		$advanceCashOutProjections = !$hasAdvanceCashOutProjections ? [] :  DB::table('advance_cashflow_projections')
             ->whereBetween('date', [$startDate, $endDate])
+            ->when($selectedCashflowTemplate != 'Default', function ($query) use ($selectedCashflowTemplate) {
+                $query->where('cashflow_template_id', $selectedCashflowTemplate);
+            })
             ->where('type', CashflowType::CASH_OUT)
             ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'date')
@@ -229,6 +236,9 @@ class CashflowStatementService
         
         $advanceCashInProjections = !$hasAdvanceCashInProjections ? [] :  DB::table('advance_cashflow_projections')
             ->whereBetween('date', [$startDate, $endDate])
+            ->when($selectedCashflowTemplate != 'Default', function ($query) use ($selectedCashflowTemplate) {
+                $query->where('cashflow_template_id', $selectedCashflowTemplate);
+            })
             ->where('type', CashflowType::CASH_IN)
             ->whereNull('deleted_at')
             ->select(DB::raw('SUM(amount) as total_amount'), 'date')
@@ -237,6 +247,9 @@ class CashflowStatementService
 
 		$projectedInventoryWithdrawalCreditMemos = !$hasProjectedInventoryWithdrawalCreditMemo ? [] :  DB::table('projected_inventory_withdrawals')
             ->whereBetween('claimed_date', [$startDate, $endDate])
+            ->when($selectedCashflowTemplate != 'Default', function ($query) use ($selectedCashflowTemplate) {
+                $query->where('cashflow_template_id', $selectedCashflowTemplate);
+            })
             ->where('is_confirmed', 1)
 			->where('is_claimed', 1)
             ->whereNull('deleted_at')
@@ -246,6 +259,9 @@ class CashflowStatementService
 
 		$advanceCashInProjectionsInventories = !$hasAdvanceCashInProjections ? [] :  DB::table('advance_cashflow_projections')
             ->whereBetween('inventory_withdrawal_date', [$startDate, $endDate])
+            ->when($selectedCashflowTemplate != 'Default', function ($query) use ($selectedCashflowTemplate) {
+                $query->where('cashflow_template_id', $selectedCashflowTemplate);
+            })
             ->where('type', CashflowType::CASH_IN)
             ->whereNull('deleted_at')
 			->whereNotNull('inventory_withdrawal_date')
@@ -317,6 +333,9 @@ class CashflowStatementService
 
 		$projectedInventoryWithdrawals = !$hasProjectedInventoryWithdrawal ? [] : DB::table('projected_inventory_withdrawals')
 			->whereBetween('date', [$startDate, $endDate])
+            ->when($selectedCashflowTemplate != 'Default', function ($query) use ($selectedCashflowTemplate) {
+                $query->where('cashflow_template_id', $selectedCashflowTemplate);
+            })
             ->where('is_confirmed', 1)
             ->whereNull('deleted_at')
 			->select('date', 'value')
