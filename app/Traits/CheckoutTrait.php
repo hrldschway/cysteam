@@ -111,7 +111,8 @@ trait CheckoutTrait
 
 		$newCart->data = json_encode($cart);
 		$newCart->points = Arr::get($cart, 'points', 0);
-
+		$newCart->redeemed_reward_points = Arr::get($cart, 'sales.redeemed_reward_points', 0);
+		$newCart->redeemed_reward_point_amount = Arr::get($cart, 'sales.redeemed_reward_point_amount', 0);
 		$newCart->save();
 
 		$totalCostOfSales = 0;
