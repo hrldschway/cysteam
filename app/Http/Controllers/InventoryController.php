@@ -18,7 +18,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use App\Models\Brand;
 use App\Models\NotServedItem;
+use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Traits\InventoryTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -344,5 +347,93 @@ class InventoryController extends Controller
     public function stockingLevelMonitoring()
     {
         return view('inventory.stocking_level_monitoring');
+    }
+
+    public function brands(Request $request)
+    {
+        $query = Brand::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+        
+		$perPage = 5;
+        $query = $query->paginate($perPage);
+        $currentPage = $query->currentPage();
+        $items = ($currentPage === 1) ? 
+        collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true])
+        : collect($query->items());
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function suppliers(Request $request)
+    {
+        $query = Supplier::whereHas('purchaseOrders');
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+        
+		$perPage = 5;
+        $query = $query->paginate($perPage);
+        $currentPage = $query->currentPage();
+        $items = ($currentPage === 1) ? 
+        collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true])
+        : collect($query->items());
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function items(Request $request)
+	{
+        $query = Item::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
+
+    public function purchaseOrders(Request $request)
+    {
+        $query = PurchaseOrder::whereHas('supplier');
+
+		$query->select('id')->selectRaw("CONCAT(name, ' (', purchase_order_no, ')') as text");
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('purchase_order_no', 'LIKE', '%' . $request->search . '%');
+		}
+        
+		$perPage = 5;
+        $query = $query->paginate($perPage);
+        $currentPage = $query->currentPage();
+        $items = ($currentPage === 1) ? 
+        collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true])
+        : collect($query->items());
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
     }
 }

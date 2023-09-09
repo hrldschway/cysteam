@@ -2,9 +2,7 @@
 
 namespace App\Http\Livewire\Inventories;
 
-use App\Models\Brand;
 use App\Models\Inventory;
-use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,66 +11,80 @@ class Index extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
     protected $queryString = [
         'search' => ['except' => ''],
-        'selectedBrand',
+        'selectedBrand' => ['except' => 'All'],
+        'selectedSupplier' => ['except' => 'All'],
+        'selectedPurchaseOrder' => ['except' => 'All'],
         'sortBy',
         'page' => ['except' => 1],
     ];
 
     public $search;
-
-    public $brands;
-
     public $selectedBrand = 'All';
-
+    public $selectedSupplier = 'All';
+    public $selectedPurchaseOrder = 'All';
+    public $selectedFilter = 'All';
     public $sortBy = 'quantity-desc';
 
-    public $sort;
-    
-    public $order;
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
 
-    public $selectedFilter = 'All';
-
-    public function updateSearch()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    public function mount()
+    public function fetchData()
     {
-        $this->brands = Brand::whereHas('items')->get();
+        $arr = explode('-', $this->sortBy);
+        $order = $arr[0];
+        $sort = $arr[1];
+
+        $data = Inventory::when($order == 'quantity', function ($query) use ($sort) {
+                $query->orderBy('quantity', $sort);
+            })
+            ->when($order == 'item', function ($query) use ($sort) {
+                $query->join('items', 'items.id', '=', 'inventories.item_id')
+                    ->orderBy('items.name', $sort);
+            })
+            ->searchItems($this->search)
+            ->when($this->selectedBrand != 'All', function ($query) {
+                $query->whereHas('item', function($query) {
+                    $query->whereHas('brand', function($query) {
+                            $query->whereId($this->selectedBrand);
+                    });
+                });
+            })
+            ->when($this->selectedFilter == 'zero-cost', function($query) {
+                $query->where('purchase_price', '==', 0);
+            })
+            ->when($this->selectedSupplier != 'All', function ($query) {
+                $query->whereHas('purchaseOrderItem', function ($query) {
+                    $query->whereHas('purchaseOrder', function ($query) {
+                        $query->where('supplier_id', $this->selectedSupplier);
+                    });
+                });
+            })
+            ->when($this->selectedPurchaseOrder != 'All', function ($query) {
+                $query->whereHas('purchaseOrderItem', function ($query) {
+                    $query->where('purchase_order_id', $this->selectedPurchaseOrder);
+                });
+            })
+            ->paginate();
+
+        return $data;
     }
 
     public function render()
     {
-        $selectedBrand = $this->selectedBrand;
+        $inventories = $this->fetchData();
 
-        $sortBy = $this->sortBy;
-
-        $arr = explode('-', $sortBy);
-
-        $this->order = $arr[0];
-
-        $this->sort = $arr[1];
-
-        $inventories = Inventory::when($this->order == 'quantity', function ($query) {
-            $query->orderBy('quantity', $this->sort);
-        })->when($this->order == 'item', function ($query) {
-            $query->join('items', 'items.id', '=', 'inventories.item_id')
-                ->orderBy('items.name', $this->sort);
-        })->inventoriesGroupByItem($this->search)
-        ->when($this->selectedBrand != 'All', function($query) use($selectedBrand) {
-            $query->whereHas('item', function($query) use($selectedBrand) {
-                $query->whereHas('brand', function($query) use($selectedBrand) {
-                        $query->whereId($selectedBrand);
-                });
-            });
-        })->when($this->selectedFilter == 'zero-cost', function($query){
-            $query->where('purchase_price', '=', 0);
-        })->paginate(15);
-
-        return view('livewire.inventories.index', compact('inventories'));
+        return view('livewire.inventories.index', 
+            compact('inventories'));
     }
 }

@@ -8,7 +8,7 @@
         </div>
     @endif
 
-    <div class="card card-custom mb-10 mt-5">
+    <div class="card card-custom gutter-b mt-5">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <div class="input-group">
@@ -21,8 +21,8 @@
             </div>
             <div class="card-toolbar">
                 <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($itemId) ? $itemId : request()->itemId]) }}"
-                    class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i> Create Inventory
+                    class="btn btn-sm btn-primary">
+                    <i class="icon-md la la-plus" text-success mr-5></i> Create Inventory
                 </a>
             </div>
         </div>
@@ -75,7 +75,7 @@
             </div>
         </div>
 
-        <div class="card-body">
+        <div class="card-body pt-0">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
@@ -92,7 +92,6 @@
                                         <th>Warehouse</th>
                                         <th>Purchase Date</th>
                                         <th>Source</th>
-                                        {{-- <th>State</th> --}}
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -152,16 +151,6 @@
                                                     </div>
                                                 </div>
                                             </td>
-
-                                            {{-- <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $inventory->trade_type }}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td> --}}
 
                                             <td>
                                                 <div class="d-flex align-items-center">
@@ -243,16 +232,6 @@
                                                 </div>
                                             </td>
 
-                                            {{-- <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $inventory->state }}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td> --}}
-
                                             <td class="text-right">
                                                 <div class="d-inline-flex">
                                                     <a href="{{ route('inventories.edit', $inventory->id) }}"
@@ -281,6 +260,7 @@
             </div>
         </div>
     </div>
+    @livewire('item.inventory-flow-index', ['itemId' => $item->id])
 </div>
 
 @push('scripts')

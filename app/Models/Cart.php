@@ -43,8 +43,10 @@ class Cart extends Model
         'has_network_flow_operation',
         'nfo_state',
         'points',
-		'latitude',
-		'longitude'
+        'redeemed_reward_points',
+        'redeemed_reward_point_amount',
+        'latitude',
+        'longitude'
     ];
 
     protected $appends = [
