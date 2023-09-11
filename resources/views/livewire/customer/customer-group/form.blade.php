@@ -7,7 +7,7 @@
                 @else
                     Attach
                 @endif 
-                Pricing
+                Customer Group
             </h3>
         </div>
     </div>
