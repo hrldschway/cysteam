@@ -73,8 +73,8 @@ class CashflowStatementService
 		$hasProjectedInventoryWithdrawalCreditMemo = true,
         $hasProjectedInventoryWithdrawal = true
     ) {
-		$startDate = $startDateRange ? $startDateRange :  Carbon::now()->startOfMonth();
-        $endDate = $endDateRange ? $endDateRange : Carbon::now()->addMonth()->endOfMonth();
+		$startDate = $startDateRange ? $startDateRange :  Carbon::parse(now()->startOfMonth())->format('Y-m-d');
+        $endDate = $endDateRange ? $endDateRange : Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
         $dates = [];
         $carryOverIn = $beginningBalance; // Initialize with the beginning balance
         

@@ -67,10 +67,13 @@ class Index extends Component
             $cashflowTemplate = CashflowTemplate::find($this->selectedCashflowTemplate);
             $this->startDateRange = !is_null($cashflowTemplate->start_date) ? 
                 Carbon::parse($cashflowTemplate->start_date)->format('Y-m-d') : 
-                    Carbon::now()->startOfMonth();
+                    Carbon::parse(now()->startOfMonth())->format('Y-m-d');
             $this->endDateRange = !is_null($cashflowTemplate->end_date) ? 
                 Carbon::parse($cashflowTemplate->end_date)->format('Y-m-d') : 
-                    Carbon::now()->addMonth()->endOfMonth();
+                    Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
+        } else {
+            $this->startDateRange = Carbon::parse(now()->startOfMonth())->format('Y-m-d');
+            $this->endDateRange = Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
         }
     }
 
@@ -175,9 +178,9 @@ class Index extends Component
             $this->cashflowTemplate = CashflowTemplate::find($this->selectedCashflowTemplate);
             $this->description = $this->cashflowTemplate->description;
             $this->startDateRange = $this->cashflowTemplate->start_date != null ? 
-                $this->cashflowTemplate->start_date : Carbon::now()->startOfMonth();
+                $this->cashflowTemplate->start_date : Carbon::parse(now()->startOfMonth())->format('Y-m-d');
             $this->endDateRange = $this->cashflowTemplate->end_date != null ? 
-                $this->cashflowTemplate->end_date : Carbon::now()->addMonth()->endOfMonth();
+                $this->cashflowTemplate->end_date : Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
             $this->beginningBalance = $this->cashflowTemplate->beginning_balance == 0.00 ? 
                 (int)$this->cashflowTemplate->beginning_balance : $this->cashflowTemplate->beginning_balance;
             $this->projectedSales = $this->cashflowTemplate->projected_sales == 0.00 ? 
