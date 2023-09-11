@@ -101,6 +101,15 @@
                                                         </a>
                                                     @break
 
+                                                    @case(App\Models\FloatingInventory::class)
+                                                        <a href="{{ route('floatingInventories.index', [
+                                                            'search' => object_get($generalInventory->item, 'name'),
+                                                        ]) }}"
+                                                            target=_blank>
+                                                            Floating Inventory
+                                                        </a>
+                                                    @break
+
                                                     @case(App\Models\Inventory::class)
                                                         <a href="{{ route('inventories.show', ['inventory' => $generalInventory->source_id]) }}"
                                                             target="_blank">
