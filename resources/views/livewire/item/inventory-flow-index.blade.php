@@ -9,8 +9,7 @@
             <div class="card-toolbar">
                 <div wire:ignore>
                     <div class="input-group d-flex flex-nowrap">
-                        <select wire:model.lazy="selectedSource" id="select-source"
-                            class="form-control">
+                        <select wire:model.lazy="selectedSource" id="select-source" class="form-control">
                             <option value="All">All</option>
                             @foreach ($generalInventorySources as $key => $value)
                                 <option value="{{ $value }}">
@@ -28,7 +27,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="card-body pt-0">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div wire:loading.remove>
@@ -118,7 +117,7 @@
                                                                 ->first();
                                                         @endphp
                                                         <a href="{{ route('inventoryCountDiscrepancies.index', [
-                                                            'search' => "Tender Love Papaya Wipes 80's 3+1 x 12's",
+                                                            'search' => $item->name,
                                                             'start' => $inventoryCountDiscrepancyDate,
                                                             'end' => $inventoryCountDiscrepancyDate,
                                                         ]) }}"
@@ -196,9 +195,8 @@
                         <div class="w-100 d-flex justify-content-center">
                             <div class="d-flex flex-col align-items-center">
                                 <span class="svg-icon svg-icon-primary svg-icon-8x">
-                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                        xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
-                                        viewBox="0 0 24 24" version="1.1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                        width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                         <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                             <rect x="0" y="0" width="24" height="24" />
                                             <path
@@ -250,8 +248,7 @@
         $(document).ready(function() {
             renderSourceSelect();
 
-            function renderSourceSelect()
-            {
+            function renderSourceSelect() {
                 $('#select-source').select2({
                     placeholder: 'Select source.',
                     width: '250px',
