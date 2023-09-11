@@ -34,7 +34,7 @@ trait ItemSalesTrait
                     ->where('is_first_receipt', 1);
             })
             ->whereBetween('receipt_items.receipt_date', [$request->start, $request->end])
-            ->groupBy('receipt_items.item_id', 'items.name');
+            ->groupBy('receipt_items.item_id', 'items.name', 'items.price');
 
         return $query;
     }
