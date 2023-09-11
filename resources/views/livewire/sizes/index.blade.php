@@ -40,12 +40,12 @@
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <th>Name</th>
-                                    <th class="text-center">Unit Of Measurement</th>
-                                    <th class="text-center">Quantity</th>
-                                    <th class="text-center">Width</th>
-                                    <th class="text-center">Height</th>
-                                    <th class="text-center">Length</th>
-                                    <th class="text-center">Weight</th>
+                                    <th>Unit Of Measurement</th>
+                                    <th>Quantity</th>
+                                    <th>Width</th>
+                                    <th>Height</th>
+                                    <th>Length</th>
+                                    <th>Weight</th>
                                     <th></th>
                                 </thead>
                                 <tbody>
