@@ -54,8 +54,12 @@ class Index extends ModalComponent
         } else {
             $this->cashflowTemplateId = null;
         }
-        $this->startDateRange = Carbon::parse($start)->format('Y-m-d');
-        $this->endDateRange = Carbon::parse($end)->format('Y-m-d');
+        $this->startDateRange = !is_null($start) ? 
+            Carbon::parse($start)->format('Y-m-d') : 
+                Carbon::parse(now()->startOfMonth())->format('Y-m-d');
+        $this->endDateRange = !is_null($end) ? 
+            Carbon::parse($end)->format('Y-m-d') : 
+                Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
     }
 
     public function delete(AdvanceCashflowProjection $advanceCashflowProjection)
