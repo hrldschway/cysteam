@@ -8,6 +8,7 @@ use App\Models\GeneralInventory;
 use App\Models\Inventory;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\InventoryWithdrawalItem;
+use App\Models\Item;
 use App\Models\ReceiptEntry;
 use App\Models\Refund;
 use App\Traits\CustomWithPagination;
@@ -61,9 +62,11 @@ class InventoryFlowIndex extends Component
 
     public function render()
     {
+        $item = Item::find($this->itemId);
         $generalInventories = $this->getItemGeneralInventories();
         return view('livewire.item.inventory-flow-index', compact(
-            'generalInventories'
+            'generalInventories',
+            'item'
         ));
     }
 }

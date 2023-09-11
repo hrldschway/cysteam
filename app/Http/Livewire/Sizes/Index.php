@@ -2,15 +2,15 @@
 
 namespace App\Http\Livewire\Sizes;
 
-use App\Enums\UnitOfMeasurement;
 use App\Models\Size;
-use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -19,94 +19,14 @@ class Index extends Component
         'search' => ['except' => ''],
     ];
 
-    public $search = null;
+    public $search;
 
-    public $isModal = false;
-
-    public $sizeId ;
-
-    public $name, $unit_of_measurement, $quantity, 
-        $width, $height, $length, $weight;
-
-    public $unitOfMeasurements;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['required'],
-            'unit_of_measurement' => ['required', new EnumValue(UnitOfMeasurement::class)],
-            'quantity' => ['required', 'numeric'],
-            'width' => ['nullable', 'numeric'],
-            'height' => ['nullable', 'numeric'],
-            'length' => ['nullable', 'numeric'],
-            'weight' => ['nullable', 'numeric'],
+            'refresh' => '$refresh',
+            'deleteSize'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->name = '';
-        $this->unit_of_measurement = '';
-        $this->quantity = '';
-        $this->width = '';
-        $this->height = '';
-        $this->length = '';
-        $this->weight = '';
-        $this->sizeId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Size::updateOrCreate(['id' => $this->sizeId], [
-            'name' => $this->name,
-            'unit_of_measurement' => $this->unit_of_measurement,
-            'quantity' => $this->quantity,
-            'width' => $this->width,
-            'height' => $this->height,
-            'length' => $this->length,
-            'weight' => $this->weight
-        ]);
-
-        session()->flash('message', $this->sizeId ? 'Size was updated.' : 'Size was created.');
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($sizeId)
-    {
-        $size = Size::find($sizeId);
-        $this->sizeId = $sizeId;
-
-        $this->name = $size->name;
-        $this->unit_of_measurement = $size->unit_of_measurement;
-        $this->quantity = $size->quantity;
-        $this->width = $size->width;
-        $this->height = $size->height;
-        $this->length = $size->length;
-        $this->weight = $size->weight;
-
-        $this->isModal = true;
     }
 
     public function updatedSearch()
@@ -114,31 +34,42 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($sizeId)
+    public function delete(Size $size)
     {
-        session()->flash('message', 'Size was deleted!');
-
-        Size::find($sizeId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Size',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteSize',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['size' => $size->id]
+        ]);
     }
 
-    public function confirm($sizeId)
+    public function deleteSize($data)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['sizeId' => $sizeId]);
-    }
+        if ($size = size::find(Arr::get($data, 'data.size'))) {
+            $size->delete();
 
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
-    } 
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The size has been deleted.',
+            ]);
+        }
+    }
 
     public function render()
     {
-        $sizes = Size::when($this->search, function($query) {
-            $query->where('name', 'LIKE', '%' . $this->search . '%');
-        })->paginate();
-
-        $this->unitOfMeasurements = UnitOfMeasurement::getValues();
+        $sizes = Size::searchSizes($this->search)
+            ->orderByDesc('id')->paginate();
         
         return view('livewire.sizes.index', compact('sizes'));
     }

@@ -8,7 +8,7 @@
         </div>
     @endif
 
-    <div class="card card-custom gutter-b mt-5">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <div class="input-group">
@@ -260,7 +260,6 @@
             </div>
         </div>
     </div>
-    @livewire('item.inventory-flow-index', ['itemId' => $item->id])
 </div>
 
 @push('scripts')

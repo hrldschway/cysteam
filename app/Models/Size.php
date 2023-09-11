@@ -26,6 +26,13 @@ class Size extends Model
         'total_quantity',
     ];
 
+    public function scopeSearchSizes($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function setNameAttribute($value)
     {
         $this->attributes['name'] = ucwords($value);
