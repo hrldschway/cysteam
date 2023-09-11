@@ -10,6 +10,7 @@ use App\Traits\Cart\CartVoidable;
 use App\Traits\CheckoutTrait;
 use App\Traits\Customer\Pointable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -18,10 +19,16 @@ class CartController extends Controller
     public function store(Request $request)
     {
         $cart = is_array($request->data) ? $request->data : json_decode($request->data, true);
-        $result = $this->processCart($cart);
-
-        if ($result && $customer = Customer::find($cart['customer']['id'])) {
-            $this->calculateRewardPoints($customer);
+        try {
+            DB::beginTransaction();
+            $result = $this->processCart($cart);
+            if ($result && $customer = Customer::find($cart['customer']['id'])) {
+                $this->calculateRewardPoints($customer);
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
         }
 
         return response()->json([

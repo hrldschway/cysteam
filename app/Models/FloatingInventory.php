@@ -45,6 +45,11 @@ class FloatingInventory extends Model
         return $this->hasOne(Inventory::class);
     }
 
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);
@@ -54,12 +59,12 @@ class FloatingInventory extends Model
     {
         $cartItem = $this->cartItem;
         $item = $this->item;
-        
+
         $cartItemItemIngredient = CartItemItemIngredient::where('cart_item_id', $cartItem->id)
             ->whereHas('itemIngredient', function ($query) use ($item) {
                 $query->where('ingredient_id', $item->id);
             })->first();
-        
+
         return $cartItemItemIngredient->cost ?? 0;
     }
 

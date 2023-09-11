@@ -134,21 +134,21 @@ class Checkout extends Component
 
     public function checkout()
     {
-        try {
-            $this->validate();
-            $booking = Booking::find($this->bookingId);
-            if ($this->transactionType == CartPaymentType::CASH()) {
-                if (($this->walletAmount == 0 && !$this->cash)) {
-                    $this->addError('cash', "The cash field is required.");
-                    return;
-                }
-                if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
-                    $this->addError('cash', "The cash field is required for the remaining amount.");
-                    return;
-                }
+        $this->validate();
+        $booking = Booking::find($this->bookingId);
+        if ($this->transactionType == CartPaymentType::CASH()) {
+            if (($this->walletAmount == 0 && !$this->cash)) {
+                $this->addError('cash', "The cash field is required.");
+                return;
             }
+            if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
+                $this->addError('cash', "The cash field is required for the remaining amount.");
+                return;
+            }
+        }
 
-            if ($this->isCreditLimitReached === false) {
+        if ($this->isCreditLimitReached === false) {
+            try {
                 DB::beginTransaction();
                 $inputAmount = (float) $this->cash;
                 $cash = $inputAmount + $this->walletAmount;
@@ -164,15 +164,12 @@ class Checkout extends Component
                     $inputAmount,
                     $this->selectedWalletTransactions
                 );
-
                 $this->assignCartGeneralInventories($cart);
-
                 if ($cart->receipts()->doesntExist()) {
                     $this->generateReceipt($cart, true);
                 }
                 DB::commit();
                 session()->flash('message', 'The booking was successfully booked.');
-
                 if ($cart->payment_type == CartPaymentType::CREDIT) {
                     redirect()->route('collections.transactions', $cart->customer->id);
                     return;
@@ -180,17 +177,17 @@ class Checkout extends Component
                     redirect()->route('reports.receiptDetail', $cart->id);
                     return;
                 }
-            } else {
-                $this->alert('warning', 'Credit Limit Reached', [
-                    'position' => 'center',
-                    'timer' => 3000,
-                    'toast' => false,
-                    'text' => 'The customer has exhausted all of their credit limit.',
-                ]);
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                throw ($th);
             }
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            throw ($th);
+        } else {
+            $this->alert('warning', 'Credit Limit Reached', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The customer has exhausted all of their credit limit.',
+            ]);
         }
     }
 

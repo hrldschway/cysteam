@@ -9,6 +9,7 @@ use App\Enums\CartModule;
 use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
+use App\Enums\GeneralInventoryType;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentType;
 use App\Models\Cart;
@@ -18,9 +19,9 @@ use App\Models\Customer;
 use App\Models\ModifierItem;
 use App\Models\Payment;
 use App\Models\Size;
-use Illuminate\Support\Arr;
 use App\Models\User;
 use App\Services\Accounting\AccountingTransactionService;
+use Illuminate\Support\Arr;
 
 trait CheckoutTrait
 {
@@ -29,18 +30,15 @@ trait CheckoutTrait
 	public function processCart($cart)
 	{
 		$isExist = Cart::where('document_id', $cart['documentId'])->first();
-
 		if ($isExist) {
 			return [
 				"cartId" => $isExist->id,
 				"items" => []
 			];
 		}
-
 		if ($cart['payment']['payment_type'] === 'E-Wallet') {
 			$cart['payment']['payment_type'] = $cart['payment']['type'];
 		}
-
 		$newCart = new Cart();
 		$newCart->user_id = $cart['user_id'];
 
@@ -230,6 +228,7 @@ trait CheckoutTrait
 			$this->createFloatingInventory($cartItem, $cartItem->item, $floatingInventoryQuantity);
 		}
 
+		$this->generateGeneralInventory($cartItem, GeneralInventoryType::CREDIT(), $cartItem->quantity, $cartItem->item_id);
 		$inventories = $this->getItemInventories($cartItem->item);
 		$this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
 	}
