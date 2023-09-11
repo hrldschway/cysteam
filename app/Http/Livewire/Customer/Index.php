@@ -21,7 +21,8 @@ class Index extends Component
         'selectedAccount' => ['except' => 'All', 'as' => 'accountType'],
         'customerCategory' => ['except' => 'All', 'as' => 'category'],
         'selectedModeOfPayment' => ['except' => 'All', 'as' => 'modeOfPayment'],
-        'municipality' => ['except' => 'All']
+        'municipality' => ['except' => 'All'],
+        'selectedGroup' => ['except' => 'All']
     ];
 
     public $search;
@@ -30,6 +31,7 @@ class Index extends Component
     public $selectedAccount = 'All';
     public $customerCategory = 'All';
     public $selectedModeOfPayment = 'All';
+    public $selectedGroup = 'All';
     
     public function getListeners()
     {
@@ -46,6 +48,9 @@ class Index extends Component
             })
             ->when($this->municipality != 'All', function ($query) {
                 $query->where('municipality_id', $this->municipality);
+            })
+            ->when($this->selectedGroup != 'All', function ($query) {
+                $query->where('customer_group_id', $this->selectedGroup);
             })
             ->when($this->selectedAccount == 'isKeyAccount', function ($query) {
                 $query->where('is_key_account', 1);
@@ -68,6 +73,7 @@ class Index extends Component
             'selectedAccount',
             'municipality',
             'customerCategory',
+            'selectedGroup'
         ])) {
             $this->resetPage();
         }

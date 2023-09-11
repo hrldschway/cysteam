@@ -190,6 +190,7 @@ use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\CollateralTypeController;
 use App\Http\Controllers\ComparativeSalesController;
 use App\Http\Controllers\CustomerDivisionController;
+use App\Http\Controllers\CustomerGroupController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeCommissionController;
@@ -448,6 +449,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/municipalities', [CustomerController::class, 'municipalities'])->name('municipalities');
         Route::get('customers/customer-categories', [CustomerController::class, 'customerCategories'])->name('customerCategories');
         Route::get('customers/pricings', [CustomerController::class, 'pricings'])->name('pricings');
+        Route::get('customers/customer-groups', [CustomerController::class, 'customerGroups'])->name('customerGroups');
+        Route::get('customers/filter-customer-groups', [CustomerController::class, 'getCustomerGroups'])->name('getCustomerGroups');
         Route::get('customers/export', [CustomerController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('customers/customerTransactionExport', [CustomerController::class, 'customerTransactionExport'])->middleware('can:viewAny,' . Customer::class)->name('customerTransactionExport');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
@@ -465,6 +468,14 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
         Route::delete('customers/{customer}/pricings/{pricing}/detach-pricing', [CustomerController::class, 'detachPricing'])->middleware('can:update,customer')->name('detachPricing');
+    });
+
+    /**
+     * Routes for Customer Category model.
+     */
+    Route::name('customerGroups.')->group(function () {
+        Route::get('customer-groups', [CustomerGroupController::class, 'index'])->name('index');
+        Route::get('customer-groups/{customerGroup}', [CustomerGroupController::class, 'show'])->name('show');
     });
 
     /**

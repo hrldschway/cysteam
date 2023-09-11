@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Customer;
 
 use App\Models\Comment;
 use App\Models\Customer;
+use App\Models\CustomerGroup;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -24,7 +25,8 @@ class CustomerDetails extends Component
     {
         return [
             'refresh' => '$refresh',
-            'detachPricing'
+            'detachPricing',
+            'detachCustomerGroup'
         ];
     }
 
@@ -58,6 +60,40 @@ class CustomerDetails extends Component
                 'timer' => 3000,
                 'toast' => false,
                 'text' => 'The customer pricing has been detached.',
+            ]);
+        }
+    }
+
+    public function detachGroup(Customer $customer)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Detach Customer Group',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'detachCustomerGroup',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Detach',
+            'reverseButtons' => true,
+            'data' => ['customer' => $customer->id]
+        ]);
+    }
+
+    public function detachCustomerGroup($data)
+    {
+        if ($customer = Customer::find(Arr::get($data, 'data.customer'))) {
+            $customer->customer_group_id = null;
+            $customer->save();
+
+            $this->emitTo('customer.customer-details', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The customer group has been detached.',
             ]);
         }
     }

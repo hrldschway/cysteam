@@ -95,7 +95,7 @@
                 </div>
             @else
                 <div class="col-md-12 d-flex px-0">
-                    <div class="col-md-6 pr-2 pl-0">
+                    <div class="col-md-4 pl-0">
                         <div class="form-group">
                             <div class="input-group">
                                 <input wire:model="search" type="search" class="form-control"
@@ -108,7 +108,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 pl-2 pr-0">
+                    <div class="col-md-4">
                         <div wire:ignore>
                             <div class="input-group d-flex flex-nowrap mb-3">
                                 <select wire:model="selectedAccount" name="status" id="status"
@@ -127,6 +127,20 @@
                                         <i class="la la-filter"></i>
                                     </span>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div wire:ignore class="col-md-4 pr-0">
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model.lazy="selectedGroup" id="customer-group-select"
+                                class="form-control">
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">
+                                    <i class="la la-filter"></i>
+                                    Group
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -227,6 +241,9 @@
                                                 @default
                                                     <th>Personnel Name</th>
                                             @endswitch
+                                            @if(!env('LENDING'))
+                                                <th>Group</th>
+                                            @endif
                                             <th>Company</th>
                                             <th>Category</th>
                                             <th>Muncipality</th>
@@ -241,108 +258,47 @@
                                     <tbody>
                                         @foreach ($customers as $customer)
                                             <tr>
-                                                @switch(1)
-                                                    @case(env('LENDING'))
-                                                        <td>
-                                                            <div class="d-flex align-items-center">
-                                                                @if ($customer->file)
-                                                                    <a href="{{ $customer->file->url }}" target="_blank"
-                                                                        class="img-thumbnail mr-3">
-                                                                        <img src="{{ $customer->file->url }}" class="rounded-sm"
-                                                                            alt="image"
-                                                                            style="
-                                                                    min-width: 40px;
-                                                                    max-width:40px;
-                                                                    min-height: 40px;
-                                                                    max-height:40px;
-                                                                    object-fit: cover;">
-                                                                    </a>
-                                                                @else
-                                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                                        <div class="symbol-label text-md">
-                                                                            {{ getNameInitials($customer->name) }}
-                                                                        </div>
-                                                                    </div>
-                                                                @endif
-                                                                <div class="d-flex flex-col">
-                                                                    <span class="text-dark-75 line-height-sm d-block">
-                                                                        {{ $customer->name }}
-                                                                    </span>
-                                                                    <span class="text-muted font-weight-bold">
-                                                                        #{{ $customer->id }}
-                                                                    </span>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        @if ($customer->file)
+                                                            <a href="{{ $customer->file->url }}" target="_blank"
+                                                                class="img-thumbnail mr-3">
+                                                                <img src="{{ $customer->file->url }}" class="rounded-sm"
+                                                                    alt="image"
+                                                                    style="
+                                                            min-width: 40px;
+                                                            max-width:40px;
+                                                            min-height: 40px;
+                                                            max-height:40px;
+                                                            object-fit: cover;">
+                                                            </a>
+                                                        @else
+                                                            <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                                <div class="symbol-label text-md">
+                                                                    {{ getNameInitials($customer->name) }}
                                                                 </div>
                                                             </div>
-                                                        </td>
-                                                    @break
+                                                        @endif
+                                                        <div class="d-flex flex-col">
+                                                            <span class="text-dark-75 line-height-sm d-block">
+                                                                {{ $customer->name }}
+                                                            </span>
+                                                            <span class="text-muted font-weight-bold">
+                                                                #{{ $customer->id }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
 
-                                                    @case(env('RETAIL'))
-                                                        <td>
-                                                            <div class="d-flex align-items-center">
-                                                                @if ($customer->file)
-                                                                    <a href="{{ $customer->file->url }}" target="_blank"
-                                                                        class="img-thumbnail mr-3">
-                                                                        <img src="{{ $customer->file->url }}" class="rounded-sm"
-                                                                            alt="image"
-                                                                            style="
-                                                                    min-width: 40px;
-                                                                    max-width:40px;
-                                                                    min-height: 40px;
-                                                                    max-height:40px;
-                                                                    object-fit: cover;">
-                                                                    </a>
-                                                                @else
-                                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                                        <div class="symbol-label text-md">
-                                                                            {{ getNameInitials($customer->name) }}
-                                                                        </div>
-                                                                    </div>
-                                                                @endif
-                                                                <div class="d-flex flex-col">
-                                                                    <span class="text-dark-75 line-height-sm d-block">
-                                                                        {{ $customer->name }}
-                                                                    </span>
-                                                                    <span class="text-muted font-weight-bold">
-                                                                        #{{ $customer->id }}
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    @break
-
-                                                    @default
-                                                        <td>
-                                                            <div class="d-flex align-items-center">
-                                                                @if ($customer->file)
-                                                                    <a href="{{ $customer->file->url }}" target="_blank"
-                                                                        class="img-thumbnail mr-3">
-                                                                        <img src="{{ $customer->file->url }}" class="rounded-sm"
-                                                                            alt="image"
-                                                                            style="
-                                                                    min-width: 40px;
-                                                                    max-width:40px;
-                                                                    min-height: 40px;
-                                                                    max-height:40px;
-                                                                    object-fit: cover;">
-                                                                    </a>
-                                                                @else
-                                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                                        <div class="symbol-label text-md">
-                                                                            {{ getNameInitials($customer->personnel_name) }}
-                                                                        </div>
-                                                                    </div>
-                                                                @endif
-                                                                <div class="d-flex flex-col">
-                                                                    <span class="text-dark-75 line-height-sm d-block">
-                                                                        {{ $customer->personnel_name }}
-                                                                    </span>
-                                                                    <span class="text-muted font-weight-bold">
-                                                                        #{{ $customer->id }}
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                @endswitch
+                                                @if(!env('LENDING'))
+                                                    <td>
+                                                        @if($customer->customerGroup)
+                                                            <a href="{{ route('customerGroups.show', $customer->customer_group_id) }}">
+                                                                {{ $customer->customerGroup->name }}
+                                                            </a>
+                                                        @endif
+                                                    </td>
+                                                @endif
                                                 <td>
                                                     <div class="d-flex align-items-center">
                                                         <div class="ml-3">
@@ -485,8 +441,40 @@
     </div>
 </div>
 
-@push('scripts')
-    <script>
+<script>
+    $(document).ready(function() {
+        renderSuppliersSelect();
+        function renderSuppliersSelect()
+        {
+            $('#customer-group-select').select2({
+                placeholder: 'Select customer group.',
+                width: '220px',
+                ajax: {
+                    url: "{{ route('customers.getCustomerGroups') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#customer-group-select').on('change', function(e) {
+                @this.set('selectedGroup', e.target.value);
+            });
+        }
+
         $('#customerCategory').on('change', function(e) {
             @this.set('customerCategory', e.target.value);
         });
@@ -499,22 +487,22 @@
         $('#mode-of-payment').on('change', function(e) {
             @this.set('selectedModeOfPayment', e.target.value);
         })
-    </script>
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete customer!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDelete(event.detail.customerId);
-                }
-            });
+    });
+</script>
+<script>
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete customer!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDelete(event.detail.customerId);
+            }
         });
-    </script>
-@endpush
+    });
+</script>

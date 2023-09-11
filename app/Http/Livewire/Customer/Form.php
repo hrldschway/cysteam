@@ -34,7 +34,7 @@ class Form extends ModalComponent
             'customer.email' => ['bail', 'email', 'nullable'],
             'customer.date_of_birth' => ['date', 'nullable'],
             'customer.extension_name' => ['bail', 'nullable'],
-            'customer.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class), 'default' => ModeOfPayment::CASH],
+            'customer.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
             'customer.street' => ['bail', 'nullable'],
             'customer.tin' => ['bail', 'nullable'],
             'customer.payment_terms' => ['bail', 'nullable', new EnumValue(PaymentTerms::class)],
@@ -91,8 +91,8 @@ class Form extends ModalComponent
             $this->oldBirthday = !is_null($this->customer->date_of_birth) ? Carbon::parse($this->customer->date_of_birth)->format('F j, Y') : null;
             $this->isKeyAccount = $this->customer->is_key_account;
         }
-    } 
-    
+    }
+
     public static function modalMaxWidth(): string
     {
         return '7xl';
@@ -109,9 +109,9 @@ class Form extends ModalComponent
         $this->validate();
 
         $statusMessage = $this->customer->id ?
-        'The customer was successfully updated.' :
-        'The customer was successfully created.';
-        
+            'The customer was successfully updated.' :
+            'The customer was successfully created.';
+
         $this->customer->first_name = $this->customer->first_name ?? null;
         $this->customer->middle_name = $this->customer->middle_name ?? null;
         $this->customer->last_name = $this->customer->last_name ?? null;
@@ -126,7 +126,7 @@ class Form extends ModalComponent
         $this->customer->contact_number = $this->customer->contact_number ?? null;
         $this->customer->email = $this->customer->email ?? null;
         $this->customer->date_of_birth = isset($this->customer->date_of_birth) ? Carbon::parse($this->customer->date_of_birth)->format('Y-m-d') : null;
-        $this->customer->mode_of_payment = $this->customer->mode_of_payment ?? null;
+        $this->customer->mode_of_payment = $this->customer->mode_of_payment ?? ModeOfPayment::CASH;
         $this->customer->payment_terms = $this->customer->payment_terms ?? null;
         $this->customer->credit_limit = $this->customer->credit_limit ?? null;
         $this->customer->is_key_account = $this->isKeyAccount == true ? true : false;
@@ -141,7 +141,7 @@ class Form extends ModalComponent
                 $this->customer->name = $this->customer->company . $extensionName;
             }
         }
-        
+
         $this->customer->save();
 
         $this->closeModal();
@@ -160,10 +160,9 @@ class Form extends ModalComponent
         $modeOfPayments = ModeOfPayment::getValues();
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('livewire.customer.form', 
-            compact(
-                'modeOfPayments',
-                'paymentTerms'
-            ));
+        return view('livewire.customer.form', compact(
+            'modeOfPayments',
+            'paymentTerms'
+        ));
     }
 }

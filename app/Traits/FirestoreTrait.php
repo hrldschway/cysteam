@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Supplier;
 use App\Models\User;
 
+// Todo: Remove this trait
 trait FirestoreTrait
 {
     protected $firestore;
