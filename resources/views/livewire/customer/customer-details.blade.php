@@ -51,17 +51,18 @@
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center">
-                                        <a href="{{ route('collections.transactions', $customer->id) }}" class="btn btn-sm btn-clean mr-2">
+                                        <a href="{{ route('collections.transactions', $customer->id) }}" class="btn btn-sm btn-light-primary mr-2">
+                                            <i class="flaticon-file-2"></i>
                                             View SOA
                                         </a>
                                         @if($customer->borrower)
-                                            <a href="{{ route('borrowers.show', $customer->borrower->id) }}" class="btn btn-sm btn-clean mr-2">
+                                            <a href="{{ route('borrowers.show', $customer->borrower->id) }}" class="btn btn-sm btn-light-primary mr-2">
                                                 View Borrower Details
                                             </a>
                                         @endif
                                         <a wire:click="$emit('openModal', 'customer.form', {{ json_encode(['customerId' => $customer->id]) }})" 
-                                            class="btn btn-sm btn-light-primary font-weight-bolder text-uppercase mr-2 cursor-pointer">
-                                            <i class="la la-edit"></i>
+                                            class="btn btn-sm btn-primary cursor-pointer">
+                                            <i class="flaticon-edit"></i>
                                             Edit
                                         </a>
                                     </div>
@@ -88,15 +89,37 @@
                                 @endif
                                 @if($customer->customerCategory)
                                     <div class="d-flex flex-nowrap text-muted font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
-                                        <span class="svg-icon svg-icon-md svg-icon-gray-500 mr-1">
+                                        <span class="svg-icon svg-icon-md svg-icon-gray-500 mr-1" data-title="Customer Category" data-toggle="tooltip">
                                             <i class="flaticon2-menu-2 mr-2 font-size-lg"></i>
                                         </span>
                                         {{ $customer->customerCategory->category }}
                                     </div>
                                 @endif
+                                {{-- @if($customer->customerGroup) --}}
+                                    <div class="d-flex flex-nowrap text-muted font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <span class="svg-icon svg-icon-md svg-icon-gray-500 mr-1" data-title="Customer Group" data-toggle="tooltip">
+                                            <i class="flaticon2-group mr-2 font-size-lg"></i>
+                                        </span>
+                                        @if($customer->customerGroup)
+                                            <div class="d-flex align-items-center">
+                                                <span class="mr-2">{{ $customer->customerGroup->name }}</span>
+                                                <i wire:click="$emit('openModal', 'customer.customer-group.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                                    class="flaticon-edit text-primary icon-nm mr-2 cursor-pointer" 
+                                                        data-title="Update Customer Group" data-toggle="tooltip"></i>
+                                                <i wire:click="detachGroup({{ $customer->id }})" 
+                                                    class="la la-close text-danger icon-nm cursor-pointer" 
+                                                        data-title="Remove Customer Group" data-toggle="tooltip"></i>
+                                            </div>
+                                        @else
+                                        <span wire:click="$emit('openModal', 'customer.customer-group.form', {{ json_encode(['customerId' => $customer->id]) }})"
+                                            class="label label-primary label-inline font-weight-normal cursor-pointer">Attach Customer Group</span>
+                                        @endif
+                                        {{-- {{ $customer->customerGroup->name }} --}}
+                                    </div>
+                                {{-- @endif --}}
                                 @if($customer->address != '')
                                     <div class="d-flex flex-nowrap text-muted font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
-                                        <span class="svg-icon svg-icon-md svg-icon-gray-500 mr-1">
+                                        <span class="svg-icon svg-icon-md svg-icon-gray-500 mr-1" data-title="Address" data-toggle="tooltip">
                                             <i class="flaticon-placeholder-3 mr-2 font-size-lg"></i>
                                         </span>
                                         {{ $customer->address }}

@@ -12,6 +12,7 @@ use App\Models\Barangay;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\CustomerCategory;
+use App\Models\CustomerGroup;
 use App\Models\Pricing;
 use App\Models\PurchaseOrder;
 use App\Models\Municipality;
@@ -270,6 +271,24 @@ class CustomerController extends Controller
         ]);
     }
 
+    public function customerGroups(Request $request)
+    {
+        $query = CustomerGroup::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
     public function barangays(Request $request, Municipality $municipality)
     {
         $query = Barangay::where('municipality_id', $municipality->id);
@@ -284,6 +303,29 @@ class CustomerController extends Controller
 
         return response()->json([
             'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function getCustomerGroups(Request $request)
+    {
+        $query = CustomerGroup::whereHas('customers');
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+        
+		$perPage = 5;
+        $query = $query->paginate($perPage);
+        $currentPage = $query->currentPage();
+        $items = ($currentPage === 1) ? 
+        collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true])
+        : collect($query->items());
+
+        return response()->json([
+            'results' => $items,
             'hasMorePages' => $query->hasMorePages(),
         ]);
     }
