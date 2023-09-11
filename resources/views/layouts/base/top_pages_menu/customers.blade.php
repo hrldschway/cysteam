@@ -13,6 +13,15 @@
             @endif
         @endcan
 
+        @if(!env('LENDING'))
+            <li class="menu-item">
+                <a href="{{ route('customerGroups.index') }}" class="menu-link active">
+                    <span class="menu-text">Customer Group</span>
+                    <i class="menu-arrow"></i>
+                </a>
+            </li>
+        @endif
+
         @can('customer_categories_access')
             <li class="menu-item">
                 <a href="{{ route('customerCategories.index') }}" class="menu-link active">
