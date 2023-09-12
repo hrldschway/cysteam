@@ -8,6 +8,14 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        @if(!env('LENDING'))
+            <li class="menu-item">
+                <a href="{{ route('collections.customerGroups') }}" class="menu-link active">
+                    <span class="menu-text">Customer Groups Receivables</span>
+                    <i class="menu-arrow"></i>
+                </a>
+            </li>
+        @endif
     </ul>
 </div>
 <!--end::Header Menu-->

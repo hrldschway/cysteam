@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\DB;
 
 trait AccountReceivableTrait
 {
-	public function accountReceivablesOverview($search = null, $perPage = null, $page = null)
+	public function accountReceivablesOverview($search = null, $perPage = null, $page = null, $customerGroup = null)
 	{
-		$results = DB::table(function ($query) use ($search) {
+		$results = DB::table(function ($query) use ($search, $customerGroup) {
 			$query->select(
 				'customers.id',
 				'customers.name',
@@ -34,6 +34,7 @@ trait AccountReceivableTrait
 				DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collection_transactions.deleted_at IS NULL AND collections.customer_id = customers.id AND collection_transactions.type=\'add\' AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND DATEDIFF(NOW(), collection_transactions.due_date_at) > 90),0),0)) AS ar_91_plus_days')
 			)
 				->from('customers')
+				->where('customers.customer_group_id', $customerGroup)
 				->leftJoin('collections', 'collections.customer_id', '=', 'customers.id')
 				->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
 				->where(function ($query) use ($search) {
