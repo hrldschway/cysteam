@@ -41,90 +41,70 @@
 <!--begin::Body-->
 
 <body id="kt_body"
-  class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
-
-  <!--begin::Main-->
-  <div class="d-flex flex-column flex-root">
-    <!--begin::Login-->
-    <div class="login login-6 login-signin-on login-signin-on d-flex flex-column-fluid" id="kt_login">
-      <div class="d-flex flex-column flex-lg-row flex-row-fluid text-center"
-        style="background-image: url(metronic/media/bg/bg-3.jpg);">
-        <!--begin:Aside-->
-        <div class="d-flex w-100 flex-center p-15">
-          <div class="login-wrapper">
-            <!--begin:Aside Content-->
-            <div class="text-dark-75">
-              <a href="#">
-                <img src="images/logo/SD/CYSTEAM-official.png" alt="" />
-              </a>
+    class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
+    <div class="d-flex flex-column flex-root">
+        <div class="login login-1 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid bg-white">
+            <div class="login-aside d-flex flex-column flex-row-auto" style="background-color: #F2C98A;">
+                <div class="d-flex align-items-center p-10 px-15 pb-0 flex-column-auto flex-column pt-xxl-40 pt-15">
+                    <a href="#" class="text-center mb-10">
+                        <img src="images/logo/SD/CYSTEAM-official.png" class="max-h-100px">
+                    </a>
+                    <h3 class="font-weight-bolder text-center font-size-h4 font-size-h1-lg" style="color: #986923; width: 350px">
+                        YOUR OFFICE IN<br/>
+                        ONE SYSTEM
+                    </h3>
+                </div>
+                <div class="aside-img d-flex flex-row-fluid bgi-no-repeat bgi-position-y-bottom bgi-position-x-center" style="background-image: url('metronic/media/svg/illustrations/login-visual-1.svg')"></div>
             </div>
-            <!--end:Aside Content-->
-          </div>
-        </div>
-        <!--end:Aside-->
-
-        <!--begin:Divider-->
-        <div class="login-divider">
-          <div></div>
-        </div>
-        <!--end:Divider-->
-
-        <!--begin:Content-->
-        <div class="d-flex w-100 flex-center p-15 position-relative overflow-hidden">
-          <div class="login-wrapper p-5 rounded bg-success-o-10">
-            <!--begin:Sign In Form-->
-            <div class="login-signin">
-              <div class="text-center mb-10 mb-lg-20">
-                <h2 class="font-weight-bold">Sign In</h2>
-                <p class="text-gray-500 font-weight-bold">Enter your email and password</p>
-              </div>
-                @if (session('status'))
-                    <div class="mb-4 font-medium text-sm text-green-600">
-                    {{ session('status') }}
-                    </div>
-                @endif
-                <x-jet-validation-errors/>
-
-                <form method="POST" action="{{ route('login') }}">
-                @csrf
-
-                <div class="form-group py-2 m-0">
-                    <input class="form-control h-auto border-0 px-0 placeholder-dark-75 bg-transparent" 
-                        placeholder="Email" type="email" name="email" :value="old('email')" required autofocus />
-                </div>
-
-                <div class="form-group py-2 border-top m-0">
-                    <input class="form-control h-auto border-0 px-0 placeholder-dark-75 bg-transparent" 
-                        placeholder="Password" type="password" name="password" required autocomplete="current-password" />
-                </div>
-
-                <div class="form-group d-flex flex-wrap justify-content-between align-items-center mt-5">
-                    <div class="checkbox-inline">
-                      <label class="checkbox m-0 text-gray-500 font-weight-bold">
-                        <input type="checkbox" name="remember" />
-                        <span></span>
-                        Remember me
-                      </label>
+            <div class="login-content flex-row-fluid d-flex flex-column justify-content-center position-relative overflow-hidden p-7 mx-auto">
+                <div class="d-flex flex-column-fluid flex-center">
+                    <div class="w-100 login-form login-signin d-flex flex-center">
+                        <form  method="POST" action="{{ route('login') }}" class="w-lg-50 form fv-plugins-bootstrap fv-plugins-framework" novalidate="novalidate" id="kt_login_signin_form">
+                            @csrf
+                            <div class="w-100 pb-5 pt-lg-0 pt-5 line-height-sm">
+                                <h3 class="font-weight-bolder text-center font-size-h4 font-size-h1-lg line-height-md mb-0" style="color: #986923;">{{ companyDetails('Name') }}</h3>
+                            </div>
+                            @if (session('status'))
+                                <div class="mb-4 font-medium text-sm text-green-600">
+                                {{ session('status') }}
+                                </div>
+                            @endif
+                            <x-jet-validation-errors/>
+                            <div class="w-100 form-group fv-plugins-icon-container">
+                                <label class="font-size-h6 font-weight-bolder text-dark">Email</label>
+                                <input class="w-100 form-control form-control-solid h-auto py-6 px-6 rounded-lg" type="text" 
+                                    name="email" :value="old('email')" placeholder="Enter email">
+                            <div class="fv-plugins-message-container"></div></div>
+                            <div class="form-group fv-plugins-icon-container">
+                                <div class="d-flex justify-content-between mt-n5">
+                                    <label class="font-size-h6 font-weight-bolder text-dark pt-5">Password</label>
+                                </div>
+                                <input class="form-control form-control-solid h-auto py-6 px-6 rounded-lg" 
+                                    type="password" name="password" autocomplete="off" placeholder="Enter password">
+                            <div class="fv-plugins-message-container"></div></div>
+                            <div class="form-group d-flex flex-wrap justify-content-between align-items-center mt-5">
+                                <div class="checkbox-inline">
+                                <label class="checkbox checkbox-square checkbox-lg m-0 text-gray-500 font-weight-bold">
+                                    <input type="checkbox" name="remember" />
+                                    <span></span>
+                                    <div class="text-lg">Remember me</div>
+                                </label>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end pb-lg-0 pb-5">
+                                <button class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3">Sign In</button>
+                            </div>
+                        <input type="hidden"><div></div></form>
                     </div>
                 </div>
-
-                <div class="flex items-center justify-center mt-4">
-                    <button class="btn btn-primary btn-pill shadow-sm py-4 px-9 font-weight-bold">
-                        Sign In
-                    </button>
+                <div class="d-flex justify-content-lg-start justify-content-center align-items-end py-7 py-lg-0">
+                    <div class="text-dark-50 font-size-lg font-weight-bolder mr-10">
+                        <span class="mr-1">{{ date('Y') }}©</span>
+                        <a href="http://sprintydigital.com" target="_blank" class="text-dark-75 text-hover-primary">SprintyDigital</a>
+                    </div>
                 </div>
-                </form>
             </div>
-            <!--end:Sign In Form-->
-          </div>
         </div>
-        <!--end:Content-->
-      </div>
     </div>
-    <!--end::Login-->
-  </div>
-  <!--end::Main-->
 </body>
-<!--end::Body-->
-
 </html>
