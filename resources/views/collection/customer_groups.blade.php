@@ -7,7 +7,7 @@
         <a href="{{ route('collections.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <span class="text-muted">Customer Groups Overview</span>
+        <span class="text-muted">Customer Groups Receivables</span>
     </li>
 @endsection
 
