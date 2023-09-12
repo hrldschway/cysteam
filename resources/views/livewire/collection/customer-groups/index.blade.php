@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
                 <h3 class="card-label">
-                    Customer Groups
+                    Customer Groups Receivables
                 </h3>
             </div>
         </div>
@@ -57,7 +57,6 @@
                                             </td>
                                             <td>
                                                 @money($customerGroup->total_balance ?? 0, 'PHP')
-                                                {{-- {{ number_format($customerGroup->items->count()) }} --}}
                                             </td>
                                             <td class="text-right">
                                                 @if($customerGroup->type == 'customer')
