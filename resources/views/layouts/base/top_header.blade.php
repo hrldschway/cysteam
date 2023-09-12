@@ -16,12 +16,17 @@
                 @if (auth()->user())
                     <div class="btn btn-icon btn-icon-mobile w-auto btn-clean d-flex align-items-center btn-lg px-2"
                         id="kt_quick_user_toggle">
-                        <span class="text-muted font-weight-bold font-size-base d-none d-md-inline mr-1">Hi,</span>
-                        <span class="text-dark-50 font-weight-bolder font-size-base d-none d-md-inline mr-3">
-                            @auth
-                                {{ ucwords(Auth::user()->name) }}
-                            @endauth
-                        </span>
+                        <div class="d-flex flex-col align-items-end line-height-sm">
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="text-muted font-weight-bold font-size-base d-none d-md-inline mr-1">Hi,</span>
+                                <span class="text-dark-50 font-weight-bolder font-size-base d-none d-md-inline mr-3">
+                                    @auth
+                                        {{ ucwords(Auth::user()->name) }}
+                                    @endauth
+                                </span>
+                            </div>
+                            <span class="font-weight-bold text-muted text-sm mr-3">{{ companyDetails('Name') }}</span>
+                        </div>
                         @if (Auth::user()->file)
                             <img src="{{ Auth::user()->file->url }}"
                                 class="rounded mx-auto d-block img-thumbnail text-center"
