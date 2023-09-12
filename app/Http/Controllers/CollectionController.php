@@ -11,6 +11,7 @@ use App\Models\Collection;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\CustomerGroup;
 use App\Models\Loan;
 use App\Models\Payment;
 use Carbon\Carbon;
@@ -250,5 +251,16 @@ class CollectionController extends Controller
             'results' => $items,
             'hasMorePages' => $query->hasMorePages()
         ]);
+    }
+
+    public function customerGroups()
+    {
+        return view('collection.customer_groups');
+    }
+
+    public function customerGroupDetails(CustomerGroup $customerGroup)
+    {
+        return view('collection.customer_group_details', 
+            compact('customerGroup'));
     }
 }
