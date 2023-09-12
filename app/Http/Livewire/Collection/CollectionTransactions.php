@@ -58,7 +58,14 @@ class CollectionTransactions extends Component
             });
         }
         if (Salesperson::where('id', $this->selectedSalesperson)->exists()) {
-            $collectionTransactions = $collectionTransactions->where('salesperson_id', $this->selectedSalesperson); 
+            $salespersonCustomerIds = DB::table('customer_salesperson')
+                ->select('customer_id')
+                ->where('salesperson_id', $this->selectedSalesperson)
+                ->pluck('customer_id');
+            $collectionTransactions = $collectionTransactions
+                ->whereHas('collection', function ($query) use ($salespersonCustomerIds) {
+                    $query->whereIn('customer_id', $salespersonCustomerIds);
+                });
         }
         if ($this->receiptNo) {
             $collectionTransactions = $collectionTransactions->where(function ($query) {
