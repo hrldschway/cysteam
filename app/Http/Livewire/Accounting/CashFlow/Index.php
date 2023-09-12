@@ -71,9 +71,6 @@ class Index extends Component
             $this->endDateRange = !is_null($cashflowTemplate->end_date) ? 
                 Carbon::parse($cashflowTemplate->end_date)->format('Y-m-d') : 
                     Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
-        } else {
-            $this->startDateRange = Carbon::parse(now()->startOfMonth())->format('Y-m-d');
-            $this->endDateRange = Carbon::parse(now()->addMonth()->endOfMonth())->format('Y-m-d');
         }
     }
 
