@@ -5,7 +5,7 @@
 				<div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
 					<h3 class="card-title align-items-start flex-column">
 						<span class="card-label font-weight-bolder text-dark">
-							Customer Group Account Receivables Aging Schedule
+							Customer Group Receivables Aging Schedule
 						</span>
 					</h3>
 				</div>
@@ -60,9 +60,6 @@
                                             <span class="text-muted text-sm">@money($customerGroupReceivables->sum('last_payment') ?? 0, 'PHP')</span>
                                         </td>
                                         <td></td>
-                                        {{-- <td>
-                                            <span class="text-muted text-sm">@money($customerGroupReceivables->sum('ar_future') ?? 0, 'PHP')</span>
-                                        </td> --}}
                                         <td>
                                             <span class="text-muted text-sm">@money($customerGroupReceivables->sum('ar_current') ?? 0, 'PHP')</span>
                                         </td>
@@ -139,9 +136,6 @@
                                             <td>
                                                 {{ isset($accountReceivable->last_payment_at) ? Carbon\Carbon::parse($accountReceivable->last_payment_at)->diffForHumans() : '' }}
                                             </td>
-                                            {{-- <td>
-                                                @money($accountReceivable->ar_future ?? 0, 'PHP')
-                                            </td> --}}
                                             <td>
                                                 @money($accountReceivable->ar_current ?? 0, 'PHP')
                                             </td>
