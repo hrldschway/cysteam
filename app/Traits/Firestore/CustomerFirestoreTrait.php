@@ -30,7 +30,7 @@ trait CustomerFirestoreTrait
             'credit_limit' => ['doubleValue' => object_get($customer, 'credit_limit', 0)],
             'salesperson' => ['stringValue' => object_get($salespersonUser, 'name', '')],
             'salesperson_user_id' => ['integerValue' => object_get($salespersonUser, 'id', 0)],
-            'points' => ['integerValue' => object_get($customer, 'points', 0)]
+            'points' => ['doubleValue' => object_get($customer, 'points', 0)]
         ];
     }
 
