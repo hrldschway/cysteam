@@ -44,7 +44,7 @@ class Item extends Model
         'is_prescribed',
         'reorder_point',
         'unit_of_measurement',
-		'uom_quantity',
+        'uom_quantity',
         'brand_id',
         'category_id',
         'section_id',
@@ -55,7 +55,9 @@ class Item extends Model
         'width',
         'height',
         'length',
-        'weight'
+        'weight',
+        'is_rewardable',
+        'reward_points'
     ];
 
     /**
