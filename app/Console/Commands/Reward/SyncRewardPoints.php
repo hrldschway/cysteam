@@ -57,6 +57,8 @@ class SyncRewardPoints extends Command
                         'address' => $cart->customer->address,
                         'business_code' => env('BUSINESS_CODE'),
                         'business_group' => env('BUSINESS_GROUP'),
+                        'source_id' => $cart->id,
+                        'source_type' => get_class($cart),
                         'user_id' => $cart->user_id,
                         'points' => $cart->points,
                         'redeem_points' => $cart->redeemed_reward_points
