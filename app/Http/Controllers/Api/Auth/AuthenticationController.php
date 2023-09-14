@@ -77,6 +77,7 @@ class AuthenticationController extends Controller
             'token_type' => 'Bearer',
             'user' => new UserResource($request->user()),
             'business_group' => env('BUSINESS_GROUP'),
+            'reward_points_endpoint' => env('REWARD_POINTS_ENDPOINT'),
             'points' => 200,
             'salesperson' => $request->user()->salesperson ? [
                 "id" => $request->user()->salesperson->id,
