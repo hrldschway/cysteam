@@ -2,11 +2,9 @@
 
 namespace App\Http\Livewire\Supplier;
 
-use App\Enums\AccountType;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
 use App\Enums\VatType;
-use App\Models\ChartOfAccount;
 use App\Models\Supplier;
 use BenSampo\Enum\Rules\EnumValue;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -20,7 +18,7 @@ class Form extends ModalComponent
     public $chartOfAccountName;
     public $isChildless = false;
 
-    public function rules()
+    protected function rules()
     {
         $accountingRule = env('ACCOUNTING') == 1 ? 'required' : 'nullable';
 
@@ -36,13 +34,14 @@ class Form extends ModalComponent
             'supplier.is_principal' => ['bail', 'required'],
             'supplier.withholding_tax' => ['bail', 'numeric'],
             'supplier.vat_type' => ['bail', 'nullable', new EnumValue(VatType::class)],
-            'supplier.is_vatable' => ['bail', 'required']
+            'supplier.is_vatable' => ['bail', 'required', 'boolean']
         ];
     }
 
     public function mount($supplierId = null)
     {
         $this->supplier = Supplier::findOrNew($supplierId);
+        $this->supplier->is_vatable = 0;
 
         if ($this->supplier->id && $this->supplier->chartOfAccount) {
             if ($this->supplier->chartOfAccount->children->count() == 0) {
