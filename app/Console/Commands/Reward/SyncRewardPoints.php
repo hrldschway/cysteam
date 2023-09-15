@@ -42,41 +42,47 @@ class SyncRewardPoints extends Command
     public function handle()
     {
         try {
-            $carts = Cart::where('points', '>', 0)
-                ->whereHas('customer', function ($query) {
-                    $query->whereNotNull('contact_number');
-                })->where('reward_synced', 0)->where('state', CartState::COMPLETED)
-                ->where('points', '>', 0)->limit(50)->orderByDesc('id')->get();
-    
-            if ($carts->count()) {
-                foreach ($carts as $cart) {
-                    
-                    $postData = [
-                        'name' => $cart->customer->name,
-                        'mobile_number' => $cart->customer->contact_number,
-                        'address' => $cart->customer->address,
-                        'business_code' => env('BUSINESS_CODE'),
-                        'business_group' => env('BUSINESS_GROUP'),
-                        'source_id' => $cart->id,
-                        'source_type' => get_class($cart),
-                        'user_id' => $cart->user_id,
-                        'points' => $cart->points,
-                        'redeem_points' => $cart->redeemed_reward_points
-                    ];
+            $this->info('Searching for carts with unsynced rewards...');
+            $carts = Cart::selectRaw('carts.*')
+                ->join('customers', 'customers.id', 'carts.customer_id')
+                ->where('carts.points', '>', 0)
+                ->where('carts.reward_synced', false)
+                ->where('carts.state', CartState::COMPLETED)
+                ->whereNotNull('customers.contact_number')
+                ->orderByDesc('carts.id')
+                ->limit(50)
+                ->get();
 
-                    $response = Http::post(env('REWARD_POINTS_ENDPOINT'), $postData);
-    
-                    if ($response->successful()) {
-                        $cart->update(['reward_synced' => 1]);
-                        $this->info('Cart with ID ' . $cart->id . ' has been synced.');
-                    } else {
-                        $this->error('Failed to sync cart with ID: ' . $cart->id);
-                    }
+            $progressBar = $this->output->createProgressBar($carts->count());
+            foreach ($carts as $cart) {
+                $postData = [
+                    'name' => $cart->customer->name,
+                    'mobile_number' => $cart->customer->contact_number,
+                    'address' => 'Bagong Sikat, PPC',
+                    'business_code' => env('BUSINESS_CODE'),
+                    'business_group' => env('BUSINESS_GROUP'),
+                    'source_id' => $cart->id,
+                    'source_type' => get_class($cart),
+                    'user_id' => $cart->user_id,
+                    'points' => $cart->points,
+                    'redeem_points' => $cart->redeemed_reward_points
+                ];
+                $response = Http::post(env('REWARD_POINTS_ENDPOINT') . '/api/rewards', $postData);
+                if ($response->successful()) {
+                    $cart->update(['reward_synced' => 1]);
+                    $this->newLine();
+                    $this->info('Cart with ID ' . $cart->id . ' has been synced.');
+                } else {
+                    $this->newLine();
+                    $this->error('Failed to sync cart with ID: ' . $cart->id);
                 }
-            } else {
-                $this->info('All records has been synced.');
+                $progressBar->advance();
             }
-        } catch (\Throwable $th) { 
+            $progressBar->finish();
+            $this->newLine();
+            $this->info('All carts have been synced to rewards server.');
+        } catch (\Throwable $th) {
+            throw ($th);
             $this->error('An error occurred: ' . $th->getMessage());
         }
     }
