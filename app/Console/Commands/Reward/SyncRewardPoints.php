@@ -5,7 +5,6 @@ namespace App\Console\Commands\Reward;
 use App\Enums\CartState;
 use App\Models\Cart;
 use Illuminate\Console\Command;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
 class SyncRewardPoints extends Command
@@ -43,12 +42,12 @@ class SyncRewardPoints extends Command
     {
         try {
             $this->info('Searching for carts with unsynced rewards...');
-            $carts = Cart::selectRaw('carts.*')
-                ->join('customers', 'customers.id', 'carts.customer_id')
-                ->where('carts.points', '>', 0)
+            $carts = Cart::where('carts.points', '>', 0)
                 ->where('carts.reward_synced', false)
                 ->where('carts.state', CartState::COMPLETED)
-                ->whereNotNull('customers.contact_number')
+                ->whereHas('customer', function ($query) {
+                    $query->whereNotNull('contact_number');
+                })
                 ->orderByDesc('carts.id')
                 ->limit(50)
                 ->get();
@@ -58,11 +57,11 @@ class SyncRewardPoints extends Command
                 $postData = [
                     'name' => $cart->customer->name,
                     'mobile_number' => $cart->customer->contact_number,
-                    'address' => 'Bagong Sikat, PPC',
+                    'address' => $cart->customer->address,
                     'business_code' => env('BUSINESS_CODE'),
                     'business_group' => env('BUSINESS_GROUP'),
                     'source_id' => $cart->id,
-                    'source_type' => get_class($cart),
+                    'source_type' => Cart::class,
                     'user_id' => $cart->user_id,
                     'points' => $cart->points,
                     'redeem_points' => $cart->redeemed_reward_points
