@@ -67,7 +67,7 @@ class SyncRewardPoints extends Command
                     'redeem_points' => $cart->redeemed_reward_points
                 ];
                 $response = Http::post(env('REWARD_POINTS_ENDPOINT') . '/api/rewards', $postData);
-				dd($response);
+				
                 if ($response->successful()) {
                     $cart->update(['reward_synced' => 1]);
                     $this->newLine();
