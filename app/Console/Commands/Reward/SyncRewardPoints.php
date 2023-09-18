@@ -57,7 +57,7 @@ class SyncRewardPoints extends Command
                 $postData = [
                     'name' => $cart->customer->name,
                     'mobile_number' => $cart->customer->contact_number,
-                    'address' => $cart->customer->address,
+                    'address' => $cart->customer->address ?? '_',
                     'business_code' => env('BUSINESS_CODE'),
                     'business_group' => env('BUSINESS_GROUP'),
                     'source_id' => $cart->id,
