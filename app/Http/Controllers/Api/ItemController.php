@@ -8,6 +8,7 @@ use App\Models\Item;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BrandResource;
 use App\Http\Resources\CategoryResource;
+use App\Http\Resources\GeneralInventoryCollection;
 use App\Http\Resources\ItemBasicCollection;
 use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
@@ -15,6 +16,7 @@ use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemVariantCollection;
 use App\Http\Resources\ModifierCollection;
 use App\Http\Resources\SectionResource;
+use App\Models\GeneralInventory;
 use App\Models\ItemCounterpart;
 use App\Models\ItemMedia;
 use App\Models\ItemVariant;
@@ -49,7 +51,7 @@ class ItemController extends Controller
             'is_prescribed' => ['nullable'],
             'reorder_point' => ['nullable'],
             'unit_of_measurement' => ['nullable'],
-			'uom_quantity' => ['nullable'],
+            'uom_quantity' => ['nullable'],
             'duration_before_expiration' => ['nullable'],
             'description' => ['nullable'],
             'is_available' => ['nullable'],
@@ -212,7 +214,7 @@ class ItemController extends Controller
      * @bodyParam is_prescribed boolean If the item is prescribed or not. (Used for medicinal items.) Example: false
      * @bodyParam reorder_point int The inventory quantity left before notifying to order the item. Example: 0
      * @bodyParam unit_of_measurement string The unit of measurement of the item. Example: PC
-	 * @bodyParam uom_quantity fdecimal The unit of measurement quantity of the item. Example: 1, 1.5, 20
+     * @bodyParam uom_quantity fdecimal The unit of measurement quantity of the item. Example: 1, 1.5, 20
      * @bodyParam duration_before_expiration string The duration of the item before expiration. No-example
      * @bodyParam description string The description of the item. No-example
      * @bodyParam is_available boolean The availability of the item. Example: true
@@ -894,6 +896,33 @@ class ItemController extends Controller
             }
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    public function getInventoryHistories(Request $request, Item $item)
+    {
+        try {
+            $generalInventorySources =  [
+                'Adjustment Request Item' => AdjustmentRequestItem::class,
+                'Cart Item' => CartItem::class,
+                'Inventory' => Inventory::class,
+                'Inventory Count Discrepancy' => InventoryCountDiscrepancy::class,
+                'Inventory Withdrawal Item' => InventoryWithdrawalItem::class,
+                'Receipt Entry' => ReceiptEntry::class,
+                'Refund' => Refund::class
+            ];
+
+            $generalInventories = GeneralInventory::where('item_id', $item->id)
+                ->when(in_array($request->source, $generalInventorySources), function ($query) use ($request) {
+                    $query->where('source_type', $request->source);
+                })->latest()->paginate();
+
+            return response()->json(new GeneralInventoryCollection($generalInventories));
+        } catch (\Throwable $th) {
+            return [
+                'error' => $th,
+                'message' => 'Something went wrong. Please try again.'
+            ];
         }
     }
 }
