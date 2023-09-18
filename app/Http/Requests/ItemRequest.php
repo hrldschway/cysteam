@@ -30,11 +30,11 @@ class ItemRequest extends FormRequest
             'effects' => ['nullable'],
             'price' => ['required', 'numeric'],
             'costing_method' => ['required', new EnumValue(CostingMethod::class)],
-            'reorder_point' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
+            'reorder_point' => ['nullable', 'numeric', 'min:0', function ($attribute, $value, $onFailure) {
                 return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
             }],
             'unit_of_measurement' => ['nullable', new EnumValue(UnitOfMeasurement::class)],
-            'duration_before_expiration' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
+            'duration_before_expiration' => ['nullable', 'numeric', 'min:0', function ($attribute, $value, $onFailure) {
                 return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
             }],
             'item_type' => ['bail', 'required', new EnumValue(ItemType::class)],
@@ -42,7 +42,9 @@ class ItemRequest extends FormRequest
             'width' => ['bail', 'nullable', 'numeric'],
             'height' => ['bail', 'nullable', 'numeric'],
             'length' => ['bail', 'nullable', 'numeric'],
-            'weight' => ['bail', 'nullable', 'numeric']
+            'weight' => ['bail', 'nullable', 'numeric'],
+            'is_rewardable' => ['bail', 'nullable'],
+            'reward_points' => ['bail', 'nullable', 'numeric', 'gte:0']
         ];
     }
 }

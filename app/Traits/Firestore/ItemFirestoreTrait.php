@@ -51,6 +51,8 @@ trait ItemFirestoreTrait
 					->pluck('name')->first() ?? ''
 			],
 			'is_display_pos' => ['booleanValue' => object_get($item, 'is_display_pos', false)],
+			'is_rewardable' => ['booleanValue' => object_get($item, 'is_rewardable', false)],
+			'reward_points' => ['doubleValue' => object_get($item, 'reward_points', 0)],
 			"relationships" => [
 				"arrayValue" => [
 					"values" => array_map(function ($relationship) {

@@ -10,11 +10,14 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        <button wire:click="$emit('openModal', 'item.sizes.form', {{ json_encode(['itemId' => $item->id]) }})" class="btn btn-sm btn-primary">
+                        <button
+                            wire:click="$emit('openModal', 'item.sizes.form', {{ json_encode(['itemId' => $item->id]) }})"
+                            class="btn btn-sm btn-primary">
                             Attach Size
                         </button>
-                        
-                        <a href="{{ route('items.edit', $item->id) }}" class="btn btn-sm btn-primary font-weight-bolder ml-2">
+
+                        <a href="{{ route('items.edit', $item->id) }}"
+                            class="btn btn-sm btn-primary font-weight-bolder ml-2">
                             <i class="icon-md la la-pencil" text-success mr-5></i>
                         </a>
 
@@ -101,7 +104,9 @@
                                             <td>
                                                 @if ($item->price != 0)
                                                     @money($item->price ?? 0, 'PHP')
-                                                    @if ($item->itemVariants->isNotEmpty()) | @endif
+                                                    @if ($item->itemVariants->isNotEmpty())
+                                                        |
+                                                    @endif
                                                 @endif
 
                                                 @if ($item->item_type == 'Services' && $item->itemVariants->isNotEmpty())
@@ -112,7 +117,6 @@
                                                     @foreach ($item->itemVariants as $itemVariant)
                                                         {{ $itemVariant->variant->name }}
                                                         (@money($itemVariant->price ?? 0, 'PHP'))
-
                                                         @if ($item->itemVariants->count() > 1 && $itemVariantCount < $item->itemVariants->count())
                                                             @php
                                                                 $itemVariantCount += 1;
@@ -151,13 +155,13 @@
                                             </td>
                                         </tr>
 
-                                        @if(env('ACCOUNTING'))
+                                        @if (env('ACCOUNTING'))
                                             @php
                                                 $incomeCoa = App\Models\ChartOfAccount::find($item->income_coa_id);
                                                 $inventoryCoa = App\Models\ChartOfAccount::find($item->inventory_coa_id);
                                                 $expenseCoa = App\Models\ChartOfAccount::find($item->expense_coa_id);
                                             @endphp
-                                            @if($incomeCoa)
+                                            @if ($incomeCoa)
                                                 <tr>
                                                     <td style="width: 25%;">
                                                         <span class="text-muted"> Income COA</span>
@@ -167,7 +171,7 @@
                                                     </td>
                                                 </tr>
                                             @endif
-                                            @if($inventoryCoa && $item->item_type == App\Enums\ItemType::GOODS)
+                                            @if ($inventoryCoa && $item->item_type == App\Enums\ItemType::GOODS)
                                                 <tr>
                                                     <td style="width: 25%;">
                                                         <span class="text-muted"> Inventory COA</span>
@@ -177,7 +181,7 @@
                                                     </td>
                                                 </tr>
                                             @endif
-                                            @if($expenseCoa)
+                                            @if ($expenseCoa)
                                                 <tr>
                                                     <td style="width: 25%;">
                                                         <span class="text-muted"> Expense COA</span>
@@ -189,7 +193,7 @@
                                             @endif
                                         @endif
 
-                                        @if($item->uom_quantity)
+                                        @if ($item->uom_quantity)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> UOM Quantity</span>
@@ -200,7 +204,7 @@
                                             </tr>
                                         @endif
 
-                                        @if($item->width)
+                                        @if ($item->width)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Width</span>
@@ -211,7 +215,7 @@
                                             </tr>
                                         @endif
 
-                                        @if($item->height)
+                                        @if ($item->height)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Height</span>
@@ -222,7 +226,7 @@
                                             </tr>
                                         @endif
 
-                                        @if($item->length)
+                                        @if ($item->length)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Length</span>
@@ -233,7 +237,7 @@
                                             </tr>
                                         @endif
 
-                                        @if($item->weight)
+                                        @if ($item->weight)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Weight</span>
@@ -312,6 +316,32 @@
                                             </td>
                                             <td>
                                                 {{ $item->duration_before_expiration }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Reward Points
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $item->reward_points }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Is Rewardable
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if ($item->is_rewardable)
+                                                    <i class="la la-check-circle-o icon-xl text-success"></i>
+                                                @else
+                                                    <i class="la la-times-circle-o icon-xl text-danger"></i>
+                                                @endif
                                             </td>
                                         </tr>
 

@@ -79,16 +79,16 @@ class Form extends ModalComponent
         return array_merge($commonRules, $specificRules);
     }
 
-    public function mount($customerId = null)
+    public function mount(?int $customerId = null)
     {
         $this->customer = Customer::findOrNew($customerId);
-        $this->customer->mode_of_payment = ModeOfPayment::CASH;
+        $this->customer->mode_of_payment = object_get($this->customer, 'mode_of_payment', ModeOfPayment::CASH);
 
         if ($this->customer->id) {
             $this->customerCategoryName = $this->customer->customerCategory->category ?? null;
             $this->barangayName = $this->customer->barangay->name ?? null;
             $this->municipalityName = $this->customer->municipality->name ?? null;
-            $this->oldBirthday = !is_null($this->customer->date_of_birth) ? Carbon::parse($this->customer->date_of_birth)->format('F j, Y') : null;
+            $this->oldBirthday = Carbon::parse($this->customer->date_of_birth)->format('m/d/Y');
             $this->isKeyAccount = $this->customer->is_key_account;
         }
     }

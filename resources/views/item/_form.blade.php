@@ -2,9 +2,8 @@
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
     <div class="col-md-6">
-        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" 
-            name="name" value="{{ old('name', $item->name ?? null) }}" 
-            placeholder="Name" required>
+        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name"
+            value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required>
         @error('name')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -19,8 +18,8 @@
     <label for="item_code" class="col-md-4 col-form-label text-md-right">Item Code:</label>
 
     <div class="col-md-6">
-        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" 
-            name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" 
+        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror"
+            name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}"
             placeholder="Item Code (Optional)">
 
         @error('item_code')
@@ -37,9 +36,8 @@
     <label for="box_code" class="col-md-4 col-form-label text-md-right">Box Code:</label>
 
     <div class="col-md-6">
-        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" 
-            name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" 
-            placeholder="Box Code (Optional)">
+        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror"
+            name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" placeholder="Box Code (Optional)">
 
         @error('box_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -55,8 +53,8 @@
     <label for="package_code" class="col-md-4 col-form-label text-md-right">Package Code:</label>
 
     <div class="col-md-6">
-        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" 
-            name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" 
+        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror"
+            name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}"
             placeholder="Package Code (Optional)">
 
         @error('package_code')
@@ -74,9 +72,9 @@
 
     <div class="col-md-6">
         <div class="input-group">
-            <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" 
-                name="price" value="{{ old('price', $item->price ?? null) }}"
-                placeholder="Item Price" oninput="validatePrice(this);" required>
+            <input id="price" type="text" class="form-control @error('price') is-invalid @enderror"
+                name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price"
+                oninput="validatePrice(this);" required>
             <div class="input-group-append">
                 <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
                     <i class="fa fa-question-circle text-primary"></i>
@@ -90,7 +88,7 @@
             @enderror
         </div>
         <small id="price-with-tax" class="form-text text-muted d-block">
-            Price with tax: ₱ 
+            Price with tax: ₱
             @isset($item)
                 {{ $item->price_with_tax }}
             @endisset
@@ -108,9 +106,8 @@
         <select name="item_type" class="form-control @error('item_type') is-invalid @enderror" id="item_type">
             <option value=""></option>
             @foreach ($itemTypes as $itemType)
-                <option value="{{ $itemType }}" 
-                    {{ (old('item_type', $item->item_type ?? null) == $itemType 
-                    ? 'selected' : null) }}>
+                <option value="{{ $itemType }}"
+                    {{ old('item_type', $item->item_type ?? null) == $itemType ? 'selected' : null }}>
                     {{ ucwords($itemType) }}
                 </option>
             @endforeach
@@ -133,8 +130,7 @@
         <div wire:ignore>
             <select name="costing_method" class="form-control" id="costing_method">
                 @foreach ($costingMethods as $costingMethod)
-                    <option value="{{ $costingMethod }}" 
-                        @if(old('costing_method', $item->costing_method ?? null) == $costingMethod) selected @endif>
+                    <option value="{{ $costingMethod }}" @if (old('costing_method', $item->costing_method ?? null) == $costingMethod) selected @endif>
                         {{ ucwords($costingMethod) }}
                     </option>
                 @endforeach
@@ -155,13 +151,13 @@
     <label for="reorder_point" class="col-md-4 col-form-label text-md-right">Reorder Point:</label>
 
     <div class="col-md-6">
-        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" 
-            name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}" 
+        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror"
+            name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}"
             placeholder="Reorder Point (Optional)">
         <small class="form-text text-muted d-block font-italic">
             A reorder point is the unit quantity that triggers the purchase of a particular stock item.
         </small>
-        
+
         @error('reorder_point')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -176,12 +172,12 @@
     <label for="unit_of_measurement" class="col-md-4 col-form-label text-md-right">Unit Of Measurement:</label>
 
     <div class="col-md-6">
-        <select name="unit_of_measurement" class="form-control @error('unit_of_measurement') is-invalid @enderror" id="unit_of_measurement">
+        <select name="unit_of_measurement" class="form-control @error('unit_of_measurement') is-invalid @enderror"
+            id="unit_of_measurement">
             <option val=""></option>
             @foreach ($unitOfMeasurements as $unitOfMeasurement)
-                <option value="{{ $unitOfMeasurement }}" @if(old('unit_of_measurement', 
-                    $item->unit_of_measurement ?? null) == $unitOfMeasurement) selected @endif>
-                    {{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} 
+                <option value="{{ $unitOfMeasurement }}" @if (old('unit_of_measurement', $item->unit_of_measurement ?? null) == $unitOfMeasurement) selected @endif>
+                    {{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }}
                     - ({{ ucwords($unitOfMeasurement) }})
                 </option>
             @endforeach
@@ -200,8 +196,8 @@
 <div class="form-group row">
     <label for="uom_quantity" class="col-md-4 col-form-label text-md-right">Unit Of Measurement quantity:</label>
     <div class="col-md-6">
-        <input id="uom_quantity" type="number" class="form-control @error('uom_quantity') is-invalid @enderror" 
-            name="uom_quantity" value="{{ old('uom_quantity', $item->uom_quantity ?? null) }}" 
+        <input id="uom_quantity" type="number" class="form-control @error('uom_quantity') is-invalid @enderror"
+            name="uom_quantity" value="{{ old('uom_quantity', $item->uom_quantity ?? null) }}"
             placeholder="uom_quantity" required>
         @error('uom_quantity')
             <span class="invalid-feedback mr-2" role="alert">
@@ -216,9 +212,8 @@
 <div class="form-group row">
     <label for="width" class="col-md-4 col-form-label text-md-right">Width:</label>
     <div class="col-md-6">
-        <input id="width" type="number" class="form-control @error('width') is-invalid @enderror" 
-            name="width" value="{{ old('width', $item->width ?? null) }}" 
-            placeholder="Width">
+        <input id="width" type="number" class="form-control @error('width') is-invalid @enderror"
+            name="width" value="{{ old('width', $item->width ?? null) }}" placeholder="Width">
         @error('width')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -232,9 +227,8 @@
 <div class="form-group row">
     <label for="height" class="col-md-4 col-form-label text-md-right">Height:</label>
     <div class="col-md-6">
-        <input id="height" type="number" class="form-control @error('height') is-invalid @enderror" 
-            name="height" value="{{ old('height', $item->height ?? null) }}" 
-            placeholder="Height">
+        <input id="height" type="number" class="form-control @error('height') is-invalid @enderror"
+            name="height" value="{{ old('height', $item->height ?? null) }}" placeholder="Height">
         @error('height')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -248,9 +242,8 @@
 <div class="form-group row">
     <label for="length" class="col-md-4 col-form-label text-md-right">Length:</label>
     <div class="col-md-6">
-        <input id="length" type="number" class="form-control @error('length') is-invalid @enderror" 
-            name="length" value="{{ old('length', $item->length ?? null) }}" 
-            placeholder="Length">
+        <input id="length" type="number" class="form-control @error('length') is-invalid @enderror"
+            name="length" value="{{ old('length', $item->length ?? null) }}" placeholder="Length">
         @error('length')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -264,9 +257,8 @@
 <div class="form-group row">
     <label for="weight" class="col-md-4 col-form-label text-md-right">Weight:</label>
     <div class="col-md-6">
-        <input id="weight" type="number" class="form-control @error('weight') is-invalid @enderror" 
-            name="weight" value="{{ old('weight', $item->weight ?? null) }}" 
-            placeholder="Weight">
+        <input id="weight" type="number" class="form-control @error('weight') is-invalid @enderror"
+            name="weight" value="{{ old('weight', $item->weight ?? null) }}" placeholder="Weight">
         @error('weight')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -276,14 +268,14 @@
 </div>
 {{-- Weight --}}
 
-@if(env('ACCOUNTING'))
+@if (env('ACCOUNTING'))
     {{-- Income --}}
     <div class="form-group row">
         <label for="income_coa_id" class="col-md-4 col-form-label text-md-right">Income COA:</label>
 
         <div class="col-md-6 d-inline">
             <div wire:ignore>
-                <select wire:model="income_coa_id" id="income-coa" name="income_coa_id" 
+                <select wire:model="income_coa_id" id="income-coa" name="income_coa_id"
                     value="{{ old('income_coa_id', $item->income_coa_id ?? null) }}"></select>
             </div>
 
@@ -302,7 +294,7 @@
 
         <div class="col-md-6 d-inline">
             <div wire:ignore>
-                <select wire:model="inventory_coa_id" id="inventory-coa" name="inventory_coa_id" 
+                <select wire:model="inventory_coa_id" id="inventory-coa" name="inventory_coa_id"
                     value="{{ old('inventory_coa_id', $item->inventory_coa_id ?? null) }}"></select>
             </div>
 
@@ -321,7 +313,7 @@
 
         <div class="col-md-6 d-inline">
             <div wire:ignore>
-                <select wire:model="expense_coa_id" id="expense-coa" name="expense_coa_id" 
+                <select wire:model="expense_coa_id" id="expense-coa" name="expense_coa_id"
                     value="{{ old('expense_coa_id', $item->expense_coa_id ?? null) }}"></select>
             </div>
 
@@ -341,7 +333,7 @@
 
     <div class="col-md-6 d-inline">
         <div wire:ignore>
-            <select wire:model="category_id" id="category" name="category_id" 
+            <select wire:model="category_id" id="category" name="category_id"
                 value="{{ old('category_id', $item->category_id ?? null) }}"></select>
         </div>
 
@@ -405,11 +397,14 @@
 
 {{-- Months before expiration --}}
 <div class="form-group row">
-    <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
+    <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before
+        expiration:</label>
 
     <div class="col-md-6">
-        <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" 
-            name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" 
+        <input id="duration_before_expiration" type="text"
+            class="form-control @error('duration_before_expiration') is-invalid @enderror"
+            name="duration_before_expiration"
+            value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}"
             placeholder="Month/s to notify before expiration (Optional)">
 
         @error('duration_before_expiration')
@@ -431,13 +426,14 @@
                 <div class="input-group-prepend">
                     <span class="input-group-text">₱</span>
                 </div>
-                <input id="supplier_price" type="text" class="form-control @error('supplier_price') is-invalid @enderror" 
-                    name="supplier_price" placeholder="Supplier Price.">
-                    @error('supplier_price')
-                        <span class="invalid-feedback mr-2" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
+                <input id="supplier_price" type="text"
+                    class="form-control @error('supplier_price') is-invalid @enderror" name="supplier_price"
+                    placeholder="Supplier Price.">
+                @error('supplier_price')
+                    <span class="invalid-feedback mr-2" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
             </div>
         </div>
     </div>
@@ -448,14 +444,14 @@
         <label for="supplier_remarks" class="col-md-4 col-form-label text-md-right">Supplier Remarks:</label>
 
         <div class="col-md-6">
-        <textarea id="supplier_remarks" name="supplier_remarks" rows="3" placeholder="Enter supplier remarks."
-            class="form-control @error('supplier_remarks') is-invalid @enderror"></textarea>
+            <textarea id="supplier_remarks" name="supplier_remarks" rows="3" placeholder="Enter supplier remarks."
+                class="form-control @error('supplier_remarks') is-invalid @enderror"></textarea>
 
-        @error('supplier_remarks')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+            @error('supplier_remarks')
+                <span class="invalid-feedback ml-4" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
         </div>
     </div>
     {{-- Supplier Remarks --}}
@@ -468,11 +464,42 @@
         <div class="form-check form-control border-0">
             <input type="hidden" name="is_available" value="0">
             <input name="is_available" id="is_available" value="1" type="checkbox" class="form-check-input"
-                @if(old('is_available', $item->is_available ?? true)) checked @endif>
+                @if (old('is_available', $item->is_available ?? true)) checked @endif>
         </div>
     </div>
 </div>
 {{-- Is Available --}}
+
+{{-- Reward Points --}}
+<div class="form-group row">
+    <label for="reward_points" class="col-md-4 col-form-label text-md-right">
+        Reward Points:
+    </label>
+    <div class="col-md-6">
+        <input id="reward_points" type="text"
+            class="form-control text-right @error('reward_points') is-invalid @enderror" name="reward_points"
+            value="{{ old('reward_points', $item->reward_points ?? null) }}" placeholder="Reward Points">
+        @error('reward_points')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Reward Points --}}
+
+{{-- Is Rewardable --}}
+<div id="is-rewardable-form" class="form-group row">
+    <label for="is_rewardable" class="col-md-4 col-form-label text-md-right">Is Rewardable:</label>
+    <div class="col-md-6">
+        <div class="form-check form-control border-0">
+            <input type="hidden" name="is_rewardable" value="0">
+            <input name="is_rewardable" id="is_rewardable" value="1" type="checkbox" class="form-check-input"
+                @if (old('is_rewardable', $item->is_rewardable ?? true)) checked @endif>
+        </div>
+    </div>
+</div>
+{{-- Is Rewardable --}}
 
 @push('scripts')
     <script>
@@ -488,8 +515,7 @@
             renderExpenseCoaSelect();
         });
 
-        function renderUnitOfMeasurementsSelect()
-        {
+        function renderUnitOfMeasurementsSelect() {
             $('#unit_of_measurement').select2({
                 'val': null,
                 placeholder: 'Select a unit of measurement. (Optional)',
@@ -497,8 +523,7 @@
             });
         }
 
-        function renderCostingMethodsSelect()
-        {
+        function renderCostingMethodsSelect() {
             $('#costing_method').select2({
                 'val': null,
                 placeholder: 'Select a costing method.',
@@ -506,15 +531,14 @@
             });
         }
 
-        function renderBrandsSelect()
-        {
+        function renderBrandsSelect() {
             $('#brand').select2({
                 placeholder: 'Select a brand. (Optional)',
                 width: "100%",
                 allowClear: true,
                 ajax: {
                     url: "{{ route('items.related', 'brand') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -522,7 +546,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -533,23 +557,24 @@
                 },
             });
 
-            if("{{ $selectedBrand = App\Models\Brand::find(isset($item) && $item->brand_id ? $item->brand_id : request()->brandId) }}") {
+            if (
+                "{{ $selectedBrand = App\Models\Brand::find(isset($item) && $item->brand_id ? $item->brand_id : request()->brandId) }}"
+            ) {
                 let $selected = $("<option selected='selected'></option>")
-                .val("{{ object_get($selectedBrand, 'id', null) }}")
-                .text("{{ object_get($selectedBrand, 'name', null) }}");
+                    .val("{{ object_get($selectedBrand, 'id', null) }}")
+                    .text("{{ object_get($selectedBrand, 'name', null) }}");
                 $("#brand").append($selected).trigger('change');
             }
         }
-        
-        function renderCategoriesSelect(supplierId = null)
-        {
+
+        function renderCategoriesSelect(supplierId = null) {
             $('#category').select2({
                 placeholder: 'Select a category. (Optional)',
                 width: "100%",
                 allowClear: true,
                 ajax: {
                     url: "{{ route('items.related', 'category') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -557,7 +582,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -567,8 +592,10 @@
                     }
                 },
             });
-            
-            if("{{ $selectedCategory = App\Models\Category::find(isset($item) ? $item->category_id : request()->categoryId) }}") {
+
+            if (
+                "{{ $selectedCategory = App\Models\Category::find(isset($item) ? $item->category_id : request()->categoryId) }}"
+            ) {
                 let $selected = $("<option selected='selected'></option>")
                     .val("{{ object_get($selectedCategory, 'id', null) }}")
                     .text("{{ object_get($selectedCategory, 'name', null) }}");
@@ -576,15 +603,14 @@
             }
         }
 
-        function renderSectionsSelect()
-        {
+        function renderSectionsSelect() {
             $('#section').select2({
                 placeholder: 'Select a section. (Optional)',
                 width: "100%",
                 allowClear: true,
                 ajax: {
                     url: "{{ route('items.related', 'section') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -592,7 +618,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -603,7 +629,9 @@
                 },
             });
 
-            if("{{ $selectedSection = App\Models\Section::find(isset($item) ? $item->section_id : request()->sectionId) }}") {
+            if (
+                "{{ $selectedSection = App\Models\Section::find(isset($item) ? $item->section_id : request()->sectionId) }}"
+            ) {
                 let $selected = $("<option selected='selected'></option>")
                     .val("{{ object_get($selectedSection, 'id', request()->sectionId) }}")
                     .text("{{ object_get($selectedSection, 'name', request()->sectionId) }}");
@@ -611,15 +639,14 @@
             }
         }
 
-        function renderIncomeCoaSelect()
-        {
+        function renderIncomeCoaSelect() {
             $('#income-coa').select2({
                 placeholder: 'Select an account. (Optional)',
                 width: "100%",
                 allowClear: true,
                 ajax: {
                     url: "{{ route('items.incomeChartOfAccounts') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -627,7 +654,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -638,23 +665,26 @@
                 },
             });
 
-            if("{{ $selectedIncomeCoa = App\Models\ChartOfAccount::find(isset($item) && $item->income_coa_id ? $item->income_coa_id : request()->income_coa_id) }}") {
+            if (
+                "{{ $selectedIncomeCoa = App\Models\ChartOfAccount::find(isset($item) && $item->income_coa_id ? $item->income_coa_id : request()->income_coa_id) }}"
+            ) {
                 let $selected = $("<option selected='selected'></option>")
-                .val("{{ object_get($selectedIncomeCoa, 'id', null) }}")
-                .text("{{ object_get($selectedIncomeCoa, 'code', null) }} {{ object_get($selectedIncomeCoa, 'name', null) }}");
+                    .val("{{ object_get($selectedIncomeCoa, 'id', null) }}")
+                    .text(
+                        "{{ object_get($selectedIncomeCoa, 'code', null) }} {{ object_get($selectedIncomeCoa, 'name', null) }}"
+                    );
                 $("#income-coa").append($selected).trigger('change');
             }
         }
 
-        function renderInventoryCoaSelect()
-        {
+        function renderInventoryCoaSelect() {
             $('#inventory-coa').select2({
                 placeholder: 'Select an account. (Optional)',
                 width: "100%",
                 allowClear: true,
                 ajax: {
                     url: "{{ route('items.inventoryChartOfAccounts') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -662,7 +692,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -673,23 +703,26 @@
                 },
             });
 
-            if("{{ $selectedInventoryCoa = App\Models\ChartOfAccount::find(isset($item) && $item->inventory_coa_id ? $item->inventory_coa_id : request()->inventory_coa_id) }}") {
+            if (
+                "{{ $selectedInventoryCoa = App\Models\ChartOfAccount::find(isset($item) && $item->inventory_coa_id ? $item->inventory_coa_id : request()->inventory_coa_id) }}"
+            ) {
                 let $selected = $("<option selected='selected'></option>")
-                .val("{{ object_get($selectedInventoryCoa, 'id', null) }}")
-                .text("{{ object_get($selectedInventoryCoa, 'code', null) }} {{ object_get($selectedInventoryCoa, 'name', null) }}");
+                    .val("{{ object_get($selectedInventoryCoa, 'id', null) }}")
+                    .text(
+                        "{{ object_get($selectedInventoryCoa, 'code', null) }} {{ object_get($selectedInventoryCoa, 'name', null) }}"
+                    );
                 $("#inventory-coa").append($selected).trigger('change');
             }
         }
 
-        function renderExpenseCoaSelect()
-        {
+        function renderExpenseCoaSelect() {
             $('#expense-coa').select2({
                 placeholder: 'Select an account. (Optional)',
                 width: "100%",
                 allowClear: true,
                 ajax: {
                     url: "{{ route('items.expenseChartOfAccounts') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -697,7 +730,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -708,16 +741,19 @@
                 },
             });
 
-            if("{{ $selectedExpenseCoa = App\Models\ChartOfAccount::find(isset($item) && $item->expense_coa_id ? $item->expense_coa_id : request()->expense_coa_id) }}") {
+            if (
+                "{{ $selectedExpenseCoa = App\Models\ChartOfAccount::find(isset($item) && $item->expense_coa_id ? $item->expense_coa_id : request()->expense_coa_id) }}"
+            ) {
                 let $selected = $("<option selected='selected'></option>")
-                .val("{{ object_get($selectedExpenseCoa, 'id', null) }}")
-                .text("{{ object_get($selectedExpenseCoa, 'code', null) }} {{ object_get($selectedExpenseCoa, 'name', null) }}");
+                    .val("{{ object_get($selectedExpenseCoa, 'id', null) }}")
+                    .text(
+                        "{{ object_get($selectedExpenseCoa, 'code', null) }} {{ object_get($selectedExpenseCoa, 'name', null) }}"
+                    );
                 $("#expense-coa").append($selected).trigger('change');
             }
         }
 
-        function renderItemTypesSelect()
-        {
+        function renderItemTypesSelect() {
             $('#item_type').select2({
                 placeholder: 'Select an item type.',
                 width: 'resolve',
@@ -725,14 +761,13 @@
                 dropdownAutoWidth: true,
             });
         }
-
     </script>
     <script>
         let validPrice = new RegExp(/^\d*\.?\d*$/);
         let lastValidPriceValue = $('#price').val();
 
         function validatePrice(element) {
-            if(validPrice.test(element.value)) {
+            if (validPrice.test(element.value)) {
                 lastValidPriceValue = element.value;
             } else {
                 element.value = lastValidPriceValue;
