@@ -94,6 +94,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('items/{item}/variants', [ItemController::class, 'itemVariants'])->name('itemVariants');
         Route::get('items/{item}/counterparts', [ItemController::class, 'itemCounterparts'])->name('itemCounterparts');
         Route::get('items/{item}/modifiers', [ItemController::class, 'modifiers'])->name('modifiers');
+        Route::get('items/{item}/inventory-histories', [ItemController::class, 'getInventoryHistories'])->name('inventoryHistories');
 
         Route::post('items', [ItemController::class, 'store'])->name('store');
 
