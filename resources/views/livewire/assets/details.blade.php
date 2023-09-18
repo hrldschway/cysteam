@@ -5,16 +5,18 @@
                 <div class="card-body">
                     <div class="d-flex">
                         @if ($asset->url)
-                            <a href="{{ $asset->url }}" target="_blank"
-                                class="symbol symbol-60 symbol-lg-60 mr-5 border border-muted">
-                                <img src="{{ $asset->url }}" alt="image"
-                                    style="
-                                max-height: 60px;
-                                min-height: 60px;
-                                max-width: 60px;
-                                min-width: 60px;
-                                object-fit: cover;">
-                            </a>
+                            <div class="mr-5">
+                                <a href="{{ $asset->url }}" target="_blank"
+                                    class="symbol symbol-60 symbol-lg-60 border border-muted">
+                                    <img src="{{ $asset->url }}" alt="image"
+                                        style="
+                                    max-height: 60px;
+                                    min-height: 60px;
+                                    max-width: 60px;
+                                    min-width: 60px;
+                                    object-fit: cover;">
+                                </a>
+                            </div>
                         @else
                             <div class="symbol symbol-light-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
                                 <span class="text-lg symbol-label font-weight-boldest">
