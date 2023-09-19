@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Customer;
-use App\Http\Resources\CustomerResourceCollection;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
 use App\Enums\ModeOfPayment;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\CustomerResourceCollection;
 use App\Http\Resources\CollectionTransactionCollection;
 use App\Http\Resources\CustomerResource;
+use App\Models\Customer;
 use App\Models\CollectionTransaction;
 use App\Models\Payment;
+use Illuminate\Http\Request;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -88,12 +88,13 @@ class CustomerController extends Controller
     public function update(Customer $customer, Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'data.id' => ['bail', 'required', 'exists:customers,id'],
-            'data.name' => ['bail', 'required'],
-            'data.contact_number' => ['bail', 'required'],
-            'data.email' => ['bail', 'nullable'],
-            'data.address' => ['bail', 'nullable'],
-            'data.vatable' => ['bail', 'nullable']
+            'id' => ['bail', 'required', 'exists:customers,id'],
+            'name' => ['bail', 'required'],
+            'contact_number' => ['bail', 'required'],
+            'email' => ['bail', 'nullable'],
+            'address' => ['bail', 'nullable'],
+            'vatable' => ['bail', 'nullable'],
+            'gender' => ['bail', 'nullable']
         ]);
 
         if ($validator->fails()) {
@@ -102,8 +103,7 @@ class CustomerController extends Controller
 
         try {
             DB::beginTransaction();
-            $customerData = json_decode($request->data, true);
-            $customer->fill($customerData);
+            $customer->fill($validator->validated());
             $customer->credit_limit = 0;
             $customer->payment_terms = PaymentTerms::COD;
             $customer->mode_of_payment = ModeOfPayment::CASH;
@@ -118,7 +118,7 @@ class CustomerController extends Controller
         }
 
         return response()->json([
-            'data' => $customer,
+            'data' => new CustomerResource($customer),
             'status' => 'The customer has been updated.'
         ]);
     }
