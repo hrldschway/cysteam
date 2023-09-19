@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Inventories;
 
 use App\Models\Inventory;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -54,9 +55,9 @@ class Index extends Component
             })
             ->searchItems($this->search)
             ->when($this->selectedBrand != 'All', function ($query) {
-                $query->whereHas('item', function($query) {
-                    $query->whereHas('brand', function($query) {
-                            $query->whereId($this->selectedBrand);
+                $query->whereHas('item', function ($query) {
+                    $query->whereHas('brand', function ($query) {
+                        $query->whereId($this->selectedBrand);
                     });
                 });
             })
@@ -75,6 +76,13 @@ class Index extends Component
                     $query->where('purchase_order_id', $this->selectedPurchaseOrder);
                 });
             })
+            ->select(
+                'item_id',
+                DB::raw('SUM(CASE WHEN purchase_price > 0 THEN purchase_price * quantity ELSE 0 END) / SUM(CASE WHEN purchase_price > 0 THEN quantity ELSE 0 END) as average_cost'),
+                DB::raw('SUM(quantity) as total_quantity'),
+                DB::raw('SUM(CASE WHEN purchase_price > 0 THEN quantity ELSE 0 END) as with_cost_quantity')
+            )
+            ->groupBy('item_id')
             ->paginate();
 
         return $data;
