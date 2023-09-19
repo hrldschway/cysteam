@@ -32,6 +32,7 @@ class CustomerResource extends JsonResource
             'payment_terms' => $this->payment_terms,
             'mode_of_payment' => $this->mode_of_payment,
             'credit_limit' => $this->credit_limit,
+            'points' => $this->points,
             'images' => $this->whenLoaded('images')
         ];
     }
