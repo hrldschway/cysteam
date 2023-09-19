@@ -20,6 +20,7 @@ class CustomerResource extends JsonResource
             'text' => $this->text,
             'personnel_name' => $this->personnel_name,
             'extension_name' => $this->extension_name,
+            'birthday' => $this->date_of_birth,
             'details' => $this->details,
             'address' => $this->address,
             'contact_number' => $this->contact_number,
