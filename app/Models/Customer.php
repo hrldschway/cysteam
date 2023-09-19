@@ -54,6 +54,7 @@ class Customer extends Model
 
     protected $casts = [
         'credit_limit' => 'float',
+        'date_of_birth' => 'date',
         'points' => 'float'
     ];
 
