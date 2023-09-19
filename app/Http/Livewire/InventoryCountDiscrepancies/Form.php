@@ -10,6 +10,7 @@ use App\Models\Size;
 use App\Traits\GeneralInventorable;
 use App\Traits\InventoryCountDiscrepancyTrait;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
 
@@ -163,44 +164,51 @@ class Form extends ModalComponent
     {
         $this->validate();
 
-        $item = Item::find($this->selectedItem);
+        try {
+            DB::beginTransaction();
+            $item = Item::find($this->selectedItem);
 
-        $discrepancyQuantity = ($this->actualInventoryQuantity - $this->selectedItemInventoryQuantity);
+            $discrepancyQuantity = ($this->actualInventoryQuantity - $this->selectedItemInventoryQuantity);
 
-        $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
-        $inventoryCountDiscrepancy->item_id = $item->id;
-        $inventoryCountDiscrepancy->quantity = $this->selectedItemInventoryQuantity;
-        $inventoryCountDiscrepancy->actual_inventory = $this->actualInventoryQuantity;
-        $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
-        $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
-        $inventoryCountDiscrepancy->save();
+            $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
+            $inventoryCountDiscrepancy->item_id = $item->id;
+            $inventoryCountDiscrepancy->quantity = $this->selectedItemInventoryQuantity;
+            $inventoryCountDiscrepancy->actual_inventory = $this->actualInventoryQuantity;
+            $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
+            $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
+            $inventoryCountDiscrepancy->save();
 
-    
-        foreach ($this->selectedSizes as $selectedSize) {
-            $currentSize = Size::find($selectedSize['id']);
-            $attachedSize = $inventoryCountDiscrepancy->sizes()->where('sizes.id', $currentSize->id)->first();
-            if ($selectedSize['total'] > 0) {
-                if ($attachedSize) {
-                    $attachedSize->pivot->total = $selectedSize['total'];
-                    $attachedSize->pivot->save();
-                } else {
-                    $inventoryCountDiscrepancy->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+            foreach ($this->selectedSizes as $selectedSize) {
+                $currentSize = Size::find($selectedSize['id']);
+                $attachedSize = $inventoryCountDiscrepancy->sizes()->where('sizes.id', $currentSize->id)->first();
+                if ($selectedSize['total'] > 0) {
+                    if ($attachedSize) {
+                        $attachedSize->pivot->total = $selectedSize['total'];
+                        $attachedSize->pivot->save();
+                    } else {
+                        $inventoryCountDiscrepancy->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+                    }
+                } elseif ($selectedSize['total'] === 0) {
+                    $inventoryCountDiscrepancy->sizes()->detach($currentSize);
                 }
-            } elseif ($selectedSize['total'] === 0) {
-                $inventoryCountDiscrepancy->sizes()->detach($currentSize);
             }
+            
+            $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+            DB::commit();
+            $this->closeModal();
+            $this->emitTo('inventory-count-discrepancies.index', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The inventory count discrepancy for item '
+                    . $item->name . ($item->brand ? ' (' . object_get($item->brand, 'name', null) . ')' : null)
+                    . ' for today was created.'
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
         }
-
-        $this->closeModal();
-        $this->emitTo('inventory-count-discrepancies.index', 'refresh');
-        $this->alert('success', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'The inventory count discrepancy for item '
-                . $item->name . ($item->brand ? ' (' . object_get($item->brand, 'name', null) . ')' : null)
-                . ' for today was created.'
-        ]);
     }
 
     public function mount()
