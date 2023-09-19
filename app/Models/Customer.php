@@ -52,6 +52,11 @@ class Customer extends Model
         'gender'
     ];
 
+    protected $casts = [
+        'credit_limit' => 'float',
+        'points' => 'float'
+    ];
+
     protected $attributes = [
         'credit_limit' => 0,
     ];
