@@ -8,6 +8,45 @@
         </div>
     @endif
 
+    <div class="row mb-5">
+        <div class="col-xl-3">
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">
+                                @php
+                                    $number = $inventories->sum('quantity');
+                                    $totalQuantity = ($number == intval($number)) ? number_format($number, 0) : number_format($number, 3);
+                                @endphp
+                                {{ $totalQuantity }}
+                            </div>
+                            <div class="text-black-50 font-size-h6 font-weight-bold">Total Quantity</div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="flaticon-open-box text-success icon-3x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3">
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">@money($inventories->sum('amount'), 'PHP')</div>
+                            <div class="text-black-50 font-size-h6 font-weight-bold">Total Cost</div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="flaticon-coins text-warning icon-3x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
