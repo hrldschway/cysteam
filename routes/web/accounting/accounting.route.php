@@ -3,6 +3,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccountTitleController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CashFlowController;
+use App\Http\Controllers\AccountingReportController;
 
 Route::group(['middleware' => ['auth']], function () {
 	/**
@@ -28,6 +29,10 @@ Route::group(['middleware' => ['auth']], function () {
 	Route::name('cashFlows.')->group(function () {
 		Route::get('cash-flows', [CashFlowController::class, 'index'])->name('index');
 		Route::get('cash-flows/cashflow-templates', [CashFlowController::class, 'cashflowTemplates'])->name('cashflowTemplates');
+    });
+
+	Route::name('accounting.')->group(function () {
+		Route::get('accounting/reports/profit-and-loss', [AccountingReportController::class, 'profitAndLoss'])->name('profitAndLoss');
     });
 
 });
