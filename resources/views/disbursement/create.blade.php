@@ -214,7 +214,8 @@
 					data: data
 				})
 				.done(function(data) {
-					window.location.href = '/payables/transactions/' + data.payableId;
+					alert('Success!');
+					window.location.href = '/disbursements/create';
 				})
 				.fail(function(data) {
 					$.each( data.responseJSON.errors, function( key, value ) {
