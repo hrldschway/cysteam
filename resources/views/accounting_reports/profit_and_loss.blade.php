@@ -71,14 +71,14 @@
 								<td>@money($monthlyReport['total_expenses'] ?? 0, 'PHP')</td>
 								<td class="text-{{ $monthlyReport['net_profit_loss'] > 0 ? 'success' : 'danger' }}">@money($monthlyReport['net_profit_loss'] ?? 0, 'PHP')</td>
 								<td class="text-center">
-									<button class="btn btn-light btn-sm btn-active-light-primary">View</button>
+									<button class="btn btn-light btn-sm btn-active-light-primary">Details</button>
 								</td>
 							</tr>
 						@endforeach
 						<tr>
 							<td class="ps-9">Total</td>
 							<td class="ps-0">@money($monthlyReports['summary']['totalSalesYear'] ?? 0, 'PHP')</td>
-							<td class="ps-0">@money($monthlyReports['totalExpensesYear'] ?? 0, 'PHP')</td>
+							<td class="ps-0">@money($monthlyReports['summary']['totalExpensesYear'] ?? 0, 'PHP')</td>
 							<td class="text-{{ $monthlyReports['summary']['totalNetProfitLossYear'] > 0 ? 'success' : 'danger' }}">@money($monthlyReports['summary']['totalNetProfitLossYear'] ?? 0, 'PHP')</td>
 							<td class="text-center">
 								
