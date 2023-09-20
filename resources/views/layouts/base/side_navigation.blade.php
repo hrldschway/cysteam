@@ -1256,7 +1256,8 @@
                                 'accountTitles.*',
                                 'wallets.*',
                                 'manualJournals.*',
-                                'banks.*'
+                                'banks.*',
+								'accounting.*'
                             ])
                                 menu-item-active menu-item-open
                             @endroute"
@@ -1329,6 +1330,23 @@
                                                 <span></span>
                                             </i>
                                             <span class="menu-text">Cash Flow</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+							<div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    <li class="menu-item menu-item-submenu
+                                        @route('accounting.profitAndLoss') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('accounting.profitAndLoss') }}"
+                                            class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Profit And Loss</span>
                                         </a>
                                     </li>
                                 </ul>
