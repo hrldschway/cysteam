@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\InventoryCountDiscrepancyPresenter;
 use AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 class InventoryCountDiscrepancy extends Model
 {
     use HasFactory, Loggable;
+    use InventoryCountDiscrepancyPresenter;
 
     protected $fillable = [
         'item_id',
@@ -17,6 +19,10 @@ class InventoryCountDiscrepancy extends Model
         'actual_inventory',
         'discrepancy',
         'date',
+    ];
+
+    protected $appends = [
+        'quantity_by_piece'
     ];
 
     public function getQuantityAttribute($value)
@@ -61,5 +67,10 @@ class InventoryCountDiscrepancy extends Model
     public function inventory()
     {
         return $this->morphOne(Inventory::class, 'source');
+    }
+    
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
 }

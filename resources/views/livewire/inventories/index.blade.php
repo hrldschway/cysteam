@@ -154,17 +154,27 @@
                                                 $item = $inventory->item;
                                                 $latestItem = $item->inventories ? $item->inventories()->latest()->first() : null;
                                             @endphp
-                                            @money($latestItem->purchase_price ?? 0, 'PHP')
+                                            @if($isFiltered)
+                                                @money($inventory->purchase_price ?? 0, 'PHP')
+                                            @else
+                                                @money($inventory->average_cost ?? 0, 'PHP')
+                                            @endif
+
+                                           
                                         </td>
                                         <td>
                                             @php
-                                                $number = $inventory->quantity;
+                                                $number = $isFiltered ? $inventory->quantity : $inventory->total_quantity;
                                                 $quantity = ($number == intval($number)) ? number_format($number, 0) : number_format($number, 3);
                                             @endphp
                                             {{ $quantity }}
                                         </td>
                                         <td>
-                                            @money($inventory->total ?? 0, 'PHP')
+                                            @if ($isFiltered)
+                                                @money($inventory->purchase_price * $inventory->quantity, 'PHP')
+                                            @else
+                                                @money(number_format($inventory->average_cost, 10) * $inventory->with_cost_quantity ?? 0, 'PHP')
+                                            @endif
                                         </td>
                                         <td class="text-right">
                                             <div class="d-flex justify-content-end">

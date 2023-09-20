@@ -24,7 +24,10 @@ class Index extends Component
 
     protected function getListeners()
     {
-        return ['saveToGeneralInventory'];
+        return [
+            'refresh' => '$refresh',
+            'saveToGeneralInventory'
+        ];
     }
 
     public $search;

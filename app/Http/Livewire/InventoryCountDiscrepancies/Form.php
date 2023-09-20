@@ -3,34 +3,31 @@
 namespace App\Http\Livewire\InventoryCountDiscrepancies;
 
 use App\Enums\TransactionType;
-use App\Enums\GeneralInventoryType;
+use App\Helpers\AttributeAccessorHelper;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\Item;
-use App\Models\Inventory;
-use App\Models\InventoryExpense;
+use App\Models\Size;
 use App\Traits\GeneralInventorable;
 use App\Traits\InventoryCountDiscrepancyTrait;
-use Illuminate\Support\Facades\DB;
-use Livewire\Component;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
 
-class Form extends Component
+class Form extends ModalComponent
 {
+    use LivewireAlert;
     use InventoryCountDiscrepancyTrait, GeneralInventorable;
 
     public $inventoryCountDiscrepancyId;
-
     public $selectedItem;
-
     public $selectedTransactionType;
-
     public $selectedItemInventoryQuantity = 0;
-
     public $actualInventoryQuantity = 0;
-
     public $latestInventoryCountDiscrepancyDate;
-
     public $date;
+    public $selectedSizes = [];
+    public $quantityByPiece = 0;
 
     protected function rules()
     {
@@ -70,6 +67,11 @@ class Form extends Component
         $this->validateOnly($propertyName);
     }
 
+    public static function modalMaxWidth(): string
+    {
+        return '5xl';
+    }
+
     public function updatedSelectedItem($value)
     {
         $item = Item::find($value);
@@ -84,39 +86,129 @@ class Form extends Component
             $this->latestInventoryCountDiscrepancyDate = Carbon::parse($latestInventoryCountDiscrepancy->date)
                 ->format('m/d/Y');
         }
+
+        foreach ($item->sizes as $size) {
+            $this->selectedSizes[$size->id] = [
+                'id' => $size->id,
+                'total' => 0,
+            ];
+        }
+    }
+
+    protected function calculateTotalQuantity()
+    {
+        $totalQuantity = 0;
+        foreach ($this->selectedSizes as $selectedSize) {
+            $size = Size::find($selectedSize['id']);
+            $totalQuantity += $size->quantity * $selectedSize['total'];
+        }
+        $totalQuantity += floatval($this->quantityByPiece);
+        $this->actualInventoryQuantity = AttributeAccessorHelper::format_quantity($totalQuantity);
+    }
+
+    public function decreaseSelectedSize($size)
+    {
+        if ($size == 'piece') {
+            if ($this->quantityByPiece > 0 && $this->actualInventoryQuantity > 0) {
+                $this->quantityByPiece--;
+            }
+        } else {
+            if ($this->selectedSizes[$size]['total'] > 0) {
+                $this->selectedSizes[$size]['total']--;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function increaseSelectedSize($size)
+    {
+        if ($size == 'piece') {
+            $this->quantityByPiece++;
+        } else {
+            $this->selectedSizes[$size]['total'] += 1;
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function manualSelectedSize($totalValue, $size)
+    {
+        if ($size == 'piece') {
+            if ($totalValue > 0 && $this->actualInventoryQuantity > 0) {
+                $this->quantityByPiece = $totalValue;
+            } else {
+                $this->quantityByPiece = 1;
+            }
+        } else {
+            $totalValue = floatval($totalValue);
+
+            $this->selectedSizes[$size]['total'] = $totalValue;
+
+            if ($totalValue <= 0) {
+                $this->selectedSizes[$size]['total'] = 0;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function detachSize($size)
+    {
+        unset($this->selectedSizes[$size]);
+
+        $this->calculateTotalQuantity();
     }
 
     public function save()
     {
         $this->validate();
 
-        $item = Item::find($this->selectedItem);
+        try {
+            DB::beginTransaction();
+            $item = Item::find($this->selectedItem);
 
-        $discrepancyQuantity = ($this->actualInventoryQuantity - $this->selectedItemInventoryQuantity);
+            $discrepancyQuantity = ($this->actualInventoryQuantity - $this->selectedItemInventoryQuantity);
 
-        $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
-        $inventoryCountDiscrepancy->item_id = $item->id;
-        $inventoryCountDiscrepancy->quantity = $this->selectedItemInventoryQuantity;
-        $inventoryCountDiscrepancy->actual_inventory = $this->actualInventoryQuantity;
-        $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
-        $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
-        $inventoryCountDiscrepancy->save();
+            $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
+            $inventoryCountDiscrepancy->item_id = $item->id;
+            $inventoryCountDiscrepancy->quantity = $this->selectedItemInventoryQuantity;
+            $inventoryCountDiscrepancy->actual_inventory = $this->actualInventoryQuantity;
+            $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
+            $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
+            $inventoryCountDiscrepancy->save();
 
-        if ($discrepancyQuantity != 0) {
-            $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
-            if ($hasException) {
-                session()->flash('error', 'Cannot adjust the quantities of inventories using the inventory count discrepancy.');
-                return redirect()->back();
+            foreach ($this->selectedSizes as $selectedSize) {
+                $currentSize = Size::find($selectedSize['id']);
+                $attachedSize = $inventoryCountDiscrepancy->sizes()->where('sizes.id', $currentSize->id)->first();
+                if ($selectedSize['total'] > 0) {
+                    if ($attachedSize) {
+                        $attachedSize->pivot->total = $selectedSize['total'];
+                        $attachedSize->pivot->save();
+                    } else {
+                        $inventoryCountDiscrepancy->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+                    }
+                } elseif ($selectedSize['total'] === 0) {
+                    $inventoryCountDiscrepancy->sizes()->detach($currentSize);
+                }
             }
+            
+            $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+            DB::commit();
+            $this->closeModal();
+            $this->emitTo('inventory-count-discrepancies.index', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The inventory count discrepancy for item '
+                    . $item->name . ($item->brand ? ' (' . object_get($item->brand, 'name', null) . ')' : null)
+                    . ' for today was created.'
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
         }
-
-        $statusMessage = 'The inventory count discrepancy for item '
-            . $item->name . ($item->brand ? ' (' . object_get($item->brand, 'name', null) . ')' : null)
-            . ' for today was created.';
-
-        session()->flash('status', $statusMessage);
-
-        return redirect()->route('inventoryCountDiscrepancies.index');
     }
 
     public function mount()

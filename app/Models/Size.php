@@ -78,6 +78,11 @@ class Size extends Model
         return $this->belongsToMany(BookingItem::class)->withPivot('total')->withTimestamps();
     }
 
+    public function inventoryCountDiscrepancies()
+    {
+        return $this->belongsToMany(InventoryCountDiscrepancy::class)->withPivot('total')->withTimestamps();
+    }
+
     public function adjustmentRequestItems()
     {
         return $this->belongsToMany(AdjustmentRequestItem::class)

@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CartItemState;
-use Illuminate\Support\Facades\DB;
 use App\Enums\CartPaymentType;
 use Illuminate\Http\Request;
 use App\Models\Cart;
@@ -13,30 +11,30 @@ use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseRequestState;
 use App\Enums\UserRole;
 use App\Models\CartItem;
-use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Disbursement;
 use App\Models\Expense;
-use App\Models\ExpiredInventory;
-use App\Models\Inventory;
-use App\Models\Lot;
-use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Refund;
 use App\Models\User;
-use App\Models\Receipt;
-use App\Models\ReceiptItem;
 use App\Models\Salesperson;
 use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Validator;
+use App\Services\Accounting\ProfitAndLossService;
 
 class DashboardController extends Controller
 {
     use CartItemUpdateCostTrait;
+
+	protected $profitAndLossService;
+
+    public function __construct(ProfitAndLossService $profitAndLossService)
+	{
+		$this->profitAndLossService = $profitAndLossService;
+	}
 
     public function index(Request $request)
     {
@@ -152,6 +150,12 @@ class DashboardController extends Controller
 
         $averageExpenses = $sumOfExpensesAndPurchases / $countOfDays;
 
+		$firstDayOfCurrentMonth = Carbon::now()->startOfMonth();
+		$profitAndLostThisMonth = $this->profitAndLossService->getMonthlyReport($firstDayOfCurrentMonth);
+
+		$firstDayOfLastMonth = Carbon::now()->subMonth()->startOfMonth();
+		$profitAndLostLastMonth = $this->profitAndLossService->getMonthlyReport($firstDayOfLastMonth);
+
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
         }
@@ -180,7 +184,9 @@ class DashboardController extends Controller
             'averageSales',
             'totalSalesThisMonth',
             'averageExpenses',
-            'disbursed'
+            'disbursed',
+			'profitAndLostThisMonth',
+			'profitAndLostLastMonth'
         ));
     }
 
