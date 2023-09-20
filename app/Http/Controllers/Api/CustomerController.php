@@ -90,7 +90,7 @@ class CustomerController extends Controller
         $validator = Validator::make($request->all(), [
             'id' => ['bail', 'required', 'exists:customers,id'],
             'name' => ['bail', 'required'],
-            'contact_number' => ['bail', 'required'],
+            'contact_number' => ['bail', 'required', 'unique:customers,contact_number,' . $customer->id],
             'email' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
             'vatable' => ['bail', 'nullable'],
