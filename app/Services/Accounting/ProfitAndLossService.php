@@ -23,11 +23,11 @@ class ProfitAndLossService
             ->sum('total_sales');
 
         // Get total expenses for the month
-        $totalExpenses = DB::table('payable_transactions')
-            ->whereBetween('due_date_at', [$firstDayOfMonth, $lastDayOfMonth])
-            ->whereNull('deleted_at')
-            ->where('type', 'payment')
-            ->sum('amount');
+		$totalExpenses = DB::table('payable_transactions')
+						->join('disbursements', 'payable_transactions.id', '=', 'disbursements.payable_transaction_id')
+						->whereBetween('disbursements.disburse_at', [$firstDayOfMonth, $lastDayOfMonth])
+						->whereNull('payable_transactions.deleted_at')
+						->sum('payable_transactions.amount');
 
         // Calculate net profit or loss
         $netProfitLoss = $totalSales - $totalExpenses;
@@ -49,7 +49,9 @@ class ProfitAndLossService
 		$firstDayOfYear = $carbonDate->copy()->startOfYear();
 	
 		$monthlyReports = [];
-	
+		$totalSalesYear = 0;
+		$totalExpensesYear = 0;
+		$totalNetProfitLossYear = 0;
 		for ($month = 1; $month <= 12; $month++) {
 			// Initialize the report values to zero
 			$totalSales = 0;
@@ -73,24 +75,32 @@ class ProfitAndLossService
 	
 				// Get total expenses for the month
 				$totalExpenses = DB::table('payable_transactions')
-					->whereBetween('due_date_at', [$firstDayOfMonthString, $lastDayOfMonthString])
-					->whereNull('deleted_at')
-					->where('type', 'payment')
-					->sum('amount');
+							->join('disbursements', 'payable_transactions.id', '=', 'disbursements.payable_transaction_id')
+							->whereBetween('disbursements.disburse_at', [$firstDayOfMonthString, $lastDayOfMonthString])
+							->whereNull('payable_transactions.deleted_at')
+							->sum('payable_transactions.amount');
 	
 				// Calculate net profit or loss
 				$netProfitLoss = $totalSales - $totalExpenses;
 			}
 	
 			// Store the monthly report in the array
-			$monthlyReports[] = [
+			$monthlyReports['monthly'][] = [
 				'month' => $firstDayOfMonth->format('F'),
 				'total_sales' => (float)$totalSales,
 				'total_expenses' => (float)$totalExpenses,
 				'net_profit_loss' => (float)$netProfitLoss,
 			];
+
+			$totalSalesYear = $totalSalesYear + (float)$totalSales;
+			$totalExpensesYear = $totalExpensesYear + (float)$totalExpenses;
+			$totalNetProfitLossYear = $totalNetProfitLossYear + (float)$netProfitLoss;
 		}
 	
+		$monthlyReports['summary']['totalSalesYear'] = $totalSalesYear;
+		$monthlyReports['summary']['totalExpensesYear'] = $totalExpensesYear;
+		$monthlyReports['summary']['totalNetProfitLossYear'] = $totalNetProfitLossYear;
+		
 		return $monthlyReports;
 	}
 }
