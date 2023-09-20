@@ -123,6 +123,7 @@
     <div class="col-xl-4">
         @include('dashboard.todays_statistic')
         @include('dashboard.this_month')
+		@include('dashboard.profit_loss')
 
         {{-- <div class="row">
             <div class="col-xl-12">

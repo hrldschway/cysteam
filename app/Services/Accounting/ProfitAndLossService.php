@@ -1,10 +1,11 @@
 <?php
+
 namespace App\Services\Accounting;
 
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
-class FinancialReportService
+class ProfitAndLossService
 {
     public function getMonthlyReport($date)
     {
