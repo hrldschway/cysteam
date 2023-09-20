@@ -94,7 +94,8 @@ class CustomerController extends Controller
             'email' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
             'vatable' => ['bail', 'nullable'],
-            'gender' => ['bail', 'nullable']
+            'gender' => ['bail', 'nullable'],
+            'date_of_birth' => ['bail', 'nullable', 'date']
         ]);
 
         if ($validator->fails()) {
