@@ -26,7 +26,7 @@ class ProfitAndLossService
         $totalExpenses = DB::table('payable_transactions')
             ->whereBetween('due_date_at', [$firstDayOfMonth, $lastDayOfMonth])
             ->whereNull('deleted_at')
-            ->where('type', 'add')
+            ->where('type', 'payment')
             ->sum('amount');
 
         // Calculate net profit or loss
