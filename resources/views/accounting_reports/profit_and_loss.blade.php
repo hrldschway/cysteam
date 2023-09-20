@@ -63,9 +63,10 @@
 					<!--end::Thead-->
 					<!--begin::Tbody-->
 					<tbody class="fs-6 fw-bold text-gray-600">
-						@foreach ($monthlyReports as $monthlyReport)
+						{{-- {{ dd($monthlyReports) }} --}}
+						@foreach ($monthlyReports['monthly'] as $monthlyReport)
 							<tr>
-								<td class="ps-9">{{$monthlyReport['month'] }}</td>
+								<td class="ps-9">{{ $monthlyReport['month'] }}</td>
 								<td class="ps-0">@money($monthlyReport['total_sales'] ?? 0, 'PHP')</td>
 								<td>@money($monthlyReport['total_expenses'] ?? 0, 'PHP')</td>
 								<td class="text-{{ $monthlyReport['net_profit_loss'] > 0 ? 'success' : 'danger' }}">@money($monthlyReport['net_profit_loss'] ?? 0, 'PHP')</td>
@@ -74,6 +75,17 @@
 								</td>
 							</tr>
 						@endforeach
+						<tr>
+							<td class="ps-9">Total</td>
+							<td class="ps-0">@money($monthlyReports['summary']['totalSalesYear'] ?? 0, 'PHP')</td>
+							<td class="ps-0">@money($monthlyReports['totalExpensesYear'] ?? 0, 'PHP')</td>
+							<td class="text-{{ $monthlyReports['summary']['totalNetProfitLossYear'] > 0 ? 'success' : 'danger' }}">@money($monthlyReports['summary']['totalNetProfitLossYear'] ?? 0, 'PHP')</td>
+							<td class="text-center">
+								
+							</td>
+						</tr>
+
+						
 					</tbody>
 					<!--end::Tbody-->
 				</table>
