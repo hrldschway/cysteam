@@ -165,7 +165,7 @@ class CashflowStatementService
             ->whereBetween('due_date_at', [$startDate, $endDate])
             ->where('type', 'add')
             ->whereNull('deleted_at')
-            ->select(DB::raw('SUM(amount) as total_amount'), 'due_date_at')
+            ->select(DB::raw('SUM(balance) as total_amount'), 'due_date_at')
             ->groupBy('due_date_at')
             ->get();
 
