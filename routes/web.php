@@ -414,6 +414,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/collection-transactions/export', [CollectionController::class, 'exportCollectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('exportCollectionTransactions');
         Route::get('collections/customers/{customer}/transactions', [CollectionController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
         Route::get('collections/customers/{customer}/collection-groups', [CollectionController::class, 'collectionGroups'])->middleware('can:view,customer')->name('collectionGroups');
+        Route::get('collections/customers/{customer}/transactions/{collectionTransaction}/details', [CollectionController::class, 'transactionDetails'])->name('transactionDetails');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/export', [CollectionController::class, 'exportCollection'])->middleware('can:viewAny,' . Collection::class)->name('exportCollection');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->middleware('can:viewAny,' . Customer::class)->name('payments');
@@ -1265,6 +1266,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payables.')->group(function () {
         Route::get('payables', [PayableController::class, 'index'])->middleware('can:viewAny,' . Payable::class)->name('index');
         Route::get('payables/{payable}/transactions', [PayableController::class, 'transactions'])->middleware('can:view,payable')->name('transactions');
+        Route::get('payables/{payable}/transactions/{payableTransaction}', [PayableController::class, 'transactionDetails'])->name('transactionDetails');
         Route::get('payables/create', [PayableController::class, 'create'])->middleware('can:create,' . Payable::class)->name('create');
         Route::get('payables/{payable}/transactions/{payableTransaction}/histories', [PayableController::class, 'histories'])->middleware('can:view,payableTransaction')->name('histories');
         Route::get('payables/payableTransaction/export', [PayableController::class, 'exportPayableTransaction'])->middleware('can:viewAny,' . PayableTransaction::class)->name('exportPayableTransaction');

@@ -27,7 +27,7 @@
                                 @foreach ($carts as $cart)
                                     <tr>
                                         <td>
-                                            {{ $cart->customer->name }}
+                                            {{ $cart->customer ? $cart->customer->name : 'No Customer Attached' }}
                                         </td>
                                         <td>
                                             @money($cart->total_sales ?? 0, 'PHP')

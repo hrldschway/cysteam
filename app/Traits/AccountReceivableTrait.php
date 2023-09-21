@@ -396,7 +396,7 @@ trait AccountReceivableTrait
 							->orderBy('collection_transactions.due_date_at', $sortOrder);
 					break;
 	
-				case 'partiallyPaid':
+				case 'partially-paid':
 					$query->whereHas('payments')
 						->where('collection_transactions.balance', '>', 0)
 							->orderBy('collection_transactions.balance', $sortOrder);

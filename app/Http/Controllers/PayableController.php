@@ -297,4 +297,9 @@ class PayableController extends Controller
 
         return response()->json(['results' => $options, 'hasMorePages' => $hasMorePages]);
 	}
+
+    public function transactionDetails(Payable $payable, PayableTransaction $payableTransaction)
+    {
+        return view('payable.transaction_details', compact('payable', 'payableTransaction'));
+    }
 }

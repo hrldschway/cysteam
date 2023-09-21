@@ -68,12 +68,12 @@ class Index extends Component
         $sort = $arr[1];
 
         $data = Inventory::when($order == 'quantity', function ($query) use ($sort) {
-                $query->orderBy('quantity', $sort);
-            })
-            ->when($order == 'item', function ($query) use ($sort) {
-                $query->join('items', 'items.id', '=', 'inventories.item_id')
-                    ->orderBy('items.name', $sort);
-            })
+				$query->orderByRaw('SUM(quantity) ' . $sort);
+			})
+			->when($order == 'item', function ($query) use ($sort) {
+				$query->join('items', 'items.id', '=', 'inventories.item_id')
+					->orderBy('items.name', $sort);
+			})
             ->searchItems($this->search)
             ->when($this->selectedBrand != 'All', function ($query) {
                 $query->whereHas('item', function ($query) {

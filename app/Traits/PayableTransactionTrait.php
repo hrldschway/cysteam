@@ -50,8 +50,7 @@ trait PayableTransactionTrait
 
             $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
             $payment = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'payment')->get();
-            $cancel = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'cancel')->get();
-            $payableBalance = $add->sum('amount') - ($payment->sum('amount') + $cancel->sum('amount'));
+            $payableBalance = $add->sum('amount') - $payment->sum('amount');
 
             $payable->balance = $payableBalance;
 

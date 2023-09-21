@@ -132,6 +132,7 @@ class Details extends ModalComponent
 
         $payables = PayableTransaction::where('due_date_at', $this->date)
             ->where('type', 'add')
+			->where('balance', '>', 0)
             ->orderByDesc('due_date_at')
             ->paginate(3);
 

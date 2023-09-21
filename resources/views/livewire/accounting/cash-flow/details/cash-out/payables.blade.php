@@ -32,7 +32,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            @money($payable->amount ?? 0, 'PHP')
+                                            @money($payable->balance ?? 0, 'PHP')
                                         </td>
                                     </tr>
                                 @endforeach
