@@ -1,99 +1,150 @@
 <div>
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
-        <div class="card-toolbar">
-            <div class="dropdown dropdown-inline">
-                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                    <!--begin::Navigation-->
-                    <ul class="navi navi-hover">
-                        <li class="navi-header pb-1">
-                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('payables.exportPayableTransaction', ['payableId' => $payable->id]) }}"
-                                class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-download"></i>
-                                </span>
-                                <span class="navi-text">Export</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('expenses.create', ['payable' => $payable->id]) }}"
-                                class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-plus"></i>
-                                </span>
-                                <span class="navi-text">Create Expenses</span>
-                            </a>
-                        </li>
-                    </ul>
-                    <!--end::Navigation-->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card card-custom mb-10">
+    <div class="card card-custom gutter-b">
         <div class="card-body">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <!--begin: Datatable-->
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                            <tbody>
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Partner</span>
-                                    </td>
-                                    <td>
-                                        @switch($payable->partner_type)
-                                            @case(App\Models\Customer::class)
-                                                <a target="_blank"
-                                                    href="{{ route('customers.show', $payable->partner->id) }}">
-                                                @break
+            <div class="d-flex @if(env('LENDING')) mb-9 @endif">
+                <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
+                    @if($payable->partner_type == App\Models\Customer::class)
+                        @if($payable->partner->file)
+                            <a href="{{ $payable->partner->file }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
+                                <img src="{{ $payable->partner->file }}" alt="image" style="
+                                    max-height: 120px;
+                                    min-height: 120px;
+                                    max-width: 120px;
+                                    min-width: 120px;
+                                    object-fit: cover;">
+                            </a>
+                        @endif
+                    @else
+                        <div class="symbol symbol-50 symbol-lg-120 symbol-light-primary">
+                            <span class="font-size-h1 symbol-label font-weight-boldest">
+                                {{ getNameInitials($payable->partner_name) }}
+                            </span>
+                        </div>
+                    @endif
+                </div>
 
-                                            @case(App\Models\Supplier::class)
-                                                <a target="_blank"
-                                                    href="{{ route('suppliers.show', $payable->partner->id) }}">
-                                                @break
-
-                                            @case(App\Models\Employee::class)
-                                                <a target="_blank"
-                                                    href="{{ route('employees.show', $payable->partner->id) }}">
-                                                @break
-
-                                            @case(App\Models\Asset::class)
-                                                <a target="_blank"
-                                                    href="{{ route('assets.show', $payable->partner->id) }}">
-                                                @break
-
-                                            @case(App\Models\CompanyDetail::class)
-                                                <a target="_blank" href="{{ route('companyDetails.index') }}">
-                                                @break
-
-                                            @default
-                                                <a>
-                                        @endswitch
-                                            {{ $payable->partner_name }}
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between flex-wrap mt-1">
+                        <div class="w-100 d-flex justify-content-between align-items-start">
+                            <div class="d-flex">
+                                @switch($payable->partner_type)
+                                    @case(App\Models\Customer::class)
+                                        <a target="_blank" class="d-flex flex-col"
+                                            href="{{ route('customers.show', $payable->partner->id) }}">
+                                            <span class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $payable->partner_name }}</span>
+                                            <span class="text-muted text-sm font-weight-bold">{{ class_basename($payable->partner_type) }}</span>
                                         </a>
-                                    </td>
-                                </tr>
+                                        @break
 
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Balance</span>
-                                    </td>
-                                    <td>
-                                        @money($totalBalance ?? 0, 'PHP')
-                                    </td>
-                                </tr>
-                            </tbody>
+                                    @case(App\Models\Supplier::class)
+                                        <a target="_blank" class="d-flex flex-col"
+                                            href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                            <span class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $payable->partner_name }}</span>
+                                            <span class="text-muted text-sm font-weight-bold">{{ class_basename($payable->partner_type) }}</span>
+                                        </a>
+                                        @break
 
-                        </table>
-                        <!--end: Datatable-->
+                                    @case(App\Models\Employee::class)
+                                        <a target="_blank" class="d-flex flex-col"
+                                            href="{{ route('employees.show', $payable->partner->id) }}">
+                                            <span class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $payable->partner_name }}</span>
+                                            <span class="text-muted text-sm font-weight-bold">{{ class_basename($payable->partner_type) }}</span>
+                                        </a>
+                                        @break
+
+                                    @case(App\Models\Asset::class)
+                                        <a target="_blank" class="d-flex flex-col"
+                                            href="{{ route('assets.show', $payable->partner->id) }}">
+                                            <span class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $payable->partner_name }}</span>
+                                            <span class="text-muted text-sm font-weight-bold">{{ class_basename($payable->partner_type) }}</span>
+                                        </a>
+                                        @break
+                                @endswitch
+                                <a href="#">
+                                    <i class="flaticon2-correct text-success font-size-h5"></i>
+                                </a>
+                            </div>
+                            <div class="d-flex align-items-start">
+                                <div class="dropdown dropdown-inline">
+                                    <a href="#" class="btn btn-primary font-weight-bolder no-printme m-1 dropdown-toggle"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                                        <!--begin::Navigation-->
+                                        <ul class="navi navi-hover">
+                                            <li class="navi-header pb-1">
+                                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
+                                            </li>
+                                            <li class="navi-item">
+                                                <a href="{{ route('payables.exportPayableTransaction', ['payableId' => $payable->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-download"></i>
+                                                    </span>
+                                                    <span class="navi-text">Export</span>
+                                                </a>
+                                            </li>
+                                            <li class="navi-item">
+                                                <a href="{{ route('expenses.create', ['payable' => $payable->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon">
+                                                        <i class="la la-plus"></i>
+                                                    </span>
+                                                    <span class="navi-text">Create Expenses</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                        <!--end::Navigation-->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex flex-wrap justify-content-between mt-1" style="width: 65%">
+                        <div class="d-flex flex-column flex-grow-1 pr-8">
+                            <div class="d-flex flex-wrap mb-4">
+                                @if($payable->partner->email)
+                                    <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-new-email mr-2 font-size-lg"></i>
+                                        {{ $payable->partner->email }}
+                                    </span>
+                                @endif
+                                @if($payable->partner->contacts)
+                                    <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-phone mr-2 font-size-lg"></i>
+                                        {{ $payable->partner->contacts }}
+                                    </span>
+                                @endif
+                                @if($payable->partner->address)
+                                    <span class="text-dark-50 font-weight-bold">
+                                        <i class="flaticon2-placeholder mr-2 font-size-lg"></i>
+                                        {{ $payable->partner->address }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div class="d-flex">
+                                <div class="d-flex align-items-center mr-10 mb-2">
+                                    <span class="mr-4">
+                                        <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                                    </span>
+                                    <div class="d-flex flex-column text-dark-75">
+                                        <span class="font-weight-bolder font-size-sm">Balance</span>
+                                        <span class="font-weight-bolder font-size-h5">
+                                        <span class="text-dark-50 font-weight-bold">@money($payable->balance ?? 0, 'PHP')
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center mr-5 mb-2">
+                                    <span class="mr-4">
+                                        <i class="la la-money-bill-alt display-4 text-muted font-weight-bold"></i>
+                                    </span>
+                                    <div class="d-flex flex-column text-dark-75">
+                                        <span class="font-weight-bolder font-size-sm">Total Amount Paid</span>
+                                        <span class="font-weight-bolder font-size-h5">
+                                        <span class="text-dark-50 font-weight-bold">@money($totalAmountPaid ?? 0, 'PHP')
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -113,6 +164,7 @@
                         <select wire:model="selectedPayableTransaction" name="payableTransaction"
                             id="payableTransaction" class="form-control searchable-select input-group-text">
                             <option value="All">All</option>
+                            <option value="outstandingBalance">Outstanding bal</option>
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
                             <option value="isLoan">Loans</option>
@@ -120,7 +172,7 @@
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Payable Transaction
+                            <span class="input-group-text" type="submit">Filter
                                 <i class="la la-filter"></i>
                             </span>
                         </div>
