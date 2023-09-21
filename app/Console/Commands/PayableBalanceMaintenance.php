@@ -46,7 +46,9 @@ class PayableBalanceMaintenance extends Command
             $payment = PayableTransaction::where('payable_id', $payable->id)->where('type', 'payment')->get();
             $payableBalance = $add->sum('amount') - $payment->sum('amount');
 			$payable->balance = max($payableBalance, 0);
-			$payable->save();
+			if (!$payable->save()) {
+				dd($payable->getErrors());  // getErrors() may vary based on your implementation
+			}
         }
         
     }
