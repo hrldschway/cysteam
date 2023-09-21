@@ -134,7 +134,7 @@
                                             {{ $payable->partner_name }}
                                         </a>
                                     </td>
-                                    <td class="align-middle"> @money($payable->balance ?? 0, 'PHP') </td>
+                                    <td class="align-middle"> @money($payable->payableTransactions->where('type', 'add')->sum('balance') ?? 0, 'PHP') </td>
                                     <td class="align-middle"> @money($payable->last_payment ?? 0, 'PHP')</td>
                                     <td class="align-middle">{{ Carbon\Carbon::parse($payable->last_payment_at)->format('F j, Y') }}</td>
                                     <td class="align-middle text-right">
