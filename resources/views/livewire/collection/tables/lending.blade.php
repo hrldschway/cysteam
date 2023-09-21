@@ -152,6 +152,14 @@
                                         style="width: 250px">
                                         <ul class="navi navi-hover">
                                             <li class="navi-item">
+                                                <a href="{{ route('collections.transactionDetails', [$collection->customer->id, $collectionTransaction->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i
+                                                            class="la la-eye"></i></span>
+                                                    <span class="navi-text">View Details</span>
+                                                </a>
+                                            </li>
+                                            <li class="navi-item">
                                                 <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}"
                                                     class="navi-link" target="_blank">
                                                     <span class="navi-icon">
@@ -206,6 +214,14 @@
                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                         style="width: 250px">
                                         <ul class="navi navi-hover">
+                                            <li class="navi-item">
+                                                <a href="{{ route('collections.transactionDetails', [$collection->customer->id, $collectionTransaction->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i
+                                                            class="la la-eye"></i></span>
+                                                    <span class="navi-text">View Details</span>
+                                                </a>
+                                            </li>
                                             @if ($collectionTransaction->balance > 0 && !$collectionTransaction->is_cancelled)
                                                 <li class="navi-item">
                                                     <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
@@ -280,6 +296,14 @@
                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                         style="width: 250px">
                                         <ul class="navi navi-hover">
+                                            <li class="navi-item">
+                                                <a href="{{ route('collections.transactionDetails', [$collection->customer->id, $collectionTransaction->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i
+                                                            class="la la-eye"></i></span>
+                                                    <span class="navi-text">View Details</span>
+                                                </a>
+                                            </li>
                                             <li class="navi-item">
                                                 <a href="{{ route('payments.penaltyPayment', [$collection->id, $collectionTransaction->id]) }}"
                                                     class="navi-link">
@@ -383,11 +407,19 @@
                                         style="width: 250px">
                                         <ul class="navi navi-hover">
                                             <li class="navi-item">
-                                                <a href="{{ route('collections.paymentDetails', [$collection->id, $collectionTransaction->id]) }}"
+                                                <a href="{{ route('collections.transactionDetails', [$collection->customer->id, $collectionTransaction->id]) }}"
                                                     class="navi-link">
                                                     <span class="navi-icon"><i
                                                             class="la la-eye"></i></span>
                                                     <span class="navi-text">View Details</span>
+                                                </a>
+                                            </li>
+                                            <li class="navi-item">
+                                                <a href="{{ route('collections.paymentDetails', [$collection->id, $collectionTransaction->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i
+                                                            class="la la-eye"></i></span>
+                                                    <span class="navi-text">View Payment Details</span>
                                                 </a>
                                             </li>
                                             @if ($collectionTransaction->loan_id)
@@ -482,8 +514,6 @@
                                     </div>
                                 </div>
                             @break
-    
-                            @default
                         @endswitch
                     </td>
                 </tr>
