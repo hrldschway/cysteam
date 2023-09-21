@@ -84,7 +84,8 @@ class Transaction extends Component
         $payable = Payable::find($this->payableId);
 
         $payableTransactions = $this->getPayableTransactions($payable);
+		$totalBalance = PayableTransaction::whereNull('deleted_at')->where('payable_id', $this->payableId)->where('type', 'add')->sum('balance');
 
-        return view('livewire.payable.transaction', compact('payable', 'payableTransactions'));
+        return view('livewire.payable.transaction', compact('payable', 'payableTransactions', 'totalBalance'));
     }
 }

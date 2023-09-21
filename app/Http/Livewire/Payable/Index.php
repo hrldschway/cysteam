@@ -2,15 +2,9 @@
 
 namespace App\Http\Livewire\Payable;
 
-use App\Enums\CompanyDetailType;
 use App\Enums\PayablePartnerType;
-use App\Http\Resources\PayableTransactionCollection;
-use App\Models\CompanyDetail;
-use App\Models\Employee;
-use App\Models\EmployeeBenefitType;
 use App\Models\Payable;
-use App\Models\PayslipDeductionType;
-use App\Models\Supplier;
+use App\Models\PayableTransaction;
 use Livewire\WithPagination;
 use Livewire\Component;
 use Illuminate\Support\Str;
@@ -61,6 +55,7 @@ class Index extends Component
     public function fetchData()
     {
         return Payable::searchPayables($this->search)
+		->where('balance', '>', 0)
         ->when($this->selectedPartner != 'All', function ($query) {
             $query->where('partner_id', $this->selectedPartnerId)
                 ->where('partner_type', $this->selectedPartnerType);
@@ -74,7 +69,7 @@ class Index extends Component
     public function render()
     {
         $payables = $this->fetchData();
-        $totalPayables = Payable::select('balance')->sum('balance');
+        $totalPayables = PayableTransaction::whereNull('deleted_at')->where('type', 'add')->sum('balance');
             
         return view('livewire.payable.index', compact('payables', 'totalPayables'));
     }

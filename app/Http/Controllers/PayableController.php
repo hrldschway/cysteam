@@ -79,27 +79,33 @@ class PayableController extends Controller
 
     public function getPartners(Request $request)
     {
-        $suppliers = Supplier::select('id', 'name')
-            ->where('name', 'LIKE', '%' . $request->search . '%')
-            ->orderBy('name')->get();
+		$partners = collect();
 
-        $partners = collect();
+		function addPartner($model, $searchText, $additionalFields = [])
+		{
+			$payableTransactions = $model->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+			
+			return array_merge([
+				'id' => $model->id . '-' . get_class($model),
+				'partner_id' => $model->id,
+				'partner_type' => get_class($model),
+				'text' => $searchText . ' (' . class_basename($model) . ')',
+				'total_payable' => $model->payable->balance,
+				'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+			], $additionalFields);
+		}
 
-        foreach ($suppliers as $supplier) { // Todo: make dynamic to include customer too
-			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
-            
-            $partners->push([
-                'id' => $supplier->id . '-' . get_class($supplier),
-				'partner_id' => $supplier->id,
-				'partner_type' => get_class($supplier),
-                'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
+		$suppliers = Supplier::select('id', 'name')
+			->where('name', 'LIKE', '%' . $request->search . '%')
+			->orderBy('name')->get();
+
+		foreach ($suppliers as $supplier) {
+			$partners->push(addPartner($supplier, $supplier->name, [
 				'tin' => $supplier->tin,
 				'withholding_tax' => $supplier->withholding_tax,
 				'vat_type' => $supplier->vat_type,
-				'total_payable' => $supplier->payable->balance,
-				'payable_transactions' => new PayableTransactionCollection($payableTransactions)
-            ]);
-        }
+			]));
+		}
 
         $employees = Employee::select('id', 'first_name', 'middle_name', 'last_name')
             ->where(function ($query) use ($request) {
@@ -196,10 +202,10 @@ class PayableController extends Controller
         
         $partners = $partners->paginate(5);
 
-        return response()->json([
-            'results' => $partners->items(),
-            'hasMorePages' => $partners->hasMorePages(),
-        ]);
+		return response()->json([
+			'results' => $partners->items(),
+			'hasMorePages' => $partners->hasMorePages(),
+		]);
     }
 
     public function selectPartners(Request $request)

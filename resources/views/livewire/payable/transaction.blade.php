@@ -87,7 +87,7 @@
                                         <span class="text-muted"> Balance</span>
                                     </td>
                                     <td>
-                                        @money($payable->balance ?? 0, 'PHP')
+                                        @money($totalBalance ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             </tbody>
