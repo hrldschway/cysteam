@@ -32,7 +32,7 @@ class Kernel extends ConsoleKernel
     {
         //Todo: review these commands
         $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
-        
+        $schedule->command('payables:payable-balance-maintenance')->dailyAt('01:00');
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command(GeneratePurchaseRequest::class)->everyTwoMinutes();
