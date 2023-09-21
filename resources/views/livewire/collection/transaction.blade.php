@@ -362,7 +362,7 @@
                                     <option value="loan-penalty">Loan Penalty</option>
                                 @endif
                                 <option value="payment">Payment</option>
-                                <option value='partiallyPaid'>Partially Paid</option>
+                                <option value='partially-paid'>Partially Paid</option>
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Filter
@@ -421,7 +421,7 @@
                                     <option value="loan-penalty">Loan Penalty</option>
                                 @endif
                                 <option value="payment">Payment</option>
-                                <option value='partiallyPaid'>Partially Paid</option>
+                                <option value='partially-paid'>Partially Paid</option>
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Filter
