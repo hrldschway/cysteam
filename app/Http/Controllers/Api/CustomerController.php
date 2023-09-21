@@ -55,10 +55,12 @@ class CustomerController extends Controller
                     $fail('The customer already exists. Use another.');
                 }
             }],
-            'contact_number' => ['bail', 'required'],
+            'contact_number' => ['bail', 'required', 'unique:customers,contact_number'],
             'email' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
-            'vatable' => ['bail', 'nullable']
+            'vatable' => ['bail', 'nullable'],
+            'gender' => ['bail', 'nullable'],
+            'date_of_birth' => ['bail', 'nullable', 'date']
         ]);
 
         if ($validator->fails()) {
@@ -67,20 +69,22 @@ class CustomerController extends Controller
 
         try {
             DB::beginTransaction();
-            $customer = new Customer($request->all());
+            $customer = new Customer($validator->validated());
+            $customer->company = $request->name;
             $customer->credit_limit = 0;
             $customer->payment_terms = PaymentTerms::COD;
             $customer->mode_of_payment = ModeOfPayment::CASH;
             $customer->save();
             DB::commit();
         } catch (\Throwable $th) {
+            return response()->json(['error' => $th], 500);
             DB::rollback();
         } catch (\Exception $e) {
+            return response()->json(['error' => $e], 500);
             DB::rollBack();
         }
-
         return response()->json([
-            'data' => $customer,
+            'data' => new CustomerResource($customer),
             'status' => 'The customer has been created.'
         ], 201);
     }
@@ -105,6 +109,11 @@ class CustomerController extends Controller
         try {
             DB::beginTransaction();
             $customer->fill($validator->validated());
+            if ($customer->personnel_name) {
+                $customer->personnel_name = $request->name;
+            } else {
+                $customer->extension_name = $request->name;
+            }
             $customer->credit_limit = 0;
             $customer->payment_terms = PaymentTerms::COD;
             $customer->mode_of_payment = ModeOfPayment::CASH;
