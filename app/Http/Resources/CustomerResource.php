@@ -28,9 +28,9 @@ class CustomerResource extends JsonResource
             'tin' => $this->tin,
             'payment_terms' => $this->payment_terms,
             'mode_of_payment' => $this->mode_of_payment,
-            'is_key_account' => $this->is_key_account,
-            'credit_limit' => $this->credit_limit,
-            'points' => $this->points,
+            'is_key_account' => $this->is_key_account ?? 0,
+            'credit_limit' => $this->credit_limit ?? 0,
+            'points' => $this->points ?? 0,
             'images' => $this->whenLoaded('images')
         ];
     }
