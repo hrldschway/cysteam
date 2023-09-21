@@ -368,6 +368,16 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                 style="">
                                                 <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.transactionDetails', [$payable->id, $payableTransaction->id]) }}"
+                                                            class="navi-link">
+                                                            <span class="navi-icon"><i
+                                                                    class="la la-eye"></i></span>
+                                                            <span class="navi-text">
+                                                                View Details
+                                                            </span>
+                                                        </a>
+                                                    </li>
                                                     @if ($payableTransaction->source_type != 'App\Models\Disbursement')
                                                         <li class="navi-item">
                                                             <a href="{{ route('payables.histories', [$payable->id, $payableTransaction->id]) }}"
