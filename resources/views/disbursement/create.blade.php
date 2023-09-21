@@ -52,62 +52,7 @@
         $(document).ready(function() {
             renderPartners();
 
-			$('#partner').on('select2:select', function (e) {
-				selectedPartner = e.params.data;
-				payableTransactions = selectedPartner.payable_transactions;
-
-				$('.supplier-name').html(selectedPartner.text);
-				$('.supplier-tin').html(selectedPartner.tin);
-				$('.supplier-withholding-tax').html(selectedPartner.withholding_tax);
-				$('.supplier-vat-type').html(selectedPartner.vat_type);
-				$('.supplier-total-payable').html(selectedPartner.total_payable);
-				$('.supplier-wrapper').show();
-				$('#payable-transactions').html('');
-
-				$.each( payableTransactions, function( key, value ) {
-					var particular = "";
-					var due_date_at = value.due_date_at ? "Due date: " + value.due_date_at : "";
-					switch (value.source_type) {
-						case "App\\Models\\PurchaseOrder":
-							particular = value.source.name + "("+ value.source.purchase_order_no +")";
-						break;
-						case "App\\Models\\Liquidation":
-							particular = "Petty Cash ("+ value.source.series_id +")";
-						break;
-						case "App\\Models\\EmployeeLoan":
-							particular = "Loan";
-						break;
-						case "App\\Models\\CashAdvanceTransaction":
-							particular = "Cash Advance (" + moment(value.source.date ?? now()).format('MMMM DD, YYYY') + ")";
-						break;
-						default:
-							particular = value.source.particulars;
-						break;
-					}
-
-					$('#payable-transactions').append(`
-						<tr>
-							<td>
-								<div class="d-flex align-items-center payable-transaction-item">
-									<input type="checkbox" value="`+ value.id +`" class="form-checkbox h-6 w-6 text-blue-500 mr-3 payable-transactions check-payable-transactions">
-									<input type="hidden" value="`+ value.balance +`" class="payable-transaction-amount">
-									<div class="ml-3">
-										<span class="text-dark-75 line-height-sm d-block pb-2 font-weight-bolder">
-											`+ particular +`
-										</span>
-										<span class="text-dark-75 line-height-sm d-block pb-2">
-											`+ value.balance +`
-										</span>
-										<span class="text-muted line-height-sm d-block pb-2">
-											`+ due_date_at +`
-										</span>
-									</div>
-								</div>
-							</td>
-						</tr>
-					`);
-				});
-			});
+			$('#partner').on('select2:select', handlePartnerSelect);
 
 			$(document).on('click', '.btn-create-disbursement', function(){
 				var selectedPayableTransactions = getPayableTransactions();
@@ -133,18 +78,18 @@
 				createDisbursement($(this), data);
 			});
 
-			$(document).on('change', '.check-payable-transactions', function(){
-				var totalPayable = parseFloat($('.total-payable-display').text());
-				var payableTransactionAmount = parseFloat($(this).parents('.payable-transaction-item').find('.payable-transaction-amount').val());
+			$(document).on('change', '.check-payable-transactions', function() {
+				var totalPayable = 0;  // Reset to zero
+				
+				// Loop through each checked checkbox
+				$('.check-payable-transactions:checked').each(function() {
+					var payableTransactionAmount = parseFloat($(this).parents('.payable-transaction-item').find('.payable-transaction-amount').val());
+					totalPayable += payableTransactionAmount;  // Sum up
+				});
 
-				if (this.checked) {
-					totalPayable = totalPayable + payableTransactionAmount;
-				}else{
-					totalPayable = totalPayable - payableTransactionAmount;
-				}
-
-				$('.total-payable-display').html(totalPayable);
-				$('#total-payable').val(totalPayable);
+				// Display and store the total
+				$('.total-payable-display').html(parseFloat(totalPayable).toLocaleString());
+				$('#total-payable').val(totalPayable.toFixed(2));
 			});
 
 			$(document).on('change', '#mode_of_payment', function(){
@@ -162,10 +107,10 @@
                 placeholder: 'Select a partner.',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
+                minimumInputLength: 1,
                 ajax: {
                     url: "{{ route('payables.partners') }}",
-                    delay: 250,
+                    delay: 100,
                     data: function (params) {
                         var query = {
                             search: params.term,
@@ -227,6 +172,66 @@
 					_this.html('Create disbursement');
 				});
 			}, 200);
+		}
+
+		function handlePartnerSelect(e) {
+			selectedPartner = e.params.data;
+			const payableTransactions = selectedPartner.payable_transactions;
+
+			// Update Supplier Details
+			$('.supplier-name').text(selectedPartner.text);
+			$('.supplier-tin').text(selectedPartner.tin);
+			$('.supplier-withholding-tax').text(selectedPartner.withholding_tax);
+			$('.supplier-vat-type').text(selectedPartner.vat_type);
+			$('.supplier-total-payable').text(parseFloat(selectedPartner.total_payable).toLocaleString());
+
+			$('.supplier-wrapper').show();
+			$('#payable-transactions').empty();
+
+			// Iterate over payable transactions and populate the table
+			$.each(payableTransactions, function(_, value) {
+				let particular = getParticular(value);
+				let due_date_at = value.due_date_at ? `Due date: ${value.due_date_at}` : '';
+				let formattedBalance = parseFloat(value.balance).toLocaleString();  // Add comma as thousands separator
+
+				$('#payable-transactions').append(`
+					<tr>
+						<td>
+							<div class="d-flex align-items-center payable-transaction-item">
+								<input type="checkbox" value="${value.id}" class="form-checkbox h-6 w-6 text-blue-500 mr-3 payable-transactions check-payable-transactions">
+								<input type="hidden" value="${value.balance}" class="payable-transaction-amount">
+								<div class="ml-3">
+									<span class="text-dark-75 line-height-sm d-block pb-2 font-weight-bolder">
+										${particular}
+									</span>
+									<span class="text-dark-75 line-height-sm d-block pb-2">
+										${formattedBalance}
+									</span>
+									<span class="text-muted line-height-sm d-block pb-2">
+										${due_date_at}
+									</span>
+								</div>
+							</div>
+						</td>
+					</tr>
+				`);
+			});
+		}
+
+
+		function getParticular(value) {
+			switch (value.source_type) {
+				case "App\\Models\\PurchaseOrder":
+					return `${value.source.name}(${value.source.purchase_order_no})`;
+				case "App\\Models\\Liquidation":
+					return `Petty Cash (${value.source.series_id})`;
+				case "App\\Models\\EmployeeLoan":
+					return "Loan";
+				case "App\\Models\\CashAdvanceTransaction":
+					return `Cash Advance (${moment(value.source.date ?? now()).format('MMMM DD, YYYY')})`;
+				default:
+					return value.source.particulars;
+			}
 		}
     </script>
 @endpush
