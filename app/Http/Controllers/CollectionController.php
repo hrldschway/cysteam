@@ -263,4 +263,11 @@ class CollectionController extends Controller
         return view('collection.customer_group_details', 
             compact('customerGroup'));
     }
+
+    public function transactionDetails(Customer $customer, CollectionTransaction $collectionTransaction)
+    {
+        $collection = $customer->collection;
+
+        return view('collection.transaction_details', compact('collection', 'collectionTransaction'));
+    }
 }
