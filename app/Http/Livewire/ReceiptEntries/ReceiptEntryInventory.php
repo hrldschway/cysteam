@@ -12,6 +12,7 @@ use App\Models\Item;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
+use App\Services\ReceiptEntryInventoryService;
 use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Carbon\Carbon;
@@ -159,7 +160,7 @@ class ReceiptEntryInventory extends ModalComponent
         $receiptEntryInventory->delete();
     }
 
-    public function saveReceiptEntryInventories()
+    public function saveReceiptEntryInventories(ReceiptEntryInventoryService $receiptEntryInventoryService)
     {
         $receiptEntry = $this->getReceiptEntry();
 
@@ -169,57 +170,16 @@ class ReceiptEntryInventory extends ModalComponent
 
         try {
             DB::beginTransaction();
-            foreach ($receiptEntryInventories = $receiptEntry
-                ->receiptEntryInventories()
-                ->whereNull('batch')
-                ->where('has_inventory', false)
-                ->get() as $receiptEntryInventory) {
-                $inventory = new Inventory($receiptEntryInventory->getOriginal());
-                $inventory->source_type = PurchaseOrderItem::class;
-                $inventory->source_id = $receiptEntryInventory->purchase_order_item_id;
-                $inventory->original_quantity = $receiptEntryInventory->quantity;
-                $inventory->save();
-
-                if ($this->isLate) {
-                    $receiptEntry->received_quantity += $inventory->original_quantity;
-                    $receiptEntry->save();
-
-                    $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
-                    $purchaseOrderItem->quantity = $receiptEntry->received_quantity;
-                    $purchaseOrderItem->save();
-                }
-
-                event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
-                $this->generateHistory($inventory);
-
-                if ($receiptEntry->received_quantity > 0) {
-                    $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT(), $receiptEntry->received_quantity);
-                }
-
-                $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
-                $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
-                $purchaseOrderItem->save();
-
-                $receiptEntryInventory->has_inventory = true;
-                $receiptEntryInventory->save();
-
-                if ($receiptEntry->item()->exists() && floatval($this->sellingPrice)) {
-                    $item = $receiptEntry->item;
-                    $item->price = $this->sellingPrice;
-                    $item->save();
-                }
-            }
+            $receiptEntryInventoryService->saveReceiptEntryInventoryToInventories($receiptEntry, $this->sellingPrice, $this->isLate);
             DB::commit();
-        } catch (\Exception $e) {
-            DB::rollBack();
+            session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
+            $this->closeModal();
+            $this->emit('refreshReceiptEntry', $receiptEntry->id);
+            return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchase_order_id);
         } catch (\Throwable $th) {
             DB::rollBack();
+            throw ($th);
         }
-
-        session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
-        $this->closeModal();
-        $this->emit('refreshReceiptEntry', $receiptEntry->id);
-        return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchase_order_id);
     }
 
     public function mount($receiptEntryId, $isLate = false)

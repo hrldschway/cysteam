@@ -63,6 +63,8 @@ class Transaction extends Component
                 $query->where('source_type', Payroll::class);
             })->when($this->selectedPayableTransaction == 'isLoan', function ($query) {
                 $query->where('source_type', EmployeeLoan::class);
+            })->when($this->selectedPayableTransaction == 'outstandingBalance', function ($query) {
+                $query->where('balance', '>', 0)->where('source_type', '!=', Disbursement::class);
             });
         }
         
@@ -85,7 +87,8 @@ class Transaction extends Component
 
         $payableTransactions = $this->getPayableTransactions($payable);
 		$totalBalance = PayableTransaction::whereNull('deleted_at')->where('payable_id', $this->payableId)->where('type', 'add')->sum('balance');
+        $totalAmountPaid = Disbursement::where('partner_id', $payable->partner_id)->where('partner_type', $payable->partner_type)->sum('amount');
 
-        return view('livewire.payable.transaction', compact('payable', 'payableTransactions', 'totalBalance'));
+        return view('livewire.payable.transaction', compact('payable', 'payableTransactions', 'totalBalance', 'totalAmountPaid'));
     }
 }

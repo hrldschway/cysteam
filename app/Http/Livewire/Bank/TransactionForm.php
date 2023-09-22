@@ -3,22 +3,23 @@
 namespace App\Http\Livewire\Bank;
 
 use App\Models\BankTransaction;
-use App\Models\Cart;
-use App\Models\CollectionTransaction;
 use App\Models\Disbursement;
-use App\Models\PayableTransaction;
-use App\Models\PurchaseOrder;
+use App\Models\Payment;
 use App\Models\SystemBankTransaction;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
+use Livewire\WithPagination;
 use LivewireUI\Modal\ModalComponent;
 
 class TransactionForm extends ModalComponent
 {
-    use LivewireAlert;
+    use LivewireAlert, WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
 
     public $bankTransaction;
     public $systemTransaction;
+    public $url;
 
     protected function rules()
     {
@@ -50,52 +51,54 @@ class TransactionForm extends ModalComponent
     public function mount($bankTransactionId)
     {
         $this->bankTransaction = BankTransaction::find($bankTransactionId);
+        if ($this->bankTransaction->type == 'debit') {
+            $this->url = 'bank-transactions/disbursements';
+        } else {
+            $this->url = 'bank-transactions/payments';
+        }
     }
 
     public function updatedSystemTransaction($value)
     {
-        $words = explode(" ", $value);
-
-        $sourceId = $words[0];
-        $sourceType = $words[1];
-        $totalAmount = 0;
-
-        switch ($sourceType) {
-            case Disbursement::class:
-                    $disbursement = Disbursement::find($sourceId);
-                    $totalAmount = $disbursement->amount;
-                break;
-            case CollectionTransaction::class:
-                    $collectionTransaction = CollectionTransaction::find($sourceId);
-                    $totalAmount = $collectionTransaction->amount;
-                break;
-            case Cart::class:
-                    $cart = Cart::find($sourceId);
-                    $totalAmount = $cart->total_sales;
-                break;
+        if ($value != '') {
+            if ($this->bankTransaction->type == 'debit') {
+                $disbursement = Disbursement::find($value);
+                $payableTransaction = $disbursement->payableTransaction;
+                $sourceId = $payableTransaction->source_id;
+                $sourceType = $payableTransaction->source_type;
+                $totalAmount = $payableTransaction->amount;
+            } else {
+                $payment = Payment::find($value);
+                $collectionTransaction = $payment->collectionTransaction;
+                $sourceId = $collectionTransaction->source_id;
+                $sourceType = $collectionTransaction->source_type;
+                $totalAmount = $collectionTransaction->amount;
+            }
+    
+            $systemBankTransaction = new SystemBankTransaction();
+            $systemBankTransaction->bank_transaction_id = $this->bankTransaction->id;
+            $systemBankTransaction->source_id = $sourceId;
+            $systemBankTransaction->source_type = $sourceType;
+            $systemBankTransaction->total = $totalAmount;
+            $systemBankTransaction->user_id = auth()->user()->id;
+            $systemBankTransaction->save();
+    
+            $this->bankTransaction->source_amount += $systemBankTransaction->total;
+            $this->bankTransaction->save();
+    
+            $value = null;
+            
+            $this->emitTo('bank.transaction-form', 'refresh');
+            $this->emitTo('bank.transactions', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The system bank transaction was successfully linked to bank transaction.',
+            ]);
+    
+            $this->dispatchBrowserEvent('reset-system-bank-transaction-select');
         }
-
-        $systemBankTransaction = new SystemBankTransaction();
-        $systemBankTransaction->bank_transaction_id = $this->bankTransaction->id;
-        $systemBankTransaction->source_id = $sourceId;
-        $systemBankTransaction->source_type = $sourceType;
-        $systemBankTransaction->total = $totalAmount;
-        $systemBankTransaction->user_id = auth()->user()->id;
-        $systemBankTransaction->save();
-
-        $this->bankTransaction->source_amount += $systemBankTransaction->total;
-        $this->bankTransaction->save();
-
-        $value = null;
-        
-        $this->emitTo('bank.transaction-form', 'refresh');
-        $this->emitTo('bank.transactions', 'refresh');
-        $this->alert('success', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'The system bank transaction was successfully linked to bank transaction.',
-        ]);
     }
 
     public function delete(SystemBankTransaction $systemBankTransaction)
@@ -144,6 +147,9 @@ class TransactionForm extends ModalComponent
         $systemBankTransactions = $this->bankTransaction->systemBankTransactions()
             ->orderByDesc('id')->paginate(5);
 
-        return view('livewire.bank.transaction-form', compact('systemBankTransactions'));
+        return view('livewire.bank.transaction-form', 
+            compact(
+                'systemBankTransactions'
+            ));
     }
 }
