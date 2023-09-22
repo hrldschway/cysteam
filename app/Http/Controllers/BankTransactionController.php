@@ -11,6 +11,7 @@ use App\Models\Disbursement;
 use App\Models\PayableTransaction;
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BankTransactionController extends Controller
 {
@@ -121,6 +122,79 @@ class BankTransactionController extends Controller
 
         return response()->json([
             'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function selectDisbursements(Request $request)
+    {
+        $query = Disbursement::query();
+    
+        $query->select(
+            'disbursements.id',
+            'disbursements.amount',
+            'payable_transactions.source_type'
+        )
+        ->join('payable_transactions', 'disbursements.payable_transaction_id', '=', 'payable_transactions.id');
+    
+        if ($request->search) {
+            $query->where('disbursements.id', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('disbursements.amount', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('payable_transactions.source_type', 'LIKE', '%' . $request->search . '%');
+        }
+    
+        $query = $query->paginate(5);
+        $items = $query->items();
+
+        $select2Options = [];
+        foreach ($items as $item) {
+            $text = 'ID #' . $item->id . ' ' . @money($item->amount, 'PHP') . ' ' . '(' . preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($item->source_type)) . ' )';
+            
+            $select2Options[] = [
+                'id' => $item->id,
+                'text' => $text,
+            ];
+        }
+    
+        return response()->json([
+            'results' => $select2Options,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+    
+    public function selectPayments(Request $request)
+    {
+        $query = Payment::query();
+    
+        $query->select(
+            'payments.id',
+            'payments.amount',
+            'collection_transactions.source_type',
+            'collection_transactions.amount as total_amount'
+        )
+        ->join('collection_transactions', 'payments.collection_transaction_id', '=', 'collection_transactions.id');
+    
+        if ($request->search) {
+            $query->where('payments.id', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('collection_transactions.amount', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('collection_transactions.source_type', 'LIKE', '%' . $request->search . '%');
+        }
+    
+        $query = $query->paginate(5);
+        $items = $query->items();
+
+        $select2Options = [];
+        foreach ($items as $item) {
+            $text = 'ID #' . $item->id . ' ' . @money($item->total_amount, 'PHP') . ' ' . '(' . preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($item->source_type)) . ' )';
+            
+            $select2Options[] = [
+                'id' => $item->id,
+                'text' => $text,
+            ];
+        }
+    
+        return response()->json([
+            'results' => $select2Options,
             'hasMorePages' => $query->hasMorePages(),
         ]);
     }

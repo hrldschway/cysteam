@@ -5,34 +5,24 @@ namespace App\Http\Livewire\Dashboard;
 use App\Models\CartItem;
 use App\Models\Item;
 use App\Traits\CartItemUpdateCostTrait;
-use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class CartItems extends Component
 {
     use CartItemUpdateCostTrait;
-
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
     public $search;
-
     public $startDate;
-
     public $endDate;
-
     public $selectedFilter = 'All';
-
     public $cartItemId;
-
     public $isModal = false;
-
     public $selectedItem;
-
     public $items;
-
     public $cost, $item_id;
 
     protected function rules()
@@ -107,26 +97,34 @@ class CartItems extends Component
 
     public function render()
     {
-        $cartItems = CartItem::whereDate('receipt_date', '>=', $this->startDate)
-                ->whereDate('receipt_date', '<=', $this->endDate)
-                ->when($this->search, function ($query) {
+        $cartItems = CartItem::whereBetween('receipt_date', [$this->startDate, $this->endDate])
+            ->when($this->search, function ($query) {
+                $query->where(function ($query) {
                     $query->whereHas('cart', function ($query) {
                         $query->where('reference_number', 'LIKE', '%' . $this->search . '%')
-                            ->orWhereHas('salesman', function ($query) {
-                                $query->where('name', 'LIKE', '%' . $this->search . '%');
+                            ->orWhereHas('salesperson', function ($query) {
+                                $query->whereHas('user', function ($query) {
+                                    $query->where('name', 'LIKE', '%' . $this->search . '%');
+                                });
                             });
                     })->orWhereHas('item', function ($query) {
                         $query->where('name', 'LIKE', '%' . $this->search . '%');
                     });
-                })->when($this->selectedFilter == 'cost_greater_than_price', function($query){
+                });
+            })
+            ->when($this->selectedFilter, function ($query) {
+                if ($this->selectedFilter == 'cost_greater_than_price') {
                     $query->whereColumn('cost', '>', 'price');
-                })->when($this->selectedFilter == 'cost_equal_to_price', function($query){
-                    $query->whereColumn('cost', '=' ,'price');
-                })->when($this->selectedFilter == 'zero_cost', function($query){
+                } elseif ($this->selectedFilter == 'cost_equal_to_price') {
+                    $query->whereColumn('cost', '=', 'price');
+                } elseif ($this->selectedFilter == 'zero_cost') {
                     $query->where('cost', '=', 0);
-                })->when($this->selectedFilter == 'zero_price', function($query){
+                } elseif ($this->selectedFilter == 'zero_price') {
                     $query->where('price', '=', 0);
-                })->orderByDesc('id')->paginate();
+                }
+            })
+            ->orderByDesc('receipt_date')
+            ->paginate();
 
         return view('livewire.dashboard.cart-items', compact('cartItems'));
     }

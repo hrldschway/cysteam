@@ -5,6 +5,12 @@
                 Link System Bank Transaction
             </h3>
         </div>
+        <div class="card-toolbar">
+            <div class="w-100 d-flex justify-content-end align-items-center">
+                <span class="text-dark-50 font-weight-bold mr-2">Total:</span>
+                <span class="text-dark-75 font-weight-bold">@money($bankTransaction->source_amount, 'PHP')</span>
+            </div>
+        </div>
     </div>
 
     <div class="card-body">
@@ -40,29 +46,45 @@
                     @foreach ($systemBankTransactions as $systemBankTransaction)
                         <tr>
                             <td class="align-middle">
-                                @php
-                                    $collectionTransaction = App\Models\CollectionTransaction::find($systemBankTransaction->source_id);
-                                    $disbursement = App\Models\Disbursement::find($systemBankTransaction->source_id);
-                                    $cart = App\Models\Cart::find($systemBankTransaction->source_id);
-                                @endphp
                                 @switch($systemBankTransaction->source_type)
-                                    @case(App\Models\CollectionTransaction::class)
-                                        <a href="{{ route('collections.paymentDetails',[$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
+                                    @case(App\Models\Expense::class)
+                                        <a href="{{ route('expenses.show', $systemBankTransaction->source_id) }}"
                                             target="_blank">
-                                            {{ class_basename(App\Models\Payment::class) }}
+                                            {{ class_basename($systemBankTransaction->source_type) }}
                                         </a>
                                         @break
-                                    @case(App\Models\Disbursement::class)
-                                        <a href="{{ route('disbursements.show', $disbursement->id) }}"
+                                    @case(App\Models\PurchaseOrder::class)
+                                        <a href="{{ route('purchaseOrders.show', $systemBankTransaction->source_id) }}"
+                                            target="_blank">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
+                                        </a>
+                                        @break
+                                    @case(App\Models\CashAdvanceTransaction::class)
+                                        <a href="{{ route('cashAdvances.show', $systemBankTransaction->id) }}"
                                             target="_blank">
                                             {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
                                         </a>
                                         @break
                                     @case(App\Models\Cart::class)
-                                        <a href="{{ route('reports.receiptDetail', $cart->id) }}"
+                                        <a href="{{ route('reports.receiptDetail', $systemBankTransaction->source_id) }}"
                                             target="_blank">
                                             {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
                                         </a>
+                                        @break
+                                    @case(App\Models\AmortizationSchedule::class)
+                                        <span class="text-dark-75">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
+                                        </span>
+                                        @break
+                                    @case(App\Models\LoanPenalty::class)
+                                        <span class="text-dark-75">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
+                                        </span>
+                                        @break
+                                    @case(App\Models\Payment::class)
+                                        <span class="text-dark-75">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
+                                        </span>
                                         @break
                                 @endswitch
                             </td>
@@ -122,18 +144,19 @@
 <script>
     $(document).ready(function() {
         renderTransactionSelect();
+
+        window.addEventListener('reset-system-bank-transaction-select', function($event) {
+            $('#transaction-select').val('').trigger('change');
+        });
         
         function renderTransactionSelect() {
             $('#transaction-select').select2({
                 placeholder: 'Select a transaction.',
                 width: "100%",
-                allowClear: true,
-                // minimumInputLength: 3,
                 ajax: {
-                    url: "{{ route('bankTransactions.selectTransactions') }}",
+                    url: @this.url,
                     data: function (params) {
                         var query = {
-                            source_type: @this.employeeCommission.source_type,
                             search: params.term,
                             page: params.page || 1,
                         }
@@ -152,11 +175,7 @@
             });
 
             $('#transaction-select').on('change', function(e) {
-                var data = e.target.value;
-                var sourceId = data.split(' ')[0];
-                var sourceType = data.split(' ')[1];
-                var value = sourceId + ' ' + sourceType;
-                @this.set('systemTransaction', value);
+                @this.set('systemTransaction', e.target.value);
             });
         }
     });
