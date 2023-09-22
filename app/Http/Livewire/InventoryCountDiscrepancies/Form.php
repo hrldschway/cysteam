@@ -67,6 +67,11 @@ class Form extends ModalComponent
         $this->validateOnly($propertyName);
     }
 
+    public function updatedQuantityByPiece()
+    {
+        $this->calculateTotalQuantity();
+    }
+
     public static function modalMaxWidth(): string
     {
         return '5xl';
@@ -192,7 +197,7 @@ class Form extends ModalComponent
                     $inventoryCountDiscrepancy->sizes()->detach($currentSize);
                 }
             }
-            
+
             $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
             DB::commit();
             $this->closeModal();
