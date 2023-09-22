@@ -4,7 +4,6 @@ namespace App\Http\Livewire\InventoryCountDiscrepancies;
 
 use App\Enums\TransactionType;
 use App\Helpers\AttributeAccessorHelper;
-use App\Models\InventoryCountDiscrepancy;
 use App\Models\Item;
 use App\Models\Size;
 use App\Traits\GeneralInventorable;
@@ -168,37 +167,16 @@ class Form extends ModalComponent
     public function save()
     {
         $this->validate();
-
         try {
             DB::beginTransaction();
             $item = Item::find($this->selectedItem);
-
-            $discrepancyQuantity = ($this->actualInventoryQuantity - $this->selectedItemInventoryQuantity);
-
-            $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
-            $inventoryCountDiscrepancy->item_id = $item->id;
-            $inventoryCountDiscrepancy->quantity = $this->selectedItemInventoryQuantity;
-            $inventoryCountDiscrepancy->actual_inventory = $this->actualInventoryQuantity;
-            $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
-            $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
-            $inventoryCountDiscrepancy->save();
-
-            foreach ($this->selectedSizes as $selectedSize) {
-                $currentSize = Size::find($selectedSize['id']);
-                $attachedSize = $inventoryCountDiscrepancy->sizes()->where('sizes.id', $currentSize->id)->first();
-                if ($selectedSize['total'] > 0) {
-                    if ($attachedSize) {
-                        $attachedSize->pivot->total = $selectedSize['total'];
-                        $attachedSize->pivot->save();
-                    } else {
-                        $inventoryCountDiscrepancy->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
-                    }
-                } elseif ($selectedSize['total'] === 0) {
-                    $inventoryCountDiscrepancy->sizes()->detach($currentSize);
-                }
-            }
-
-            $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+            $this->saveInventoryCountDiscrepancy(
+                $item,
+                $this->selectedItemInventoryQuantity,
+                $this->actualInventoryQuantity,
+                $this->selectedSizes,
+                $this->date
+            );
             DB::commit();
             $this->closeModal();
             $this->emitTo('inventory-count-discrepancies.index', 'refresh');
