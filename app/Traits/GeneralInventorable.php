@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\GeneralInventoryType;
 use App\Enums\ItemAdjustmentType;
 use App\Models\Inventory;
+use App\Models\InventoryCountDiscrepancy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,9 @@ trait GeneralInventorable
                     if (is_numeric($quantity)) {
                         $generalInventory->debit = $quantity;
                         $generalInventory->stock_on_hand = $beforeStocksOnHand + $quantity;
+                        if ($generalInventory->source_type === InventoryCountDiscrepancy::class) {
+                            $generalInventory->stock_on_hand = $beforeStocksOnHand + object_get($generalInventory->source, 'discrepancy', 0);
+                        }
                     }
                     break;
                 case GeneralInventoryType::CREDIT:
@@ -57,6 +61,9 @@ trait GeneralInventorable
                     if (is_numeric($quantity)) {
                         $generalInventory->credit = $quantity;
                         $generalInventory->stock_on_hand = $beforeStocksOnHand - $quantity;
+                        if ($generalInventory->source_type === InventoryCountDiscrepancy::class) {
+                            $generalInventory->stock_on_hand = $beforeStocksOnHand - abs(object_get($generalInventory->source, 'discrepancy', 0));
+                        }
                     }
                     break;
             }
