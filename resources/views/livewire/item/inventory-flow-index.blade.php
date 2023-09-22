@@ -39,13 +39,16 @@
                                     <th>
                                         Quantity
                                     </th>
-                                    <th>
+                                    <th class="text-center">
+                                        Stocks On Hand
+                                    </th>
+                                    <th class="text-center">
                                         Source
                                     </th>
-                                    <th>
+                                    <th class="text-center">
                                         Date Created
                                     </th>
-                                    <th>
+                                    <th class="text-center">
                                         User
                                     </th>
                                 </tr>
@@ -66,7 +69,15 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex">
+                                                @if ($generalInventory->stock_on_hand)
+                                                    {{ number_format($generalInventory->stock_on_hand, 2) }}
+                                                @endif
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
                                             <div class="d-inline-flex">
                                                 @switch($generalInventory->source_type)
                                                     @case(App\Models\AdjustmentRequestItem::class)
@@ -168,6 +179,24 @@
                                                         </a>
                                                     @break
 
+                                                    @case(App\Models\ReceiptEntryInventory::class)
+                                                        @php
+                                                            $purchaseOrderId = App\Models\PurchaseOrderItem::select('purchase_order_id')
+                                                                ->where(
+                                                                    'id',
+                                                                    App\Models\ReceiptEntryInventory::select('purchase_order_item_id')
+                                                                        ->where('id', $generalInventory->source_id)
+                                                                        ->pluck('purchase_order_item_id')
+                                                                        ->first(),
+                                                                )
+                                                                ->pluck('purchase_order_id')
+                                                                ->first();
+                                                        @endphp
+                                                        <a href="{{ route('receiptEntries.receiptEntry', ['purchaseOrder' => $purchaseOrderId]) }}"
+                                                            class="mt-2" target="_blank">
+                                                            Receipt Entry
+                                                        </a>
+                                                    @break;
                                                     @case(App\Models\Refund::class)
                                                         <a href="{{ route('reports.refundShow', ['refund' => $generalInventory->source_id]) }}"
                                                             target="_blank">
@@ -178,13 +207,13 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        <td class="text-center">
                                             <div class="d-inline-flex">
                                                 {{ $generalInventory->created_at->format('F j, Y h:i A') }}
                                             </div>
                                         </td>
 
-                                        <td>
+                                        <td class="text-center">
                                             <div class="d-inline-flex">
                                                 @if ($generalInventory->user)
                                                     <a href="{{ route('users.show', ['user' => $generalInventory->user_id]) }}"
