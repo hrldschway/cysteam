@@ -57,7 +57,7 @@ class InventoryFlowIndex extends Component
         return GeneralInventory::where('item_id', $this->itemId)
             ->when(in_array($this->selectedSource, $this->generalInventorySources), function ($query) {
                 $query->where('source_type', $this->selectedSource);
-            })->latest()->paginate();
+            })->orderByDesc('id')->paginate();
     }
 
     public function render()
