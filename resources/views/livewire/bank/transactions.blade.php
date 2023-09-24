@@ -1,5 +1,5 @@
 <div class="w-100">
-    <div class="w-100">
+    <div class="w-100 mb-3">
         <div class="w-50 d-flex align-items-center">
             <div class="d-flex flex-col">
                 <div class="d-flex flex-col line-height-md px-2">
@@ -35,17 +35,34 @@
         </div>
     </div>
     <div class="w-100 d-flex align-items justify-content-end mb-5">
-        <div class="w-50 d-flex align-items-center">
+        <div class="w-100 d-flex align-items-center">
             <div class="input-group mr-3 px-0">
                 <input wire:model="search" type="search" class="form-control bg-transparent" placeholder="Search for..." />
                 <div class="input-group-append">
                     <button class="btn btn-secondary" type="submit">Search</button>
                 </div>
             </div>
-            <div wire:ignore class="px-0">
+            <div wire:ignore class="px-0 mr-3">
                 <div class="input-group d-flex flex-nowrap">
                     <select wire:model="selectedBank" name="filter" id="bank-select"
-                        class="form-control bg-transparent">
+                        class="form-control bg-transparent" style="width: 204px">
+                    </select>
+    
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Bank
+                            <i class="la la-filter"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div wire:ignore class="px-0">
+                <div class="input-group d-flex flex-nowrap">
+                    <select wire:model="selectedFilter" name="filter" id="filter-select"
+                        class="form-control bg-transparent" style="width: 204px">
+                        <option value="All">All</option>
+                        <option value="reconciled">Reconciled</option>
+                        <option value="unreconciled">Unreconciled</option>
+                        <option value="zero-source-amount">Zero Source Amount</option>
                     </select>
     
                     <div class="input-group-append">
@@ -114,13 +131,15 @@
                     </div>
                     <div class="col-md-4 text-right px-0">
                         <div class="h-100 w-100 d-flex justify-content-center align-items-center">
-                            <div class="w-100 card card-custom">
+                            <div class="w-100 card card-custom @if($bankTransaction->source_amount != $bankTransaction->amount && $bankTransaction->source_amount > 0)) bg-warning @elseif ($bankTransaction->source_amount == 0) bg-danger @endif">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <span class="text-dark-50 text-lg font-weight-bold text-left">
+                                        <span class="@if($bankTransaction->source_amount != $bankTransaction->amount) text-white @else text-dark-50 @endif text-lg font-weight-bold text-left">
                                             @money($bankTransaction->source_amount, 'PHP')
                                         </span>
-                                        <i wire:click="$emit('openModal', 'bank.transaction-form', {{ json_encode(['bankTransactionId' => $bankTransaction->id]) }})" class="la la-link cursor-pointer icon-xl text-primary"></i>
+                                        <button class="btn btn-sm btn-primary" wire:click="$emit('openModal', 'bank.transaction-form', {{ json_encode(['bankTransactionId' => $bankTransaction->id]) }})">
+                                            {{ ($bankTransaction->source_amount == $bankTransaction->amount) ? 'Update' : 'Reconcile' }} Transactions
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -158,12 +177,12 @@
 <script>
     $(document).ready(function() {
         renderBanksSelect();
+        renderFilterSelect();
         
         function renderBanksSelect() {
             $('#bank-select').select2({
                 placeholder: 'Select bank.',
-                width: "100%",
-                allowClear: true,
+                width: "200px",
                 ajax: {
                     url: "{{ route('bankTransactions.selectBanks') }}",
                     data: function (params) {
@@ -187,6 +206,17 @@
 
             $('#bank-select').on('change', function(e) {
                 @this.set('selectedBank', e.target.value);
+            });
+        }
+
+        function renderFilterSelect() {
+            $('#filter-select').select2({
+                placeholder: 'Select a value.',
+                width: "200px",
+            });
+
+            $('#filter-select').on('change', function(e) {
+                @this.set('selectedFilter', e.target.value);
             });
         }
     });

@@ -7,11 +7,48 @@ use App\Models\Inventory;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\InventoryExpense;
 use App\Models\Item;
+use App\Models\Size;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 trait InventoryCountDiscrepancyTrait
 {
     use GeneralInventorable;
+
+    public function saveInventoryCountDiscrepancy(
+        Item $item,
+        float $selectedItemInventoryQuantity,
+        float $actualInventoryQuantity,
+        array $selectedSizes,
+        string $date
+    ) {
+        $discrepancyQuantity = ($actualInventoryQuantity - $selectedItemInventoryQuantity);
+
+        $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
+        $inventoryCountDiscrepancy->item_id = $item->id;
+        $inventoryCountDiscrepancy->quantity = $selectedItemInventoryQuantity;
+        $inventoryCountDiscrepancy->actual_inventory = $actualInventoryQuantity;
+        $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
+        $inventoryCountDiscrepancy->date = Carbon::parse($date)->format('Y-m-d');
+        $inventoryCountDiscrepancy->save();
+
+        foreach ($selectedSizes as $selectedSize) {
+            $currentSize = Size::find($selectedSize['id']);
+            $attachedSize = $inventoryCountDiscrepancy->sizes()->where('sizes.id', $currentSize->id)->first();
+            if ($selectedSize['total'] > 0) {
+                if ($attachedSize) {
+                    $attachedSize->pivot->total = $selectedSize['total'];
+                    $attachedSize->pivot->save();
+                } else {
+                    $inventoryCountDiscrepancy->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+                }
+            } elseif ($selectedSize['total'] === 0) {
+                $inventoryCountDiscrepancy->sizes()->detach($currentSize);
+            }
+        }
+
+        $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+    }
 
     public function adjustInventoryQuantities(Item $item, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
@@ -20,9 +57,14 @@ trait InventoryCountDiscrepancyTrait
                 $selectedItemInventoryQuantity = $inventoryCountDiscrepancy->quantity;
                 $actualInventoryQuantity = $inventoryCountDiscrepancy->actual_inventory;
 
-
                 if ($selectedItemInventoryQuantity > $actualInventoryQuantity) {
                     $totalDiscrepancyQuantity = ($selectedItemInventoryQuantity - $actualInventoryQuantity);
+
+                    $this->generateGeneralInventory(
+                        $inventoryCountDiscrepancy,
+                        GeneralInventoryType::CREDIT(),
+                        $totalDiscrepancyQuantity
+                    );
 
                     $inventories = $item->inventories()->where('quantity', '>', 0)
                         ->orderBy('created_at')->get();
@@ -53,14 +95,15 @@ trait InventoryCountDiscrepancyTrait
                             continue;
                         }
                     }
+                } elseif ($actualInventoryQuantity > $selectedItemInventoryQuantity) {
+                    $discrepancyQuantity = ($actualInventoryQuantity - $selectedItemInventoryQuantity);
 
                     $this->generateGeneralInventory(
                         $inventoryCountDiscrepancy,
-                        GeneralInventoryType::CREDIT(),
-                        $totalDiscrepancyQuantity
+                        GeneralInventoryType::DEBIT(),
+                        $discrepancyQuantity
                     );
-                } elseif ($actualInventoryQuantity > $selectedItemInventoryQuantity) {
-                    $discrepancyQuantity = ($actualInventoryQuantity - $selectedItemInventoryQuantity);
+
                     $latestInventory = $item->inventories()->latest()->where('purchase_price', '>', 0)->first();
 
                     $inventory = new Inventory();
@@ -83,12 +126,6 @@ trait InventoryCountDiscrepancyTrait
                     $inventory->source_type = get_class($inventoryCountDiscrepancy);
                     $inventory->source_id = $inventoryCountDiscrepancy->id;
                     $inventory->save();
-
-                    $this->generateGeneralInventory(
-                        $inventoryCountDiscrepancy,
-                        GeneralInventoryType::DEBIT(),
-                        $discrepancyQuantity
-                    );
                 }
             });
         } catch (\Throwable $th) {

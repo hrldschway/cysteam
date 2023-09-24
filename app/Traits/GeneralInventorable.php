@@ -4,6 +4,8 @@ namespace App\Traits;
 
 use App\Enums\GeneralInventoryType;
 use App\Enums\ItemAdjustmentType;
+use App\Models\Inventory;
+use App\Models\InventoryCountDiscrepancy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,12 @@ trait GeneralInventorable
             DB::beginTransaction();
             $referenceNumber = Str::upper(Str::substr(class_basename($sourceModel), 0, 3))
                 . '-'  . Str::padLeft($sourceModel->id, 10, '0');
+
+            $beforeStocksOnHand = (float) Inventory::selectRaw('SUM(quantity) AS total_quantity')
+                ->where('item_id', object_get($sourceModel, 'item_id', $itemId))
+                ->pluck('total_quantity')
+                ->first();
+
             $generalInventory = $sourceModel->generalInventory()
                 ->whereNotNull(Str::lower(GeneralInventoryType::CREDIT()))
                 ->when($itemId, function ($query) use ($itemId) {
@@ -42,12 +50,20 @@ trait GeneralInventorable
                     $generalInventory->debit = $sourceModel->{$quantity} ?? $quantity;
                     if (is_numeric($quantity)) {
                         $generalInventory->debit = $quantity;
+                        $generalInventory->stock_on_hand = $beforeStocksOnHand + $quantity;
+                        if ($generalInventory->source_type === InventoryCountDiscrepancy::class) {
+                            $generalInventory->stock_on_hand = $beforeStocksOnHand + object_get($generalInventory->source, 'discrepancy', 0);
+                        }
                     }
                     break;
                 case GeneralInventoryType::CREDIT:
                     $generalInventory->credit = $sourceModel->{$quantity} ?? $quantity;
                     if (is_numeric($quantity)) {
                         $generalInventory->credit = $quantity;
+                        $generalInventory->stock_on_hand = $beforeStocksOnHand - $quantity;
+                        if ($generalInventory->source_type === InventoryCountDiscrepancy::class) {
+                            $generalInventory->stock_on_hand = $beforeStocksOnHand - abs(object_get($generalInventory->source, 'discrepancy', 0));
+                        }
                     }
                     break;
             }

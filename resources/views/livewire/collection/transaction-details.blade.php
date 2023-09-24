@@ -63,6 +63,11 @@
                                                         @break
     
                                                         @case(App\Models\Payment::class)
+                                                            <span class="text-muted">Payment to:
+                                                                <a href="{{ route('collections.transactionDetails', [$collection->customer->id, $collectionTransaction->reference_id]) }}" target="_blank">
+                                                                    {{ $collectionTransaction->reference_id }}
+                                                                </a>
+                                                            </span>
                                                             @if ($collectionTransaction->is_bounced_check)
                                                                 <span class="text-danger font-weight-bold">Bounced Check</span>
                                                             @endif
@@ -246,6 +251,7 @@
                                             <th>Receipt Number</th>
                                             <th>Mode of Payment</th>
                                             <th>Amount</th>
+                                            <th>Payment Date</th>
                                         </thead>
                                         <tbody>
                                             @foreach ($payments as $payment)
@@ -273,6 +279,9 @@
                                                     </td>
                                                     <td>
                                                         @money($payment->amount, 'PHP')
+                                                    </td>
+                                                    <td>
+                                                        {{ date('F j, Y', strtotime($payment->date)) }}
                                                     </td>
                                                 </tr>
                                             @endforeach

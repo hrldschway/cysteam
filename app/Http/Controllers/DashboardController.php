@@ -10,6 +10,7 @@ use App\Enums\CartState;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseRequestState;
 use App\Enums\UserRole;
+use App\Exports\DashboardCartItemsExport;
 use App\Models\CartItem;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
@@ -193,5 +194,10 @@ class DashboardController extends Controller
     public function cartItems(Request $request)
     {
         return view('dashboard.view.cart_items');
+    }
+
+    public function exportCartItems(Request $request)
+    {
+        return new DashboardCartItemsExport($request);
     }
 }
