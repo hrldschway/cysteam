@@ -304,8 +304,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             ->setCellValue('E' . $labelCell, 'APPROVED BY:');
         $sheet->mergeCells('E' . $valueCell . ':F' . $valueCell)
             ->setCellValue('E' . $valueCell, NULL);
-        $sheet->setCellValue('H' . $labelCell, 'RECEIVED BY:');
-        $sheet->setCellValue('H' . $valueCell, NULL);
+        $sheet->setCellValue('I' . $labelCell, 'RECEIVED BY:');
+        $sheet->setCellValue('I' . $valueCell, NULL);
 
         return [
             'A:H' => [
@@ -313,6 +313,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                 'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
             ],
             'C' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
+            'D' . $endingCell => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
             'F:H' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
             'A1:C1' => [
                 'font' => ['size' => 14],
