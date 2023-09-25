@@ -37,6 +37,7 @@ use App\Models\Supplier;
 use App\Models\Team;
 use App\Models\Trucking;
 use App\Traits\SupplierReportTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
@@ -143,6 +144,16 @@ class ReportController extends Controller
      */
     public function salesByItem(Request $request)
     {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('reports.salesByItem', [
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('reports.sales_by_item');
     }
 
