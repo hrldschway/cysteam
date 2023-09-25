@@ -99,6 +99,13 @@
                                                         </a>
                                                     @break
 
+                                                    @case(App\Models\InventoryAdjustment::class)
+                                                        <a href="{{ route('inventoryAdjustments.show', ['inventoryAdjustment' => $generalInventory->source_id]) }}"
+                                                            target="_blank">
+                                                            Inventory Adjustment
+                                                        </a>
+                                                    @break
+
                                                     @case(App\Models\CartItem::class)
                                                         @php
                                                             $cartId = App\Models\CartItem::select('cart_id')

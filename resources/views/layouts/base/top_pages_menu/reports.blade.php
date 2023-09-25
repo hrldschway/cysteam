@@ -27,6 +27,13 @@
                                             </li>
                                         @endif
 
+                                        <li class="menu-item " aria-haspopup="true">
+                                            <a href="{{ route('reports.itemRanking') }}" class="menu-link ">
+                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                <span class="menu-text">Item Ranking</span>
+                                            </a>
+                                        </li>
+
                                         @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Cashier'))
                                             <li class="menu-item " aria-haspopup="true">
                                                 <a href="{{ route('reports.salesByItem') }}" class="menu-link ">

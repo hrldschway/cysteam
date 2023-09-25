@@ -220,7 +220,7 @@
                                 <span class="text-lg text-dark mt-5">There are no results found for
                                     <strong>"{{ $search }}"</strong>.</span>
                             @else
-                                <span class="text-lg text-dark mt-5">There are currently no employee commissions.</span>
+                                <span class="text-lg text-dark mt-5">There are currently no cart items.</span>
                             @endif
                         </div>
                     </div>

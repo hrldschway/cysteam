@@ -71,6 +71,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return [
             'date' => 'DATE',
             'dr_no' => 'DR NO.',
+            'po_no' => 'PO NO.',
             'description' => 'DESCRIPTION',
             'quantity' => 'QTY',
             'unit' => 'UNIT',
@@ -85,6 +86,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return [
             'date' => null,
             'receipt_no' => null,
+            'po_no' => null,
             'description' => 'TOTAL AMOUNT:',
             'quantity' => null,
             'unit' => null,
@@ -174,10 +176,12 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             $transactionItems = collect($transactionItems->merge($this->generateSoaNoGroup($soaNo))->all());
 
             foreach ($carts = Cart::whereIn('id', $cartIds)->get() as $cart) {
-                $receiptNo = collect([$cart->dr_number, $cart->si_number, $cart->po_number])
+                $receiptNo = collect([$cart->dr_number, $cart->si_number])
                     ->filter(function ($value) {
                         return $value;
                     })->first();
+
+                $poNumber = $cart->po_number ? $cart->po_number : null;
 
                 $receiptDate = collect([Carbon::parse($cart->receipt_date), Carbon::parse($cart->created_at)])
                     ->filter(function ($value) {
@@ -206,6 +210,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                         $transactionItems->push([
                             'date' => Date::dateTimeToExcel($receiptDate),
                             'receipt_no' => $receiptNo,
+                            'po_number' => $poNumber,
                             'description' => object_get($cartItem->item, 'name'),
                             'quantity' => object_get($cartItemSize->pivot, 'total'),
                             'unit' => $cartItemSize->unit_of_measurement,
@@ -226,6 +231,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                         $transactionItems->push([
                             'date' => Date::dateTimeToExcel($receiptDate),
                             'receipt_no' => $receiptNo,
+                            'po_number' => $poNumber,
                             'description' => object_get($cartItem->item, 'name'),
                             'quantity' => $cartItem->quantity_by_piece,
                             'unit' => UnitOfMeasurement::PIECE,
@@ -290,16 +296,16 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
         $sheet->setCellValue('A' . $labelCell, 'PREPARED BY:');
         $sheet->setCellValue('A' . $valueCell, NULL);
-        $sheet->setCellValue('B' . $labelCell, 'CHECKED BY:');
-        $sheet->setCellValue('B' . $valueCell, NULL);
-        $sheet->setCellValue('C' . $labelCell, 'CERTIFIED CORRECT BY:');
+        $sheet->setCellValue('C' . $labelCell, 'CHECKED BY:');
         $sheet->setCellValue('C' . $valueCell, NULL);
+        $sheet->setCellValue('D' . $labelCell, 'CERTIFIED CORRECT BY:');
+        $sheet->setCellValue('D' . $valueCell, NULL);
         $sheet->mergeCells('E' . $labelCell . ':F' . $labelCell)
             ->setCellValue('E' . $labelCell, 'APPROVED BY:');
         $sheet->mergeCells('E' . $valueCell . ':F' . $valueCell)
             ->setCellValue('E' . $valueCell, NULL);
-        $sheet->setCellValue('H' . $labelCell, 'RECEIVED BY:');
-        $sheet->setCellValue('H' . $valueCell, NULL);
+        $sheet->setCellValue('I' . $labelCell, 'RECEIVED BY:');
+        $sheet->setCellValue('I' . $valueCell, NULL);
 
         return [
             'A:H' => [
@@ -307,6 +313,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                 'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
             ],
             'C' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
+            'D' . $endingCell => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
             'F:H' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
             'A1:C1' => [
                 'font' => ['size' => 14],
