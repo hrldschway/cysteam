@@ -3,14 +3,14 @@
 namespace App\Http\Livewire\InventoryAdjustments;
 
 use App\Enums\AdjustmentType;
-use App\Enums\GeneralInventoryType;
 use App\Enums\TransactionType;
 use App\Models\InventoryAdjustment;
+use App\Services\InventoryAdjustmentService;
 use App\Traits\GeneralInventorable;
 use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
-use phpDocumentor\Reflection\PseudoTypes\True_;
 
 class Index extends Component
 {
@@ -27,7 +27,7 @@ class Index extends Component
     ];
 
     public $adjustmentType = 'All';
-    
+
     public $search;
 
     public $startDate;
@@ -113,7 +113,7 @@ class Index extends Component
         }
     }
 
-    public function store()
+    public function store(InventoryAdjustmentService $inventoryAdjustmentService)
     {
         $this->validate();
 
@@ -121,46 +121,26 @@ class Index extends Component
             return;
         }
 
-        $inventoryAdjustment = InventoryAdjustment::updateOrCreate(['id' => $this->inventoryAdjustmentId], [
-            'item_id' => $this->item_id,
-            'date' => $this->date,
-            'adjustment_type' => $this->adjustment_type,
-            'transaction_type'   => $this->transaction_type,
-            'quantity' => $this->quantity,
-            'reason'  => $this->reason,
-            'is_subtracted'     => $this->is_subtracted,
-            'user_id'     => auth()->user()->id
-        ]);
-
-        if ($inventoryAdjustment->is_subtracted == true) {
-            $inventories = $inventoryAdjustment->item->inventories()->oldest()->get();
-
-            $quantity = $inventoryAdjustment->quantity;
-
-            foreach ($inventories as $inventory) {
-                if($quantity > $inventory->quantity) {
-                    $quantity -= $inventory->quantity;
-                    $inventory->quantity = 0;
-                } else {
-                    $inventory->quantity -= $quantity;
-                    $quantity = 0;
-                }
-
-                $inventory->save();
-
-                if($quantity === 0) {
-                    continue;
-                }
-            }
-
-            $this->generateGeneralInventory($inventoryAdjustment, GeneralInventoryType::CREDIT());
+        try {
+            DB::beginTransaction();
+            $inventoryAdjustmentService->saveInventoryAdjustment($attributes = [
+                'item_id' => $this->item_id,
+                'date' => $this->date,
+                'adjustment_type' => $this->adjustment_type,
+                'transaction_type'   => $this->transaction_type,
+                'quantity' => $this->quantity,
+                'reason'  => $this->reason,
+                'is_subtracted'     => $this->is_subtracted,
+                'user_id'     => auth()->user()->id
+            ]);
+            DB::commit();
+            session()->flash('message', $this->inventoryAdjustmentId ? 'Inventory Adjustment was updated.' : 'Inventory Adjustment was created.');
+            $this->isButtonEnabled = false;
+            $this->closeCreateModal();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
         }
-
-        session()->flash('message', $this->inventoryAdjustmentId ? 'Inventory Adjustment was updated.' : 'Inventory Adjustment was created.');
-        
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
     }
 
     public function updateSearch()
@@ -190,7 +170,7 @@ class Index extends Component
         $badStock = InventoryAdjustment::where('adjustment_type', AdjustmentType::BADSTOCK())
             ->whereDate('created_at', '>=', $this->startDate)
             ->whereDate('created_at', '<=', $this->endDate)->get();
-        
+
         $totalBadStock = $badStock->sum('quantity');
 
         $breakages = InventoryAdjustment::where('adjustment_type', AdjustmentType::BREAKAGES())
@@ -214,12 +194,12 @@ class Index extends Component
         $adjustmentTypes = AdjustmentType::getValues();
 
         $inventoryAdjustments = InventoryAdjustment::searchinventoryAdjustments($this->search)
-                ->where(function ($query) {
-                    $query->whereDate('created_at', '>=', $this->startDate)
+            ->where(function ($query) {
+                $query->whereDate('created_at', '>=', $this->startDate)
                     ->whereDate('created_at', '<=', $this->endDate);
-                })->when($this->adjustmentType != 'All', function($query) {
-                    $query->where('adjustment_type', $this->adjustmentType);
-                })->orderByDesc('created_at')->orderBy('adjustment_type')->paginate(15);
+            })->when($this->adjustmentType != 'All', function ($query) {
+                $query->where('adjustment_type', $this->adjustmentType);
+            })->orderByDesc('created_at')->orderBy('adjustment_type')->paginate(15);
 
         $this->adjustmentTypes1 = AdjustmentType::getValues();
 
