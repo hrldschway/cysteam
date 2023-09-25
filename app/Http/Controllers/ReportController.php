@@ -774,5 +774,20 @@ class ReportController extends Controller
     public function exportTruckingSalesDetails(Request $request, Trucking $trucking)
     {
         return new TruckingSalesDetailsReportExport($request, $trucking);
+    } 
+    
+    public function itemRanking(Request $request)
+    {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('reports.itemRanking', [
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
+        return view('reports.item_ranking');
     }
 }
