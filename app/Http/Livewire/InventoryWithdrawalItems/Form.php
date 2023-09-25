@@ -7,6 +7,7 @@ use App\Models\InventoryWithdrawal;
 use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
 use App\Models\SupplierItem;
+use App\Services\InventoryWithdrawalService;
 use Livewire\Component;
 use AttributeAccessor;
 
@@ -56,13 +57,12 @@ class Form extends Component
     protected function calculateTotalQuantity()
     {
         $totalQuantity = 0;
-        foreach($this->selectedSizes as $selectedSize) {
+        foreach ($this->selectedSizes as $selectedSize) {
             $size = Size::find($selectedSize['id']);
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
         $totalQuantity += floatval($this->quantityByPiece);
         $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
-
         $this->checkTotalQuantity();
     }
 
@@ -82,13 +82,13 @@ class Form extends Component
         $supplierItem = SupplierItem::where('item_id', $value)->first();
         $inventoryWithdrawal = InventoryWithdrawal::find($this->inventoryWithdrawalId);
 
-        if($item) {
+        if ($item) {
             $this->cost = $supplierItem->discounted_price;
             $this->price = $item->price;
             $this->priceWithTax = $item->price_with_tax;
             $this->reset('selectedSizes');
 
-            foreach($item->sizes as $size) {
+            foreach ($item->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
                     'id' => $size->id,
                     'total' => 0,
@@ -96,7 +96,6 @@ class Form extends Component
             }
 
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
-
         } else {
             $this->reset(['price', 'priceWithTax', 'cost', 'sizes', 'totalQuantity']);
         }
@@ -109,12 +108,12 @@ class Form extends Component
 
     public function decreaseSelectedSize($size)
     {
-        if($size == 'piece') {
-            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
+        if ($size == 'piece') {
+            if ($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
-            if($this->selectedSizes[$size]['total'] > 0) {
+            if ($this->selectedSizes[$size]['total'] > 0) {
                 $this->selectedSizes[$size]['total']--;
             }
         }
@@ -124,7 +123,7 @@ class Form extends Component
 
     public function increaseSelectedSize($size)
     {
-        if($size == 'piece') {
+        if ($size == 'piece') {
             $this->quantityByPiece++;
         } else {
             $this->selectedSizes[$size]['total'] += 1;
@@ -135,8 +134,8 @@ class Form extends Component
 
     public function manualSelectedSize($totalValue, $size)
     {
-        if($size == 'piece') {
-            if($totalValue > 0 && $this->totalQuantity > 0) {
+        if ($size == 'piece') {
+            if ($totalValue > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
                 $this->quantityByPiece = 1;
@@ -146,7 +145,7 @@ class Form extends Component
 
             $this->selectedSizes[$size]['total'] = $totalValue;
 
-            if($totalValue <= 0) {
+            if ($totalValue <= 0) {
                 $this->selectedSizes[$size]['total'] = 0;
             }
         }
@@ -161,56 +160,24 @@ class Form extends Component
         $this->calculateTotalQuantity();
     }
 
-    public function saveInventoryWitdrawalItem()
-    {
-        if($this->errorMessage) {
-            return;
-        }
-
-        $inventoryWithdrawalItem = InventoryWithdrawalItem::find($this->inventoryWithdrawalItemId);
-        !$inventoryWithdrawalItem && $inventoryWithdrawalItem = new InventoryWithdrawalItem();
-        $inventoryWithdrawalItem->inventory_withdrawal_id = $this->inventoryWithdrawalId;
-        $this->selectedItem && $inventoryWithdrawalItem->item_id = $this->selectedItem;
-        $inventoryWithdrawalItem->quantity = $this->totalQuantity;
-        $inventoryWithdrawalItem->cost = $this->cost;
-        $inventoryWithdrawalItem->amount = $this->cost * $this->totalQuantity;
-        $inventoryWithdrawalItem->price = $this->priceWithTax;
-        $inventoryWithdrawalItem->sales = $this->priceWithTax * $this->totalQuantity;
-        $inventoryWithdrawalItem->save();
-
-        $inventoryWithdrawal = $inventoryWithdrawalItem->inventoryWithdrawal;
-        $inventoryWithdrawal->total_amount = $inventoryWithdrawal->inventoryWithdrawalItems->sum('amount');
-        $inventoryWithdrawal->total_sales = $inventoryWithdrawal->inventoryWithdrawalItems->sum('sales');
-        $inventoryWithdrawal->save();
-
-        foreach($this->selectedSizes as $selectedSize) {
-            $currentSize = Size::find($selectedSize['id']);
-            $attachedSize = $inventoryWithdrawalItem->sizes()->where('sizes.id', $currentSize->id)->first();
-            if($selectedSize['total'] > 0) {
-                if($attachedSize) {
-                    $attachedSize->pivot->total = $selectedSize['total'];
-                    $attachedSize->pivot->save();
-                } else {
-                    $inventoryWithdrawalItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
-                }
-            } elseif($selectedSize['total'] === 0) {
-                $inventoryWithdrawalItem->sizes()->detach($currentSize);
-            }
-        }
-    }
-
-    public function save()
+    public function save(InventoryWithdrawalService $inventoryWithdrawalService)
     {
         $this->validate();
 
-        if ($this->isButtonEnabled) {
-            $this->saveInventoryWitdrawalItem();
-            $this->isButtonEnabled = false;
-        }
+        $inventoryWithdrawalService->saveInventoryWithdrawalItem([
+            'id' => $this->inventoryWithdrawalItemId,
+            'inventory_withdrawal_id' => $this->inventoryWithdrawalId,
+            'item_id' => $this->selectedItem,
+            'quantity' => $this->totalQuantity,
+            'cost' => $this->cost,
+            'amount' => bcmul($this->cost, $this->totalQuantity, 2),
+            'price' => $this->priceWithTax,
+            'sales' => bcmul($this->priceWithTax, $this->totalQuantity, 2)
+        ], $this->selectedSizes);
 
-        request()->session()->flash('status','The inventory withdrawal item was created.');
+        request()->session()->flash('status', 'The inventory withdrawal item was created.');
 
-        if($this->inventoryWithdrawalItemId) {
+        if ($this->inventoryWithdrawalItemId) {
             request()->session()->flash('status', 'The inventory withdrawal item was updated.');
         }
 
@@ -224,7 +191,7 @@ class Form extends Component
 
         $inventoryWithdrawal = InventoryWithdrawal::find($this->inventoryWithdrawalId);
 
-        if($this->inventoryWithdrawalItemId) {
+        if ($this->inventoryWithdrawalItemId) {
             $inventoryWithdrawalItem = InventoryWithdrawalItem::find($this->inventoryWithdrawalItemId);
             $this->selectedItem = $inventoryWithdrawalItem->item_id;
             $this->cost = $inventoryWithdrawalItem->cost;
@@ -233,7 +200,7 @@ class Form extends Component
             $this->quantityByPiece = $inventoryWithdrawalItem->quantity_by_piece;
             $this->totalQuantity = $inventoryWithdrawalItem->quantity;
 
-            foreach($inventoryWithdrawalItem->item->sizes as $size) {
+            foreach ($inventoryWithdrawalItem->item->sizes as $size) {
                 $currentSize = $inventoryWithdrawalItem->sizes()->where('sizes.id', $size->id)->first();
                 $this->selectedSizes[$size->id] = [
                     'id' => $size->id,
@@ -244,7 +211,7 @@ class Form extends Component
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
         }
     }
-    
+
     public function render()
     {
         $inventoryWithdrawal = InventoryWithdrawal::find($this->inventoryWithdrawalId);
