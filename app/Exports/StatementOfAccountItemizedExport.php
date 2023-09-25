@@ -71,6 +71,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return [
             'date' => 'DATE',
             'dr_no' => 'DR NO.',
+            'po_no' => 'PO NO.',
             'description' => 'DESCRIPTION',
             'quantity' => 'QTY',
             'unit' => 'UNIT',
@@ -174,10 +175,12 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             $transactionItems = collect($transactionItems->merge($this->generateSoaNoGroup($soaNo))->all());
 
             foreach ($carts = Cart::whereIn('id', $cartIds)->get() as $cart) {
-                $receiptNo = collect([$cart->dr_number, $cart->si_number, $cart->po_number])
+                $receiptNo = collect([$cart->dr_number, $cart->si_number])
                     ->filter(function ($value) {
                         return $value;
                     })->first();
+
+                $poNumber = $cart->po_number ? $cart->po_number : null;
 
                 $receiptDate = collect([Carbon::parse($cart->receipt_date), Carbon::parse($cart->created_at)])
                     ->filter(function ($value) {
@@ -206,6 +209,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                         $transactionItems->push([
                             'date' => Date::dateTimeToExcel($receiptDate),
                             'receipt_no' => $receiptNo,
+                            'po_number' => $poNumber,
                             'description' => object_get($cartItem->item, 'name'),
                             'quantity' => object_get($cartItemSize->pivot, 'total'),
                             'unit' => $cartItemSize->unit_of_measurement,
@@ -226,6 +230,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                         $transactionItems->push([
                             'date' => Date::dateTimeToExcel($receiptDate),
                             'receipt_no' => $receiptNo,
+                            'po_number' => $poNumber,
                             'description' => object_get($cartItem->item, 'name'),
                             'quantity' => $cartItem->quantity_by_piece,
                             'unit' => UnitOfMeasurement::PIECE,
