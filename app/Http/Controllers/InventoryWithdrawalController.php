@@ -7,29 +7,22 @@ use App\Enums\InventoryState;
 use App\Enums\ItemType;
 use App\Exports\InventoryWithdrawalItemExport;
 use App\Http\Requests\InventoryRequest;
-use App\Http\Requests\InventoryWithdrawalRequest;
 use App\Http\Resources\ItemResourceCollection;
-use App\Models\Category;
 use App\Models\Customer;
-use App\Models\Employee;
 use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
-use App\Models\InventoryWithdrawalGroup;
 use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
-use App\Models\Lot;
 use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Models\Waybill;
-use App\Traits\InventoryWithdrawalItemTrait;
+use App\Services\InventoryWithdrawalService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 
 class InventoryWithdrawalController extends Controller
 {
-    use InventoryWithdrawalItemTrait;
-
     /**
      * Display a listing of the resource.
      *
@@ -66,15 +59,15 @@ class InventoryWithdrawalController extends Controller
         return redirect()->route('inventoryWithdrawals.index')->withStatus('Inventory withdrawal was deleted!');
     }
 
-    public function submit(InventoryWithdrawal $inventoryWithdrawal)
+    public function submit(InventoryWithdrawalService $inventoryWithdrawalService, InventoryWithdrawal $inventoryWithdrawal)
     {
         if ($inventoryWithdrawal->is_submitted) {
-            return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('This was already submitted.');
+            return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)
+                ->with('error', 'This was already submitted.');
         }
-
-        $response = json_decode($this->withdrawItem($inventoryWithdrawal)->content(), true);
-
-        return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->with($response['type'], $response['message']);
+        $response = json_decode($inventoryWithdrawalService->withdrawItems($inventoryWithdrawal)->content(), true);
+        return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)
+            ->with(Arr::get($response, 'type'), Arr::get($response, 'message'));
     }
 
     // Todo: Add validation. Item with type of goods only.
