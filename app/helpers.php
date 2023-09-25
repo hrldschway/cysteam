@@ -261,3 +261,12 @@ if (!function_exists('getNameInitials')) {
         return $initials;
     }
 }
+
+if (!function_exists('formattedNumber')) {
+    function formattedNumber($value, $decimal = 2)
+    {
+        $number = $value;
+        $formattedNumber = ($number == intval($number)) ? number_format($number, 0) : number_format($number, $decimal);
+        return $formattedNumber;
+    }
+}

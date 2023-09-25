@@ -876,6 +876,18 @@
                                                 </li>
                                             @endif
 
+                                            <li class="menu-item menu-item-submenu
+                                                @route('reports.itemRanking') menu-item-active @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('reports.itemRanking') }}"
+                                                    class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Item Ranking</span>
+                                                </a>
+                                            </li>
+
                                             @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Accountant', 'Cashier'))
                                                 <li class="menu-item menu-item-submenu
                                                     @route('reports.salesByItem') menu-item-active @endroute"

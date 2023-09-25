@@ -141,4 +141,30 @@ trait ItemSalesTrait
 
         return $query->get();
     }
+
+    public function itemRankingBasedOnProfit($search = null, $salespersonId = 'All', $start = null, $end = null)
+    {
+        $data = DB::table('cart_items')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->select(
+                'items.id',
+                'items.name',
+                DB::raw('SUM(cart_items.quantity) as quantity'),
+                DB::raw('SUM((cart_items.quantity * cart_items.price) - (cart_items.quantity * cart_items.cost)) AS total_profit')
+            )
+            ->when($salespersonId != 'All', function ($query) use ($salespersonId) {
+                $query->where('carts.salesperson_id', $salespersonId);
+            })
+            ->when($search != null, function ($query) use ($search) {
+                $query->where('items.name', 'LIKE', '%' . $search . '%');
+            })
+            ->when($start && $end, function ($query) use ($start, $end) {
+                $query->whereBetween(DB::raw('DATE(carts.receipt_date)'), [$start, $end]);
+            })
+            ->groupBy('items.id', 'items.name')
+            ->orderBy('total_profit', 'DESC');
+
+        return $data;
+    }
 }
