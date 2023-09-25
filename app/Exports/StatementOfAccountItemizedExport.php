@@ -86,6 +86,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return [
             'date' => null,
             'receipt_no' => null,
+            'po_no' => null,
             'description' => 'TOTAL AMOUNT:',
             'quantity' => null,
             'unit' => null,
@@ -295,10 +296,10 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
         $sheet->setCellValue('A' . $labelCell, 'PREPARED BY:');
         $sheet->setCellValue('A' . $valueCell, NULL);
-        $sheet->setCellValue('B' . $labelCell, 'CHECKED BY:');
-        $sheet->setCellValue('B' . $valueCell, NULL);
-        $sheet->setCellValue('C' . $labelCell, 'CERTIFIED CORRECT BY:');
+        $sheet->setCellValue('C' . $labelCell, 'CHECKED BY:');
         $sheet->setCellValue('C' . $valueCell, NULL);
+        $sheet->setCellValue('D' . $labelCell, 'CERTIFIED CORRECT BY:');
+        $sheet->setCellValue('D' . $valueCell, NULL);
         $sheet->mergeCells('E' . $labelCell . ':F' . $labelCell)
             ->setCellValue('E' . $labelCell, 'APPROVED BY:');
         $sheet->mergeCells('E' . $valueCell . ':F' . $valueCell)
