@@ -9,15 +9,18 @@
 
     <div class="card-body">
         <div class="mb-4">
-            <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Items</label>
+            <label for="exampleFormControlInput1" class="block text-gray-700 text-sm font-bold mb-2">
+                Items
+            </label>
             <div wire:ignore>
                 <select wire:model.lazy="itemId" id="item-select"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                 </select>
             </div>
             @error('itemId')
-                <span class="text-red-500">{{ $message }}</span>
+                <span class="text-red-500">
+                    {{ $message }}
+                </span>
             @enderror
         </div>
 
@@ -28,7 +31,7 @@
 
             <input wire:model.lazy="purchasePrice" type="number" placeholder="Enter cost"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-            
+
             @error('purchasePrice')
                 <span class="text-red-500">
                     {{ $message }}
@@ -43,7 +46,7 @@
 
             <input wire:model.lazy="quantity" type="number" placeholder="Enter quantity"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-            
+
             @error('quantity')
                 <span class="text-red-500">
                     {{ $message }}
@@ -52,25 +55,29 @@
         </div>
 
         <div class="mb-4">
-            <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Warehouse</label>
+            <label for="exampleFormControlInput1" class="block text-gray-700 text-sm font-bold mb-2">
+                Warehouse
+            </label>
             <div wire:ignore>
                 <select wire:model.lazy="warehouseId" id="warehouse-select"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                 </select>
             </div>
             @error('warehouseId')
-                <span class="text-red-500">{{ $message }}</span>
+                <span class="text-red-500">
+                    {{ $message }}
+                </span>
             @enderror
         </div>
 
         <div class="mb-4">
-            <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Purchase Date</label>
+            <label for="exampleFormControlInput1" class="block text-gray-700 text-sm font-bold mb-2">
+                Purchase Date
+            </label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="purchaseDate" id="purchase-datepicker" type="text" class="form-control datepicker field"
-                    name="date" readonly placeholder="Select date" />
+                <input wire:model="purchaseDate" id="purchase-datepicker" type="text"
+                    class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
@@ -78,7 +85,9 @@
                 </div>
             </div>
             @error('purchaseDate')
-                <span class="text-red-500">{{ $message }}</span>
+                <span class="text-red-500">
+                    {{ $message }}
+                </span>
             @enderror
         </div>
 
@@ -90,9 +99,11 @@
             <div class="d-flex flex-col">
                 <input wire:model.lazy="lotNumber" type="text" placeholder="Enter lot number"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md mb-1">
-                <small class="italic text-muted">Input the Lot Number or Batch Number.</small>
+                <small class="italic text-muted">
+                    Input the Lot Number or Batch Number.
+                </small>
             </div>
-            
+
             @error('lotNumber')
                 <span class="text-red-500">
                     {{ $message }}
@@ -101,12 +112,13 @@
         </div>
 
         <div class="mb-8">
-            <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Expiration Date</label>
+            <label for="exampleFormControlInput1" class="block text-gray-700 text-sm font-bold mb-2">
+                Expiration Date
+            </label>
 
             <div wire:ignore class="input-group date">
-                <input wire:model="expirationAt" id="expiration-datepicker" type="text" class="form-control datepicker field"
-                    name="date" readonly placeholder="Select date" />
+                <input wire:model="expirationAt" id="expiration-datepicker" type="text"
+                    class="form-control datepicker field" name="date" readonly placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
                         <i class="la la-calendar-check-o"></i>
@@ -127,9 +139,12 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
+                <button wire:click.prevent="create"
+                    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                    wire:loading.attr="disabled" wire:target="create">
                     <div class="d-flex align-items-center">
-                        <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2"
+                            role="status" aria-hidden="true"></span>
                         <span wire:loading wire:target="create">Creating...</span>
                     </div>
                     <span wire:loading.remove wire:target="create">Create</span>
@@ -153,7 +168,7 @@
                 allowClear: true,
                 ajax: {
                     url: "{{ route('inventories.items') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1,
@@ -161,7 +176,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -175,6 +190,13 @@
             $('#item-select').on('change', function(e) {
                 @this.set('itemId', e.target.value);
             });
+
+            if (@this.itemLabel) {
+                var $newOption = $("<option selected='selected'></option>")
+                    .val(@this.itemId)
+                    .text(@this.itemLabel);
+                $("#item-select").append($newOption).trigger('change');
+            }
         }
 
         function renderWarehouseSelect() {
@@ -184,7 +206,7 @@
                 allowClear: true,
                 ajax: {
                     url: "{{ route('inventories.warehouses') }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1,
@@ -192,7 +214,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
