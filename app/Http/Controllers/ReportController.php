@@ -790,4 +790,19 @@ class ReportController extends Controller
 
         return view('reports.item_ranking');
     }
+
+    public function supplierItemSales(Request $request)
+    {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('reports.supplierItemSales', [
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
+        return view('reports.supplier_item_sales');
+    }
 }
