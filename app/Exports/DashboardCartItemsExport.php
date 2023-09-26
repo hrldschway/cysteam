@@ -39,18 +39,25 @@ class DashboardCartItemsExport implements FromQuery, Responsable, WithHeadings, 
     public function query()
     {
         $query = CartItem::whereBetween('receipt_date', [$this->request->start, $this->request->end])
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
             ->when($this->request->selectedFilter, function ($query) {
                 if ($this->request->selectedFilter == 'cost_greater_than_price') {
-                    $query->whereColumn('cost', '>', 'price');
+                    $query->whereRaw('cart_items.cost > (cart_items.price * 1.12)');
                 } elseif ($this->request->selectedFilter == 'cost_equal_to_price') {
-                    $query->whereColumn('cost', '=', 'price');
+                    $query->whereRaw('cart_items.cost = (cart_items.price * 1.12)');
                 } elseif ($this->request->selectedFilter == 'zero_cost') {
-                    $query->where('cost', '=', 0);
+                    $query->where('cart_items.cost', '=', 0);
                 } elseif ($this->request->selectedFilter == 'zero_price') {
-                    $query->where('price', '=', 0);
+                    $query->where('cart_items.price', '=', 0);
                 }
             })
-            ->orderByDesc('receipt_date');
+            ->selectRaw('cart_items.*, items.name AS item_name, cart_items.price * 1.12 AS price_with_tax');
+
+            if ($this->request->sortField == 'item') {
+                $query->orderBy('items.name', $this->request->sortOrder);
+            } else {
+                $query->orderBy($this->request->sortField, $this->request->sortOrder);
+            }
             
         return $query;
     }
@@ -93,9 +100,6 @@ class DashboardCartItemsExport implements FromQuery, Responsable, WithHeadings, 
      */
     public function map($cartItem): array
     {
-        $salesperson = $cartItem->cart->salesperson ? $cartItem->cart->salesperson->user->name : null;
-
-
         return [
             $cartItem->cart->reference_number,
             $cartItem->item->name_with_brand,
@@ -104,7 +108,6 @@ class DashboardCartItemsExport implements FromQuery, Responsable, WithHeadings, 
             $cartItem->price_with_tax,
             $cartItem->discount,
             $cartItem->total_amount,
-            $salesperson,
             $cartItem->receipt_date
 
         ];
