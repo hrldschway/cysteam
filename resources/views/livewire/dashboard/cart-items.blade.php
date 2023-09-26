@@ -15,7 +15,42 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('dashboard.exportCartItems', ['start' => request()->start, 'end' => request()->end, 'selectedFilter' => $selectedFilter]) }}" 
+                <div wire:ignore class="d-flex flex-nowrap border border-muted rounded-md p-1 mr-3">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model.lazy="sortField" id="sort-field" name="sort-field"
+                                class="form-control searchable-select">
+                                <option value="item">Item</option>
+                                <option value="quantity">Quantity</option>
+                                <option value="cost">Cost</option>
+                                <option value="price_with_tax">Unit Price</option>
+                                <option value="discount">Discount</option>
+                                <option value="total_amount">Amount</option>
+                                <option value="receipt_date">Receipt Date</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap ml-2">
+                            <select wire:model.lazy="sortOrder" id="sort-order" name="sort-order"
+                                class="form-control searchable-select">
+                                <option value="asc">Ascending</option>
+                                <option value="desc">Descending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center text-muted font-weight-bold flex-nowrap mx-2">
+                        <i class="fas fa-sort mr-1"></i>
+                        Sort
+                    </div>
+                </div>
+                <a href="{{ route('dashboard.exportCartItems', [
+                        'start' => $startDate, 
+                        'end' => $endDate, 
+                        'selectedFilter' => $selectedFilter, 
+                        'sortField' => $sortField, 
+                        'sortOrder' => $sortOrder
+                    ]) }}" 
                     class="btn btn-sm btn-primary" target="_blank">
                     <i class="la la-download"></i>
                     Export
@@ -35,35 +70,30 @@
     
         <div class="card-body">
             <div class="row d-flex">
-                <div class="form-group col-xl-6 mb-0">
+                <div class="form-group col-xl-6 mb-0 pr-2 pl-0">
                     <div class="input-group">
-                        <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
+                        <input wire:model="search" type="search" class="form-control" placeholder="Search for..." />
                         <div class="input-group-append">
-                            <input type="hidden" name="filter" value="{{ request()->filter }}">
-                                <input type="hidden" name="start" value="{{ request()->start }}">
-                                <input type="hidden" name="end" value="{{ request()->end }}">
                             <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
                     </div>
                 </div>
-                <div class="d-flex justify-content-end col-xl-6">
-                    <div class="col-md-12">
-                        <div wire:ignore>
-                            <div class="input-group">
-                                <select
-                                wire:model="selectedFilter" name="filter" id="filter"
-                                    class="form-control searchable-select">
-                                    <option value="All">All</option>
-                                    <option value="cost_greater_than_price">Cost is greater than price</option>
-                                    <option value="cost_equal_to_price">Cost is equal to price</option>
-                                    <option value="zero_cost">Zero Cost</option>
-                                    <option value="zero_price">Zero Price</option>
-                                </select>
-                                <div class="input-group-append">
-                                    <span class="input-group-text" type="submit">Filter
-                                        <i class="la la-filter"></i>
-                                    </span>
-                                </div>
+                <div class="d-flex justify-content-end col-xl-6 pl-2 pr-0">
+                    <div wire:ignore class="w-100">
+                        <div class="input-group d-flex flex-nowrap">
+                            <select
+                            wire:model="selectedFilter" name="filter" id="filter"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                <option value="cost_greater_than_price">Cost is greater than price</option>
+                                <option value="cost_equal_to_price">Cost is equal to price</option>
+                                <option value="zero_cost">Zero Cost</option>
+                                <option value="zero_price">Zero Price</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Filter
+                                    <i class="la la-filter"></i>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -91,7 +121,6 @@
                                     <th>Unit Price</th>
                                     <th>Discount</th>
                                     <th>Amount</th>
-                                    <th>Salesman</th>
                                     <th>Date</th>
                                     <th></th>
                                 </tr>
@@ -109,76 +138,48 @@
                                         </div>
                                     </td>
 
-                                    <td>
+                                    <td class="@if ($sortField == 'item') bg-light-success @endif">
                                         <div class="d-flex align-items-center">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                <a href="{{ route('items.show', $cartItem->item_id) }}" target="_blank">
-                                                    @if (isset($cartItem->item) && isset($cartItem->item->name_with_brand))
-                                                        {{ $cartItem->item->name_with_brand }}
-                                                    @endif
-                                                </a>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $cartItem->quantity }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($cartItem->cost ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($cartItem->price_with_tax ?? 0 , 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($cartItem->discount ?? 0 , 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($cartItem->total_amount ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @if ($cartItem->cart->salesperson)
-                                                    <a href="{{ route('salespersons.dashboard', $cartItem->cart->salesperson_id) }}" target="_blank">
-                                                        {{ $cartItem->cart->salesperson->user->name }}
+                                                @if ($sortField == 'item')
+                                                    <a href="{{ route('items.show', $cartItem->item_id) }}" class="text-success" target="_blank">
+                                                        @if (isset($cartItem->item) && isset($cartItem->item->name_with_brand))
+                                                            {{ $cartItem->item->name_with_brand }}
+                                                        @endif
+                                                    </a>
+                                                @else 
+                                                    <a href="{{ route('items.show', $cartItem->item_id) }}" target="_blank">
+                                                        @if (isset($cartItem->item) && isset($cartItem->item->name_with_brand))
+                                                            {{ $cartItem->item->name_with_brand }}
+                                                        @endif
                                                     </a>
                                                 @endif
                                             </span>
                                         </div>
                                     </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ Carbon\Carbon::parse($cartItem->receipt_date)->format('F j, Y') . ' ' . Carbon\Carbon::parse($cartItem->created_at)->format('h:i A') }}
-                                            </span>
-                                        </div>
+                                    
+                                    <td class="@if ($sortField == 'quantity') bg-light-success text-success @endif">
+                                        {{ formattedNumber($cartItem->quantity, 3) }}
+                                    </td>
+                                    
+                                    <td class="@if ($sortField == 'cost') bg-light-success text-success @endif">
+                                        @money($cartItem->cost, 'PHP')
+                                    </td>
+                                    
+                                    <td class="@if ($sortField == 'price_with_tax') bg-light-success text-success @endif">
+                                        @money($cartItem->price_with_tax, 'PHP')
+                                    </td>
+                                    
+                                    <td class="@if ($sortField == 'discount') bg-light-success text-success @endif">
+                                        @money($cartItem->discount, 'PHP')
+                                    </td>
+                                    
+                                    <td class="@if ($sortField == 'total_amount') bg-light-success text-success @endif">
+                                        @money($cartItem->total_amount, 'PHP')
+                                    </td>
+                                    
+                                    <td class="@if ($sortField == 'receipt_date') bg-light-success text-success @endif">
+                                        {{ Carbon\Carbon::parse($cartItem->receipt_date)->format('F j, Y') . ' ' . Carbon\Carbon::parse($cartItem->receipt_date)->format('h:i A') }}
                                     </td>
 
                                     <td class="text-right">
@@ -234,6 +235,12 @@
     <script>
         $('#filter').on('change', function (e) {
             @this.set('selectedFilter', e.target.value);
+        });
+        $('#sort-field').on('change', function (e) {
+            @this.set('sortField', e.target.value);
+        });
+        $('#sort-order').on('change', function (e) {
+            @this.set('sortOrder', e.target.value);
         });
     </script>
 @endpush
