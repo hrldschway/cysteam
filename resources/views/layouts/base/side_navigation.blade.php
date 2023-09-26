@@ -902,6 +902,18 @@
                                                 </li>
                                             @endif
 
+                                            <li class="menu-item menu-item-submenu
+                                                @route('reports.supplierItemSales') menu-item-active @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('reports.supplierItemSales') }}"
+                                                    class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Supplier Item Sales</span>
+                                                </a>
+                                            </li>
+
                                             {{-- <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
                                             <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
