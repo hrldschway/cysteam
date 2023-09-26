@@ -5,6 +5,8 @@ namespace App\Http\Livewire\Dashboard;
 use App\Models\CartItem;
 use App\Models\Item;
 use App\Traits\CartItemUpdateCostTrait;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -89,10 +91,10 @@ class CartItems extends Component
         $this->resetPage();
     }
 
-    public function mount($start = null, $end = null)
+    public function mount(Request $request)
     {
-        $this->startDate = $start != null ? $start : date('Y-m-d');
-        $this->endDate = $end != null ? request()->end : date('Y-m-d');
+        $this->startDate = $request->start != null ? Carbon::parse($request->start)->startOfDay()->format('Y-m-d H:i:s') : Carbon::parse(now()->startOfDay())->format('Y-m-d H:i:s');
+        $this->endDate = $request->end != null ? Carbon::parse($request->end)->endOfDay()->format('Y-m-d H:i:s') : Carbon::parse(now()->endOfDay())->format('Y-m-d H:i:s');
     }
 
     public function render()

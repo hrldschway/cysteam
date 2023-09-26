@@ -36,11 +36,18 @@
                             @endif
                             @switch($collectionTransaction->source_type)
                                 @case(App\Models\Cart::class)
-                                    @if ($collectionTransaction->receipt_number)
-                                        <span class="text-dark-75">
-                                            {{ $collectionTransaction->receipt_number }}
-                                        </span>
-                                    @endif
+                                    <div class="d-flex flex-col">
+                                        @if ($collectionTransaction->receipt_number)
+                                            <span class="text-dark-75">
+                                                {{ $collectionTransaction->receipt_number }}
+                                            </span>
+                                        @endif
+                                        @if ($collectionTransaction->source->po_number)
+                                            <span class="text-dark-75">
+                                                PO #{{ $collectionTransaction->source->po_number }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 @break
 
                                 @case(App\Models\LoanPenalty::class)
@@ -221,6 +228,14 @@
                                                 </a>
                                             </li>
                                         @endif
+                                        <li class="navi-item">
+                                            <a wire:click="$emit('openModal', 'cart.po-number-form', {{ json_encode(['cartId' => $collectionTransaction->source_id]) }})"
+                                                class="navi-link cursor-pointer">
+                                                <span class="navi-icon"><i
+                                                        class="la la-paperclip"></i></span>
+                                                <span class="navi-text">Attach PO No.</span>
+                                            </a>
+                                        </li>
                                         <li class="navi-item">
                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}"
                                                 class="navi-link">

@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\ReceiptItem;
 use App\Models\Salesperson;
 use App\Models\Supplier;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -140,5 +141,56 @@ trait ItemSalesTrait
         }
 
         return $query->get();
+    }
+
+    public function itemRankingBasedOnProfit($search = null, $salespersonId = 'All', $start = null, $end = null)
+    {
+        $data = DB::table('cart_items')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->select(
+                'items.id',
+                'items.name',
+                DB::raw('SUM(cart_items.quantity) as quantity'),
+                DB::raw('SUM((cart_items.quantity * cart_items.price) - (cart_items.quantity * cart_items.cost)) AS total_profit')
+            )
+            ->when($salespersonId != 'All', function ($query) use ($salespersonId) {
+                $query->where('carts.salesperson_id', $salespersonId);
+            })
+            ->when($search != null, function ($query) use ($search) {
+                $query->where('items.name', 'LIKE', '%' . $search . '%');
+            })
+            ->when($start && $end, function ($query) use ($start, $end) {
+                $query->whereBetween(DB::raw('DATE(carts.receipt_date)'), [$start, $end]);
+            })
+            ->groupBy('items.id', 'items.name')
+            ->orderBy('total_profit', 'DESC');
+
+        return $data;
+    }
+
+    public function supplierItemSales($supplierId, $start, $end)
+    {
+        $startDate = $start ? Carbon::parse($start)->startOfDay()->format('Y-m-d H:i:s') : Carbon::parse(now())->startOfDay()->format('Y-m-d H:i:s');
+        $endDate = $end ? Carbon::parse($end)->endOfDay()->format('Y-m-d H:i:s') : Carbon::parse(now())->endOfDay()->format('Y-m-d H:i:s');
+
+        $result = DB::table('supplier_items')
+            ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->whereBetween(DB::raw('DATE(carts.receipt_date)'), [$startDate, $endDate])
+            ->where('supplier_items.supplier_id', $supplierId)
+            ->groupBy('items.id', 'items.name')
+            ->select(
+                'items.id',
+                'items.name',
+                DB::raw('SUM(cart_items.quantity) as quantity'),
+                DB::raw('SUM(cart_items.quantity * cart_items.cost) as total_cost'),
+                DB::raw('SUM(cart_items.quantity * cart_items.price) as total_sales'),
+                DB::raw('SUM((cart_items.quantity * cart_items.price) - (cart_items.quantity * cart_items.cost)) as total_profit')
+            )
+            ->orderBy('total_profit', 'DESC');
+
+        return $result;
     }
 }
