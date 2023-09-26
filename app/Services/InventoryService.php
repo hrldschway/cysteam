@@ -30,11 +30,13 @@ class InventoryService
                 'lot_number' => Arr::get($attributes, 'lot_number'),
                 'expiration_at' => Arr::get($attributes, 'expiration_at')
                     ? Carbon::parse(Arr::get($attributes, 'expiration_at'))->format('Y-m-d') : null,
-                'user_id' => Arr::get($attributes, 'user_id')
+                'user_id' => Arr::get($attributes, 'user_id'),
+                'purchase_order_item_id' => Arr::get($attributes, 'purchase_order_item_id')
             ]);
             $inventory->save();
             $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT());
             DB::commit();
+            return $inventory;
         } catch (\Throwable $th) {
             DB::rollBack();
             throw ($th);
