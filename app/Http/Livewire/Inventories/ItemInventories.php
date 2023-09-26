@@ -23,7 +23,6 @@ class ItemInventories extends Component
 
     public $itemId;
     public $search;
-
     public $sortBy = 'none';
     public $selectedCostFilter = 'All';
 
@@ -32,7 +31,7 @@ class ItemInventories extends Component
     public $purchase_price;
 
     protected function rules()
-    {       
+    {
         return [
             'purchase_price' => ['required', 'numeric'],
         ];
@@ -43,6 +42,23 @@ class ItemInventories extends Component
         $this->reset([
             'purchase_price'
         ]);
+    }
+
+    protected function getItemTotalInventoryQuantity()
+    {
+        $totalInventoryQuantity = Inventory::where('item_id', $this->itemId)
+            ->selectRaw('SUM(quantity) AS total_quantity')
+            ->pluck('total_quantity')->first();
+        return $totalInventoryQuantity == intval($totalInventoryQuantity)
+            ? number_format($totalInventoryQuantity)
+            : number_format($totalInventoryQuantity, 3);
+    }
+
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
     }
 
     public function updated($propertyName)
@@ -65,7 +81,7 @@ class ItemInventories extends Component
     }
 
     public function store()
-    {   
+    {
         $validated = $this->validate();
 
         $inventory = Inventory::find($this->inventoryId);
@@ -75,7 +91,7 @@ class ItemInventories extends Component
         event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
 
         session()->flash('message', 'Cost was updated!');
-        
+
         $this->closeCreateModal();
     }
 
@@ -105,7 +121,7 @@ class ItemInventories extends Component
     {
         $item = Item::find($this->itemId);
         $inventories = $this->getInventories($item);
-
-        return view('livewire.inventories.item-inventories', compact('item', 'inventories'));
+        $totalInventoryQuantity = $this->getItemTotalInventoryQuantity();
+        return view('livewire.inventories.item-inventories', compact('item', 'inventories', 'totalInventoryQuantity'));
     }
 }

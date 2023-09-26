@@ -3,19 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\InventoryState;
-use App\Enums\ItemType;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\InventoryCollection;
 use App\Http\Resources\InventoryResource;
-use App\Http\Resources\InventoryValuationResource;
 use App\Models\Inventory;
 use App\Models\Item;
+use App\Services\InventoryService;
 use App\Traits\InventoryTrait;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
@@ -70,25 +70,21 @@ class InventoryController extends Controller
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 201 scenario="Created" {"message": "The Inventory has been created."}
      */
-    public function store(Request $request)
+    public function store(Request $request, InventoryService $inventoryService)
     {
         try {
             $validator = $this->inventoryValidator($request);
             if ($validator->fails()) {
                 return response()->json($validator->errors(), 422);
             }
-
-            $inventory = new Inventory($request->all());
-            $inventory->user()->associate($request->user())->save();
-            $hasException = $this->storeInventory($inventory);
-
-            if ($hasException) {
-                return response()->json($hasException, 500);
-            }
-
-            return response()->json(['status' => 'The inventory was created']);
+            $inventory = $inventoryService->saveInventory($validator->validated());
+            return response()->json([
+                'status' => 'The inventory has been created.',
+                'data' => new InventoryResource($inventory)
+            ]);
         } catch (\Throwable $th) {
-            return response()->json('Unable to create inventory.', 500);
+            DB::rollBack();
+            throw ($th);
         }
     }
 
@@ -185,7 +181,7 @@ class InventoryController extends Controller
                     break;
             }
             $inventories = $inventories->where('quantity', '>=', 1)->paginate();
-            
+
             return response()->json(['results' => new InventoryCollection($inventories)]);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
@@ -241,7 +237,7 @@ class InventoryController extends Controller
     {
         try {
             $item = Item::find($request->item);
-            
+
             if ($item) {
                 $itemInventories = $item->inventories()->relatedInventoriesOfItem($request->search, $request->sortBy);
 
@@ -251,7 +247,6 @@ class InventoryController extends Controller
             } else {
                 return response()->json(['message' => 'No inventory found.'], 404);
             }
-
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Something went wrong. Try again.',

@@ -39,7 +39,9 @@ class InventoryFlowIndex extends Component
 
     protected function getListeners()
     {
-        return [];
+        return [
+            'refresh' => '$refresh'
+        ];
     }
 
     public function mount($itemId)

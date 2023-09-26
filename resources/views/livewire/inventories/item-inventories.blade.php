@@ -15,11 +15,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3 font-weight-bolder">
-                                @php
-                                    $number = $inventories->sum('quantity');
-                                    $totalQuantity = ($number == intval($number)) ? number_format($number, 0) : number_format($number, 3);
-                                @endphp
-                                {{ $totalQuantity }}
+                                {{ $totalInventoryQuantity }}
                             </div>
                             <div class="text-black-50 font-size-h6 font-weight-bold">Total Quantity</div>
                         </div>
@@ -59,10 +55,11 @@
                 </div>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($itemId) ? $itemId : request()->itemId]) }}"
+                <button wire:click="$emit('openModal', 'inventories.form', {{ json_encode(['itemId' => $item->id]) }})"
                     class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus" text-success mr-5></i> Create Inventory
-                </a>
+                    <i class="icon-md la la-plus"></i>
+                    Create Inventory
+                </button>
             </div>
         </div>
         <div class="card-header flex-wrap">
