@@ -23,8 +23,13 @@ trait GeneralInventorable
             $referenceNumber = Str::upper(Str::substr(class_basename($sourceModel), 0, 3))
                 . '-'  . Str::padLeft($sourceModel->id, 10, '0');
 
-            $beforeStocksOnHand = (float) Inventory::selectRaw('SUM(quantity) AS total_quantity')
-                ->where('item_id', object_get($sourceModel, 'item_id', $itemId))
+            $quantity = (float) object_get($sourceModel, $quantity, $quantity);
+
+            $beforeStocksOnHand = (float) Inventory::selectRaw('SUM(inventories.quantity) AS total_quantity')
+                ->where('inventories.item_id', object_get($sourceModel, 'item_id', $itemId))
+                ->when(get_class($sourceModel) === Inventory::class, function ($query) use ($sourceModel) {
+                    $query->where('inventories.id', '!=', $sourceModel->id);
+                })
                 ->pluck('total_quantity')
                 ->first();
 
