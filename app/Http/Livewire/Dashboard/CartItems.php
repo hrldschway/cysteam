@@ -16,11 +16,19 @@ class CartItems extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'selectedFilter' => ['except' => 'All'],
+        'sortField' => ['except' => 'item'],
+        'sortOrder' => ['except' => 'asc'],
+    ];
 
     public $search;
     public $startDate;
     public $endDate;
     public $selectedFilter = 'All';
+    public $sortField = 'item';
+    public $sortOrder = 'asc';
     public $cartItemId;
     public $isModal = false;
     public $selectedItem;
@@ -93,13 +101,13 @@ class CartItems extends Component
 
     public function mount(Request $request)
     {
-        $this->startDate = $request->start != null ? Carbon::parse($request->start)->startOfDay()->format('Y-m-d H:i:s') : Carbon::parse(now()->startOfDay())->format('Y-m-d H:i:s');
-        $this->endDate = $request->end != null ? Carbon::parse($request->end)->endOfDay()->format('Y-m-d H:i:s') : Carbon::parse(now()->endOfDay())->format('Y-m-d H:i:s');
+        $this->startDate = Carbon::parse($request->start)->startOfDay()->format('Y-m-d H:i:s') ?? Carbon::parse(now()->startOfDay())->format('Y-m-d H:i:s');
+        $this->endDate = Carbon::parse($request->end)->endOfDay()->format('Y-m-d H:i:s') ?? Carbon::parse(now()->endOfDay())->format('Y-m-d H:i:s');
     }
 
-    public function render()
+    public function fetchData()
     {
-        $cartItems = CartItem::whereBetween('receipt_date', [$this->startDate, $this->endDate])
+        $query = CartItem::whereBetween('receipt_date', [$this->startDate, $this->endDate])
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
                     $query->whereHas('cart', function ($query) {
@@ -114,19 +122,32 @@ class CartItems extends Component
                     });
                 });
             })
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
             ->when($this->selectedFilter, function ($query) {
                 if ($this->selectedFilter == 'cost_greater_than_price') {
-                    $query->whereColumn('cost', '>', 'price');
+                    $query->whereRaw('cart_items.cost > (cart_items.price * 1.12)');
                 } elseif ($this->selectedFilter == 'cost_equal_to_price') {
-                    $query->whereColumn('cost', '=', 'price');
+                    $query->whereRaw('cart_items.cost = (cart_items.price * 1.12)');
                 } elseif ($this->selectedFilter == 'zero_cost') {
-                    $query->where('cost', '=', 0);
+                    $query->where('cart_items.cost', '=', 0);
                 } elseif ($this->selectedFilter == 'zero_price') {
-                    $query->where('price', '=', 0);
+                    $query->where('cart_items.price', '=', 0);
                 }
             })
-            ->orderByDesc('receipt_date')
-            ->paginate();
+            ->selectRaw('cart_items.*, items.name AS item_name, cart_items.price * 1.12 AS price_with_tax');
+
+            if ($this->sortField == 'item') {
+                $query->orderBy('items.name', $this->sortOrder);
+            } else {
+                $query->orderBy($this->sortField, $this->sortOrder);
+            }
+
+        return $query->paginate();
+    }
+
+    public function render()
+    {
+        $cartItems = $this->fetchData();
 
         return view('livewire.dashboard.cart-items', compact('cartItems'));
     }
