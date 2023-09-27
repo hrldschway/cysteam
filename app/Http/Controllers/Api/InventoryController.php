@@ -236,17 +236,13 @@ class InventoryController extends Controller
     public function itemInventories(Request $request)
     {
         try {
-            $item = Item::find($request->item);
-
-            if ($item) {
-                $itemInventories = $item->inventories()->relatedInventoriesOfItem($request->search, $request->sortBy);
-
+            if ($item = Item::find($request->item)) {
+                $itemInventories = $item->inventories()
+                    ->relatedInventoriesOfItem($request->search, $request->sortBy);
                 $itemInventories = $itemInventories->paginate();
-
                 return response()->json(new InventoryCollection($itemInventories));
-            } else {
-                return response()->json(['message' => 'No inventory found.'], 404);
             }
+            return response()->json(['message' => 'The item doesn\'t exist in the server.'], 404);
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Something went wrong. Try again.',

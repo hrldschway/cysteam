@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\Api\PurchaseOrderItemController;
 use App\Http\Controllers\Api\PurchaseOrderController;
+use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -316,6 +317,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('reports.')->group(function () {
         Route::get('reports/item-sales', [ApiReportController::class, 'itemSales'])->name('itemSales');
+    });
+
+    Route::name('warehouses.')->group(function () {
+        Route::get('warehouses', [WarehouseController::class, 'index'])->name('index');
     });
 });
 
