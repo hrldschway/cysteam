@@ -2,9 +2,17 @@
     <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
-                <h3 class="card-label">
-                    {{ $monthName }} Daily Reports | Profit & Loss Statement
+                <div wire:click="previousMonth">
+                    <span wire:loading wire:target="previousMonth" class="spinner spinner-track spinner-muted spinner-md mr-5 mb-2" role="status" aria-hidden="true"></span>
+                    <i wire:loading.remove wire:target="previousMonth" class="flaticon2-left-arrow text-muted text-hover-primary cursor-pointer"></i>
+                </div>
+                <h3 class="card-label mx-5">
+                     {{ $monthName }} Daily Reports | Profit & Loss Statement
                 </h3>
+                <div wire:click="nextMonth">
+                    <span wire:loading wire:target="nextMonth" class="spinner spinner-track spinner-muted spinner-md mr-8 mb-2" role="status" aria-hidden="true"></span>
+                    <i wire:loading.remove wire:target="nextMonth" class="flaticon2-right-arrow text-muted text-hover-primary cursor-pointer"></i>
+                </div>
             </div>
         </div>
   
@@ -24,7 +32,7 @@
                                 <thead>
                                     <th>Day</th>
                                     <th>Total Sales</th>
-                                    <th>Total Cost</th>
+                                    <th>Total Cost Of Goods</th>
                                     <th>Total Profit</th>
                                     <th>Total Expenses</th>
                                     <th>Net Profit</th>
