@@ -25,9 +25,9 @@ class AccountingReportController extends Controller
         return view('accounting_reports.profit_and_loss.monthly_reports');
     }
 
-    public function dailyReports($monthName)
+    public function dailyReports($monthYear)
     {
-        return view('accounting_reports.profit_and_loss.daily_reports', compact('monthName'));
+        return view('accounting_reports.profit_and_loss.daily_reports', compact('monthYear'));
     }
 
 }
