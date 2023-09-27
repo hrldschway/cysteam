@@ -20,12 +20,14 @@ class AccountingReportController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function profitAndLoss()
+    public function monthlyReports()
     {
-		$date = now();
-		$monthlyReports = $this->profitAndLossService->getYearToDateMonthlyReport($date);
+        return view('accounting_reports.profit_and_loss.monthly_reports');
+    }
 
-        return view('accounting_reports.profit_and_loss', compact('monthlyReports'));
+    public function dailyReports($monthYear)
+    {
+        return view('accounting_reports.profit_and_loss.daily_reports', compact('monthYear'));
     }
 
 }

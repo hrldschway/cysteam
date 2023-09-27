@@ -1363,9 +1363,9 @@
                                 <ul class="menu-subnav">
                                     <i class="menu-arrow"></i>
                                     <li class="menu-item menu-item-submenu
-                                        @route('accounting.profitAndLoss') menu-item-active @endroute"
+                                        @route('accounting.monthlyReports') menu-item-active @endroute"
                                         aria-haspopup="true" data-menu-toggle="hover">
-                                        <a href="{{ route('accounting.profitAndLoss') }}"
+                                        <a href="{{ route('accounting.monthlyReports') }}"
                                             class="menu-link menu-toggle">
                                             <i class="menu-bullet menu-bullet-line">
                                                 <span></span>
