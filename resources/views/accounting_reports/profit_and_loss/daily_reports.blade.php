@@ -12,5 +12,5 @@
 @endsection
 
 @section('content')
-	@livewire('accounting.profit-and-loss-statement.daily-reports', ['monthName' => $monthName])
+	@livewire('accounting.profit-and-loss-statement.daily-reports', ['monthYear' => $monthYear])
 @endsection
