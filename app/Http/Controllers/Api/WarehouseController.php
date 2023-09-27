@@ -18,6 +18,5 @@ class WarehouseController extends Controller
         }
         $warehouses = $warehouses->get();
         return response()->json($warehouses);
-        dd($request->all());
     }
 }
