@@ -86,8 +86,12 @@
                                                 @money($monthlyReport['net_profit_loss'] ?? 0, 'PHP')
                                             </td>
                                             <td class="text-right">
+                                                <button wire:click="$emit('openModal', 'accounting.profit-and-loss-statement.details.monthly-report-details', {{ json_encode(['month' => $monthlyReport['month']]) }})"
+                                                    class="btn btn-sm btn-light" data-toggle="tooltip" data-title="View details">
+                                                    Details
+                                                </button>
                                                 <a href="{{ route('accounting.dailyReports', $monthlyReport['month'] . date('Y')) }}"
-                                                    class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View details" data-toggle="tooltip">
+                                                    class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View daily reports" data-toggle="tooltip">
                                                     <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                                       <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                                           <rect x="0" y="0" width="24" height="24"/>
