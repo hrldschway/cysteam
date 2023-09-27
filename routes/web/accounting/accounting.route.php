@@ -32,7 +32,8 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
 	Route::name('accounting.')->group(function () {
-		Route::get('accounting/reports/profit-and-loss', [AccountingReportController::class, 'profitAndLoss'])->name('profitAndLoss');
+		Route::get('accounting/reports/profit-and-loss/monthly-reports', [AccountingReportController::class, 'monthlyReports'])->name('monthlyReports');
+		Route::get('accounting/reports/profit-and-loss/{monthName}/daily-reports', [AccountingReportController::class, 'dailyReports'])->name('dailyReports');
     });
 
 });
