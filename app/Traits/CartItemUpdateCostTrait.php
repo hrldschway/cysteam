@@ -16,10 +16,20 @@ trait CartItemUpdateCostTrait
     {
         $cartItem->cost = $cost;
         $cartItem->cost_of_sales = $cartItem->quantity * $cost;
+        $cartItem->gross_profit = bcsub(
+            bcmul($cartItem->price, $cartItem->quantity, 2),
+            $cartItem->cost_of_sales,
+            2
+        );
         $cartItem->save();
 
         $cart = $cartItem->cart;
-        $cart->cost_of_sales = $cart->cartItems->sum('cost_of_sales');
+        $cart->cost_of_sales = $cart->cartItems()
+            ->selectRaw('SUM(cost_of_sales) AS total_cost')
+            ->pluck('total_cost')->first();
+        $cart->gross_profit = $cart->cartItems()
+            ->selectRaw('SUM(gross_profit) AS total_gross_profit')
+            ->pluck('total_gross_profit')->first();
         $cart->save();
     }
 
@@ -49,7 +59,7 @@ trait CartItemUpdateCostTrait
                 ->whereHas('modifierItem', function ($query) use ($item) {
                     $query->where('item_id', $item->id);
                 })->first();
-            
+
             $cartItemModifierItem->cost = $request->cost;
             $cartItemModifierItem->save();
 
@@ -79,7 +89,7 @@ trait CartItemUpdateCostTrait
         $cartItem->cost_of_sales = $cartItemCostOfSales * $cartItem->quantity;
         $cartItem->cost = $cartItemCostOfSales;
         $cartItem->save();
-        
+
         $cart = $cartItem->cart;
         $cart->cost_of_sales = $cart->cartItems->sum('cost_of_sales');
         $cart->save();

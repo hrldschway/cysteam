@@ -10,23 +10,23 @@
 
                 <div class="card-toolbar">
                     @if ($purchaseOrder->is_completed)
-                        <div class="btn btn-success" disabled style="cursor: not-allowed">
-                            <i class="icon-xl la la-check-circle"></i> Completed
+                        <div class="btn btn-sm btn-success" disabled style="cursor: not-allowed">
+                            <i class="icon-md la la-check-circle"></i> Completed
                         </div>
                     @else
                         @if ($purchaseOrder->has_receipt_entry_inventory_without_payable)
-                            <button class="btn btn-primary mr-2"
+                            <button class="btn btn-sm btn-primary mr-2"
                                 wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})'>
-                                <i class="icon-xl la la-send"></i> Submit
+                                <i class="icon-md la la-send"></i> Submit To Payable
                             </button>
                         @else
-                            <button class="btn btn-secondary mr-2" disabled style="cursor: not-allowed">
-                                <i class="icon-xl la la-send"></i> Submit
+                            <button class="btn btn-sm btn-secondary mr-2" disabled style="cursor: not-allowed">
+                                <i class="icon-md la la-send"></i> Submit To Payable
                             </button>
 
                             @if ($purchaseOrder->is_finalized)
-                                <button class="btn btn-primary" wire:click="confirmCompletePurchaseOrder">
-                                    <i class="icon-xl la la-check-circle"></i> Complete
+                                <button class="btn btn-sm btn-primary" wire:click="confirmCompletePurchaseOrder">
+                                    <i class="icon-md la la-check-circle"></i> Complete
                                 </button>
                             @endif
                         @endif
@@ -201,17 +201,17 @@
                 @if (!$purchaseOrder->is_finalized)
                     <div class="card-toolbar">
                         <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}"
-                            class="btn btn-primary">
+                            class="btn btn-sm btn-primary">
                             <i class="icon-md la la-plus" text-success mr-5></i> Add Item
                         </a>
 
-                        <a wire:click="confirm" class="btn btn-primary ml-2">
+                        <a wire:click="confirm" class="btn btn-sm btn-primary ml-2">
                             Finalize Receipt Entries
                         </a>
                     </div>
                 @else
                     <div class="card-toolbar">
-                        <button class="btn btn-secondary ml-2" disabled style="cursor: not-allowed">
+                        <button class="btn btn-sm btn-secondary ml-2" disabled style="cursor: not-allowed">
                             Finalize Receipt Entries
                         </button>
                     </div>
