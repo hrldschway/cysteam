@@ -208,18 +208,18 @@
         <div class="d-inline-flex align-items-center">
             @if (!$purchaseOrder->is_completed)
                 @if ($receiptEntry->has_initial_payable_transaction && $receiptEntry->balance)
-                    <button data-toggle="tooltip" title="Add Late Receipt Entry Inventory"
+                    <button class="btn btn-sm btn-primary whitespace-no-wrap" data-toggle="tooltip" title="Add Late Receipt Entry Inventory"
                         wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id, 'isLate' => true]) }})">
-                        <i class="text-primary icon-xl la la-inbox"></i>
+                        To Inventory
                     </button>
                 @else
                     @if ($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
                         @if ($purchaseOrder->is_finalized)
                             @livewire('purchase-orders.revert-purchase-order-item', ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id], key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
                             @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
-                                <button data-toggle="tooltip" title="To Inventory"
+                                <button class="btn btn-sm btn-primary whitespace-no-wrap" data-toggle="tooltip" title="To Inventory"
                                     wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
-                                    <i class="text-primary icon-xl la la-inbox"></i>
+                                    To Inventory
                                 </button>
                             @endif
                         @else
@@ -260,7 +260,7 @@
                             @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
                                 <button data-toggle="tooltip" title="To Inventory"
                                     wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
-                                    <i class="text-primary icon-xl la la-inbox"></i>
+                                    To Inventory
                                 </button>
                             @endif
                         @endif
