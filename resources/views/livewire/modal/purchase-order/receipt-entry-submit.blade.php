@@ -80,8 +80,9 @@
             <div class="form-group row mt-5">
                 <div class="col-md-12">
                     <p class="text-muted text-justify">
-                        Note: If the total cost/payable amount is different from actual received document,
-                        please update the amount and click "Update amount" before clicking the "Continue" button.
+                        Note: If the total cost/payable amount differs from the value indicated 
+                        in the received document, kindly ensure that you update the amount in the input 
+                        field above before proceeding to click the "Submit" button.
                     </p>
                 </div>
             </div>
