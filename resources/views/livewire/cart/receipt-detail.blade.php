@@ -1,6 +1,6 @@
 <div>
     <div class="d-flex justify-content-between">
-        <div class="ml-2 mt-3">
+        <div class="ml-2 mt-3 no-printme">
             <span class="label label-xl label-info label-inline">
                 Payment Status: {{ $receipt->payment_type }}
             </span>
