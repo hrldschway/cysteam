@@ -2,12 +2,16 @@
 
 namespace App\Console\Commands;
 
+use App\Models\CartItem;
+use App\Services\CartItemService;
+use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 // Todo: to remove
 class CartItemCostFixerCommand extends Command
 {
+    use CartItemUpdateCostTrait;
+
     /**
      * The name and signature of the console command.
      *
@@ -37,30 +41,23 @@ class CartItemCostFixerCommand extends Command
      *
      * @return int
      */
-    public function handle()
+    public function handle(CartItemService $cartItemService)
     {
-        // Fetch all cart_items with zero cost
-        $cartItems = DB::table('cart_items')
-            ->where('cost', 0)
-            ->get();
-
-        foreach ($cartItems as $cartItem) {
-            // Find the most recent cost for each item from item_histories
-            $mostRecentCost = DB::table('item_histories')
-                ->where('item_id', $cartItem->item_id)
-                ->where('type', 'cost')
-                ->orderByDesc('created_at')  // assuming you have a timestamp
-                ->first();
-
-            if ($mostRecentCost) {
-                // Update the cart_items with the most recent cost
-                DB::table('cart_items')
-                    ->where('id', $cartItem->id)
-                    ->update(['cost' => $mostRecentCost->amount]);
+        $this->info('Fetching cart items with zero cost.');
+        if ($cartItems = CartItem::where(function ($query) {
+            $query->where('cost', 0)
+                ->orWhere('cost_of_sales', 0);
+        })->get()) {
+            $progressBar = $this->output->createProgressBar($cartItems->count());
+            foreach ($cartItems as $cartItem) {
+                $cartItemService->updateCartItemCost($cartItem);
+                $progressBar->advance();
             }
+            $progressBar->finish();
+            $this->newLine();
+            return $this->info('Successfully updated cart items cost.');
         }
-
-        $this->info('Successfully updated cart items cost.');
-        return 0;
+        $this->newLine();
+        return $this->info('No cart item with zero cost found.');
     }
 }
