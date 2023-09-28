@@ -164,7 +164,7 @@
                         <select wire:model="selectedPayableTransaction" name="payableTransaction"
                             id="payableTransaction" class="form-control searchable-select input-group-text">
                             <option value="All">All</option>
-                            <option value="outstandingBalance">Outstanding bal</option>
+                            <option value="outstandingBalance">Outstanding Balance</option>
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
                             <option value="isLoan">Loans</option>
