@@ -98,7 +98,7 @@ class ProfitAndLossService
 			];
 
 			$totalSalesYear = $totalSalesYear + (float)$totalSales;
-			$totalExpensesYear = $totalExpensesYear + (float)$netProfitLoss;
+			$totalExpensesYear = $totalExpensesYear + (float)$totalExpenses;
 			$totalNetProfitLossYear = $totalNetProfitLossYear + (float)$netProfitLoss;
 		}
 	

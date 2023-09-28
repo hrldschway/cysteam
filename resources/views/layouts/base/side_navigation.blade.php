@@ -595,7 +595,8 @@
                                     'receiptEntries.*',
                                     'purchasePlannings.*',
                                     'purchasePlannings.*',
-                                    'purchaseDashboards.*'
+                                    'purchaseDashboards.*',
+                                    'materialReceivingReports.*'
                                 ])
                                     menu-item-active menu-item-open
                                 @endroute"
@@ -611,11 +612,7 @@
                                         @can('purchase_requests_access')
                                             <li class="menu-item menu-item-submenu
                                                 @route([
-                                                    'purchaseDashboards.*',
-                                                    'purchaseRequests.*',
-                                                    'purchaseRequestItems.*',
-                                                    'purchaseOrders.*',
-                                                    'purchaseOrderItems.*'
+                                                    'purchaseDashboards.*'
                                                 ])
                                                     menu-item-active
                                                 @endroute"
@@ -629,6 +626,54 @@
                                                 </a>
                                             </li>
                                         @endcan
+
+                                        <li class="menu-item menu-item-submenu
+                                            @route(['purchaseRequests.*', 'purchaseRequestItems.*']) menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('purchaseRequests.index') }}"
+                                                class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Purchase Request</span>
+                                            </a>
+                                        </li>
+
+                                        <li class="menu-item menu-item-submenu
+                                            @route(['purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('purchaseOrders.index') }}"
+                                                class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Purchase Order</span>
+                                            </a>
+                                        </li>
+
+                                        <li class="menu-item menu-item-submenu
+                                            @route(['receiptEntries.*']) menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('receiptEntries.index') }}"
+                                                class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Receipt Entry</span>
+                                            </a>
+                                        </li>
+
+                                        <li class="menu-item menu-item-submenu
+                                            @route(['materialReceivingReports.*']) menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('materialReceivingReports.index') }}"
+                                                class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Material Receiving Report</span>
+                                            </a>
+                                        </li>
 
                                         @can('purchase_plannings_access')
                                             <li class="menu-item menu-item-submenu
@@ -1363,9 +1408,9 @@
                                 <ul class="menu-subnav">
                                     <i class="menu-arrow"></i>
                                     <li class="menu-item menu-item-submenu
-                                        @route('accounting.profitAndLoss') menu-item-active @endroute"
+                                        @route('accounting.monthlyReports') menu-item-active @endroute"
                                         aria-haspopup="true" data-menu-toggle="hover">
-                                        <a href="{{ route('accounting.profitAndLoss') }}"
+                                        <a href="{{ route('accounting.monthlyReports') }}"
                                             class="menu-link menu-toggle">
                                             <i class="menu-bullet menu-bullet-line">
                                                 <span></span>
