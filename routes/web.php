@@ -674,6 +674,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('purchaseRequests.')->group(function () {
         Route::get('purchase-requests', [PurchaseRequestController::class, 'index'])->middleware('can:viewAny,' . PurchaseRequest::class)->name('index');
         Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->middleware('can:create,' . PurchaseRequest::class)->name('create');
+        Route::get('purchase-requests/suppliers', [PurchaseRequestController::class, 'suppliers'])->name('suppliers');
         Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->middleware('can:update,purchaseRequest')->name('edit');
         Route::get('purchase-requests/{purchaseRequest}/comment', [PurchaseRequestController::class, 'comment'])->middleware('can:update,purchaseRequest')->name('comment');
         Route::get('purchase-requests/{purchaseRequest}/calculate-volume', [PurchaseRequestController::class, 'calculateVolume'])->middleware('can:update,purchaseRequest')->name('calculateVolume');

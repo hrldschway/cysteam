@@ -8,6 +8,7 @@ use App\Exports\PurchaseRequestSummaryExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\DocumentHistory;
 use App\Models\PurchaseRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -15,26 +16,33 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
     use LivewireAlert;
+    use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => 'All']
+    ];
 
-    public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink;
-
-    public $pendingDocumentHistoryFilePath;
-
-    public $searchQuery;
-
+    public $search;
     public $selectedState;
-
     public $purchaseRequestStates;
-
+    public $pendingDocumentHistoryId;
+    public $completedDocumentHistoryDocumentLink;
+    public $pendingDocumentHistoryFilePath;
     public $startDate, $endDate;
+
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'deletePurchaseRequest'
+        ];
+    }
 
     protected function getPurchaseRequestQuery()
     {
-        $purchaseRequestQuery = PurchaseRequest::query();
+        $purchaseRequestQuery = PurchaseRequest::where('name', 'LIKE', '%' . $this->search . '%');
         if (in_array($this->selectedState, PurchaseRequestState::getValues())) {
             $purchaseRequestQuery = $purchaseRequestQuery->where('state', $this->selectedState);
         }
@@ -92,7 +100,7 @@ class Index extends Component
         ]);
     }
 
-    public function updateSearchQuery()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
@@ -142,18 +150,6 @@ class Index extends Component
         }
     }
 
-    public function confirmDelete($purchaseRequestId)
-    {
-        session()->flash('status', 'Purchase request was deleted!');
-
-        PurchaseRequest::find($purchaseRequestId)->delete();
-    }
-
-    public function confirm($purchaseRequestId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['purchaseRequestId' => $purchaseRequestId]);
-    }
-
     public function updatedSelectedState()
     {
         $this->resetPage();
@@ -166,9 +162,42 @@ class Index extends Component
         $this->pendingDocumentHistoryId = $this->getPendingDocumentHistoryId();
     }
 
+    public function delete(PurchaseRequest $purchaseRequest)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Purchase Request',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deletePurchaseRequest',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['purchaseRequest' => $purchaseRequest->id]
+        ]);
+    }
+
+    public function deletePurchaseRequest($data)
+    {
+        if ($purchaseRequest = PurchaseRequest::find(Arr::get($data, 'data.purchaseRequest'))) {
+            $purchaseRequest->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The purchase request has been deleted.',
+            ]);
+        }
+    }
+
     public function render()
     {
         $purchaseRequests = $this->getPaginatedPurchaseRequests();
+
         return view('livewire.purchase-requests.index', compact('purchaseRequests'));
     }
 }

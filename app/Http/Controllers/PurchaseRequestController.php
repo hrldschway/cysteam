@@ -305,4 +305,24 @@ class PurchaseRequestController extends Controller
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'));
     }
+
+    public function suppliers(Request $request)
+	{
+        $suppliers = Supplier::where('is_principal', true);
+
+		$suppliers->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$suppliers = $suppliers->paginate(5);
+
+        $items = $suppliers->items();
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $suppliers->hasMorePages(),
+        ]);
+	}
 }

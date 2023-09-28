@@ -173,7 +173,12 @@
                                             @if ($isFiltered)
                                                 @money($inventory->purchase_price * $inventory->quantity, 'PHP')
                                             @else
-                                                @money(number_format($inventory->average_cost, 10) * $inventory->with_cost_quantity ?? 0, 'PHP')
+                                                @php
+                                                    $averageCost = (float) str_replace(',', '', formattedNumber($inventory->average_cost, 10)) ;
+                                                    $withCostQuantity = (float) str_replace(',', '', number_format($inventory->with_cost_quantity, 10));
+                                                    $totalValue = formattedNumber($averageCost * $withCostQuantity);
+                                                @endphp
+                                                {{ $totalValue }}
                                             @endif
                                         </td>
                                         <td class="text-right">
