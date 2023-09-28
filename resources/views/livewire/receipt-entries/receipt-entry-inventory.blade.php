@@ -6,7 +6,7 @@
                     <div class="card-header flex-wrap">
                         <div class="card-title">
                             <h3 class="card-label">
-                                Create Inventory
+                                Add To Inventory
                             </h3>
                         </div>
                     </div>
@@ -270,8 +270,8 @@
 
                             <div class="form-group row mb-0">
                                 <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                    <button type="submit" class="btn btn-primary">
-                                        Add
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        Add To Draft List
                                     </button>
                                 </div>
                             </div>
