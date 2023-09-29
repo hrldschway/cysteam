@@ -23,7 +23,7 @@ trait CustomerFirestoreTrait
             )->first();
         return [
             'id' => ['integerValue' => $customer->id],
-            'name' => ['stringValue' => object_get($customer, 'name', '')],
+            'name' => ['stringValue' => object_get($customer, 'name') ?? object_get($customer, 'company', '')],
             'query_name' => ['stringValue' => Str::lower(trim(object_get($customer, 'name', '')))],
             'email' => ['stringValue' => object_get($customer, 'email', '')],
             'contact_number' => ['stringValue' => object_get($customer, 'contact_number', '')],
