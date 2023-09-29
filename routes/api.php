@@ -1,7 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\AccountingController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AccountingReportController;
 use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
 use App\Http\Controllers\Api\CustomerController;
@@ -35,6 +34,7 @@ use App\Http\Controllers\Api\PurchaseOrderItemController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\RefundController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -327,7 +327,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('accounting.')->prefix('accounting')->group(function () {
         Route::name('reports.')->prefix('reports')->group(function () {
             Route::name('profit-and-loss')->prefix('profit-and-loss')->group(function () {
-                Route::get('monthly-report', [AccountingController::class, 'profitAndLossMonthlyReports']);
+                Route::get('yearly-report', [AccountingReportController::class, 'profitAndLossYearlyReport']);
+                Route::get('monthly-report', [AccountingReportController::class, 'profitAndLostMonthlyReport']);
             });
         });
     });
