@@ -31,6 +31,7 @@ trait FloatingInventoryTrait
         $floatingInventory->is_modifier_item = $isModifierItem;
         $floatingInventory->save();
 
+        $this->generateGeneralInventory($floatingInventory, GeneralInventoryType::DEBIT());
         $this->createInventory($item, $floatingInventory, $cartItem);
     }
 
@@ -49,7 +50,5 @@ trait FloatingInventoryTrait
         $inventory->quantity = $floatingInventory->quantity;
         $inventory->state = InventoryState::PUBLISHED;
         $inventory->save();
-
-        $this->generateGeneralInventory($floatingInventory, GeneralInventoryType::DEBIT(), $inventory->quantity, $item->id);
     }
 }
