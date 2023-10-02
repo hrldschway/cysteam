@@ -3,91 +3,72 @@
 namespace App\Http\Livewire\Variant;
 
 use App\Models\Variant;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-    public $variantId;
-    public $name, $acronym;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['required', 'unique:variants,name,' . $this->variantId],
-            'acronym' => ['nullable']
+            'refresh' => '$refresh',
+            'deleteVariant'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
     }
 
     public function updatedSearch()
     {
         $this->resetPage();
     }
-    
-    private function resetForm()
+
+    public function delete(Variant $variant)
     {
-        $this->reset(['variantId', 'name', 'acronym']);
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;
-    }
-
-    public function openEditModal($variantId)
-    {
-        $variant = Variant::find($variantId);
-        $this->variantId = $variantId;
-
-        $this->name = $variant->name;
-        $this->acronym = $variant->acronym;
-
-        $this->isModal = true;
-    }
-    
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Variant::updateOrCreate(['id' => $this->variantId], [
-            'name' => $validated['name'],
-            'acronym' => $validated['acronym']
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Variant',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteVariant',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['variant' => $variant->id]
         ]);
-
-        session()->flash('message', $this->variantId ? 'Variant was updated.' : 'Variant was created.');
-        
-        $this->closeCreateModal();
     }
 
-    public function hydrate()
+    public function deleteVariant($data)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        if ($variant = Variant::find(Arr::get($data, 'data.variant'))) {
+            $variant->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The variant has been deleted.',
+            ]);
+        }
     }
 
     public function render()
     {
         $variants = Variant::where('name', 'LIKE', '%' . $this->search . '%')
             ->orWhere('acronym', 'LIKE', '%' . $this->search . '%')
-            ->paginate();
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.variant.index', compact('variants'));
     }

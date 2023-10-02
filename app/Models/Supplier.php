@@ -61,7 +61,7 @@ class Supplier extends Model
     public function supplierItems($searchQuery = '')
     {
         return $this->hasMany(SupplierItem::class)
-            ->WhereHas('item', function ($query) use ($searchQuery) {
+            ->whereHas('item', function ($query) use ($searchQuery) {
                 $query->where('name', 'LIKE', '%' . $searchQuery . '%');;
             });
     }
@@ -179,5 +179,10 @@ class Supplier extends Model
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    public function file()
+    {
+        return $this->morphOne(File::class, 'file');
     }
 }

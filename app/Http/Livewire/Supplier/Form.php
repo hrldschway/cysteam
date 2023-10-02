@@ -20,15 +20,13 @@ class Form extends ModalComponent
 
     protected function rules()
     {
-        $accountingRule = env('ACCOUNTING') == 1 ? 'required' : 'nullable';
-
         return [
             'supplier.name' => ['bail', 'required'],
-            'supplier.chart_of_account_id' => ['bail', $accountingRule],
+            'supplier.chart_of_account_id' => ['bail', 'nullable'],
             'supplier.email' => ['bail', 'nullable'],
             'supplier.address' => ['bail', 'nullable'],
-            'supplier.contacts' => ['bail', 'required', 'digits_between:11,13'],
-            'supplier.tin' => ['bail', 'required'],
+            'supplier.contacts' => ['bail', 'nullable', 'digits_between:11,13'],
+            'supplier.tin' => ['bail', 'nullable'],
             'supplier.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
             'supplier.terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
             'supplier.is_principal' => ['bail', 'required'],
