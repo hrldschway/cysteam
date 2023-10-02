@@ -6,6 +6,7 @@ use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\File;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Arr;
@@ -94,6 +95,9 @@ class UploadImage extends Component
                 break;
             case Employee::class:
                 $imageName = $image->full_name;
+                break;
+            case Supplier::class:
+                $imageName = $image->name;
                 break;
         }
         
