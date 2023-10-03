@@ -2,10 +2,17 @@
 
 namespace App\Http\Controllers\api;
 
+use App\Enums\ModeOfPayment;
+use App\Enums\PurchaseOrderState;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseOrderResource;
 use App\Models\PurchaseOrder;
+use App\Services\PurchaseOrder\PurchaseOrderService;
+use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * @group Purchase Order
@@ -41,6 +48,45 @@ class PurchaseOrderController extends Controller
                 'message' => 'Something went wrong. Try again.',
                 'error' => $th
             ], 500);
+        }
+    }
+
+    public function store(Request $request, PurchaseOrderService $purchaseOrderService)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => ['bail', 'required'],
+            'description' => ['bail', 'nullable'],
+            'state' => ['bail', 'required', new EnumValue(PurchaseOrderState::class)],
+            'total_item_amount' => ['bail', 'required', 'numeric', 'gte:0'],
+            'total_item_discount' => ['bail', 'required', 'numeric', 'gte:0'],
+            'total_amount' => ['bail', 'required', 'numeric', 'gte:0'],
+            'total_amount_discount' => ['bail', 'required', 'numeric', 'gte:0'],
+            'payable_amount' => ['bail', 'nullable', 'numeric', 'gte:0'],
+            'terms' => ['bail', 'nullable'],
+            'transaction_number_type' => ['bail', 'nullable'],
+            'transaction_number' => ['bail', 'nullable'],
+            'transaction_number_date' => ['bail', 'nullable'],
+            'mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
+            'bank' => ['bail', 'nullable'],
+            'check_number' => ['bail', 'nullable'],
+            'supplier_id' => ['bail', 'nullable'],
+            'supplier_receipt_type' => ['bail', 'nullable'],
+            'supplier_receipt_date' => ['bail', 'nullable']
+        ]);
+
+        if ($validator->fails()) {
+            throw new HttpResponseException(response()->json($validator->errors(), 422));
+        }
+
+        try {
+            $purchaseOrder = $purchaseOrderService->generatePurchaseOrder($request->all());
+            return response()->json([
+                'data' => $purchaseOrder,
+                'message' => 'The purchase order has been created.'
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
         }
     }
 }
