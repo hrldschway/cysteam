@@ -314,6 +314,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('purchaseOrderItems.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
+
+        Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('store');
     });
 
     Route::name('reports.')->group(function () {
