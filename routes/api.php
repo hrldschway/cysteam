@@ -308,14 +308,16 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
     });
 
-    Route::name('purchaseOrderItems.')->group(function () {
-        Route::get('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'index'])->name('index');
-    });
-
-    Route::name('purchaseOrderItems.')->group(function () {
+    Route::name('purchaseOrders.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('store');
+    });
+
+    Route::name('purchaseOrderItems.')->group(function () {
+        Route::get('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'index'])->name('index');
+
+        Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->name('store');
     });
 
     Route::name('reports.')->group(function () {
