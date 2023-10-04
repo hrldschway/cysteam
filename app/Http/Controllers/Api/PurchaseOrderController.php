@@ -7,7 +7,7 @@ use App\Enums\PurchaseOrderState;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseOrderResource;
 use App\Models\PurchaseOrder;
-use App\Services\PurchaseOrder\PurchaseOrderService;
+use App\Services\Purchases\PurchaseOrderService;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
