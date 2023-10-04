@@ -11,7 +11,6 @@ use App\Services\PurchaseOrder\PurchaseOrderService;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -57,11 +56,6 @@ class PurchaseOrderController extends Controller
             'name' => ['bail', 'required'],
             'description' => ['bail', 'nullable'],
             'state' => ['bail', 'required', new EnumValue(PurchaseOrderState::class)],
-            'total_item_amount' => ['bail', 'required', 'numeric', 'gte:0'],
-            'total_item_discount' => ['bail', 'required', 'numeric', 'gte:0'],
-            'total_amount' => ['bail', 'required', 'numeric', 'gte:0'],
-            'total_amount_discount' => ['bail', 'required', 'numeric', 'gte:0'],
-            'payable_amount' => ['bail', 'nullable', 'numeric', 'gte:0'],
             'terms' => ['bail', 'nullable'],
             'transaction_number_type' => ['bail', 'nullable'],
             'transaction_number' => ['bail', 'nullable'],
@@ -80,7 +74,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder = $purchaseOrderService->generatePurchaseOrder($request->all());
         return response()->json([
-            'data' => $purchaseOrder,
+            'data' => new PurchaseOrderResource($purchaseOrder),
             'message' => 'The purchase order has been created.'
         ]);
     }
