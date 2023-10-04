@@ -5,7 +5,10 @@ namespace App\Http\Controllers\api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseOrderItemCollection;
 use App\Models\PurchaseOrder;
+use App\Services\PurchaseOrder\PurchaseOrderItemService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * @group Purchase Order Items
@@ -53,5 +56,29 @@ class PurchaseOrderItemController extends Controller
                 'error' => $th
             ], 500);
         }
+    }
+
+    public function store(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItemService $purchaseOrderItemService)
+    {
+        $validator = Validator::make($request->all(), [
+            'item_id' => ['bail', 'required', 'exists:items,id'],
+            'supplier_id' => ['bail', 'nullable', 'exists:suppliers,id'],
+            'supplier_item_id' => ['bail', 'nullable', 'exists:supplier_items,id'],
+            'quantity' => ['bail', 'required', 'numeric', 'gt:0'],
+            'price' => ['bail', 'required', 'numeric', 'gt:0'],
+            'discount_rate' => ['bail', 'nullable', 'numeric'],
+            'discount' => ['bail', 'nullable', 'numeric'],
+            'discounted_price' => ['bail', 'nullable', 'numeric'],
+            'sizes' => ['bail', 'required', 'json']
+        ]);
+
+        if ($validator->fails()) {
+            throw new HttpResponseException(response()->json($validator->errors(), 422));
+        }
+
+        $purchaseOrderItem = $purchaseOrderItemService->generatePurchaseOrderItem(
+            $purchaseOrder,
+            $validator->validated()
+        );
     }
 }
