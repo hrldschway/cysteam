@@ -4,7 +4,9 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PurchaseOrderItemCollection;
+use App\Http\Resources\PurchaseOrderItemResource;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Services\PurchaseOrder\PurchaseOrderItemService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
@@ -61,7 +63,13 @@ class PurchaseOrderItemController extends Controller
     public function store(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItemService $purchaseOrderItemService)
     {
         $validator = Validator::make($request->all(), [
-            'item_id' => ['bail', 'required', 'exists:items,id'],
+            'item_id' => ['bail', 'required', 'exists:items,id', function ($attr, $value, $fail) use ($purchaseOrder) {
+                if ($hasExistingPurchaseOrderItem = PurchaseOrderItem::where('purchase_order_id', $purchaseOrder->id)
+                    ->where('item_id', $value)->exists()
+                ) {
+                    $fail('The purchase order item already exists.');
+                }
+            }],
             'supplier_id' => ['bail', 'nullable', 'exists:suppliers,id'],
             'supplier_item_id' => ['bail', 'nullable', 'exists:supplier_items,id'],
             'quantity' => ['bail', 'required', 'numeric', 'gt:0'],
@@ -80,5 +88,10 @@ class PurchaseOrderItemController extends Controller
             $purchaseOrder,
             $validator->validated()
         );
+
+        return response()->json([
+            'data' => new PurchaseOrderItemResource($purchaseOrderItem),
+            'message' => 'The purchase order item has been created.'
+        ]);
     }
 }
