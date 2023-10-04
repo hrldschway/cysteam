@@ -78,15 +78,10 @@ class PurchaseOrderController extends Controller
             throw new HttpResponseException(response()->json($validator->errors(), 422));
         }
 
-        try {
-            $purchaseOrder = $purchaseOrderService->generatePurchaseOrder($request->all());
-            return response()->json([
-                'data' => $purchaseOrder,
-                'message' => 'The purchase order has been created.'
-            ]);
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            throw ($th);
-        }
+        $purchaseOrder = $purchaseOrderService->generatePurchaseOrder($request->all());
+        return response()->json([
+            'data' => $purchaseOrder,
+            'message' => 'The purchase order has been created.'
+        ]);
     }
 }
