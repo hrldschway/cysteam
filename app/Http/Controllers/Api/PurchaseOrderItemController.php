@@ -7,7 +7,7 @@ use App\Http\Resources\PurchaseOrderItemCollection;
 use App\Http\Resources\PurchaseOrderItemResource;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
-use App\Services\PurchaseOrder\PurchaseOrderItemService;
+use App\Services\Purchases\PurchaseOrderItemService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
