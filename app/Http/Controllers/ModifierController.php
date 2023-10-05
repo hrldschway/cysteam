@@ -81,14 +81,21 @@ class ModifierController extends Controller
 
     public function items(Request $request)
     {
-        $items = Item::select('id', 'name as text')
-            ->where('name', 'LIKE', '%' . $request->search . '%')
-            ->where('item_type', ItemType::GOODS);
+        $query = Item::where('item_type', ItemType::GOODS);
 
-        $items = $items->orderBy('name')->simplePaginate(5);
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        $items = $query->items();
+
         return response()->json([
-            'results' => ItemResourceCollection::collection($items),
-            'hasMorePages' => $items->hasMorePages()
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
         ]);
     }
 
