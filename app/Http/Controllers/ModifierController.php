@@ -91,4 +91,46 @@ class ModifierController extends Controller
             'hasMorePages' => $items->hasMorePages()
         ]);
     }
+
+    public function getModifiers(Request $request)
+	{
+        $query = Modifier::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        $items = $query->items();
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
+
+    public function getCategories(Request $request)
+	{
+        $query = Category::whereHas('items', function ($query) {
+            $query->where('item_type', ItemType::SERVICES);
+        });
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        $items = $query->items();
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
 }
