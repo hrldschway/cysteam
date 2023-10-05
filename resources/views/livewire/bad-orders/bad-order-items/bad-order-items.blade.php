@@ -1,16 +1,14 @@
 <div>
     <div class="row">
         <div class="col-md-12">
-            <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
-                <a href="{{ route('badOrders.badOrderPrint', $badOrder->id) }}" class="btn btn-primary mr-3">
-                    <span class="navi-icon">
-                        <i class="la la-print"></i>
-                    </span>
+            <div class="card-toolbar d-flex justify-content-end w-100 mb-2">
+                <a href="{{ route('badOrders.badOrderPrint', $badOrder->id) }}" class="btn btn-sm btn-primary mr-2">
+                    <i class="la la-print"></i>
                     <span class="navi-text">Print</span>
                 </a>
                 @if (!$badOrder->is_submitted && $badOrder->amount > 0)
-                    <a href="{{ route('badOrders.submit', $badOrder->id) }}" class="btn btn-primary btn-submit-bad-order">
-                        <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                    <a href="{{ route('badOrders.submit', $badOrder->id) }}" class="btn btn-sm btn-primary btn-submit-bad-order">
+                        <i class="la la-send" text-success mr-5></i> Submit
                     </a>
                 @elseif ($badOrder->is_submitted && $badOrder->amount > 0)
                     <button class="btn btn-light" disabled>
@@ -26,23 +24,6 @@
                         <h3 class="card-label">
                           Bad Order Details
                         </h3>
-                    </div>
-                    <div class="card-toolbar">
-                        @if (!$badOrder->is_submitted)
-                            <a href="{{ route('badOrders.edit', $badOrder->id) }}" class="btn btn-primary font-weight-bolder">
-                                <i class="icon-xl la la-pencil" text-success mr-5></i>
-                            </a>
-  
-                            @if ($totalBadOrderItems < 1)
-                              <form class="d-inline" action="{{ route('badOrders.destroy', $badOrder->id)}}" method="post">
-                                  @csrf
-                                  @method('DELETE')
-                                  <button class="btn btn-danger font-weight-bolder m-2 btn-delete-bad-order" type="submit">
-                                      <i class="icon-xl la la-trash"></i>
-                                  </button>
-                              </form>
-                            @endif
-                        @endif
                     </div>
                 </div>
   
@@ -169,27 +150,21 @@
             @if (!$badOrder->is_submitted)
                 <div class="card-toolbar">
                     <a href="{{ route('badOrderItems.create', $badOrder->id) }}"
-                        class="btn btn-primary d-flex">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
+                        class="btn btn-sm btn-primary">
+                        <i class="la la-plus"></i>
                         Add Item
                     </a>
                 </div>
             @endif
         </div>
         <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <div class="form-group mb-0">
-                        <div class="input-group">
-                            <input wire:model="search" type="search" class="form-control" 
-                                placeholder="Search for..." />
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
-                            </div>
+            <div class="w-100">
+                <div class="form-group mb-0">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" 
+                            placeholder="Search for..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
                     </div>
                 </div>
