@@ -77,7 +77,7 @@ class PurchaseOrderItemController extends Controller
             'discount_rate' => ['bail', 'nullable', 'numeric'],
             'discount' => ['bail', 'nullable', 'numeric'],
             'discounted_price' => ['bail', 'nullable', 'numeric'],
-            'sizes' => ['bail', 'required', 'json']
+            'sizes' => ['bail', 'nullable', 'json']
         ]);
 
         if ($validator->fails()) {
