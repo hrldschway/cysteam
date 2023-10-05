@@ -1733,6 +1733,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('modifiers', [ModifierController::class, 'index'])->middleware('can:viewAny,' . Modifier::class)->name('index');
         Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
         Route::get('modifiers/items', [ModifierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
+        Route::get('modifiers/list-of-modifiers', [ModifierController::class, 'getModifiers'])->name('getModifiers');
+        Route::get('modifiers/list-of-categories', [ModifierController::class, 'getCategories'])->name('getCategories');
         Route::get('modifiers/attach/items-by-category', [ModifierController::class, 'attachItemByCategory'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategory');
         Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
 
