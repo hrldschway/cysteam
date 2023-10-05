@@ -3,101 +3,65 @@
 namespace App\Http\Livewire\Modifiers;
 
 use App\Models\Modifier;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $modifierId, $name;
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
+            'refresh' => '$refresh',
+            'deleteModifier'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
+    } 
     
     public function updatedSearch()
     {
         $this->resetPage();
     }
-
-    private function resetForm()
-    {
-        $this->reset([
-            'name',
-            'modifierId',
-            'isButtonEnabled',
-        ]);
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($modifierId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $modifier = Modifier::find($modifierId);
-        $this->modifierId = $modifierId;
-
-        $this->name = $modifier->name;
-
-        $this->isModal = true;
-    }
-
-    public function confirm($modifierId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['modifierId' => $modifierId]);
-    }
     
-    public function confirmDelete($modifierId)
+    public function delete(Modifier $modifier)
     {
-        session()->flash('message', 'Modifier was deleted!');
-
-        Modifier::find($modifierId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Modifier',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteModifier',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['modifier' => $modifier->id]
+        ]);
     }
 
-    public function store()
+    public function deleteModifier($data)
     {
-        $validated = $this->validate();
+        if ($modifier = Modifier::find(Arr::get($data, 'data.modifier'))) {
+            $modifier->delete();
 
-        if (!$this->isButtonEnabled) {
-            return;
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The modifier has been deleted.',
+            ]);
         }
-
-        Modifier::updateOrCreate(['id' => $this->modifierId], [
-            'name' => $validated['name'],
-        ]);
-
-        session()->flash('message', $this->modifierId ? 'Modifier was updated.' : 'Modifier was created.');
-        
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
     }
 
     public function hydrate()
@@ -108,7 +72,8 @@ class Index extends Component
 
     public function render()
     {
-        $modifiers = Modifier::where('name', 'LIKE', '%' . $this->search . '%')->paginate();
+        $modifiers = Modifier::where('name', 'LIKE', '%' . $this->search . '%')
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.modifiers.index', compact('modifiers'));
     }
