@@ -4,41 +4,27 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('modifiers.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('modifiers.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Modifier Details</a>
+        <span class="text-muted">Modifier Details</span>
     </li>
 @endsection
 
 @section('content')
-    <!--begin::Card-->
-    <div class="card card-custom mb-10">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Modifier Details
                 </h3>
             </div>
-
-            <div class="card-toolbar">
-                @if ($modifier->modifierItems->isEmpty())
-                    <form class="d-inline" action="{{ route('modifiers.destroy', $modifier->id)}}" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger btn-delete-modifier font-weight-bolder m-2" type="submit">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </form>
-                @endif
-            </div>
         </div>
 
-        <div class="card-body">
+        <div class="card-body pt-0">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer d-flex flex-col">
                 <div class="row">
                     <div class="col-sm-12">
-                        <!--begin: Datatable-->
                         <table
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                             <tbody>
@@ -52,38 +38,10 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <!--end: Datatable-->
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!--end::Card-->
-    
-@livewire('modifiers.modifier-item', ['modifierId' => $modifier->id])
-
+    @livewire('modifiers.modifier-items.index', ['modifierId' => $modifier->id])
 @endsection
-
-@push('scripts')
-    <script>
-        $(document).ready(function(e) {
-                $('.btn-delete-modifier').on('click', function(e) {
-                    var form =  $(this).closest("form");
-                    e.preventDefault();
-                    Swal.fire({
-                        title: "Are you sure?",
-                        text: "Delete Modifier!",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonText: "Yes",
-                        cancelButtonText: "Cancel",
-                        reverseButtons: true
-                    }).then(function(result) {
-                        if (result.value) {
-                            form.submit();
-                        }
-                    });
-                });
-            });
-    </script>
-@endpush
