@@ -126,6 +126,13 @@ class ReceiptEntryInventoryService
                 Item::select('price')->where('id', $receiptEntry->item_id)->pluck('price')->first()
             );
 
+            $receiptEntry->received_quantity = ReceiptEntryInventory::selectRaw('SUM(quantity) AS received_quantity')
+                ->where('receipt_entry_id', $receiptEntry->id)
+                ->where('is_free', false)
+                ->pluck('received_quantity')
+                ->first();
+            $receiptEntry->save();
+
             DB::commit();
             return $receiptEntry;
         } catch (\Throwable $th) {
