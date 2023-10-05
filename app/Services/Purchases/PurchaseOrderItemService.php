@@ -33,7 +33,7 @@ class PurchaseOrderItemService
             ]);
             $purchaseRequestItem->save();
 
-            foreach (json_decode(Arr::get($attributes, 'sizes'), true) as $sizeAttrs) {
+            foreach (json_decode(Arr::get($attributes, 'sizes'), true) ?? [] as $sizeAttrs) {
                 if ($size = Size::find(Arr::get($sizeAttrs, 'id'))) {
                     $purchaseRequestItem->sizes()->attach(
                         $size,
