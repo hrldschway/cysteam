@@ -55,6 +55,10 @@ class Index extends Component
         if ($modifier = Modifier::find(Arr::get($data, 'data.modifier'))) {
             $modifier->delete();
 
+            foreach ($modifier->modifierItems as $modifierItem) {
+                $modifierItem->delete();
+            }
+
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,
