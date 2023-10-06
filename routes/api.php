@@ -310,6 +310,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 
     Route::name('purchaseOrders.')->group(function () {
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('index');
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('store');
