@@ -2,12 +2,12 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                {{-- @if ($badOrderItem->id)
+                @if ($badOrderItem->id)
                     Update
                 @else
                     Create
-                @endif  --}}
-                Create Bad Order
+                @endif 
+                Bad Order
             </h3>
         </div>
     </div>
