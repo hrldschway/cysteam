@@ -11,7 +11,7 @@
                         <i class="la la-send" text-success mr-5></i> Submit
                     </a>
                 @elseif ($badOrder->is_submitted && $badOrder->amount > 0)
-                    <button class="btn btn-light" disabled>
+                    <button class="btn btn-sm btn-light" disabled>
                         Submitted
                     </button>
                 @endif
@@ -123,8 +123,8 @@
                                                             </a>
                                                             <i wire:click="edit({{ $file->id }})" wire:loading.remove wire:target="edit({{ $file->id }})" class="flaticon-edit text-warning ml-5"></i>
                                                             <span wire:loading wire:target="edit({{ $file->id }})" class="spinner spinner-track spinner-warning spinner-sm ml-5 mr-6" role="status" aria-hidden="true"></span>
-                                                            <i wire:click="delete({{ $file->id }})" wire:loading.remove wire:target="delete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
-                                                            <span wire:loading wire:target="delete({{ $file->id }})" class="spinner spinner-track spinner-danger spinner-sm ml-1 mr-6" role="status" aria-hidden="true"></span>
+                                                            <i wire:click="confirmDelete({{ $file->id }})" wire:loading.remove wire:target="confirmDelete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
+                                                            <span wire:loading wire:target="confirmDelete({{ $file->id }})" class="spinner spinner-track spinner-danger spinner-sm ml-1 mr-6" role="status" aria-hidden="true"></span>
                                                         </button>
                                                     @endforeach
                                                 </div>
@@ -336,14 +336,10 @@
                                                         </li>
         
                                                         <li class="navi-item">
-                                                            <form class="navi-link" action="{{ route('badOrderItems.destroy', [$badOrder->id, $badOrderItem->id]) }}" method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button class="btn-delete-bad-order-item">
+                                                            <a wire:click="delete({{ $badOrderItem->id }})" class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete</span>
-                                                                </button>
-                                                            </form>
+                                                            </a>
                                                         </li>
                                                     </ul>
                                                 </div>

@@ -1,9 +1,9 @@
 <div>
     <div class="row">
         <div class="col-md-12">
-          <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
+          <div class="card-toolbar d-flex justify-content-end w-100 mb-2">
               <div>
-                  <a href="{{ route('salesReturns.salesReturnPrint', $salesReturn->id) }}" class="btn btn-primary  mr-5">
+                  <a href="{{ route('salesReturns.salesReturnPrint', $salesReturn->id) }}" class="btn btn-sm btn-primary mr-2">
                       <span class="navi-icon">
                           <i class="la la-print"></i>
                       </span>
@@ -12,11 +12,11 @@
                 </div>
               <div>
                     @if (!$salesReturn->is_submitted && $salesReturn->amount > 0)
-                        <a href="{{ route('salesReturns.submit', $salesReturn->id) }}" class="btn btn-primary btn-submit-sales-return">
-                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                        <a href="{{ route('salesReturns.submit', $salesReturn->id) }}" class="btn btn-sm btn-primary btn-submit-sales-return">
+                            <i class="icon-md la la-send" text-success mr-5></i> Submit
                         </a>
                     @elseif ($salesReturn->is_submitted && $salesReturn->amount > 0)
-                        <button class="btn btn-light" disabled>
+                        <button class="btn btn-sm btn-light" disabled>
                             Submitted
                         </button>
                     @endif
@@ -31,7 +31,7 @@
                     </div>
                 </div>
     
-                <div class="card-body">
+                <div class="card-body pt-0">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                         <div class="row">
                             <div class="col-sm-12">
@@ -100,8 +100,8 @@
                                                             </a>
                                                             <i wire:click="edit({{ $file->id }})" wire:loading.remove wire:target="edit({{ $file->id }})" class="flaticon-edit text-warning ml-5"></i>
                                                             <span wire:loading wire:target="edit({{ $file->id }})" class="spinner spinner-track spinner-warning spinner-sm ml-5 mr-6" role="status" aria-hidden="true"></span>
-                                                            <i wire:click="delete({{ $file->id }})" wire:loading.remove wire:target="delete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
-                                                            <span wire:loading wire:target="delete({{ $file->id }})" class="spinner spinner-track spinner-danger spinner-sm ml-1 mr-6" role="status" aria-hidden="true"></span>
+                                                            <i wire:click="confirmDelete({{ $file->id }})" wire:loading.remove wire:target="confirmDelete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
+                                                            <span wire:loading wire:target="confirmDelete({{ $file->id }})" class="spinner spinner-track spinner-danger spinner-sm ml-1 mr-6" role="status" aria-hidden="true"></span>
                                                         </button>
                                                     @endforeach
                                                 </div>
@@ -126,24 +126,18 @@
             </div>
             @if (!$salesReturn->is_submitted)
                 <div class="card-toolbar">
-                    <a href="{{ route('salesReturnItems.create', $salesReturn->id) }}"
-                        class="btn btn-primary d-flex">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
+                    <button wire:click="$emit('openModal', 'sales-returns.sales-return-item.form', {{ json_encode(['salesReturnId' => $salesReturn->id]) }})"
+                        class="btn btn-sm btn-primary d-flex">
+                        <i class="la la-plus"></i>
                         Add Item
-                    </a>
+                    </button>
                 </div>
             @endif
         </div>
         <div class="card-body">
             <div class="form-group mb-0">
                 <div class="input-group">
-                    <input wire:model="search" type="text" class="form-control" name="search"
-                        value="{{ request()->get('search') }}" placeholder="Search for..."
-                    />
+                    <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..." />
                     <div class="input-group-append">
                         <button class="btn btn-secondary" type="submit">Search</button>
                     </div>
@@ -317,21 +311,17 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('salesReturnItems.edit', [$salesReturn->id, $salesReturnItem->id]) }}" class="navi-link">
+                                                            <a wire:click="$emit('openModal', 'sales-returns.sales-return-item.form', {{ json_encode(['salesReturnId' => $salesReturn->id, 'salesReturnItemId' => $salesReturnItem->id]) }})" class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                             </a>
                                                         </li>
         
                                                         <li class="navi-item">
-                                                            <form class="navi-link" action="{{ route('salesReturnItems.destroy', [$salesReturn->id, $salesReturnItem->id]) }}" method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button class="btn-delete-bad-order-item">
+                                                            <a wire:click="delete({{ $salesReturnItem->id }})" class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete</span>
-                                                                </button>
-                                                            </form>
+                                                            </a>
                                                         </li>
                                                     </ul>
                                                 </div>
@@ -358,7 +348,7 @@
                                     @if ($search)
                                         <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
                                     @else
-                                        <span class="text-lg text-dark mt-5">There are currently no items.</span>
+                                        <span class="text-lg text-dark mt-5">There are currently no sales return items.</span>
                                     @endif
                                 </div>
                             </div>
