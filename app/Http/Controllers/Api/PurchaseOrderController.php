@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api;
 use App\Enums\ModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PurchaseOrderCollection;
 use App\Http\Resources\PurchaseOrderResource;
 use App\Models\PurchaseOrder;
 use App\Services\Purchases\PurchaseOrderService;
@@ -20,6 +21,20 @@ use Illuminate\Support\Facades\Validator;
  */
 class PurchaseOrderController extends Controller
 {
+    public function index(Request $request)
+    {
+        $purchaseOrders = PurchaseOrder::query();
+        if ($request->search) {
+            $purchaseOrders = $purchaseOrders->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        if (in_array($request->state, PurchaseOrderState::getValues())) {
+            $purchaseOrders = $purchaseOrders->where('state', $request->state);
+        }
+        $purchaseOrders = $purchaseOrders->orderByDesc('id')->paginate();
+
+        return response()->json(new PurchaseOrderCollection($purchaseOrders));
+    }
+
     /**
      * Show Purchase Order
      * 
