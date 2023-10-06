@@ -2,17 +2,11 @@
 
 namespace App\Http\Livewire\ReceiptEntries;
 
-use App\Enums\GeneralInventoryType;
-use App\Enums\ItemHistoryType;
-use App\Enums\PurchaseOrderItemState;
-use App\Events\Items\ItemHistoryWasGenerated;
 use App\Helpers\AttributeAccessorHelper;
-use App\Models\Inventory;
 use App\Models\Item;
-use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
-use App\Services\ReceiptEntryInventoryService;
+use App\Services\Purchases\ReceiptEntryInventoryService;
 use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Carbon\Carbon;
