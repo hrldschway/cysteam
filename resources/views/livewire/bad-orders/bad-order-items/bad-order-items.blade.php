@@ -149,11 +149,10 @@
             </div>
             @if (!$badOrder->is_submitted)
                 <div class="card-toolbar">
-                    <a href="{{ route('badOrderItems.create', $badOrder->id) }}"
-                        class="btn btn-sm btn-primary">
+                    <button wire:click="$emit('openModal', 'bad-orders.bad-order-items.form', {{ json_encode(['badOrderId' => $badOrder->id]) }})" class="btn btn-sm btn-primary mr-2">
                         <i class="la la-plus"></i>
                         Add Item
-                    </a>
+                    </button>
                 </div>
             @endif
         </div>
@@ -329,7 +328,8 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}" class="navi-link">
+                                                            <a wire:click="$emit('openModal', 'bad-orders.bad-order-items.form', {{ json_encode(['badOrderId' => $badOrder->id, 'badOrderItemId' => $badOrderItem->id]) }})" 
+                                                                class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                             </a>

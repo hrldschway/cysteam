@@ -125,7 +125,7 @@ class BadOrderItems extends Component
         $badOrderItems = $badOrder->badOrderItems()
                             ->whereHas('item', function ($query) {
                                 $query->searchItems($this->search);
-                            })->paginate();
+                            })->orderByDesc('id')->paginate();
         $totalBadOrderItems = $badOrder->badOrderItems()->count();
 
         $supportingFiles = File::select('id', 'name', 'url', 'data')
