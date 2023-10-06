@@ -3,13 +3,11 @@
 @section('title', 'Sales Return')
 
 @section('breadcrumb-items')
-  <li class="breadcrumb-item">
-      <a class="">Sales Return</a>
-  </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">Overview</span>
+    </li>
 @endsection
 
 @section('content')
-
-@livewire('sales-returns.index')
-
+    @livewire('sales-returns.index')
 @endsection
