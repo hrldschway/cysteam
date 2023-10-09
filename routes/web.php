@@ -2019,11 +2019,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryWithdrawalGroups.')->group(function () {
         Route::get('inventory-withdrawal-groups', [InventoryWithdrawalGroupController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawal-groups/inventory-withdrawals-list', [InventoryWithdrawalGroupController::class, 'inventoryWithdrawals'])->name('inventoryWithdrawals');
         Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}', [InventoryWithdrawalGroupController::class, 'show'])->name('show');
-        Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal/attach', [InventoryWithdrawalGroupController::class, 'attachInventoryWithdrawalForm'])->name('attachInventoryWithdrawalForm');
-
-        Route::post('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal', [InventoryWithdrawalGroupController::class, 'attachInventoryWithdrawalStore'])->name('attachInventoryWithdrawalStore');
-        Route::delete('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal/{inventoryWithdrawal}', [InventoryWithdrawalGroupController::class, 'detachInventoryWithdrawal'])->name('detachInventoryWithdrawal');
     });
 
 
