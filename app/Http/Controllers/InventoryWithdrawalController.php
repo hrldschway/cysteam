@@ -112,13 +112,15 @@ class InventoryWithdrawalController extends Controller
     {
         $inventoryWithdrawalItems = $inventoryWithdrawal->inventoryWithdrawalItems->pluck('item_id')->toArray();
 
-        $items = Item::select('id', 'name as text')
-            ->where('name', 'LIKE', '%' . $request->search . '%');
-
-        $items = $items->orderBy('name')->simplePaginate(5);
+        $query = Item::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->whereNotIn('id', $inventoryWithdrawalItems)
+            ->orderBy('name')
+            ->simplePaginate(5);
+    
         return response()->json([
-            'results' => ItemResourceCollection::collection($items),
-            'hasMorePages' => $items->hasMorePages()
+            'results' => ItemResourceCollection::collection($query),
+            'hasMorePages' => $query->hasMorePages()
         ]);
     }
 

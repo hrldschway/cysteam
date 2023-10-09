@@ -4,36 +4,34 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('inventoryWithdrawals.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('inventoryWithdrawals.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Inventory Withdrawal Details</a>
+        <span class="text-muted">Inventory Withdrawal Details</span>
     </li>
 @endsection
 
 @section('content')
-    <div class="row">
-        <div class="col-12 d-flex flex-row-reverse">
-            <div>
-                <a href="{{ route('inventoryWithdrawals.inventoryWithdrawalPrint', $inventoryWithdrawal->id) }}" class="btn btn-primary  ml-5">
-                    <span class="navi-icon">
-                        <i class="la la-print"></i>
-                    </span>
-                    <span class="navi-text">Print</span>
-                </a>
-            </div>
-
-            @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
-                <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-withdrawals">
-                    <i class="icon-xl la la-send" text-success mr-5></i> Submit
-                </a>
-            @elseif ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
-                <button class="btn btn-secondary" disabled>Submitted</button>
-            @endif
+    <div class="w-100 d-flex justify-content-end mb-2">
+        <div>
+            <a href="{{ route('inventoryWithdrawals.inventoryWithdrawalPrint', $inventoryWithdrawal->id) }}" class="btn btn-sm btn-primary mr-2">
+                <span class="navi-icon">
+                    <i class="la la-print"></i>
+                </span>
+                <span class="navi-text">Print</span>
+            </a>
         </div>
+
+        @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
+            <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-sm btn-primary btn-submit-withdrawals">
+                <i class="la la-send" text-success mr-5></i> Submit
+            </a>
+        @elseif ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
+            <button class="btn btn-sm btn-secondary" disabled>Submitted</button>
+        @endif
     </div>
 
-    <div class="card card-custom mb-10 mt-5 row">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
@@ -54,7 +52,7 @@
                 @endif
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body pt-0">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-sm-12">
@@ -135,8 +133,7 @@
             </div>
         </div>
     </div>
-
-    @livewire('inventory-withdrawals.inventory-withdrawal-item', ['inventoryWithdrawalId' => $inventoryWithdrawal->id])
+    @livewire('inventory-withdrawals.inventory-withdrawal-items.index', ['inventoryWithdrawalId' => $inventoryWithdrawal->id])
 
     @if ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
         <div class="d-flex justify-content-end mb-5">
