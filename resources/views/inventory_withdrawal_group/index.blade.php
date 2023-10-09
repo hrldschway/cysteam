@@ -4,12 +4,13 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a class="text-muted">Overview</a>
+        <a href="{{ route('inventoryWithdrawals.index') }}" class="text-muted">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">Inventory Withdrawal Groups</span>
     </li>
 @endsection
 
 @section('content')
-
-@livewire('inventory-withdrawal-group.index')
-
+    @livewire('inventory-withdrawal-groups.index')
 @endsection
