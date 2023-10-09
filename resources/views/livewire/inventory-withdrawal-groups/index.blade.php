@@ -41,7 +41,7 @@
                                 <thead>
                                     <tr>
                                         <th>Name</th>
-                                        <th>Total Amount</th>
+                                        <th>Total Cost</th>
                                         <th>Total Sales</th>
                                         <th></th>
                                     </tr>
