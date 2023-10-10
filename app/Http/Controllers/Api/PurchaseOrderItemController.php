@@ -37,20 +37,18 @@ class PurchaseOrderItemController extends Controller
             if (!$purchaseOrder) {
                 return response()->json(['message' => 'The purchse order doesn\'t exist.'], 404);
             }
-            $purchaseOrderItems = $purchaseOrder->purchaseOrderItems();
-            $purchaseOrderItems = $purchaseOrderItems->whereHas('item', function ($query) use ($request) {
-                if ($request->search) {
-                    $query = $query->where('name', 'LIKE', '%' . $request->search . '%');
-                }
-                if ($request->sortBy == 'reverse') {
-                    $query = $query->orderByDesc('name');
-                } else {
-                    $query = $query->orderBy('name');
-                }
-                return $query;
-            });
+            $purchaseOrderItems = PurchaseOrderItem::select('purchase_order_items.*')
+                ->select('purchase_order_items.*', 'purchase_order_items.price')
+                ->join('items', 'items.id', 'purchase_order_items.item_id')
+                ->where('purchase_order_items.purchase_order_id', $purchaseOrder->id);
+            if ($request->search) {
+                $purchaseOrderItems = $purchaseOrderItems->where('items.name', 'LIKE', '%' . $request->search . '%');
+            }
+            $purchaseOrderItems = $purchaseOrderItems->orderBy('items.name');
+            if ($request->sortBy === 'reverse') {
+                $purchaseOrderItems = $purchaseOrderItems->orderByDesc('items.name');
+            }
             $purchaseOrderItems = $purchaseOrderItems->paginate();
-
             return response()->json(new PurchaseOrderItemCollection($purchaseOrderItems));
         } catch (\Throwable $th) {
             return response()->json([
