@@ -12,6 +12,16 @@ class ReceiptEntry extends Model
     use HasFactory;
     use ReceiptEntryPresenter;
 
+    protected $fillable = [
+        'item_id',
+        'purchase_order_item_id',
+        'received_quantity',
+        'balance',
+        'cost_per_unit',
+        'total_cost',
+        'is_saved'
+    ];
+
     protected $appends = [
         'final_unit_price',
         'piece_quantity',

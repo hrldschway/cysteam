@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('inventories.notServedItems')}}" class="text-primary">Not Served Items</a>
+        <a href="{{ route('items.notServedItems')}}" class="text-primary">Not Served Items</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Not Served Item Details</a>

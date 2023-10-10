@@ -11,6 +11,8 @@ class InventoryWithdrawalGroup extends Model
 
     protected $fillable = [
         'name',
+        'total_amount',
+        'total_sales'
     ];
 
     public function scopeSearchInventoryWithdrawalGroups($query, $searchQuery = '')

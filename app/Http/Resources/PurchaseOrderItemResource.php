@@ -20,8 +20,13 @@ class PurchaseOrderItemResource extends JsonResource
                 'id' => $this->item_id,
                 'name' => object_get($this->item, 'name', null)
             ],
+            'original_quantity' => $this->original_quantity,
             'quantity' => $this->quantity,
             'price' => $this->price,
+            'discount_rate' => (float) $this->discount_rate,
+            'discount' => (float) $this->discount,
+            'discounted_price' => (float) $this->discounted_price,
+            'state' => $this->state,
             'sizes' => $this->sizes
         ];
     }

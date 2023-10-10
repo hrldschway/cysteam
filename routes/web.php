@@ -1354,12 +1354,12 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventoryWithdrawals.')->group(function () {
         Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->middleware('can:viewAny,' . InventoryWithdrawal::class)->name('index');
-        Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('supplier-inventory-withdrawals/suppliers-list', [InventoryWithdrawalController::class, 'suppliersList'])->name('suppliersList');
         Route::get('inventory-withdrawals/suppliers', [InventoryWithdrawalController::class, 'suppliers'])->name('suppliers');
         Route::get('inventory-withdrawals/customers', [InventoryWithdrawalController::class, 'customers'])->name('customers');
         Route::get('supplier-inventory-withdrawals/suppliers-list/{supplier}', [InventoryWithdrawalController::class, 'supplierInventoryWithdrawal'])->name('supplierInventoryWithdrawal');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/print', [InventoryWithdrawalController::class, 'inventoryWithdrawalPrint'])->middleware('can:view,inventoryWithdrawal')->name('inventoryWithdrawalPrint');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/export', [InventoryWithdrawalController::class, 'export'])->middleware('can:view,inventoryWithdrawal')->name('export');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->middleware('can:update,inventoryWithdrawal')->name('submit');
@@ -1731,14 +1731,10 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('modifiers.')->group(function () {
         Route::get('modifiers', [ModifierController::class, 'index'])->middleware('can:viewAny,' . Modifier::class)->name('index');
-        Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
         Route::get('modifiers/items', [ModifierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
-        Route::get('modifiers/attach/items-by-category', [ModifierController::class, 'attachItemByCategory'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategory');
+        Route::get('modifiers/list-of-modifiers', [ModifierController::class, 'getModifiers'])->name('getModifiers');
+        Route::get('modifiers/list-of-categories', [ModifierController::class, 'getCategories'])->name('getCategories');
         Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
-
-        Route::post('modifiers/attach', [ModifierController::class, 'attachItemByCategoryStore'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategoryStore');
-
-        Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->middleware('can:delete,modifier')->name('destroy');
     });
 
     /**
@@ -2023,11 +2019,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryWithdrawalGroups.')->group(function () {
         Route::get('inventory-withdrawal-groups', [InventoryWithdrawalGroupController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawal-groups/inventory-withdrawals-list', [InventoryWithdrawalGroupController::class, 'inventoryWithdrawals'])->name('inventoryWithdrawals');
         Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}', [InventoryWithdrawalGroupController::class, 'show'])->name('show');
-        Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal/attach', [InventoryWithdrawalGroupController::class, 'attachInventoryWithdrawalForm'])->name('attachInventoryWithdrawalForm');
-
-        Route::post('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal', [InventoryWithdrawalGroupController::class, 'attachInventoryWithdrawalStore'])->name('attachInventoryWithdrawalStore');
-        Route::delete('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal/{inventoryWithdrawal}', [InventoryWithdrawalGroupController::class, 'detachInventoryWithdrawal'])->name('detachInventoryWithdrawal');
     });
 
 

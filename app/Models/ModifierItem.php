@@ -17,6 +17,15 @@ class ModifierItem extends Model
         'price'
     ];
 
+    public function scopeSearchModifierItems($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('item', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
+
     public function modifier()
     {
         return $this->belongsTo(Modifier::class);

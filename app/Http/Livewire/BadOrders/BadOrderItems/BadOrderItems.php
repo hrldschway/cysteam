@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\BadOrders\BadOrderItems;
 
 use App\Models\BadOrder;
+use App\Models\BadOrderItem;
 use App\Models\File;
 use App\Traits\CustomWithPagination;
 use Illuminate\Support\Arr;
@@ -27,7 +28,8 @@ class BadOrderItems extends Component
         return [
             'refresh' => '$refresh',
             'saveFile',
-            'deleteFile'
+            'deleteFile',
+            'deleteBadOrderItem'
         ];
     }
 
@@ -86,7 +88,7 @@ class BadOrderItems extends Component
         ]);
     }
 
-    public function delete(File $file)
+    public function confirmDelete(File $file)
     {
         $this->alert('warning', '', [
             'position' => 'center',
@@ -118,6 +120,43 @@ class BadOrderItems extends Component
         }
     }
 
+    public function delete(BadOrderItem $badOrderItem)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Bad Order Item',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteBadOrderItem',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['badOrderItem' => $badOrderItem->id]
+        ]);
+    }
+
+    public function deleteBadOrderItem($data)
+    {
+        if ($badOrderItem = BadOrderItem::find(Arr::get($data, 'data.badOrderItem'))) {
+            $badOrderItem->sizes()->detach();
+            $badOrderItem->delete();
+
+            $badOrder = $badOrderItem->badOrder;
+            $badOrder->amount = $badOrder->badOrderItems->sum('amount');
+            $badOrder->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The bad order item has been deleted.',
+            ]);
+        }
+    }
+
     public function render()
     {
         $badOrder = BadOrder::find($this->badOrderId);
@@ -125,7 +164,7 @@ class BadOrderItems extends Component
         $badOrderItems = $badOrder->badOrderItems()
                             ->whereHas('item', function ($query) {
                                 $query->searchItems($this->search);
-                            })->paginate();
+                            })->orderByDesc('id')->paginate();
         $totalBadOrderItems = $badOrder->badOrderItems()->count();
 
         $supportingFiles = File::select('id', 'name', 'url', 'data')

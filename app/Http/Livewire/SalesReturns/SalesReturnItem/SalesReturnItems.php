@@ -4,6 +4,7 @@ namespace App\Http\Livewire\SalesReturns\SalesReturnItem;
 
 use App\Models\File;
 use App\Models\SalesReturn;
+use App\Models\SalesReturnItem;
 use App\Traits\CustomWithPagination;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -32,7 +33,8 @@ class SalesReturnItems extends Component
         return [
             'refresh' => '$refresh',
             'saveFile',
-            'deleteFile'
+            'deleteFile',
+            'deleteSalesReturnItem'
         ];
     }
 
@@ -86,7 +88,7 @@ class SalesReturnItems extends Component
         ]);
     }
 
-    public function delete(File $file)
+    public function confirmDelete(File $file)
     {
         $this->alert('warning', '', [
             'position' => 'center',
@@ -114,6 +116,43 @@ class SalesReturnItems extends Component
                 'timer' => 3000,
                 'toast' => false,
                 'text' => 'The file has been deleted.',
+            ]);
+        }
+    }
+
+    public function delete(SalesReturnItem $salesReturnItem)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Sales Return Item',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteSalesReturnItem',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['salesReturnItem' => $salesReturnItem->id]
+        ]);
+    }
+
+    public function deleteSalesReturnItem($data)
+    {
+        if ($salesReturnItem = SalesReturnItem::find(Arr::get($data, 'data.salesReturnItem'))) {
+            $salesReturnItem->sizes()->detach();
+            $salesReturnItem->delete();
+
+            $salesReturn = $salesReturnItem->salesReturn;
+            $salesReturn->amount = $salesReturn->salesReturnItems->sum('amount');
+            $salesReturn->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The sales return item has been deleted.',
             ]);
         }
     }

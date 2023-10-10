@@ -3,12 +3,14 @@
 namespace App\Http\Livewire\InventoryWithdrawals;
 
 use App\Models\InventoryWithdrawal;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
@@ -18,151 +20,49 @@ class Index extends Component
 
     public $search;
 
-    public $isModal = false;
-
-    public $inventoryWithdrawalId;
-    public $isButtonEnabled = true;
-    public $description, $employee_id, 
-        $supplier_id, $employeeName, $supplierName, 
-        $customer_id, $customerName, $date;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'employee_id' => ['required'],
-            'supplier_id' => ['nullable'],
-            'customer_id' => ['nullable'],
-            'description' => ['nullable'],
-            'date' => ['required']
+            'refresh' => '$refresh',
+            'deleteInventoryWithdrawal'
         ];
     }
 
-    protected $validationAttributes = [
-        'employee_id' => 'employee',
-    ];
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    public function updatingSearch()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    private function resetForm()
+    public function delete(InventoryWithdrawal $inventoryWithdrawal)
     {
-        $this->reset([
-            'employee_id',
-            'supplier_id',
-            'customer_id',
-            'description',
-            'inventoryWithdrawalId',
-            'employeeName',
-            'supplierName',
-            'customerName',
-            'isButtonEnabled',
-            'date'
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Inventory Withdrawal',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteInventoryWithdrawal',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['inventoryWithdrawal' => $inventoryWithdrawal->id]
         ]);
-
-
-        $this->customer_id = null;
-        $this->customerName = null;
     }
 
-    public function renderSelects()
+    public function deleteInventoryWithdrawal($data)
     {
-        $this->dispatchBrowserEvent('load-selects');
-    }
+        if ($inventoryWithdrawal = InventoryWithdrawal::find(Arr::get($data, 'data.inventoryWithdrawal'))) {
+            $inventoryWithdrawal->delete();
 
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->renderSelects();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;
-
-        if ($this->employee_id) {
-            $this->dispatchBrowserEvent('reset-selected-values');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The inventory withdrawal has been deleted.',
+            ]);
         }
-
-        if ($this->supplier_id) {
-            $this->dispatchBrowserEvent('reset-selected-values');
-        }
-
-        if ($this->customer_id) {
-            $this->dispatchBrowserEvent('reset-selected-values');
-        }
-
-        $this->resetForm();
-    }
-
-    public function openEditModal($inventoryWithdrawalId)
-    {
-        $this->reset('isButtonEnabled');
-        
-        $inventoryWithdrawal = InventoryWithdrawal::find($inventoryWithdrawalId);
-        $this->inventoryWithdrawalId = $inventoryWithdrawalId;
-
-        $this->employee_id = $inventoryWithdrawal->employee_id;
-        $this->supplier_id = $inventoryWithdrawal->supplier_id;
-        $this->customer_id = $inventoryWithdrawal->customer_id;
-        $this->description = $inventoryWithdrawal->description;
-        $this->date = $inventoryWithdrawal->date;
-
-        if ($inventoryWithdrawal->supplier) {
-            $this->supplierName = $inventoryWithdrawal->supplier->name;
-        }
-
-        if ($inventoryWithdrawal->customer) {
-            $this->customerName = $inventoryWithdrawal->customer->name;
-        }
-
-        $employee = $inventoryWithdrawal->employee;
-        $this->employeeName = $employee->full_name;
-        $this->renderSelects();
-        
-        $this->isModal = true;
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
-        }
-
-        InventoryWithdrawal::updateOrCreate(['id' => $this->inventoryWithdrawalId], [
-            'employee_id' => $validated['employee_id'],
-            'supplier_id' => $validated['supplier_id'],
-            'customer_id' => $validated['customer_id'],
-            'description' => $validated['description'],
-            'date' => $validated['date']
-        ]);
-
-        session()->flash('message', $this->inventoryWithdrawalId ? 'Inventory Withdrawal was updated.' : 'Inventory Withdrawal was created.');
-
-        $this->isButtonEnabled = false;
-
-        $this->closeCreateModal();
-    }
-
-    public function confirmDeleteInventoryWithdrawal($inventoryWithdrawalId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteInventoryWithdrawal', ['inventoryWithdrawalId' => $inventoryWithdrawalId]);
-    }
-
-    public function confirmDelete($inventoryWithdrawalId)
-    {
-        session()->flash('message', 'Inventory Withdrawal was deleted!');
-
-        InventoryWithdrawal::find($inventoryWithdrawalId)->delete();
     }
 
     public function hydrate()

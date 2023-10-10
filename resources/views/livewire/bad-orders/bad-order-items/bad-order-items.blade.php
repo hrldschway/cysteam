@@ -1,19 +1,17 @@
 <div>
     <div class="row">
         <div class="col-md-12">
-            <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
-                <a href="{{ route('badOrders.badOrderPrint', $badOrder->id) }}" class="btn btn-primary mr-3">
-                    <span class="navi-icon">
-                        <i class="la la-print"></i>
-                    </span>
+            <div class="card-toolbar d-flex justify-content-end w-100 mb-2">
+                <a href="{{ route('badOrders.badOrderPrint', $badOrder->id) }}" class="btn btn-sm btn-primary mr-2">
+                    <i class="la la-print"></i>
                     <span class="navi-text">Print</span>
                 </a>
                 @if (!$badOrder->is_submitted && $badOrder->amount > 0)
-                    <a href="{{ route('badOrders.submit', $badOrder->id) }}" class="btn btn-primary btn-submit-bad-order">
-                        <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                    <a href="{{ route('badOrders.submit', $badOrder->id) }}" class="btn btn-sm btn-primary btn-submit-bad-order">
+                        <i class="la la-send" text-success mr-5></i> Submit
                     </a>
                 @elseif ($badOrder->is_submitted && $badOrder->amount > 0)
-                    <button class="btn btn-light" disabled>
+                    <button class="btn btn-sm btn-light" disabled>
                         Submitted
                     </button>
                 @endif
@@ -26,23 +24,6 @@
                         <h3 class="card-label">
                           Bad Order Details
                         </h3>
-                    </div>
-                    <div class="card-toolbar">
-                        @if (!$badOrder->is_submitted)
-                            <a href="{{ route('badOrders.edit', $badOrder->id) }}" class="btn btn-primary font-weight-bolder">
-                                <i class="icon-xl la la-pencil" text-success mr-5></i>
-                            </a>
-  
-                            @if ($totalBadOrderItems < 1)
-                              <form class="d-inline" action="{{ route('badOrders.destroy', $badOrder->id)}}" method="post">
-                                  @csrf
-                                  @method('DELETE')
-                                  <button class="btn btn-danger font-weight-bolder m-2 btn-delete-bad-order" type="submit">
-                                      <i class="icon-xl la la-trash"></i>
-                                  </button>
-                              </form>
-                            @endif
-                        @endif
                     </div>
                 </div>
   
@@ -142,8 +123,8 @@
                                                             </a>
                                                             <i wire:click="edit({{ $file->id }})" wire:loading.remove wire:target="edit({{ $file->id }})" class="flaticon-edit text-warning ml-5"></i>
                                                             <span wire:loading wire:target="edit({{ $file->id }})" class="spinner spinner-track spinner-warning spinner-sm ml-5 mr-6" role="status" aria-hidden="true"></span>
-                                                            <i wire:click="delete({{ $file->id }})" wire:loading.remove wire:target="delete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
-                                                            <span wire:loading wire:target="delete({{ $file->id }})" class="spinner spinner-track spinner-danger spinner-sm ml-1 mr-6" role="status" aria-hidden="true"></span>
+                                                            <i wire:click="confirmDelete({{ $file->id }})" wire:loading.remove wire:target="confirmDelete({{ $file->id }})" class="flaticon-delete text-danger ml-1"></i>
+                                                            <span wire:loading wire:target="confirmDelete({{ $file->id }})" class="spinner spinner-track spinner-danger spinner-sm ml-1 mr-6" role="status" aria-hidden="true"></span>
                                                         </button>
                                                     @endforeach
                                                 </div>
@@ -168,28 +149,21 @@
             </div>
             @if (!$badOrder->is_submitted)
                 <div class="card-toolbar">
-                    <a href="{{ route('badOrderItems.create', $badOrder->id) }}"
-                        class="btn btn-primary d-flex">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
+                    <button wire:click="$emit('openModal', 'bad-orders.bad-order-items.form', {{ json_encode(['badOrderId' => $badOrder->id]) }})" class="btn btn-sm btn-primary mr-2">
+                        <i class="la la-plus"></i>
                         Add Item
-                    </a>
+                    </button>
                 </div>
             @endif
         </div>
         <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <div class="form-group mb-0">
-                        <div class="input-group">
-                            <input wire:model="search" type="search" class="form-control" 
-                                placeholder="Search for..." />
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
-                            </div>
+            <div class="w-100">
+                <div class="form-group mb-0">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" 
+                            placeholder="Search for..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
                     </div>
                 </div>
@@ -354,21 +328,18 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}" class="navi-link">
+                                                            <a wire:click="$emit('openModal', 'bad-orders.bad-order-items.form', {{ json_encode(['badOrderId' => $badOrder->id, 'badOrderItemId' => $badOrderItem->id]) }})" 
+                                                                class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                             </a>
                                                         </li>
         
                                                         <li class="navi-item">
-                                                            <form class="navi-link" action="{{ route('badOrderItems.destroy', [$badOrder->id, $badOrderItem->id]) }}" method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button class="btn-delete-bad-order-item">
+                                                            <a wire:click="delete({{ $badOrderItem->id }})" class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete</span>
-                                                                </button>
-                                                            </form>
+                                                            </a>
                                                         </li>
                                                     </ul>
                                                 </div>

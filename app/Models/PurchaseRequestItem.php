@@ -17,6 +17,7 @@ class PurchaseRequestItem extends Model
      * @var array
      */
     protected $fillable = [
+        'purchase_request_id',
         'quantity',
         'price',
         'discount',
