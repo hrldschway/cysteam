@@ -19,15 +19,10 @@ class Index extends Component
     protected $paginationTheme  = 'bootstrap';
 
     public $search;
-
     public $category = 'All';
-
     public $section = 'All';
-
     public $brand = 'All';
-
     public $selectedState = 'All';
-
     public $itemTypes;
 
     public $itemId;
@@ -146,10 +141,12 @@ class Index extends Component
 
     public function render()
     {
+        $itemsStats = Item::all();
+        $itemGoods = $itemsStats->where('item_type', ItemType::GOODS)->count();
+        $itemServices = $itemsStats->where('item_type', ItemType::SERVICES)->count();
+        $itemRentals = $itemsStats->where('item_type', ItemType::RENTAL)->count();
         $categories = Category::whereHas('items')->get();
-
         $brands = Brand::whereHas('items')->get();
-
         $sections = Section::whereHas('items')->get();
 
         $items = Item::searchItems($this->search)
@@ -164,6 +161,16 @@ class Index extends Component
             })
             ->orderBy('name')->paginate();
 
-        return view('livewire.item.index', compact('items', 'categories', 'brands', 'sections'));
+        return view('livewire.item.index', 
+            compact(
+                'items', 
+                'categories', 
+                'brands', 
+                'sections',
+                'itemGoods',
+                'itemServices',
+                'itemRentals'
+            )
+        );
     }
 }
