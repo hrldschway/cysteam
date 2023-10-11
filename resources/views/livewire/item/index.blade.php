@@ -89,32 +89,6 @@
             </div>
         </div>
 
-        <div class="card-toolbar">
-            <x-jet-dialog-modal wire:model="isModal">
-                <x-slot name="title">
-                    Update Name
-                </x-slot>
-
-                <x-slot name="content">
-                    @include('livewire.items.edit-name')
-                </x-slot>
-
-            </x-jet-dialog-modal>
-        </div>
-
-        <div class="card-toolbar">
-            <x-jet-dialog-modal wire:model="isPriceModal">
-                <x-slot name="title">
-                    Update Price
-                </x-slot>
-
-                <x-slot name="content">
-                    @include('livewire.item.edit-price')
-                </x-slot>
-
-            </x-jet-dialog-modal>
-        </div>
-
         <div class="card-body pt-5">
             <div class="col-md-12 d-flex px-0 mb-4">
                 <div class="col-md-6 pl-0 pr-2">
@@ -243,19 +217,16 @@
                                                         </div>
                                                     @endif
                                                     <div class="ml-3 d-flex">
-                                                        <div>
+                                                        <div class="">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                 {{ $item->name }}
+                                                                <i wire:click="$emit('openModal', 'item.forms.update-name', {{ json_encode(['itemId' => $item->id]) }})" 
+                                                                    class="la la-edit text-primary cursor-pointer" data-title="Update name" data-toggle="tooltip"></i>
                                                             </span>
                                                             <span class="text-muted font-weight-bold">
                                                                 #{{ $item->id }}
                                                             </span>
                                                         </div>
-                                                        <a wire:click="openEditModal({{ $item->id }})"
-                                                            class="btn btn-sm btn-clean btn-icon"
-                                                            style="cursor:pointer">
-                                                            <i class="la la-edit text-primary"></i>
-                                                        </a>
                                                     </div>
                                                 </div>
                                             </td>
@@ -304,7 +275,7 @@
                                             </td>
 
                                             <td>
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2 whitespace-no-wrap">
                                                     @money($item->price_with_tax ?? 0, 'PHP')
 
                                                     @if ($item->item_type == 'Services' && $item->itemVariants->isNotEmpty())
@@ -318,11 +289,8 @@
                                                     @endif
 
                                                     @if ($item->itemVariants->isEmpty())
-                                                        <a wire:click="openPriceModal({{ $item->id }})"
-                                                            class="btn btn-sm btn-clean btn-icon"
-                                                            style="cursor:pointer">
-                                                            <i class="la la-edit text-primary"></i>
-                                                        </a>
+                                                        <i wire:click="$emit('openModal', 'item.forms.update-price', {{ json_encode(['itemId' => $item->id]) }})" 
+                                                            class="la la-edit text-primary cursor-pointer" data-title="Update price" data-toggle="tooltip"></i>
                                                     @endif
                                                 </span>
                                             </td>
