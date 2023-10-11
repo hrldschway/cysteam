@@ -60,11 +60,7 @@ class ManufacturerController extends Controller
      */
     public function attachItemForm(Manufacturer $manufacturer)
     {
-        $items = Item::all('id', 'name');
-
-        if ($items->isEmpty()) return redirect()->route('items.create')->withStatus('Create a item first!');
-
-        return view('manufacturer.item', compact('manufacturer', 'items'));
+        return view('manufacturer.item', compact('manufacturer'));
     }
 
     /**
