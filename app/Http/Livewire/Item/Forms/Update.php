@@ -113,6 +113,7 @@ class Update extends ModalComponent
             DB::commit();
 
             $this->closeModal();
+            $this->emitTo('item.item-details', 'refresh');
             $this->emitTo('item.index', 'refresh');
             $this->alert('success', '', [
                 'position' => 'center',
