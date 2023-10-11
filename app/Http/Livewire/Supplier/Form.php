@@ -29,24 +29,27 @@ class Form extends ModalComponent
             'supplier.tin' => ['bail', 'nullable'],
             'supplier.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
             'supplier.terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
-            'supplier.is_principal' => ['bail', 'required'],
+            'supplier.is_principal' => ['bail', 'boolean'],
             'supplier.withholding_tax' => ['bail', 'numeric'],
             'supplier.vat_type' => ['bail', 'nullable', new EnumValue(VatType::class)],
-            'supplier.is_vatable' => ['bail', 'required', 'boolean']
+            'supplier.is_vatable' => ['bail', 'boolean']
         ];
     }
 
     public function mount($supplierId = null)
     {
         $this->supplier = Supplier::findOrNew($supplierId);
-        $this->supplier->is_vatable = 0;
+        
+        if (!$this->supplier->id) {
+            $this->supplier->is_vatable = 0;
+            $this->supplier->is_principal = 0;
+        }
 
         if ($this->supplier->id && $this->supplier->chartOfAccount) {
             if ($this->supplier->chartOfAccount->children->count() == 0) {
                 $this->isChildless = true;
                 $this->chartOfAccountName = $this->supplier->chartOfAccount->name;
             }
-
         }
     }
 
@@ -55,7 +58,7 @@ class Form extends ModalComponent
         return '4xl';
     }
 
-    public function create()
+    public function save()
     {
         $this->validate();
 
@@ -90,12 +93,12 @@ class Form extends ModalComponent
 
     public function render()
     {
-        $modes = ModeOfPayment::getValues();
+        $modeOfPayments = ModeOfPayment::getValues();
         $paymentTerms = PaymentTerms::getValues();
         $vatTypes = VatType::getValues();
 
         return view('livewire.supplier.form', 
-            compact('modes', 'paymentTerms', 'vatTypes')
+            compact('modeOfPayments', 'paymentTerms', 'vatTypes')
         );
     }
 }
