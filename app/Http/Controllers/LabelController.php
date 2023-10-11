@@ -112,11 +112,7 @@ class LabelController extends Controller
      */
     public function attachItemForm(Label $label)
     {
-        $items = Item::all('id', 'name');
-
-        if ($items->isEmpty()) return redirect()->route('items.create')->withStatus('Create a item first!');
-
-        return view('label.item', compact('label', 'items'));
+        return view('label.item', compact('label'));
     }
 
     /**

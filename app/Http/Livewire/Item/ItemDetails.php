@@ -14,6 +14,13 @@ class ItemDetails extends Component
 
     public $item;
 
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
     public function mount($itemId)
     {
         $this->item = Item::find($itemId);
