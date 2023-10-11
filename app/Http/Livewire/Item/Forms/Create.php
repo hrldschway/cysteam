@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Item;
+namespace App\Http\Livewire\Item\Forms;
 
 use App\Enums\CostingMethod;
 use App\Enums\ItemHistoryType;
@@ -11,15 +11,17 @@ use App\Models\Item;
 use App\Models\SupplierItem;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Support\Facades\DB;
-use Livewire\Component;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
 
-class Create extends Component
+class Create extends ModalComponent
 {
-    public Item $item;
+    use LivewireAlert;
 
-    public $supplierId, $supplierPrice, $supplierRemarks;
-    public $supplierInputs = [];
+    public Item $item;
     public $supplierIds = [];
+    public $supplierInputs = [];
+    public $supplierId, $supplierPrice, $supplierRemarks;
 
     protected function rules()
     {
@@ -57,7 +59,7 @@ class Create extends Component
     public function updatedItemItemType()
     {
         if ($this->item->item_type == ItemType::GOODS) {
-            $this->dispatchBrowserEvent('get-suppliers-select');
+            $this->dispatchBrowserEvent('render-suppliers-inputs');
         } else {
             $this->resetSupplierInputs();
             $this->reset('supplierInputs', 'supplierIds');
@@ -96,7 +98,17 @@ class Create extends Component
         unset($this->supplierIds[$key]);
     }
 
-    public function save()
+    public function mount()
+    {
+        $this->item = new Item();
+    }
+
+    public static function modalMaxWidth(): string
+    {
+        return '7xl';
+    }
+
+    public function create()
     {
         $validatedData = $this->validate();
 
@@ -141,19 +153,29 @@ class Create extends Component
             }
             DB::commit();
 
-            session()->flash('status', 'Item was added!');
-            return redirect()->route('items.index');
+
+            $this->dispatchBrowserEvent('reset-supplier-select');
+            $this->closeModal();
+            $this->emitTo('item.index', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The item was successfully created.',
+            ]);
+
         } catch (\Throwable $th) {
             DB::rollback();
-
-            session()->flash('error', 'Something went wrong when creating the item!');
-            return redirect()->route('items.index');
+            
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => null, 
+                'confirmButtonText' => 'Okay',
+                'showConfirmButton' => true,
+                'toast' => false,
+                'text' => 'Something went wrong when creating the item.',
+            ]);
         }
-    }
-
-    public function mount()
-    {
-        $this->item = new Item();
     }
 
     public function render()
@@ -162,6 +184,12 @@ class Create extends Component
         $costingMethods = CostingMethod::getValues();
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('livewire.item.create', compact('itemTypes', 'costingMethods', 'unitOfMeasurements'));
+        return view('livewire.item.forms.create', 
+            compact(
+                'itemTypes',
+                'costingMethods',
+                'unitOfMeasurements'
+            )
+        );
     }
 }

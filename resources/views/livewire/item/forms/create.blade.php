@@ -88,12 +88,6 @@
                                 <i class="fa fa-question-circle text-primary"></i>
                             </span>
                         </div>
-
-                        @error('item.price')
-                            <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                            </span>
-                        @enderror
                     </div>
                     <small id="price-with-tax" class="form-text text-muted d-block">
                         Price with tax: ₱ 
@@ -101,6 +95,12 @@
                             {{ $item->price_with_tax }}
                         @endisset
                     </small>
+
+                    @error('item.price')
+                        <span class="text-red-500">
+                            {{ $message }}
+                        </span>
+                    @enderror
                 </div>
 
                 <div class="mb-4">
@@ -121,8 +121,8 @@
                     </div>
 
                     @error('item.item_type')
-                        <span class="text-danger ml-4" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -144,8 +144,8 @@
                     </div>
 
                     @error('item.costing_method')
-                        <span class="text-danger ml-4" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -168,8 +168,8 @@
                     </small>
                     
                     @error('item.reorder_point')
-                        <span class="invalid-feedback mr-2" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -193,8 +193,8 @@
                     </div>
 
                     @error('item.unit_of_measurement')
-                        <span class="text-danger ml-4" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -209,8 +209,8 @@
                     </div>
 
                     @error('item.category_id')
-                        <span class="text-danger" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -225,8 +225,8 @@
                     </div>
 
                     @error('item.section_id')
-                        <span class="text-danger" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -242,8 +242,8 @@
                     </div>
 
                     @error('item.brand_id')
-                        <span class="text-danger" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -257,8 +257,8 @@
                         name="duration_before_expiration" placeholder="Month/s to notify before expiration (Optional)">
 
                     @error('item.duration_before_expiration')
-                        <span class="invalid-feedback mr-2" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <span class="text-red-500">
+                            {{ $message }}
                         </span>
                     @enderror
                 </div>
@@ -285,26 +285,28 @@
                                 </div>
         
                                 @error('item.income_coa_id')
-                                    <span class="text-danger" role="alert">
-                                        <strong>{{ $message }}</strong>
+                                    <span class="text-red-500">
+                                        {{ $message }}
                                     </span>
                                 @enderror
                             </div>
-                            <div class="mb-4">
-                                <label class="block text-gray-700 text-sm font-bold mb-1">
-                                    Inventory COA:
-                                </label>
-                    
-                                <div wire:ignore>
-                                    <select wire:model="item.inventory_coa_id" id="inventory-coa" name="inventory_coa_id"></select>
+                            @if($item->item_type == App\Enums\ItemType::GOODS)
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-1">
+                                        Inventory COA:
+                                    </label>
+                        
+                                    <div wire:ignore>
+                                        <select wire:model="item.inventory_coa_id" id="inventory-coa" name="inventory_coa_id"></select>
+                                    </div>
+            
+                                    @error('item.inventory_coa_id')
+                                        <span class="text-red-500">
+                                            {{ $message }}
+                                        </span>
+                                    @enderror
                                 </div>
-        
-                                @error('item.inventory_coa_id')
-                                    <span class="text-danger" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
+                            @endif
                         </div>
                     
                         <div class="col-md-6 pl-2 pr-0">
@@ -318,8 +320,8 @@
                                 </div>
         
                                 @error('item.expense_coa_id')
-                                    <span class="text-danger" role="alert">
-                                        <strong>{{ $message }}</strong>
+                                    <span class="text-red-500">
+                                        {{ $message }}
                                     </span>
                                 @enderror
                             </div>
@@ -345,8 +347,8 @@
                                         </div>
                         
                                         @error('supplierId')
-                                            <span class="text-danger ml-4" role="alert">
-                                                <strong>{{ $message }}</strong>
+                                            <span class="text-red-500">
+                                                {{ $message }}
                                             </span>
                                         @enderror
                                     </div>
@@ -363,13 +365,13 @@
                         
                                             <input wire:model.lazy="supplierPrice" id="supplier_price" type="text" name="supplier_price"
                                                 class="form-control @error('supplierPrice') is-invalid @enderror" placeholder="Supplier Price.">
-                        
-                                            @error('supplierPrice')
-                                                <span class="invalid-feedback mr-2" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
                                         </div>
+                        
+                                        @error('supplierPrice')
+                                            <span class="text-red-500">
+                                                {{ $message }}
+                                            </span>
+                                        @enderror
                                     </div>
     
                                     <div class="mb-3">
@@ -377,7 +379,7 @@
                                             Supplier Remarks:
                                         </label>
     
-                                        <input wire:model.lazy="supplierRemarks" type="text" placeholder="Enter supplier remarks"
+                                        <input wire:model.lazy="supplierRemarks" type="text" placeholder="Enter supplier remarks (OPTIONAL)"
                                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                                         
                                         @error('supplierRemarks')
@@ -386,10 +388,20 @@
                                             </span>
                                         @enderror
                                     </div>
+                                    <div class="p-3 border-1 border-warning rounded d-flex align-items-center mb-2">
+                                        <i class="la la-warning text-warning mr-2"></i>
+                                        <span class="text-warning line-height-md text-sm">
+                                            Attach a supplier by clicking 'Add' after filling out the fields before creating an item (optional).
+                                        </span>
+                                    </div>
     
                                     <div class="w-100 d-flex justify-content-end">
-                                        <button wire:click="attachSupplier" class="btn btn-sm btn-primary">
-                                            Add
+                                        <button wire:click.prevent="attachSupplier" class="btn btn-sm btn-primary" wire:loading.attr="disabled" wire:target="attachSupplier">
+                                            <div class="d-flex align-items-center">
+                                                <span wire:loading wire:target="attachSupplier" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                                <span wire:loading wire:target="attachSupplier">Adding...</span>
+                                            </div>
+                                            <span wire:loading.remove wire:target="attachSupplier">Add</span>
                                         </button>
                                     </div>
     
@@ -471,12 +483,12 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
                     <div class="d-flex align-items-center">
-                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                        <span wire:loading wire:target="save">Saving...</span>
+                        <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="create">Creating...</span>
                     </div>
-                    <span wire:loading.remove wire:target="save">Save</span>
+                    <span wire:loading.remove wire:target="create">Create</span>
                 </button>
             </span>
         </div>
@@ -495,7 +507,6 @@
         renderCategoriesSelect();
         renderSectionsSelect();
         renderBrandsSelect();
-        renderSuppliersSelect();
         
         $('.supplier-wrapper').hide();
 
@@ -738,7 +749,7 @@
 
     function renderSuppliersSelect()
     {
-        console.log('mtfkr')
+        console.log('supplierIds: ', @this.supplierIds);
         $('#supplier_id').select2({
             placeholder: 'Select a supplier. (Optional)',
             width: "100%",
@@ -772,7 +783,6 @@
 
     window.addEventListener('render-suppliers-inputs', event => {
         $('.supplier-wrapper').show();
-        $('#supplier_id').val(null).trigger('change');
         renderSuppliersSelect();
         renderSectionsSelect();
         renderBrandsSelect();

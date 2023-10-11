@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="col-6">
-        <a href="{{ route('items.create') }}" class="btn btn-primary float-right">
+        <a wire:click="$emit('openModal', 'item.forms.create')" class="btn btn-primary float-right cursor-pointer">
             <i class="icon-xl la la-plus" text-success mr-5></i> Create Item
         </a>
     </div>
@@ -135,7 +135,7 @@
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-eye"></i>
                                                     </a>
-                                                    <a href="{{ route('items.edit', $item->id) }}"
+                                                    <a wire:click="$emit('openModal', 'item.forms.update', {{ json_encode(['itemId' => $item->id]) }})"
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-edit"></i>
                                                     </a>

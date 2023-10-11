@@ -2,21 +2,28 @@
 
 namespace App\Http\Livewire\Item;
 
-use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
-use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Section;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'category' => ['except' => 'All'],
+        'section' => ['except' => 'All'],
+        'brand' => ['except' => 'All'],
+        'selectedState' => ['except' => 'All']
+    ];
 
     public $search;
     public $category = 'All';
@@ -25,12 +32,13 @@ class Index extends Component
     public $selectedState = 'All';
     public $itemTypes;
 
-    public $itemId;
-    public $isModal = false;
-    public $name;
-
-    public $isPriceModal = false;
-    public $price, $price_with_tax;
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'deleteItem'
+        ];
+    }
 
     protected function rules()
     {       
@@ -39,76 +47,17 @@ class Index extends Component
         ];
     }
 
-    private function resetForm()
-    {
-        $this->reset([
-            'name'
-        ]);
-    }
-
     public function updated($propertyName)
     {
-        $this->validateOnly($propertyName);
-    }
-
-    public function openEditModal(Item $item)
-    {
-        $this->itemId = $item->id;
-
-        $this->name = $item->name;
-
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;
-        $this->resetForm();
-    }
-
-    public function store()
-    {   
-        $validated = $this->validate();
-
-        $item = Item::find($this->itemId);
-        $item->name = $this->name;
-        $item->save();
-
-        session()->flash('message', 'Name was updated!');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-    }
-
-    public function openPriceModal(Item $item)
-    {
-        $this->itemId = $item->id;
-
-        $this->price = $item->price;
-
-        $this->price_with_tax = $item->price_with_tax;
-
-        $this->isPriceModal = true;
-    }
-
-    public function closePriceModal()
-    {
-        $this->isPriceModal = false;
-    }
-
-    public function storePrice()
-    {   
-        $item = Item::find($this->itemId);
-        $previousPrice = object_get($item, 'price_with_tax', 0);
-        $item->price = $this->price;
-        $item->save();
-
-        event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, $previousPrice, $item->price_with_tax, auth()->user()->id));
-
-        session()->flash('message', 'Price was updated!');
-        
-        $this->closePriceModal();
+        if (in_array($propertyName, [
+            'search',
+            'category',
+            'section',
+            'brand',
+            'selectedState'
+        ])) {
+            $this->resetPage();
+        }
     }
 
     public function hydrate()
@@ -122,16 +71,36 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($itemId)
+    public function delete(Item $item)
     {
-        session()->flash('status', 'Item was deleted!');
-
-        Item::find($itemId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Item',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteItem',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['item' => $item->id]
+        ]);
     }
 
-    public function confirm($itemId)
+    public function deleteItem($data)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['itemId' => $itemId]);
+        if ($item = Item::find(Arr::get($data, 'data.item'))) {
+            $item->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The item has been deleted.',
+            ]);
+        }
     }
 
     public function mount()
