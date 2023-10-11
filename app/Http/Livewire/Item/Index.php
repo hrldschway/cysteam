@@ -9,14 +9,23 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Section;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'category' => ['except' => 'All'],
+        'section' => ['except' => 'All'],
+        'brand' => ['except' => 'All'],
+        'selectedState' => ['except' => 'All']
+    ];
 
     public $search;
     public $category = 'All';
@@ -32,6 +41,14 @@ class Index extends Component
     public $isPriceModal = false;
     public $price, $price_with_tax;
 
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'deleteItem'
+        ];
+    }
+
     protected function rules()
     {       
         return [
@@ -39,16 +56,24 @@ class Index extends Component
         ];
     }
 
+    public function updated($propertyName)
+    {
+        if (in_array($propertyName, [
+            'search',
+            'category',
+            'section',
+            'brand',
+            'selectedState'
+        ])) {
+            $this->resetPage();
+        }
+    }
+
     private function resetForm()
     {
         $this->reset([
             'name'
         ]);
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
     }
 
     public function openEditModal(Item $item)
@@ -122,16 +147,36 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($itemId)
+    public function delete(Item $item)
     {
-        session()->flash('status', 'Item was deleted!');
-
-        Item::find($itemId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Item',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteItem',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['item' => $item->id]
+        ]);
     }
 
-    public function confirm($itemId)
+    public function deleteItem($data)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['itemId' => $itemId]);
+        if ($item = Item::find(Arr::get($data, 'data.item'))) {
+            $item->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The item has been deleted.',
+            ]);
+        }
     }
 
     public function mount()
