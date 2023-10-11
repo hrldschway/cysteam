@@ -51,88 +51,9 @@ class ItemController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $items = Item::all();
-
-        $itemGoods = $items->where('item_type', ItemType::GOODS)->count();
-
-        $itemServices = $items->where('item_type', ItemType::SERVICES)->count();
-
-        $itemRentals = $items->where('item_type', ItemType::RENTAL)->count();
-
-        return $items->isEmpty() ? view('item.empty') : view('item.index', compact('itemGoods', 'itemServices', 'itemRentals'));
-    }
-
-    /**
-     * Show the form for creating a new item.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('item.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(ItemRequest $request)
-    {
-        if ($request->supplier_id) {
-            $validatedSupplierData = Validator::make($request->all(), [
-                'supplier_id' => ['required', 'exists:suppliers,id'],
-                'supplier_price' => ['required', 'numeric', 'gt:0'],
-                'supplier_remarks' => ['nullable']
-            ])->validate();
-        }
-
-        try {
-            DB::beginTransaction();
-            $item = new Item($request->validated());
-            $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
-            $item->save();
-
-            if ($validatedSupplierData) {
-                $supplierItem = new SupplierItem();
-                $supplierItem->supplier_id = $validatedSupplierData['supplier_id'];
-                $supplierItem->item_id     = $item->id;
-                $supplierItem->price       = $validatedSupplierData['supplier_price'];
-                $supplierItem->discount    = 0;
-                $supplierItem->remarks     = $validatedSupplierData['remarks'] ?? null;
-                $supplierItem->save();
-            }
-            DB::commit();
-
-            if ($request->from) {
-                $appendedRequest = '';
-                if ($request->warehouseId) {
-                    $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
-                }
-                if ($request->ingredientId) {
-                    $appendedRequest .=  '&ingredientId=' . $request->ingredientId;
-                }
-                if ($request->itemId) {
-                    $appendedRequest .=  '&ingredientId=' . $item->id;
-
-                    return redirect($request->from . '?itemId=' . $request->itemId . $appendedRequest)
-                        ->with(['status' => 'Ingredient was added!']);
-                }
-                return redirect($request->from . '?itemId=' . $item->id . $appendedRequest)
-                    ->with(['status' => 'Item was added!']);
-            };
-
-            return redirect()->route('items.index')->withStatus('Item was added!');
-        } catch (\Throwable $th) {
-            dd($th);
-            DB::rollback();
-            return redirect()->route('items.index')
-                ->withError('Something went wrong when creating the item!');
-        }
+        return view('item.index');
     }
 
     /**
@@ -162,71 +83,6 @@ class ItemController extends Controller
         $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
 
         return view('item.show', compact('item', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Item $item)
-    {
-        $brands = Brand::select('id', 'name')->orderBy('name')->get();
-
-        $costingMethods = CostingMethod::getValues();
-
-        $categories = Category::all('id', 'name');
-
-        $sections = Section::all('id', 'name');
-
-        $brands = Brand::all('id', 'name');
-
-        $unitOfMeasurements = UnitOfMeasurement::getValues();
-
-        $itemTypes = ItemType::getValues();
-
-        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
-    public function update(ItemRequest $request, Item $item)
-    {
-        $previousPrice = applyTax(Arr::get($item, 'price', 0));
-        $updatedPrice = applyTax(Arr::get($request, 'price', 0));
-
-        $item->fill($request->validated());
-        $item->income_coa_id = $request->income_coa_id;
-        if ($item->item_type == ItemType::GOODS) {
-            $item->inventory_coa_id = $request->inventory_coa_id;
-        }
-        $item->expense_coa_id = $request->expense_coa_id;
-        $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
-        $item->save();
-
-        event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, $previousPrice, $updatedPrice, auth()->user()->id));
-
-        return redirect()->route('items.show', compact('item'))
-            ->withStatus('Item was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Item $item)
-    {
-        $item->delete();
-
-        return redirect()->route('items.index')->withStatus('Item was deleted');
     }
 
     /**
