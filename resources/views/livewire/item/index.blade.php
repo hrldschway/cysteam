@@ -80,7 +80,7 @@
                         </a>
                     </div>
                 </div>
-                <a wire:click="$emit('openModal', 'item.form')" class="btn btn-sm btn-primary">
+                <a wire:click="$emit('openModal', 'item.forms.create')" class="btn btn-sm btn-primary">
                     <i class="icon-md la la-plus" text-success mr-5></i>
                     Create Item
                 </a>
@@ -361,7 +361,7 @@
                                                             </li>
 
                                                             <li class="navi-item">
-                                                                <a href="{{ route('items.edit', $item->id) }}"
+                                                                <a wire:click="$emit('openModal', 'item.forms.update', {{ json_encode(['itemId' => $item->id]) }})"
                                                                     class="navi-link" style="cursor:pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-pencil"></i></span>
@@ -370,7 +370,7 @@
                                                             </li>
 
                                                             <li class="navi-item">
-                                                                <a wire:click="confirm({{ $item->id }})"
+                                                                <a wire:click="delete({{ $item->id }})"
                                                                     class="navi-link" style="cursor: pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-trash"></i></span>
