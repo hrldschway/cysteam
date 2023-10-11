@@ -16,19 +16,10 @@
                             Attach Size
                         </button>
 
-                        <a href="{{ route('items.edit', $item->id) }}"
-                            class="btn btn-sm btn-primary font-weight-bolder ml-2">
+                        <a wire:click="$emit('openModal', 'item.forms.update', {{ json_encode(['itemId' => $item->id]) }})"
+                            class="btn btn-sm btn-primary font-weight-bolder ml-2 cursor-pointer">
                             <i class="icon-md la la-pencil" text-success mr-5></i>
                         </a>
-
-                        <form class="d-inline" action="{{ route('items.destroy', $item->id) }}" method="post">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-sm btn-danger font-weight-bolder ml-2" type="submit">
-                                <i class="icon-md la la-trash"></i>
-                            </button>
-                        </form>
-
                     </div>
                 </div>
                 <div class="card-body">
