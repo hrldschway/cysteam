@@ -2,159 +2,83 @@
 
 namespace App\Http\Livewire\PettyCashes;
 
-use App\Models\Employee;
 use App\Models\PettyCash;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
-
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
+        'sortBy' => ['except' => 'desc'],
     ];
 
     public $search;
+    public $sortBy = 'desc';
 
-    public $sortBy = 'all';
-
-    public $isModal = false;
-
-    public $pettyCashId;
-
-    public $selectedEmployee;
-
-    public $employees;
-
-    public $employee_id, $amount, $purpose;
-
-    protected function rules()
-    {       
+    protected function getListeners()
+    {
         return [
-            'employee_id' => ['bail', 
-                'required',
-                'exists:employees,id',
-                function ($attribute, $value, $fail) {
-                    $exists = PettyCash::where('employee_id', $this->employee_id)
-                        ->where('id', '!=', $this->pettyCashId)
-                        ->exists();
-                    if ($exists) $fail('The employee is already have petty cash.');
-                }
-            ],
-            'amount' => ['bail', 'required', 'numeric', 'gt:0'],
-            'purpose' => ['bail', 'required']
+            'refresh' => '$refresh',
+            'deletePettyCash'
         ];
     }
 
-    protected $validationAttributes = [
-        'employee_id' => 'employee',
-    ];
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->reset([
-            'employee_id',
-            'amount',
-            'purpose',
-            'pettyCashId',
-            'employees',
-        ]);
-    }
-
-    public function getEmployees()
-    {
-        $this->dispatchBrowserEvent('load-employees');
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->getEmployees();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        if ($this->employee_id) {
-            $this->dispatchBrowserEvent('reset-selected-employee');
-        }
-
-        $this->resetForm();
-
-        $this->isModal = false;
-    }
-
-    public function openEditModal($pettyCashId)
-    {
-        $this->resetForm();
-        $pettyCash = PettyCash::find($pettyCashId);
-        $this->pettyCashId = $pettyCashId;
-
-        $this->employee_id = $pettyCash->employee_id;
-        $this->amount = $pettyCash->amount;
-        $this->purpose = $pettyCash->purpose;
-
-        $employee = Employee::find($pettyCash->employee->id);
-        $this->selectedEmployee = $employee->full_name;
-
-        $this->isModal = true;
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        PettyCash::updateOrCreate(['id' => $this->pettyCashId], [
-            'employee_id' => $validated['employee_id'],
-            'amount' => $validated['amount'],
-            'purpose' => $validated['purpose'],
-        ]);
-
-        session()->flash('message', $this->pettyCashId ? 'Petty Cash was updated.' : 'Petty Cash was created.');
-
-        $this->closeCreateModal();
-    }
-
-    public function updatingSearch()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    public function hydrate()
+    public function delete(PettyCash $pettyCash)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Petty Cash',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deletePettyCash',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['pettyCash' => $pettyCash->id]
+        ]);
     }
 
-    public function confirmDeletePettyCash($pettyCashId)
+    public function deletePettyCash($data)
     {
-        session()->flash('message', 'Petty Cash was deleted!');
+        if ($pettyCash = PettyCash::find(Arr::get($data, 'data.pettyCash'))) {
 
-        PettyCash::find($pettyCashId)->delete();
-    }
+            foreach ($pettyCash->pettyCashDisbursements as $pettyCashDisbursement) {
+                $pettyCashDisbursement->delete();
+            }
 
-    public function confirm($pettyCashId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['pettyCashId' => $pettyCashId]);
+            $pettyCash->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The petty cash has been deleted.',
+            ]);
+        }
     }
 
     public function render()
     {
         $pettyCashes = PettyCash::searchPettyCashes($this->search)
-                        ->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
-                            $query->orderBy('created_at', $this->sortBy);
-                        })->orderByDesc('created_at')
-                        ->paginate();
+            ->orderBy('created_at', $this->sortBy)
+            ->paginate();
 
-        return view('livewire.petty-cashes.index', compact('pettyCashes'));
+        return view('livewire.petty-cashes.index', 
+            compact('pettyCashes'));
     }
 }
