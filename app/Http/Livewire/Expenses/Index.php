@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Expenses;
 
 use App\Models\Expense;
 use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -30,7 +31,8 @@ class Index extends Component
     protected function getListeners()
     {
         return [
-            'refresh' => '$refresh'
+            'refresh' => '$refresh',
+            'deleteExpense'
         ];
     }
 
@@ -55,6 +57,43 @@ class Index extends Component
             ->orderByDesc('id')->paginate();
         
         return $query;
+    }
+
+    public function delete(Expense $expense)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Expense',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteExpense',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['expense' => $expense->id]
+        ]);
+    }
+
+    public function deleteExpense($data)
+    {
+        if ($expense = Expense::find(Arr::get($data, 'data.expense'))) {
+
+            foreach ($expense->expenseDistributions as $expenseDistribution) {
+                $expenseDistribution->delete();
+            }
+
+            $expense->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The expense has been deleted.',
+            ]);
+        }
     }
 
     public function render()
