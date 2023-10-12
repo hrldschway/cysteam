@@ -72,7 +72,6 @@ trait Cartable
         $cart->cheque = ($transactionType == CartPaymentType::CHEQUE) ? $cheque : null;
         $cart->sales_discount = object_get($booking->customer->pricing, 'sales_discount', 0);
         $cart->is_sales_discount_percentage = object_get($booking->customer->pricing, 'is_percentage', 0);
-        $cart->receipt_date = Carbon::parse(now())->timezone(auth()->user()->timezone)->format('Y-m-d H:i:s');
 
         if ($booking->description) {
             $cart->description = $booking->description;
@@ -92,6 +91,8 @@ trait Cartable
 
         if ($booking->receipt_date) {
             $cart->receipt_date = $booking->receipt_date;
+        } else {
+            $cart->receipt_date = Carbon::parse(now())->timezone(auth()->user()->timezone)->format('Y-m-d H:i:s');
         }
 
         if ($booking->delivery_date) {
