@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Inventories
+                    Inventorieszxc
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -267,7 +267,7 @@
             {
                 $('#brand-select').select2({
                     placeholder: 'Select brand.',
-                    width: '220px',
+                    width: '100%',
                     ajax: {
                         url: "{{ route('inventories.brands') }}",
                         data: function (params) {
@@ -298,7 +298,7 @@
             {
                 $('#supplier-select').select2({
                     placeholder: 'Select supplier.',
-                    width: '220px',
+                    width: '100%',
                     ajax: {
                         url: "{{ route('inventories.suppliers') }}",
                         data: function (params) {
@@ -328,8 +328,8 @@
             function renderPurchaseOrdersSelect()
             {
                 $('#purchase-order-select').select2({
-                    placeholder: 'Select purchase order.',
-                    width: '220px',
+                    placeholder: 'Select P.O.',
+                    width: '100%',
                     ajax: {
                         url: "{{ route('inventories.purchaseOrders') }}",
                         data: function (params) {
@@ -360,7 +360,7 @@
             {
                 $('#sort-select').select2({
                     placeholder: 'Select source.',
-                    width: '250px',
+                    width: '100%',
                     allowClear: false,
                 });
 
@@ -373,7 +373,7 @@
             {
                 $('#zero-cost-select').select2({
                     placeholder: 'Select source.',
-                    width: '250px',
+                    width: '100%',
                     allowClear: false,
                 });
 
