@@ -87,17 +87,12 @@
             <label for="receipt_date" class="col-md-4 col-form-label text-md-right">Receipt Date:</label>
 
             <div class="col-md-7">
-                <div class="input-group date" id="datetimepicker" data-target-input="nearest">
-                    <input name="receipt_date" type="text" class="form-control datetimepicker-input receipt_date" placeholder="Select date &amp; time" 
-                    data-toggle="datetimepicker" data-target="#datetimepicker" autocomplete="off"
-                    @if ($booking->receipt_date)
-                        value="{{ old('receipt_date', date('m/d/Y h:i A', strtotime($selectedReceiptDate))) }}"
-                    @endif>
-                    <div class="input-group-append receipt_date" data-target="#datetimepicker" data-toggle="datetimepicker">
-                        <span class="input-group-text">
-                            <i class="ki ki-calendar"></i>
-                        </span>
-                    </div>
+                <div class="input-group">
+                    <input name="receipt_date" type="datetime-local" class="form-control" id="receipt-date"
+                        @if ($booking->receipt_date)
+                            value="{{ old('receipt_date', date('Y-m-d\TH:i', strtotime($selectedReceiptDate))) }}"
+                        @endif onchange='Livewire.emit("selectedReceiptDate", this.value)'
+                    >
 
                     @error('receipt_date')
                         <span class="invalid-feedback" role="alert">
@@ -126,15 +121,19 @@
 
 @push('scripts')
     <script>
-        Livewire.on('attachDrNumber', message => {
+        Livewire.on('setDeliveryReceipt', message => {
             toastr.success(message);
         });
         
-        Livewire.on('attachSiNumber', message => {
+        Livewire.on('setSalesInvoice', message => {
             toastr.success(message);
         });
 
         Livewire.on('setDueDate', message => {
+            toastr.success(message);
+        });
+
+        Livewire.on('setReceiptDate', message => {
             toastr.success(message);
         });
 
@@ -153,14 +152,9 @@
         $('#due_date_at').on('change', function (e) {
             @this.set('selectedDueDate', e.target.value);
         });
-            
-        $(document).ready(function () {
-            $('#datetimepicker').on('change.datetimepicker', function (e) {
-                setTimeout(function() { 
-                    livewire.emit('selectedReceiptDate', e.date);
-                    $('#datetimepicker').datetimepicker('hide');
-                }, 3000);
-            });
+
+        $('#receipt-date').on('change', function (e) {
+            @this.set('selectedReceiptDate', e.target.value);
         });
 
         $('#description').on('change', function (e) {
