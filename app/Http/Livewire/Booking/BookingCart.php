@@ -37,12 +37,8 @@ class BookingCart extends Component
         $booking->dr_number = $value;
         $booking->save();
         
-        $this->alert('success', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'Delivery Receipt was attached to booking.',
-        ]);
+        $this->emit('setDeliveryReceipt', 'Delivery receipt was attached to '
+                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
     }
 
     public function updatedSiNumber($value)
@@ -51,12 +47,8 @@ class BookingCart extends Component
         $booking->si_number = $value;
         $booking->save();
         
-        $this->alert('success', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'Sales Invoice was attached to booking.',
-        ]);
+        $this->emit('setSalesInvoice', 'Sales invoice was attached to '
+                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
     }
 
     public function getSelectedDueDate($date)
@@ -73,12 +65,15 @@ class BookingCart extends Component
 
     public function getSelectedReceiptDate($date)
     {
-        $date = Carbon::parse($date)->timezone(auth()->user()->timezone)->format('Y-m-d H:i:s');
-        $this->selectedReceiptDate = $date;
+        $formmatedDate = Carbon::parse($date)->timezone(auth()->user()->timezone)->format('Y-m-d H:i:s');
+        $this->selectedReceiptDate = $formmatedDate;
 
         $booking = Booking::find($this->bookingId);
-        $booking->receipt_date = $date;
+        $booking->receipt_date = $formmatedDate;
         $booking->save();
+
+        $this->emit('setReceiptDate', 'Receipt date was set for '
+            . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
     }
 
     public function updatedDescription($value)
