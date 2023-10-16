@@ -4,41 +4,25 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('pettyCashes.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('pettyCashes.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="text-primary">Petty Cash Details</a>
+        <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="text-muted">Petty Cash Details</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Petty Cash Disbursement Details</a>
+        <span class="text-muted">Petty Cash Disbursement Details</span>
     </li>
 @endsection
 
 @section('content')
     <div class="row">
         <div class="col-md-12">
-            <div class="card card-custom mb-10">
+            <div class="card card-custom gutter-b">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
                         <h3 class="card-label">
                             Petty Cash Disbursement Details
                         </h3>
-                    </div>
-                    <div class="card-toolbar">
-                        @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->liquidation->payableTransaction)
-                            <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="btn btn-primary font-weight-bolder m-2">
-                                <i class="icon-xl la la-pencil" text-success mr-5></i>
-                            </a>
-        
-                            <form class="d-inline" action="{{ route('pettyCashDisbursements.destroy', [$pettyCash->id, $pettyCashDisbursement->id]) }}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-danger font-weight-bolder m-2 btn-delete-petty-cash-disbursement"
-                                    type="submit">
-                                    <i class="icon-xl la la-trash"></i>
-                                </button>
-                            </form>
-                        @endif
                     </div>
                 </div>
     
