@@ -15,13 +15,12 @@ class Form extends ModalComponent
 
     public $pettyCash;
     public $pettyCashDisbursement;
-    public $amount;
     public $supplierName;
 
     public function rules()
     {
         if ($this->pettyCashDisbursement && $this->pettyCashDisbursement->id && $this->pettyCash) {
-            $remainingAmount = $this->pettyCash->remaining_amount + $this->amount;
+            $remainingAmount = $this->pettyCash->remaining_amount + $this->pettyCashDisbursement->amount;
         }
 
         return [
@@ -43,7 +42,6 @@ class Form extends ModalComponent
 
         if ($this->pettyCashDisbursement->id) {
             $this->supplierName = $this->pettyCashDisbursement->supplier->name;
-            $this->amount = $this->pettyCashDisbursement->amount;
         }
     }
 
@@ -56,7 +54,6 @@ class Form extends ModalComponent
         'The petty cash disbursement was successfully created.';
         
         $this->pettyCashDisbursement->petty_cash_id = $this->pettyCash->id;
-        $this->pettyCashDisbursement->amount = $this->amount;
         $this->pettyCashDisbursement->save();
 
         if ($type == 'create') {
