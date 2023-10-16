@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 @if ($pettyCash->remaining_amount > 0)
-                    <button wire:click="$emit('openModal', 'petty-cashes.disbursements.form', {{ json_encode(['pettyCashId' => $pettyCash->id]) }})" 
+                    <button wire:click="$emit('openModal', 'petty-cashes.disbursements.create', {{ json_encode(['pettyCashId' => $pettyCash->id]) }})" 
                         class="btn btn-sm btn-primary">
                         <i class="la la-plus"></i>
                         Create Disbursement
@@ -134,7 +134,7 @@
 
                                                     @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->liquidation->payableTransaction)
                                                         <li class="navi-item">
-                                                            <a wire:click="$emit('openModal', 'petty-cashes.disbursements.form', {{ json_encode(['pettyCashId' => $pettyCash->id, 'pettyCashDisbursementId' => $pettyCashDisbursement->id]) }})" class="navi-link cursor-pointer">
+                                                            <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link cursor-pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                             </a>
