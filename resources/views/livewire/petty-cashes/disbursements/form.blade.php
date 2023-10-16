@@ -56,10 +56,10 @@
         <div class="mb-4">
             <label for="exampleFormControlInput1"
                 class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
-            <input wire:model.lazy="amount" type="text" placeholder="Enter amount"
+            <input wire:model.lazy="pettyCashDisbursement.amount" type="text" placeholder="Enter amount"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                 <small class="form-text text-muted d-block font-italic">Remaining petty cash amount @money($pettyCash->remaining_amount, 'PHP')</small>
-            @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
+            @error('pettyCashDisbursement.amount') <span class="text-red-500">{{ $message }}</span>@enderror
         </div>
 
         <div class="mb-4">
