@@ -24,6 +24,7 @@ class PurchaseOrder extends Model
      */
     protected $fillable = [
         'name',
+        'purchase_order_no',
         'description',
         'state',
         'terms',
