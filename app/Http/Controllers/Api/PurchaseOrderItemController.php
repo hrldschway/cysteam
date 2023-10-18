@@ -10,6 +10,7 @@ use App\Models\PurchaseOrderItem;
 use App\Services\Purchases\PurchaseOrderItemService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -91,5 +92,22 @@ class PurchaseOrderItemController extends Controller
             'data' => new PurchaseOrderItemResource($purchaseOrderItem),
             'message' => 'The purchase order item has been created.'
         ]);
+    }
+
+    public function getItems(PurchaseOrder $purchaseOrder, Request $request)
+    {
+        $items = DB::table('items')->select('id')
+            ->selectRaw('TRIM(name) as name');
+        if ($request->search) {
+            $items = $items->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        $items = $items->whereNotIn(
+            'id',
+            DB::table('purchase_order_items')->select('item_id')
+                ->where('purchase_order_id', $purchaseOrder->id)
+                ->where('id', '!=', $request->purchase_order_item_id)
+                ->pluck('item_id')
+        )->orderBy('name')->paginate();
+        return response()->json($items->items());
     }
 }
