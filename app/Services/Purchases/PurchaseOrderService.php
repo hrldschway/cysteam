@@ -27,6 +27,10 @@ class PurchaseOrderService
 
             $purchaseOrder = new PurchaseOrder([
                 'name' => Arr::get($attributes, 'name'),
+                'purchase_order_no' => Arr::get($attributes, 'purchase_order_no')
+                    ? Arr::get($attributes, 'purchase_order_no')
+                    : env('COMPANY_ABBREVIATION', 'PO') . '-'
+                    . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT),
                 'state' => Arr::get($attributes, 'state'),
                 'description' => Arr::get($attributes, 'description'),
                 'total_item_amount' => Arr::get($attributes, 'total_item_amount', 0),
