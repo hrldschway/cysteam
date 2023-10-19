@@ -46,6 +46,8 @@ class BookingItemForm extends ModalComponent
     public $hasPricingItem;
     public $pricingItem;
     public $discountRate = 0;
+    public $isCustomPrice = false;
+    public $customPrice = 0;
 
     protected function getTruckingItem()
     {
@@ -62,10 +64,42 @@ class BookingItemForm extends ModalComponent
 
     protected function rules()
     {
+        $customPriceValidation = $this->isCustomPrice ? 'gt:0' : 'gte:0';
+
         return [
             'price' => ['required'],
             'priceMarkupPercentage' => ['nullable', 'numeric', 'gte:0'],
+            'customPrice' => ['bail', 'nullable', 'numeric', $customPriceValidation],
+            'isCustomPrice' => ['boolean']
         ];
+    }
+
+    public function updatedIsCustomPrice($value)
+    {
+        if ($value == true) {
+            $this->finalPrice = $this->customPrice;
+            $this->priceMarkupAmount = 0;
+            $this->discount = 0;
+        } else {
+            $this->customPrice = 0;
+            if ($this->selectedItem) {
+                $item = Item::find($this->selectedItem);
+                $this->price = $item->price;
+                $this->priceWithTax = $item->price_with_tax;
+            }
+            $this->calculatedFinalPrice();
+        }
+    }
+
+    public function updatedCustomPrice($value)
+    {
+        if ($value != '') {
+            $this->customPrice = $value;
+            $this->finalPrice = $value;
+        } else {
+            $this->customPrice = 0;
+            $this->finalPrice = 0;
+        }
     }
 
     protected function calculateTotalQuantity()
@@ -277,7 +311,11 @@ class BookingItemForm extends ModalComponent
         if ($item) {
             $this->price = $item->price;
             $this->priceWithTax = $item->price_with_tax;
-            $this->calculatedFinalPrice();
+            if ($this->isCustomPrice) {
+                $this->finalPrice = $this->customPrice;
+            } else {
+                $this->calculatedFinalPrice();
+            }
             $this->getDiscount();
             $this->reset('selectedSizes');
 
@@ -428,11 +466,15 @@ class BookingItemForm extends ModalComponent
             return;
         }
 
+        $priceWithTax = $this->customPrice;
+        $priceWithoutTax = $priceWithTax / (1 + env('TAX'));
+
         $bookingItem = BookingItem::find($this->bookingItemId);
         !$bookingItem && $bookingItem = new BookingItem();
         $bookingItem->booking_id = $this->bookingId;
         $this->selectedItem && $bookingItem->item_id = $this->selectedItem;
-        $bookingItem->price = $this->price;
+        $bookingItem->price = $this->customPrice > 0 ? round($priceWithoutTax, 2) : $this->price;
+        $bookingItem->custom_price = $this->isCustomPrice ? $this->customPrice : 0;
         $bookingItem->final_price = $this->finalPrice;
         $bookingItem->quantity = $this->totalQuantity;
         $bookingItem->served_quantity = $this->totalQuantity;
@@ -508,8 +550,10 @@ class BookingItemForm extends ModalComponent
 
         if ($this->bookingItemId) {
             $bookingItem = BookingItem::find($this->bookingItemId);
+            $this->isCustomPrice = $bookingItem->custom_price == 0 ? false : true;
             $this->selectedItem = $bookingItem->item_id;
             $this->price = $bookingItem->price;
+            $this->customPrice = $bookingItem->custom_price;
             $this->discount = $bookingItem->discount;
             $this->isPercentage = $bookingItem->is_discount_percentage;
             $this->priceWithTax = $bookingItem->price_with_tax;
