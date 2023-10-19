@@ -124,7 +124,7 @@
                     @endif
                     @if($isCustomPrice)
                         <div class="mb-4">
-                            <input wire:model.debounce.1500ms="customPrice" type="text" placeholder="Enter custom price"
+                            <input wire:model.debounce.500ms="customPrice" type="text" placeholder="Enter custom price"
                                 class="appearance-none border rounded w-full text-right p-3 text-gray-700 leading-tight focus:outline-none text-md">
                             
                             <small class="form-text text-muted d-block font-italic">
