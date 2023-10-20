@@ -39,8 +39,9 @@ class PurchaseOrderItemController extends Controller
                 return response()->json(['message' => 'The purchse order doesn\'t exist.'], 404);
             }
             $purchaseOrderItems = PurchaseOrderItem::select('purchase_order_items.*')
-                ->select('purchase_order_items.*', 'purchase_order_items.price')
+                ->selectRaw('receipt_entries.is_saved')
                 ->join('items', 'items.id', 'purchase_order_items.item_id')
+                ->join('receipt_entries', 'receipt_entries.purchase_order_item_id', 'purchase_order_items.id')
                 ->where('purchase_order_items.purchase_order_id', $purchaseOrder->id);
             if ($request->search) {
                 $purchaseOrderItems = $purchaseOrderItems->where('items.name', 'LIKE', '%' . $request->search . '%');

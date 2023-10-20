@@ -8,16 +8,19 @@ use App\Enums\PurchaseOrderItemState;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\Inventory;
 use App\Models\Item;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory;
 use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class ReceiptEntryInventoryService
 {
-    use GeneralInventorable, HistoryTrait;
+    use GeneralInventorable, HistoryTrait, PayableTransactionTrait;
 
     public function saveReceiptEntryInventoryToInventories(ReceiptEntry $receiptEntry, float $sellingPrice, bool $isLate = false)
     {
@@ -66,7 +69,7 @@ class ReceiptEntryInventoryService
         }
     }
 
-    public function generateReceiptEntryInventory(ReceiptEntry $receiptEntry, array $attributes)
+    public function generateReceiptEntryInventory(PurchaseOrder $purchaseOrder, ReceiptEntry $receiptEntry, array $attributes)
     {
         try {
             DB::beginTransaction();
@@ -126,12 +129,60 @@ class ReceiptEntryInventoryService
                 Item::select('price')->where('id', $receiptEntry->item_id)->pluck('price')->first()
             );
 
+            $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
             $receiptEntry->received_quantity = ReceiptEntryInventory::selectRaw('SUM(quantity) AS received_quantity')
                 ->where('receipt_entry_id', $receiptEntry->id)
                 ->where('is_free', false)
                 ->pluck('received_quantity')
                 ->first();
+            $receiptEntry->total_cost = bcmul($purchaseOrderItem->discounted_price, $receiptEntry->received_quantity);
+            $receiptEntry->balance = bcsub($purchaseOrderItem->quantity, $receiptEntry->received_quantity, 2);
+            $receiptEntry->is_saved = true;
             $receiptEntry->save();
+
+            $purchaseOrder->total_amount = ReceiptEntry::selectRaw('SUM(total_cost) as received_amount')
+                ->whereIn(
+                    'purchase_order_item_id',
+                    PurchaseOrderItem::select('id')
+                        ->where('purchase_order_id', $purchaseOrder->id)
+                        ->pluck('id')
+                )->pluck('received_amount')
+                ->first();
+
+            if ($hasSavedAllReceiptEntries = ReceiptEntry::whereIn(
+                'purchase_order_item_id',
+                PurchaseOrderItem::select('id')
+                    ->where('purchase_order_id', $purchaseOrder->id)
+                    ->pluck('id')
+            )
+                ->where('is_saved', false)
+                ->doesntExist()
+            ) {
+                $purchaseOrder->is_finalized = true;
+                if ($purchaseOrder->supplier) {
+                    $this->createPayableTransaction(
+                        $purchaseOrder,
+                        $purchaseOrder->supplier->payable->id,
+                        $receiptEntry->total_cost,
+                        'add',
+                        $purchaseOrder->due_date_at,
+                        null,
+                        null,
+                        Arr::get($attributes, 'invoiceAt'),
+                        Arr::get($attributes, 'invoiceNo')
+                    );
+
+                    $insertBatch = object_get($purchaseOrder, 'receipt_entry_inventories_latest_batch', 0) + 1;
+                    DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
+                        ->update(['batch' => $insertBatch]);
+
+                    if ($purchaseOrder->receipt_entry_inventories_latest_batch > 1) {
+                        $purchaseOrder->payable_amount += $receiptEntry->total_cost;
+                        $purchaseOrder->save();
+                    }
+                }
+            }
+            $purchaseOrder->save();
 
             DB::commit();
             return $receiptEntry;

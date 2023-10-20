@@ -25,7 +25,6 @@ class PurchaseOrderItemResource extends JsonResource
                 ['unit_of_measurement' => 'PC', 'total' => $this->piece_quantity]
             );
         }
-
         return [
             'id' => $this->id,
             'item' => [
@@ -43,7 +42,8 @@ class PurchaseOrderItemResource extends JsonResource
             'cost_per_unit' => (float) object_get($this->receiptEntry, 'cost_per_unit'),
             'total_cost' => (float) object_get($this->receiptEntry, 'total_cost'),
             'ordered_quantity' => $orderedItemSizes,
-            'received_quantity' => (float) object_get($this->receiptEntry, 'received_quantity')
+            'received_quantity' => (float) object_get($this->receiptEntry, 'received_quantity'),
+            'is_saved' => (bool) object_get($this->receiptEntry, 'is_saved', false)
         ];
     }
 }
