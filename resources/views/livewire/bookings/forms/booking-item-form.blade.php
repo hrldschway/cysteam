@@ -111,91 +111,68 @@
                             </div>
                         @endif
                     @endif
-                    <div class="d-flex align-items-center justify-content-between">
+                    @if($booking->is_custom_price)
                         <div class="d-flex align-items-center mb-4">
-                            <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
-                                Price:
+                            <label class="block text-gray-700 text-sm font-bold mb-0">
+                                Custom Price:
                             </label>
-                            <span class="text-dark-75">
-                                @money($price ?? 0, 'PHP')
-                            </span>
-                        </div>
-                        <div class="d-flex align-items-center mb-4">
-                            <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
-                                Price with TAX:
+                            <label class="ml-2 checkbox checkbox-square checkbox-primary">
+                                <input wire:model="isCustomPrice" type="checkbox" />
+                                <span class="mr-1"></span>
                             </label>
-                            <span class="text-dark-75">
-                                @money($priceWithTax ?? 0, 'PHP')
-                            </span>
                         </div>
-                    </div>
-                    <div class="mb-4 w-100">
-                        <label class="block text-gray-700 text-sm font-bold mb-1">
-                            Markup
-                        </label>
+                    @endif
+                    @if($isCustomPrice)
+                        <div class="mb-4">
+                            <input wire:model.debounce.500ms="customPrice" type="text" placeholder="Enter custom price"
+                                class="appearance-none border rounded w-full text-right p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            
+                            <small class="form-text text-muted d-block font-italic">
+                                The item default price with tax is @money($priceWithTax, 'PHP')
+                            </small>
+                            @error('customPrice')
+                                <span class="text-red-500">
+                                    {{ $message }}
+                                </span>
+                            @enderror
+                        </div>
+                    @else
                         <div class="d-flex align-items-center justify-content-between">
-                            <div class="input-group">
-                                <input wire:model="priceMarkupPercentage" type="text"
-                                    class="form-control text-right">
-
-                                <div class="input-group-append">
-                                    <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
-                                        <span class="text-dark-50 font-weight-bolder">
-                                            {{ $isMarkupPercentage ? '%' : '₱' }}
-                                        </span>
-                                    </span>
-                                </div>
-
-                                @error('priceMarkupPercentage')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-        
-                            <span class="switch switch-success switch-sm ml-3">
-                                <label>
-                                    <input wire:model="isMarkupPercentage" type="checkbox" name="select" />
-                                    <span></span>
+                            <div class="d-flex align-items-center mb-4">
+                                <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
+                                    Price:
                                 </label>
-                            </span>
+                                <span class="text-dark-75">
+                                    @money($price ?? 0, 'PHP')
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center mb-4">
+                                <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
+                                    Price with TAX:
+                                </label>
+                                <span class="text-dark-75">
+                                    @money($priceWithTax ?? 0, 'PHP')
+                                </span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-4">
-                        <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
-                            Markup Price:
-                        </label>
-                        <span class="text-dark-75">
-                            @money($priceWithTax ?? 0, 'PHP')
-                            @if ($priceMarkupPercentage)
-                                + @money($priceMarkupAmount, 'PHP')
-                                ({{ number_format(floatval($priceMarkupPercentage), 2) }}{{ $this->isMarkupPercentage ? '%' : null }})
-                                = @money($taxedPriceWithMarkup, 'PHP')
-                            @endif
-                        </span>
-                    </div>
-                </div>
-                <div style="border-right: 1px solid #eee"></div>
-                <div class="col-md-6 pr-0">
-                    @if(!$hasPricingItem)
                         <div class="mb-4 w-100">
                             <label class="block text-gray-700 text-sm font-bold mb-1">
-                                Discount
+                                Markup
                             </label>
                             <div class="d-flex align-items-center justify-content-between">
                                 <div class="input-group">
-                                    <input wire:model="discount" type="text"
+                                    <input wire:model="priceMarkupPercentage" type="text"
                                         class="form-control text-right">
 
                                     <div class="input-group-append">
                                         <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
                                             <span class="text-dark-50 font-weight-bolder">
-                                                {{ $isPercentage ? '%' : '₱' }}
+                                                {{ $isMarkupPercentage ? '%' : '₱' }}
                                             </span>
                                         </span>
                                     </div>
 
-                                    @error('discount')
+                                    @error('priceMarkupPercentage')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
                                         </span>
@@ -204,35 +181,88 @@
             
                                 <span class="switch switch-success switch-sm ml-3">
                                     <label>
-                                        <input wire:model="isPercentage" type="checkbox" name="select" />
+                                        <input wire:model="isMarkupPercentage" type="checkbox" name="select" />
                                         <span></span>
                                     </label>
                                 </span>
                             </div>
                         </div>
+                        <div class="d-flex align-items-center mb-4">
+                            <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
+                                Markup Price:
+                            </label>
+                            <span class="text-dark-75">
+                                @money($priceWithTax ?? 0, 'PHP')
+                                @if ($priceMarkupPercentage)
+                                    + @money($priceMarkupAmount, 'PHP')
+                                    ({{ number_format(floatval($priceMarkupPercentage), 2) }}{{ $this->isMarkupPercentage ? '%' : null }})
+                                    = @money($taxedPriceWithMarkup, 'PHP')
+                                @endif
+                            </span>
+                        </div>
                     @endif
+                </div>
+                <div style="border-right: 1px solid #eee"></div>
+                <div class="col-md-6 pr-0">
+                    @if(!$booking->is_custom_price)
+                        @if(!$hasPricingItem)
+                            <div class="mb-4 w-100">
+                                <label class="block text-gray-700 text-sm font-bold mb-1">
+                                    Discount
+                                </label>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="input-group">
+                                        <input wire:model="discount" type="text"
+                                            class="form-control text-right">
 
-                    <div class="d-flex align-items-center mb-4">
-                        <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
-                            Discount @if ($isPercentage) Rate @endif:
-                        </label>
-                        <span class="text-dark-75">
-                            @php
-                                $value = $discount;
+                                        <div class="input-group-append">
+                                            <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
+                                                <span class="text-dark-50 font-weight-bolder">
+                                                    {{ $isPercentage ? '%' : '₱' }}
+                                                </span>
+                                            </span>
+                                        </div>
 
-                                if ($value <= 0 || $value == (int)$value) {
-                                    $discountValue = number_format($value, 0);
-                                } else {
-                                    $discountValue = number_format($value, 2);
-                                }
-                            @endphp
-                            @if ($isPercentage)
-                                {{ $discountValue ?? 0 }}%
-                            @else
-                                @money($discountValue ?? 0, 'PHP')
-                            @endif
-                        </span>
-                    </div>
+                                        @error('discount')
+                                            <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                
+                                    <span class="switch switch-success switch-sm ml-3">
+                                        <label>
+                                            <input wire:model="isPercentage" type="checkbox" name="select" />
+                                            <span></span>
+                                        </label>
+                                    </span>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="d-flex align-items-center mb-4">
+                            <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
+                                Discount @if ($isPercentage) Rate @endif:
+                            </label>
+                            <span class="text-dark-75">
+                                @php
+                                    $value = $discount;
+
+                                    if ($value <= 0 || $value == (int)$value) {
+                                        $discountValue = number_format($value, 0);
+                                    } else {
+                                        $discountValue = number_format($value, 2);
+                                    }
+                                @endphp
+                                @if ($isPercentage)
+                                    {{ $discountValue ?? 0 }}%
+                                @else
+                                    @money($discountValue ?? 0, 'PHP')
+                                @endif
+                            </span>
+                        </div>
+                    @endif
+                    
                     @if($selectedItem)
                         <div class="d-flex align-items-center justify-content-center mb-4 bg-light-success p-5 rounded">
                             <label for="truckingId" class="block text-dark-50 text-lg font-weight-bolder mb-0 mr-2">

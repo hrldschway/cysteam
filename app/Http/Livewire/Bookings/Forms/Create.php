@@ -21,7 +21,7 @@ class Create extends ModalComponent
     public $useTrucking;
     public $customerName;
     public $salespersonName;
-    public $customerId, $salespersonId, 
+    public $customerId, $salespersonId, $isCustomPrice = 0,
     $deliveryDate, $truckingId, $siNumber, $drNumber;
 
     protected function rules()
@@ -30,6 +30,7 @@ class Create extends ModalComponent
             'customerId' => ['bail', 'required', 'exists:customers,id'],
             'salespersonId' => ['bail', 'nullable', 'exists:salespersons,id'],
             'deliveryDate' => ['bail', 'nullable', 'date'],
+            'isCustomPrice' => ['bail', 'boolean'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -72,6 +73,7 @@ class Create extends ModalComponent
         if ($booking) {
             $this->customerId = object_get($booking, 'customer_id', $this->customerId);
             $this->salespersonId = object_get($booking, 'salesperson_id', $this->salespersonId);
+            $this->isCustomPrice = object_get($booking, 'is_custom_price', $this->isCustomPrice);
             $this->deliveryDate = isset($booking->delivery_date) ? Carbon::parse($booking->delivery_date)->format('Y-m-d') : null;
             $this->customerName = object_get($booking->customer, 'name', null);
             $this->salespersonName = object_get($booking->salesperson->user, 'name', null);
@@ -134,6 +136,7 @@ class Create extends ModalComponent
         $booking = Booking::updateOrCreate(['id' => $this->bookingId], [
             'customer_id' => $this->customerId,
             'salesperson_id' => $this->salespersonId,
+            'is_custom_price' => $this->isCustomPrice,
             'delivery_date' => isset($this->deliveryDate) ? 
                 Carbon::parse($this->deliveryDate)->format('Y-m-d') : null,
             'trucking_id' => $this->truckingId,

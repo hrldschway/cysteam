@@ -41,7 +41,6 @@ class ReceiptItem extends Model
         'total_quantity',
         'unit_price_with_discount',
         'item_with_brand',
-        'lot_number',
     ];
 
     public function cartItem()
