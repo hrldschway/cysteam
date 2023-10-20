@@ -43,6 +43,7 @@ class ReceiptEntryController extends Controller
         }
 
         $receiptEntry = $receiptEntryInventoryService->generateReceiptEntryInventory(
+            $purchaseOrderItem->purchaseOrder,
             $purchaseOrderItem->receiptEntry,
             $validator->validated()
         );
