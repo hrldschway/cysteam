@@ -4,17 +4,17 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('pettyCashes.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('pettyCashes.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Petty Cash Details</a>
+        <span class="text-muted">Petty Cash Details</span>
     </li>
 @endsection
 
 @section('content')
     <div class="row">
         <div class="col-md-12">
-            <div class="card card-custom mb-10">
+            <div class="card card-custom gutter-b">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
                         <h3 class="card-label">
@@ -111,52 +111,5 @@
             </div>
         </div>
     </div>
-
-    @livewire('petty-cashes.show', ['pettyCashId' => $pettyCash->id])
-
+    @livewire('petty-cashes.disbursements.index', ['pettyCashId' => $pettyCash->id])
 @endsection
-
-@push('scripts')
-    <script>
-        $(document).ready(function(e) {
-            $('.btn-submit-petty-cash').on('click', function(e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "You won't be able to edit and delete this after it's submitted.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        location.href = $('.btn-submit-petty-cash').attr('href');
-                    }
-                });
-            });
-        });
-    </script>
-
-    <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-petty-cash').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Petty Cash!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
-            });
-        });
-    </script>
-@endpush

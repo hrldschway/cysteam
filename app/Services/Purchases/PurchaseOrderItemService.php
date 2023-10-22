@@ -45,9 +45,10 @@ class PurchaseOrderItemService
             $purchaseOrderItem = new PurchaseOrderItem(
                 $purchaseRequestItem->getAttributes()
             );
+            $purchaseOrderItem->discounted_price = $purchaseOrderItem->price;
             $purchaseOrderItem->original_quantity = $purchaseOrderItem->quantity;
             $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
-            $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+            $purchaseOrderItem->state = PurchaseOrderItemState::IN_PROGRESS;
             $purchaseOrderItem->save();
 
             foreach ($purchaseRequestItem->sizes as $size) {
@@ -63,8 +64,8 @@ class PurchaseOrderItemService
                 'received_quantity' => 0,
                 'balance' => $purchaseOrderItem->quantity,
                 'cost_per_unit' => $purchaseOrderItem->discounted_price,
-                'total_cost' => bcmul($purchaseOrderItem->discounted_price, $purchaseOrderItem->quantity),
-                'is_saved' => true
+                'total_cost' => 0,
+                'is_saved' => false
             ]);
             $receiptEntry->save();
 

@@ -69,6 +69,16 @@
                 </div>
             </div>
 
+            @if(env('BOOKING_CUSTOM_PRICE'))
+                <div class="d-flex align-items-center mb-4">
+                    <label for="customer" class="block text-gray-700 text-sm font-bold mb-0 mr-2">Custom Price:</label>
+                    <label class="checkbox checkbox-square checkbox-primary">
+                        <input wire:model="isCustomPrice" type="checkbox" />
+                        <span class="mr-1"></span>
+                    </label>
+                </div>
+            @endif
+
             @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
                 <div class="d-flex align-items-center mb-4">
                     <label for="customer" class="block text-gray-700 text-sm font-bold mb-0 mr-2">Use Trucking:</label>

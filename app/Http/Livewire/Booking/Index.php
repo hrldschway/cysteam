@@ -114,6 +114,7 @@ class Index extends Component
             $duplicateBooking->booking_module = $booking->booking_module;
             $duplicateBooking->delivery_date = $booking->delivery_date;
             $duplicateBooking->shipping_method = $booking->shipping_method;
+            $duplicateBooking->is_custom_price = $booking->is_custom_price;
             $duplicateBooking->is_done = 0;
             $duplicateBooking->save();
 
@@ -122,6 +123,8 @@ class Index extends Component
                 $newBookingItem->booking_id = $duplicateBooking->id;
                 $newBookingItem->item_id = $bookingItem->item_id;
                 $newBookingItem->price = $bookingItem->price;
+                $newBookingItem->custom_price = $bookingItem->custom_price;
+                $newBookingItem->final_price = $bookingItem->final_price;
                 $newBookingItem->price_markup_percentage = $bookingItem->price_markup_percentage;
                 $newBookingItem->price_markup_amount = $bookingItem->price_markup_amount;
                 $newBookingItem->quantity = $bookingItem->quantity;

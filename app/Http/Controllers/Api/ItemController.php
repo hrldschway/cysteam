@@ -925,4 +925,17 @@ class ItemController extends Controller
             ];
         }
     }
+
+    public function getItemSizes(Request $request, Item $item)
+    {
+        $itemSizes = DB::table('sizes')
+            ->select('sizes.id', 'sizes.name', 'sizes.unit_of_measurement')
+            ->selectRaw('TRIM(sizes.quantity)+0 AS quantity')
+            ->join('item_size', 'sizes.id', 'item_size.size_id')
+            ->where('item_size.item_id', $item->id)
+            ->whereNull('sizes.deleted_at')
+            ->orderBy('sizes.name')
+            ->get();
+        return response()->json($itemSizes);
+    }
 }

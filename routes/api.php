@@ -97,6 +97,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('items/{item}/variants', [ItemController::class, 'itemVariants'])->name('itemVariants');
         Route::get('items/{item}/counterparts', [ItemController::class, 'itemCounterparts'])->name('itemCounterparts');
         Route::get('items/{item}/modifiers', [ItemController::class, 'modifiers'])->name('modifiers');
+        Route::get('items/{item}/sizes', [ItemController::class, 'getItemSizes'])->name('sizes');
         Route::get('items/{item}/inventory-histories', [ItemController::class, 'getInventoryHistories'])->name('inventoryHistories');
 
         Route::post('items', [ItemController::class, 'store'])->name('store');
@@ -318,6 +319,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('purchaseOrderItems.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'index'])->name('index');
+        Route::get('purchase-orders/{purchaseOrder}/items', [PurchaseOrderItemController::class, 'getItems'])->name('items');
 
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->name('store');
     });
