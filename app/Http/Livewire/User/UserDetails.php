@@ -3,10 +3,13 @@
 namespace App\Http\Livewire\User;
 
 use App\Models\User;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class UserDetails extends Component
 {
+    use LivewireAlert;
+
     public $userId;
 
     protected function getUser(): User
@@ -19,6 +22,35 @@ class UserDetails extends Component
         $user = $this->getUser();
         $user->allow_multiple_device = !$user->allow_multiple_device;
         $user->save();
+
+        $statusMessage = $user->use_cost_of_sales ? 
+        "Successfully enabled 'multiple devices'." : 
+        "Successfully disabled 'multiple devices'.";
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
+    }
+
+    public function toggleUseCostOfSales()
+    {
+        $user = $this->getUser();
+        $user->use_cost_of_sales = !$user->use_cost_of_sales;
+        $user->save();
+
+        $statusMessage = $user->use_cost_of_sales ? 
+        "Successfully enabled 'cost of sales'." : 
+        "Successfully disabled 'cost of sales'.";
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
     }
 
     public function mount($userId)
@@ -29,6 +61,8 @@ class UserDetails extends Component
     public function render()
     {
         $user = $this->getUser();
-        return view('livewire.user.user-details', compact('user'));
+
+        return view('livewire.user.user-details', 
+            compact('user'));
     }
 }
