@@ -40,6 +40,25 @@
                     </span>
                 </td>
             </tr>
+
+            @if(auth()->user()->hasAnyRole(['Super Admin']))
+                <tr>
+                    <td style="width: 25%;">
+                        <span class="text-muted">
+                            Use Cost Of Sales:
+                        </span>
+                    </td>
+                    <td>
+                        <span class="switch switch-primary">
+                            <label>
+                                <input wire:click="toggleUseCostOfSales()" type="checkbox"
+                                    @if ($user->use_cost_of_sales) checked="checked" @endif name="select" />
+                                <span></span>
+                            </label>
+                        </span>
+                    </td>
+                </tr>
+            @endif
         </tbody>
     </table>
 </div>
