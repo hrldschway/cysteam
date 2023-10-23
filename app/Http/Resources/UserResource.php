@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'device_id' => object_get($this->active_user_device, 'device_id', null),
             'profile_photo_url' => $this->profile_photo_url,
             'roles' => RoleResource::collection($this->roles),
+            'use_cost_of_sales' => $this->use_cost_of_sales
         ];
     }
 }
