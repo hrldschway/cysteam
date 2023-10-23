@@ -7,6 +7,7 @@ use App\Models\CompanyDetail;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use Riskihajar\Terbilang\Facades\Terbilang;
 
@@ -223,7 +224,7 @@ if (!function_exists('convertNumberToWords')) {
         $decimalNumberToWords = Terbilang::make(substr(strrchr($number, '.'), 1));
 
         $wholeNumberToWords = str_replace(',', '', $wholeNumberToWords);
-        
+
         if ((int) $number <= 1) {
             $wholeNumberToWords .= ' peso ';
         } else {
@@ -243,21 +244,21 @@ if (!function_exists('getNameInitials')) {
     function getNameInitials($name)
     {
         $nameWithoutParentheses = preg_replace('/\([^)]*\)/', '', $name);
-    
+
         $array = explode(' ', $nameWithoutParentheses);
-        
+
         if (count($array) === 1) {
             return $array[0][0] ?? '';
         }
-        
+
         $initials = '';
-        
+
         if (count($array) > 0) {
             $initials .= $array[0][0] ?? ''; // First initial
             $lastWordIndex = count($array) - 1;
             $initials .= $array[$lastWordIndex][0] ?? ''; // Last initial
         }
-        
+
         return $initials;
     }
 }
@@ -268,5 +269,12 @@ if (!function_exists('formattedNumber')) {
         $number = $value;
         $formattedNumber = ($number == intval($number)) ? number_format($number, 0) : number_format($number, $decimal);
         return $formattedNumber;
+    }
+}
+
+if (!function_exists('getUseCustomPrice')) {
+    function getUseCustomPrice()
+    {
+        return (bool) Cookie::get('useCustomPrice') ?? false;
     }
 }
