@@ -271,10 +271,3 @@ if (!function_exists('formattedNumber')) {
         return $formattedNumber;
     }
 }
-
-if (!function_exists('getUseCustomPrice')) {
-    function getUseCustomPrice()
-    {
-        return (bool) Cookie::get('useCustomPrice') ?? false;
-    }
-}
