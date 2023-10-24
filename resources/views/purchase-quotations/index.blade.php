@@ -2,6 +2,14 @@
 
 @section('title', 'Purchase Quotations')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <span class="text-muted">
+            Overview
+        </span>
+    </li>
+@endsection
+
 @section('content')
-    @livewire('purchase-quotations.purchase-quotation-index')
+    @livewire('purchase-quotations.index')
 @endsection
