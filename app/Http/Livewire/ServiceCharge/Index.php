@@ -3,107 +3,28 @@
 namespace App\Http\Livewire\ServiceCharge;
 
 use App\Models\ServiceCharge;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, CustomWithPagination;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $serviceChargeId;
-
-    public $name, $rate;
-
-    public $is_default = false;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['required'],
-            'rate' => ['numeric', 'required'],
-            'is_default' => ['bail', 'boolean', function ($attr, $value, $fail) {
-                if (
-                    $value && $hasDefaultServiceCharge = ServiceCharge::where('is_default', true)
-                    ->where('id', '!=', $this->serviceChargeId)->exists()
-                ) {
-                    $fail('You already have a default service charge.');
-                }
-            }]
+            'refresh' => '$refresh',
+            'deleteServiceCharge'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->reset([
-            'name',
-            'rate',
-            'is_default',
-            'serviceChargeId'
-        ]);
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        ServiceCharge::updateOrCreate(['id' => $this->serviceChargeId], [
-            'name' => $this->name,
-            'rate' => $this->rate,
-            'is_default' => $this->is_default,
-        ]);
-
-        session()->flash('message', $this->serviceChargeId ? 'App Service Charge was updated.' : 'App Service Charge was created.');
-
-        $this->resetForm();
-
-        $this->closeCreateModal();
-    }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;
-    }
-
-    public function openEditModal($serviceChargeId)
-    {
-        $serviceCharge = ServiceCharge::find($serviceChargeId);
-        $this->serviceChargeId = $serviceChargeId;
-
-        $this->name = $serviceCharge->name;
-        $this->rate = $serviceCharge->rate;
-        $this->is_default = $serviceCharge->is_default;
-
-        $this->isModal = true;
-    }
-
-    public function confirmDelete($serviceChargeId)
-    {
-        session()->flash('message', 'Service Charge was deleted!');
-
-        ServiceCharge::find($serviceChargeId)->delete();
-    }
-
-    public function confirm($serviceChargeId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['serviceChargeId' => $serviceChargeId]);
     }
 
     public function updateSearch()
@@ -111,16 +32,64 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function hydrate()
+
+    public function updateDefaultServiceCharge($serviceChargeId)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        if ($lastDefaultServiceCharge = ServiceCharge::where('is_default', true)->first()) {
+            $lastDefaultServiceCharge->is_default = false;
+            $lastDefaultServiceCharge->save();
+        }
+
+        $serviceCharge = ServiceCharge::find($serviceChargeId);
+        $serviceCharge->is_default = true;
+        $serviceCharge->save();
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The \'' . $serviceCharge->name . '\' is set to default service charge.',
+        ]);
+    }
+
+    public function delete(ServiceCharge $serviceCharge)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Service Charge',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteServiceCharge',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['serviceCharge' => $serviceCharge->id]
+        ]);
+    }
+
+    public function deleteServiceCharge($data)
+    {
+        if ($serviceCharge = ServiceCharge::find(Arr::get($data, 'data.serviceCharge'))) {
+            $serviceCharge->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The service charge has been deleted.',
+            ]);
+        }
     }
 
     public function render()
     {
-        $serviceCharges = ServiceCharge::searchServiceCharges($this->search)->orderBy('name')->paginate(15);
+        $serviceCharges = ServiceCharge::searchServiceCharges($this->search)
+            ->orderBy('name')->paginate();
 
-        return view('livewire.service-charge.index', compact('serviceCharges'));
+        return view('livewire.service-charge.index', 
+            compact('serviceCharges'));
     }
 }
