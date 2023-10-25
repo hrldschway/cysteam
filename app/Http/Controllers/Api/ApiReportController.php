@@ -2,17 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
-
 use App\Http\Controllers\Controller;
-use App\Http\Resources\CartItemCollection;
 use App\Http\Resources\ItemSalesCollection;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Receipt;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
-use ConsoleTVs\Charts\BaseChart;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @group Reports
@@ -21,10 +18,44 @@ use ConsoleTVs\Charts\BaseChart;
  */
 class ApiReportController extends Controller
 {
-	public function salesAndCost(Request $request) {
-		$carts = Cart::query();
+    public function salesAndCostAmount(Request $request)
+    {
+        $carts = DB::table('carts')
+            ->selectRaw('SUM(total_sales) AS total_sales');
+        $costOfSales = 0;
+        if (filter_var($request->use_cost_of_sales, FILTER_VALIDATE_BOOLEAN)) {
+            $carts = $carts->selectRaw('SUM(cost_of_sales) AS cost_of_sales');
+        } else {
+            $costOfSales = DB::table('expenses')
+                ->selectRaw('SUM(amount) AS cost_of_sales');
+            if (checkIfValidDate($request->start) && checkIfValidDate($request->end)) {
+                $costOfSales = $costOfSales->whereDate('created_at', '>=', $request->start)
+                    ->whereDate('created_at', '<=', $request->end);
+            }
+            $costOfSales = $costOfSales->pluck('cost_of_sales')->first();
+        }
+        if (checkIfValidDate($request->start) && checkIfValidDate($request->end)) {
+            $carts = $carts->whereDate('created_at', '>=', $request->start)
+                ->whereDate('created_at', '<=', $request->end);
+        }
+        $carts = $carts->first();
 
-		if ($request->start && $request->end) {
+        return response()->json([
+            'total_sales' => (float) object_get($carts, 'total_sales'),
+            'cost_of_sales' => (float) object_get($carts, 'cost_of_sales', $costOfSales),
+            'net_profit' => (float) bcsub(
+                (float) object_get($carts, 'total_sales'),
+                (float) object_get($carts, 'cost_of_sales', $costOfSales),
+                2
+            )
+        ]);
+    }
+
+    public function salesAndCost(Request $request)
+    {
+        $carts = Cart::query();
+
+        if ($request->start && $request->end) {
             $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
@@ -33,17 +64,19 @@ class ApiReportController extends Controller
         $data1 = [];
         $data2 = [];
 
-        if($startDate == $endDate) {
+        if ($startDate == $endDate) {
             $carts = filterByDate($carts);
             $carts = $carts->get()
-                ->groupBy(function($date) {
+                ->groupBy(function ($date) {
                     return Carbon::parse($date->created_at)->format('H');
                 });
 
-            $labels = ['12:00 AM', '01:00 AM', '02:00 AM', '03:00 AM', '04:00 AM', '05:00 AM',
-                    '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
-                    '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
-                    '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'];
+            $labels = [
+                '12:00 AM', '01:00 AM', '02:00 AM', '03:00 AM', '04:00 AM', '05:00 AM',
+                '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
+                '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
+                '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'
+            ];
 
             $data1 = [
                 isset($carts['00']) ? $carts['00']->sum('total_sales') : 0,
@@ -98,14 +131,14 @@ class ApiReportController extends Controller
                 isset($carts['22']) ? $carts['22']->sum('cost_of_sales') : 0,
                 isset($carts['23']) ? $carts['23']->sum('cost_of_sales') : 0,
             ];
-            
+
             return Chartisan::build()
                 ->labels($labels)
                 ->dataset('Gross Sales', $data1)
                 ->dataset('Cost of Sales', $data2);
         }
 
-        $carts = filterByDate($carts)->get()->groupBy(function($date) {
+        $carts = filterByDate($carts)->get()->groupBy(function ($date) {
             return Carbon::parse($date->created_at)->format('M d');
         });
 
@@ -123,12 +156,12 @@ class ApiReportController extends Controller
                 $data2[] = money(0, 'PHP');
             }
         }
-          
+
         return Chartisan::build()
             ->labels($labels)
             ->dataset('Gross Sales', $data1)
             ->dataset('Cost of Sales', $data2);
-	}
+    }
 
     /**
      * Item Sales List
@@ -143,15 +176,16 @@ class ApiReportController extends Controller
      * "path":"https:\/\/business.sprintydigital.com\/api\/reports/itemSales","first_page_url":"https:\/\/business.sprintydigital.com\/api\/reports/itemSales?page=1",
      * "last_page_url":"http:\/\/business.sprintydigital.com\/api\/reports/itemSales?page=1","next_page_url":null,"prev_page_url":null}}
      */
-    public function itemSales(Request $request){
+    public function itemSales(Request $request)
+    {
         try {
             if ($request) {
                 $items = CartItem::with('item')
-                ->select('item_id as item_id')
-                ->selectRaw("sum(total_amount) as total_amount")
-                ->whereHas('item', function ($query) use ($request) {
-                    $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
-                })->groupBy('item_id');  
+                    ->select('item_id as item_id')
+                    ->selectRaw("sum(total_amount) as total_amount")
+                    ->whereHas('item', function ($query) use ($request) {
+                        $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
+                    })->groupBy('item_id');
             }
 
             $items = $items->orderByDesc('total_amount')->paginate(5);
