@@ -1,4 +1,3 @@
-
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -22,7 +21,9 @@
                     @csrf
                     {{-- Customer --}}
                     <div class="form-group row">
-                        <label for="customer" class="col-md-4 col-form-label text-md-right">Customer:</label>
+                        <label for="customer" class="col-md-4 col-form-label text-md-right">
+                            Customer:
+                        </label>
                         <div class="col-md-6">
                             <div wire:ignore>
                                 <select wire:model="selectedCustomer" name="customer" id="customer">
@@ -37,16 +38,17 @@
                             @enderror
                         </div>
 
-                        <a href="{{ route('customers.index') }}" target="_blank"
-                            class="btn-sm btn-light">
+                        <a href="{{ route('customers.index') }}" target="_blank" class="btn-sm btn-light">
                             <i class="icon-xl la la-plus"></i>
                         </a>
                     </div>
                     {{-- Customer --}}
-                    
+
                     {{-- Salesperson --}}
                     <div class="form-group row">
-                        <label for="customer" class="col-md-4 col-form-label text-md-right">Salesperson:</label>
+                        <label for="customer" class="col-md-4 col-form-label text-md-right">
+                            Salesperson:
+                        </label>
                         <div class="col-md-6">
                             <div wire:ignore>
                                 <select wire:model.lazy="selectedSalesperson" name="salesperson" id="salesperson">
@@ -64,17 +66,21 @@
                     {{-- Salesperson --}}
 
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label text-md-right">Delivery Date:</label>
-                    
+                        <label class="col-md-4 col-form-label text-md-right">
+                            Delivery Date:
+                        </label>
+
                         <div class="col-md-6">
                             <div class="input-group date">
-                                <input wire:model.lazy="deliveryDate" id="delivery-date" type="text" class="form-control datepicker @error('deliveryDate') is-invalid @enderror" name="deliveryDate"  readonly placeholder="Select date (OPTIONAL)"/>
+                                <input wire:model.lazy="deliveryDate" id="delivery-date" type="text"
+                                    class="form-control datepicker @error('deliveryDate') is-invalid @enderror"
+                                    name="deliveryDate" readonly placeholder="Select date (OPTIONAL)" />
                                 <div class="input-group-append">
                                     <span class="input-group-text">
                                         <i class="la la-calendar-check-o"></i>
                                     </span>
                                 </div>
-                    
+
                                 @error('deliveryDate')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -87,7 +93,9 @@
                     {{-- Use Trucking --}}
                     @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
                         <div class="form-group row">
-                            <label for="customer" class="col-md-4 col-form-label text-md-right">Use Trucking:</label>
+                            <label for="customer" class="col-md-4 col-form-label text-md-right">
+                                Use Trucking:
+                            </label>
                             <div class="col-md-6">
                                 <label class="mt-3 checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
                                     <input wire:model="useTrucking" type="checkbox" />
@@ -100,8 +108,9 @@
 
                     @if ($useTrucking)
                         <div class="form-group row">
-                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Search
-                                Trucking:</label>
+                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">
+                                Search Trucking:
+                            </label>
 
                             <div class="col-md-6">
                                 <input wire:model.debounce.500ms="truckingId" type="text"
@@ -137,42 +146,48 @@
                     @endif
 
                     {{-- SI Number --}}
-                    @if($siNumber)
-                    <div class="form-group row">
-                        <label for="si_number" class="col-md-4 col-form-label text-md-right">SI Number:</label>
+                    @if ($siNumber)
+                        <div class="form-group row">
+                            <label for="si_number" class="col-md-4 col-form-label text-md-right">
+                                SI Number:
+                            </label>
 
-                        <div class="col-md-6">
-                            <input wire:model.lazy="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" value="{{ old('si_number', $booking->si_number ?? null) }}"  placeholder="SI Number">
+                            <div class="col-md-6">
+                                <input wire:model.lazy="siNumber" id="si_number" type="text"
+                                    class="form-control @error('si_number') is-invalid @enderror" name="si_number"
+                                    value="{{ old('si_number', $booking->si_number ?? null) }}" placeholder="SI Number">
 
-                            @error('si_number')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                                @error('si_number')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
                         </div>
-                    </div>
                     @endif
                     {{-- SI Number --}}
 
                     {{-- DR Number --}}
-                    @if($drNumber)
-                    <div class="form-group row">
-                        <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR Number:</label>
+                    @if ($drNumber)
+                        <div class="form-group row">
+                            <label for="dr_number" class="col-md-4 col-form-label text-md-right">
+                                DR Number:
+                            </label>
 
-                        <div class="col-md-6">
-                            <input wire:model.lazy="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" value="{{ old('dr_number', $booking->dr_number ?? null) }}"  placeholder="DR Number">
+                            <div class="col-md-6">
+                                <input wire:model.lazy="drNumber" id="dr_number" type="text"
+                                    class="form-control @error('dr_number') is-invalid @enderror" name="dr_number"
+                                    value="{{ old('dr_number', $booking->dr_number ?? null) }}" placeholder="DR Number">
 
-                            @error('dr_number')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                                @error('dr_number')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
                         </div>
-                    </div>
                     @endif
                     {{-- DR Number --}}
-
-                    
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -319,12 +334,12 @@
     <script>
         $(document).ready(function() {
             renderDatePicker();
-    
+
             window.addEventListener('render-datepicker', event => {
                 renderDatePicker();
             });
         });
-    
+
         function renderDatePicker() {
             var arrows;
             arrows = {
@@ -338,7 +353,7 @@
                     templates: arrows
                 });
             });
-    
+
             $('#delivery-date').on('change', function(e) {
                 @this.set('deliveryDate', e.target.value);
             });
