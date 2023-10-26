@@ -624,24 +624,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for supplier items.
-     *
-     * @return route
-     */
-    Route::name('supplierItemDiscounts.')->group(function () {
-        Route::get('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts', [SupplierItemDiscountController::class, 'index'])->middleware('can:viewAny,' . SupplierItemDiscount::class)->name('index');
-        Route::get('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts/create', [SupplierItemDiscountController::class, 'create'])->middleware('can:create,' . SupplierItemDiscount::class)->name('create');
-        Route::get('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts/edit/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'edit'])->middleware('can:update,supplierItemDiscount')->name('edit');
-        Route::get('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'show'])->middleware('can:view,supplierItemDiscount')->name('show');
-
-        Route::post('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts', [SupplierItemDiscountController::class, 'store'])->middleware('can:create,' . SupplierItemDiscount::class)->name('store');
-
-        Route::put('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'update'])->middleware('can:update,supplierItemDiscount')->name('update');
-
-        Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}//supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'destroy'])->middleware('can:forceDelete,supplierItemDiscount')->name('destroy');
-    });
-
-    /**
      * Routes for purchase quotations.
      * 
      * @return route
