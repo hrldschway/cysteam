@@ -18,6 +18,13 @@ class PurchaseQuotationItem extends Model
         'amount'
     ];
 
+    public function scopeSearchPurchaseQuotationItems($query, $search = '')
+    {
+        return $query->whereHas('item', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function purchaseQuotation()
     {
         return $this->belongsTo(PurchaseQuotation::class);

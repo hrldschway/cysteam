@@ -368,6 +368,7 @@ Route::name('api.')->group(function () {
     });
 
     Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
+    Route::get('sales-and-cost-amount', [ApiReportController::class, 'salesAndCostAmount'])->name('salesAndCostAmount');
 
     Route::name('refunds.')->group(function () {
         Route::post('refund', [RefundController::class, 'refund'])->name('refund');

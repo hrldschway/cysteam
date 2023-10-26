@@ -7,6 +7,7 @@ use App\Models\BookingItem;
 use App\Models\Customer;
 use App\Models\Salesperson;
 use App\Models\Trucking;
+use App\Services\Cookie\BookingCookieService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -22,7 +23,7 @@ class Create extends ModalComponent
     public $customerName;
     public $salespersonName;
     public $customerId, $salespersonId, $isCustomPrice = 0,
-    $deliveryDate, $truckingId, $siNumber, $drNumber;
+        $deliveryDate, $truckingId, $siNumber, $drNumber;
 
     protected function rules()
     {
@@ -64,32 +65,6 @@ class Create extends ModalComponent
         return Booking::find($this->bookingId);
     }
 
-    public function mount($bookingModule, $bookingId = null)
-    {
-        $this->bookingModule = $bookingModule;
-        $this->bookingId = $bookingId;
-        $booking = $this->getBooking();
-
-        if ($booking) {
-            $this->customerId = object_get($booking, 'customer_id', $this->customerId);
-            $this->salespersonId = object_get($booking, 'salesperson_id', $this->salespersonId);
-            $this->isCustomPrice = object_get($booking, 'is_custom_price', $this->isCustomPrice);
-            $this->deliveryDate = isset($booking->delivery_date) ? Carbon::parse($booking->delivery_date)->format('Y-m-d') : null;
-            $this->customerName = object_get($booking->customer, 'name', null);
-            $this->salespersonName = object_get($booking->salesperson->user, 'name', null);
-        }
-
-        if (isset($booking->cart) && $booking->cart) {
-            $this->siNumber = $booking->si_number;
-            $this->drNumber = $booking->dr_number;
-        }
-
-        $this->truckingId = object_get($booking, 'trucking_id', null);
-        if ($this->truckingId) {
-            $this->useTrucking = true;
-        }
-    }
-
     public function getTrucking()
     {
         return Trucking::find($this->truckingId);
@@ -125,25 +100,38 @@ class Create extends ModalComponent
         }
     }
 
-    public function save()
+    public function save(BookingCookieService $bookingCookieService)
     {
         $this->validate();
-        
-        $statusMessage = $this->bookingId ?
-        'The ' . $this->bookingModule . ' was successfully updated.' :
-        'The ' . $this->bookingModule . ' was successfully created.';
 
-        $booking = Booking::updateOrCreate(['id' => $this->bookingId], [
-            'customer_id' => $this->customerId,
-            'salesperson_id' => $this->salespersonId,
-            'is_custom_price' => $this->isCustomPrice,
-            'delivery_date' => isset($this->deliveryDate) ? 
-                Carbon::parse($this->deliveryDate)->format('Y-m-d') : null,
-            'trucking_id' => $this->truckingId,
-            'si_number' => $this->siNumber,
-            'dr_number' => $this->drNumber,
-            'booking_module' => $this->bookingModule
-        ]);
+        $statusMessage = $this->bookingId ?
+            'The ' . $this->bookingModule . ' was successfully updated.' :
+            'The ' . $this->bookingModule . ' was successfully created.';
+
+        try {
+            DB::beginTransaction();
+            $booking = Booking::updateOrCreate(['id' => $this->bookingId], [
+                'customer_id' => $this->customerId,
+                'salesperson_id' => $this->salespersonId,
+                'is_custom_price' => $this->isCustomPrice,
+                'delivery_date' => isset($this->deliveryDate) ?
+                    Carbon::parse($this->deliveryDate)->format('Y-m-d') : null,
+                'trucking_id' => $this->truckingId,
+                'si_number' => $this->siNumber,
+                'dr_number' => $this->drNumber,
+                'booking_module' => $this->bookingModule
+            ]);
+
+            $bookingCookieService->disableUsingCustomPrice();
+            if ($this->isCustomPrice) {
+                $bookingCookieService->enableUsingCustomPrice();
+            }
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
+        }
 
         $this->closeModal();
         $this->emitTo('booking.index', 'refresh');
@@ -157,7 +145,34 @@ class Create extends ModalComponent
         if (!$this->bookingId) {
             return redirect()->route('bookings.show', $booking->id);
         }
+    }
 
+    public function mount(BookingCookieService $bookingCookieService, $bookingModule, $bookingId = null)
+    {
+        $this->bookingModule = $bookingModule;
+        $this->bookingId = $bookingId;
+        $booking = $this->getBooking();
+
+        if ($booking) {
+            $this->customerId = object_get($booking, 'customer_id', $this->customerId);
+            $this->salespersonId = object_get($booking, 'salesperson_id', $this->salespersonId);
+            $this->isCustomPrice = object_get($booking, 'is_custom_price', $this->isCustomPrice);
+            $this->deliveryDate = isset($booking->delivery_date) ? Carbon::parse($booking->delivery_date)->format('Y-m-d') : null;
+            $this->customerName = object_get($booking->customer, 'name', null);
+            $this->salespersonName = object_get($booking->salesperson->user, 'name', null);
+        }
+
+        if (isset($booking->cart) && $booking->cart) {
+            $this->siNumber = $booking->si_number;
+            $this->drNumber = $booking->dr_number;
+        }
+
+        $this->truckingId = object_get($booking, 'trucking_id', null);
+        if ($this->truckingId) {
+            $this->useTrucking = true;
+        }
+
+        $this->isCustomPrice = $bookingCookieService->useCustomPrice();
     }
 
     public function render()

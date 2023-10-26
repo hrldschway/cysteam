@@ -19,20 +19,6 @@ class PurchaseQuotationController extends Controller
         return view('purchase-quotations.index');
     }
 
-    public function create()
-    {
-        return view('purchase-quotations.create');
-    }
-
-    public function edit(PurchaseQuotation $purchaseQuotation)
-    {
-        if ($hasPurchaseQuotationItems = $purchaseQuotation->purchaseQuotationItems()->exists()) {
-            return redirect()->back()
-                ->withError('Unable to update a purchase quotation with items. Please delete the items or create a new purchase quotation.');
-        }
-        return view('purchase-quotations.edit', compact('purchaseQuotation'));
-    }
-
     public function show(PurchaseQuotation $purchaseQuotation)
     {
         return view('purchase-quotations.show', compact('purchaseQuotation'));
@@ -79,7 +65,7 @@ class PurchaseQuotationController extends Controller
         $sizes = $sizes->orderBy('name')->paginate(5);
         $results = $sizes->items();
         if ($request->page <= 1) {
-            $results = collect($sizes->items())->prepend(['id' => 0, 'text' => 'Piece', 'selected' => true])->toArray();
+            $results = collect($sizes->items())->prepend(['id' => null, 'text' => 'Piece', 'selected' => true])->toArray();
         }
 
         return response()->json([
