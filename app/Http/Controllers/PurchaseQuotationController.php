@@ -65,7 +65,7 @@ class PurchaseQuotationController extends Controller
         $sizes = $sizes->orderBy('name')->paginate(5);
         $results = $sizes->items();
         if ($request->page <= 1) {
-            $results = collect($sizes->items())->prepend(['id' => 0, 'text' => 'Piece', 'selected' => true])->toArray();
+            $results = collect($sizes->items())->prepend(['id' => null, 'text' => 'Piece', 'selected' => true])->toArray();
         }
 
         return response()->json([
