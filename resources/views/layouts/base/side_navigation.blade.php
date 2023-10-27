@@ -1440,24 +1440,6 @@
                             @endcan
 
                             @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']))
-                                @can('claim_types_access')
-                                    <div class="menu-submenu ">
-                                        <ul class="menu-subnav">
-                                            <i class="menu-arrow"></i>
-                                            <li class="menu-item menu-item-submenu
-                                                @route('claimTypes.*') menu-item-active @endroute"
-                                                aria-haspopup="true" data-menu-toggle="hover">
-                                                <a href="{{ route('claimTypes.index') }}" class="menu-link menu-toggle">
-                                                    <i class="menu-bullet menu-bullet-line">
-                                                        <span></span>
-                                                    </i>
-                                                    <span class="menu-text">Claim Type</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                @endcan
-
                                 @can('claims_access')
                                     <div class="menu-submenu ">
                                         <ul class="menu-subnav">
