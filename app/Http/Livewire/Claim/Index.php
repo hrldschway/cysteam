@@ -2,137 +2,32 @@
 
 namespace App\Http\Livewire\Claim;
 
+use App\Enums\WalletTransactionType;
 use App\Models\Claim;
+use App\Traits\WalletTrait;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert, WalletTrait;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $claimId;
-
-    public $partner, $claim_type_id, $amount;
-
-    public $isButtonEnabled = true;
-
-    protected $validationAttributes = [
-        'partner' => 'partner',
-        'claim_type_id' => 'claim type',
-    ];
-
-    public function getPartners()
-    {
-        $this->dispatchBrowserEvent('load-partners');
-    }
-
-    public function getClaimTypes()
-    {
-        $this->dispatchBrowserEvent('load-claim-types');
-    }
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'partner' => ['bail', 'required'],
-            'claim_type_id' => ['bail', 'required'],
-            'amount' => ['bail', 'numeric', 'required']
+            'refresh' => '$refresh',
+            'deleteClaim',
+            'submitClaim'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->partner = '';
-        $this->claim_type_id = '';
-        $this->amount = '';
-        $this->claimId = '';
-        $this->isButtonEnabled = '';
-    }
-
-    public function store()
-    {
-        $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
-        }
-        
-        $partner = explode('-', $this->validate()['partner']);
-        $partnerId = $partner[0];
-        $partnerType = $partner[1];
-
-        Claim::updateOrCreate(['id' => $this->claimId], [
-            'partner_id' => $partnerId,
-            'partner_type' => $partnerType,
-            'claim_type_id' => $this->claim_type_id,
-            'amount' => $this->amount,
-        ]);
-
-        session()->flash('message', $this->claimId ? 'Claim was updated.' : 'Claim was created.');
-
-        $this->isButtonEnabled = false;
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->getPartners();
-        $this->getClaimTypes();
-
-        $this->reset(['isModal', 'claimId']);
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        if ($this->claim_type_id) {
-            $this->dispatchBrowserEvent('reset-selected-claim-type');
-        }
-
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($claimId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $claim = Claim::find($claimId);
-        $this->claimId = $claimId;
-
-        $this->partner = [$claim->partner_id, $claim->partner_type];
-        $this->claim_type_id = $claim->claim_type_id;
-        $this->amount = $claim->amount;
-
-        $this->isModal = true;
-    }
-
-    public function confirmDelete($claimId)
-    {
-        session()->flash('message', 'Claim was deleted!');
-
-        Claim::find($claimId)->delete();
-    }
-
-    public function confirm($claimId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['claimId' => $claimId]);
     }
 
     public function updateSearch()
@@ -140,16 +35,79 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function hydrate()
+    public function delete(Claim $claim)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Claim',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteClaim',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['claim' => $claim->id]
+        ]);
+    }
+
+    public function deleteClaim($data)
+    {
+        if ($claim = Claim::find(Arr::get($data, 'data.claim'))) {
+            $claim->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The claim has been deleted.',
+            ]);
+        }
+    }
+
+    public function submit(Claim $claim)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Submit Claim',
+            'text' => 'Are you sure you want to submit claim?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'submitClaim',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Submit',
+            'reverseButtons' => true,
+            'data' => ['claim' => $claim->id]
+        ]);
+    }
+
+    public function submitClaim($data)
+    {
+        if ($claim = Claim::find(Arr::get($data, 'data.claim'))) {
+            $this->transaction($claim, $claim->partner, WalletTransactionType::FUND(), $claim->amount);
+    
+            $claim->is_submitted = true;
+            $claim->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The claim was successfully submitted.',
+            ]);
+        }
     }
 
     public function render()
     {
-        $claims = Claim::searchClaims($this->search)->latest()->paginate();
+        $claims = Claim::searchClaims($this->search)
+            ->orderByDesc('id')->paginate();
 
-        return view('livewire.claim.index', compact('claims'));
+        return view('livewire.claim.index', 
+            compact('claims'));
     }
 }
