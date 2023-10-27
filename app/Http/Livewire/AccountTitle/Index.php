@@ -3,77 +3,28 @@
 namespace App\Http\Livewire\AccountTitle;
 
 use App\Models\AccountTitle;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $accountTitleId;
-
-    public $name;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
+            'refresh' => '$refresh',
+            'deleteAccountTitle'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->name = '';
-        $this->accountTitleId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        AccountTitle::updateOrCreate(['id' => $this->accountTitleId], [
-            'name' => $this->name,
-        ]);
-
-        session()->flash('message', $this->accountTitleId ? 'Account Title was updated.' : 'Account Title was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($accountTitleId)
-    {
-        $accountTitle = AccountTitle::find($accountTitleId);
-        $this->accountTitleId = $accountTitleId;
-
-        $this->name = $accountTitle->name;
-
-        $this->isModal = true;
     }
 
     public function updatedSearch()
@@ -81,28 +32,44 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($accountTitleId)
+    public function delete(AccountTitle $accountTitle)
     {
-        session()->flash('message', 'Account Title was deleted!');
-
-        AccountTitle::find($accountTitleId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Account Title',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteAccountTitle',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['accountTitle' => $accountTitle->id]
+        ]);
     }
 
-    public function confirm($accountTitleId)
+    public function deleteAccountTitle($data)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['accountTitleId' => $accountTitleId]);
-    }
+        if ($accountTitle = AccountTitle::find(Arr::get($data, 'data.accountTitle'))) {
+            $accountTitle->delete();
 
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The account title has been deleted.',
+            ]);
+        }
     }
     
     public function render()
     {
-        $accountTitles = AccountTitle::searchAccountTitles($this->search)->latest()->paginate();
+        $accountTitles = AccountTitle::searchAccountTitles($this->search)
+            ->orderByDesc('id')->paginate();
 
-        return view('livewire.account-title.index', compact('accountTitles'));
+        return view('livewire.account-title.index', 
+            compact('accountTitles'));
     }
 }
