@@ -15,6 +15,13 @@ class PurchaseQuotation extends Model
         'supplier_id'
     ];
 
+    public function scopeSearchPurchaseQuotations($query, $search = '')
+    {
+        return $query->whereHas('supplier', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
