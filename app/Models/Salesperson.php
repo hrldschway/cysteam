@@ -14,15 +14,16 @@ class Salesperson extends Model
     protected $fillable = [
         'user_id',
         'description',
+        'use_salesperson_discount',
         'is_salesperson_customers',
         'is_salesperson_items'
     ];
 
     public function scopeSearchSalespersons($query, $search = '')
     {
-        return $query->whereHas('user', function($query) use($search) {
-                    $query->where('name', 'LIKE', '%' . $search . '%');
-                });
+        return $query->whereHas('user', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
     }
 
     public function customers()
