@@ -6,12 +6,12 @@
                     Update
                 @else
                     Create
-                @endif 
+                @endif
                 Salesperson
             </h3>
         </div>
     </div>
-        
+
     <div class="card-body">
         {{-- User --}}
         <div class="mb-5">
@@ -47,6 +47,19 @@
             @enderror
         </div>
 
+        <div class="mb-5">
+            <label class="block text-gray-700 text-sm font-bold mb-2">
+                Allow salesperson to use Discount:
+            </label>
+            <span class="switch switch-primary">
+                <label>
+                    <input wire:model="salesperson.use_salesperson_discount" type="checkbox" name="select"
+                        @if ($salesperson->use_salesperson_discount) checked="checked" @endif />
+                    <span></span>
+                </label>
+            </span>
+        </div>
+
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">
                 <button wire:click="$emit('closeModal')" type="button"
@@ -56,12 +69,27 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                <button wire:click.prevent="save"
+                    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                    wire:loading.attr="disabled" wire:target="save">
                     <div class="d-flex align-items-center">
-                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                        <span wire:loading wire:target="save">Creating...</span>
+                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2"
+                            role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="save">
+                            @if ($salesperson->id)
+                                Updating...
+                            @else
+                                Creating...
+                            @endif
+                        </span>
                     </div>
-                    <span wire:loading.remove wire:target="save">Create</span>
+                    <span wire:loading.remove wire:target="save">
+                        @if ($salesperson->id)
+                            Update
+                        @else
+                            Create
+                        @endif
+                    </span>
                 </button>
             </span>
         </div>
@@ -109,5 +137,3 @@
         $("#user").append($newOption).trigger('change');
     }
 </script>
-
-
