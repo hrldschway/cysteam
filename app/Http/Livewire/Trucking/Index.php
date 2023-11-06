@@ -3,120 +3,37 @@
 namespace App\Http\Livewire\Trucking;
 
 use App\Models\Trucking;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
         'search' => ['except' => ''],
-        'selectedStatus' => ['except' => 'all'],
+        'selectedStatus' => ['except' => 'All'],
     ];
 
     public $search;
+    public $selectedStatus = 'All';
+    public $startDate;
+    public $endDate;
+    public $filter;
 
-    public $selectedStatus;
-
-    public $isModal = false;
-
-    public $truckingId;
-
-    public $name, $details, $start_at, $end_at;
-
-    public $startDate, $endDate, $filter;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
-            'details' => ['bail', 'nullable'],
-            'start_at' => ['bail', 'required', 'date'],
-            'end_at' => ['bail', 'required', 'date', 'after_or_equal:start_at']
+            'refresh' => '$refresh',
+            'deleteTrucking'
         ];
     }
 
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->name = '';
-        $this->details = '';
-        $this->start_at = '';
-        $this->end_at = '';
-        $this->truckingId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Trucking::updateOrCreate(['id' => $this->truckingId], [
-            'name' => $this->name,
-            'details' => $this->details,
-            'start_at' => $this->start_at,
-            'end_at' => $this->end_at
-        ]);
-
-        session()->flash('message', $this->truckingId ? 'Trucking was updated.' : 'Trucking was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($truckingId)
-    {
-        $trucking = Trucking::find($truckingId);
-        $this->truckingId = $truckingId;
-
-        $this->name = $trucking->name;
-        $this->details = $trucking->details;
-        $this->start_at = Carbon::parse($trucking->start_at)->format('Y-m-d');
-        $this->end_at = Carbon::parse($trucking->end_at)->format('Y-m-d');
-
-        $this->isModal = true;
-    }
-
     public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function confirmDelete($truckingId)
-    {
-        session()->flash('message', 'Trucking was deleted!');
-
-        Trucking::find($truckingId)->delete();
-    }
-
-    public function confirm($truckingId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['truckingId' => $truckingId]);
-    }
-
-    public function updateSearch()
     {
         $this->resetPage();
     }
@@ -128,26 +45,65 @@ class Index extends Component
         $this->filter = request()->filter ?? null;
     }
 
-    public function hydrate()
+    public function delete(Trucking $trucking)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Trucking',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteTrucking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['trucking' => $trucking->id]
+        ]);
     }
 
-    public function render(Request $request)
+    public function deleteTrucking($data)
     {
-        $truckings = Trucking::searchTruckings($this->search)
-                    ->when($this->startDate && $this->endDate, function($query) {
-                        $query->whereDate('start_at', '>=', $this->startDate)
-                            ->whereDate('start_at', '<=', $this->endDate);
-                    })->when($this->filter  == 'currentMonth', function($query) {
-                        $query->whereMonth('created_at', date('m'));
-                    })->when($this->selectedStatus == 'isClose', function($query){
-                        $query->where('is_closed', 1);
-                    })->when($this->selectedStatus == 'isOpen', function($query) {
-                        $query->where('is_closed', 0);
-                    })->latest()->paginate(15);
+        if ($trucking = Trucking::find(Arr::get($data, 'data.trucking'))) {
 
-        return view('livewire.trucking.index', compact('truckings'));
+            foreach ($trucking->truckingItems as $truckingItem) {
+                $truckingItem->delete();
+            }
+
+            $trucking->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The trucking has been deleted.',
+            ]);
+        }
+    }
+
+    public function fetchData()
+    {
+        $query = Trucking::searchTruckings($this->search)
+            ->when($this->startDate && $this->endDate, function($query) {
+                $query->whereDate('start_at', '>=', $this->startDate)
+                    ->whereDate('start_at', '<=', $this->endDate);
+            })->when($this->filter  == 'currentMonth', function($query) {
+                $query->whereMonth('created_at', date('m'));
+            })->when($this->selectedStatus == 'isClose', function($query){
+                $query->where('is_closed', 1);
+            })->when($this->selectedStatus == 'isOpen', function($query) {
+                $query->where('is_closed', 0);
+            })->latest()->paginate();
+
+        return $query;
+    }
+
+    public function render()
+    {
+        $truckings = $this->fetchData();
+
+        return view('livewire.trucking.index', 
+            compact('truckings'));
     }
 }
