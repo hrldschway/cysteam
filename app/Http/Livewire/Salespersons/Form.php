@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Salespersons;
 
 use App\Models\Salesperson;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
 
@@ -16,7 +17,8 @@ class Form extends ModalComponent
     {
         return [
             'salesperson.user_id' => ['bail', 'required', 'exists:users,id'],
-            'salesperson.description' => ['bail', 'required']
+            'salesperson.description' => ['bail', 'required'],
+            'salesperson.use_salesperson_discount' => ['bail', 'boolean']
         ];
     }
 
@@ -27,25 +29,28 @@ class Form extends ModalComponent
 
     public function save()
     {
-        $this->validate();
+        try {
+            DB::beginTransaction();
+            $this->validate();
+            $statusMessage = 'The salesperson has been created.';
+            if ($this->salesperson->id) {
+                $statusMessage = 'The salesperson has been updated.';
+            }
+            $this->salesperson->save();
+            DB::commit();
 
-        $statusMessage = 'The salesperson has been created.';
-        if ($this->salesperson->id) {
-            $statusMessage = 'The salesperson has been updated.';
+            $this->closeModal();
+            $this->emitTo('salespersons.index', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => $statusMessage,
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw ($th);
         }
-
-        $this->salesperson->user_id = $this->salesperson->user_id;
-        $this->salesperson->description = $this->salesperson->description;
-        $this->salesperson->save();
-
-        $this->closeModal();
-        $this->emitTo('salespersons.index', 'refresh');
-        $this->alert('success', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => $statusMessage,
-        ]);
     }
 
     public function render()
