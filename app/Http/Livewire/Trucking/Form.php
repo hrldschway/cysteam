@@ -50,6 +50,8 @@ class Form extends ModalComponent
         $this->trucking->end_at = Carbon::parse($this->trucking->end_at)->format('Y-m-d');
         $this->trucking->save();
 
+        redirect()->route('truckings.show', $this->trucking->id);
+
         $this->closeModal();
         $this->emitTo('trucking.index', 'refresh');
         $this->alert('success', '', [
