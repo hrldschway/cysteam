@@ -1663,9 +1663,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('appDiscounts.')->group(function () {
         Route::get('app-discounts', [AppDiscountController::class, 'index'])->middleware('can:viewAny,' . AppDiscount::class)->name('index');
-        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->middleware('can:view,appDiscount')->name('show');
-
-        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->middleware('can:delete,appDiscount')->name('destroy');
     });
 
     /**
