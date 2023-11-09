@@ -260,14 +260,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('companyDetails.')->group(function () {
         Route::get('company-details', [CompanyDetailController::class, 'index'])->middleware('can:viewAny,' . CompanyDetail::class)->name('index');
-        Route::get('company-details/type/{type}/create', [CompanyDetailController::class, 'create'])->middleware('can:create,' . CompanyDetail::class)->name('create');
-        Route::get('company-details/{companyDetail}/type/{type}/edit', [CompanyDetailController::class, 'edit'])->middleware('can:update,companyDetail')->name('edit');
-
-        Route::post('company-details/type/{type}', [CompanyDetailController::class, 'store'])->middleware('can:create,' . CompanyDetail::class)->name('store');
-
-        Route::put('company-details/{companyDetail}/type/{type}', [CompanyDetailController::class, 'update'])->middleware('can:update,companyDetail')->name('update');
-
-        Route::delete('company-details/{companyDetail}', [CompanyDetailController::class, 'destroy'])->middleware('can:forceDelete,companyDetail')->name('destroy');
     });
 
     Route::get('purchase-order-details', [CompanyDetailController::class, 'purchaseOrderDetails'])->middleware('can:viewAny,' . CompanyDetail::class)->name('companyPurchaseOrderDetails.purchaseOrderDetails');
@@ -1663,9 +1655,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('appDiscounts.')->group(function () {
         Route::get('app-discounts', [AppDiscountController::class, 'index'])->middleware('can:viewAny,' . AppDiscount::class)->name('index');
-        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->middleware('can:view,appDiscount')->name('show');
-
-        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->middleware('can:delete,appDiscount')->name('destroy');
     });
 
     /**

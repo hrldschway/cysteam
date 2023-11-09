@@ -2,17 +2,72 @@
 
 namespace App\Http\Livewire\CompanyDetails;
 
-use Livewire\Component;
+use App\Models\CompanyDetail;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
 
-class Form extends Component
+class Form extends ModalComponent
 {
+    use LivewireAlert;
+
     public $companyDetail;
+    public $companyDetailType;
+    public $detailType;
+    public $content;
 
-    public $selectedType;
-
-    public function mount()
+    protected function rules()
     {
-        $this->selectedType = ucwords(str_replace('-', ' ', $this->selectedType));
+        return [
+            'content' => ['bail', 'required']
+        ];
+    }
+
+    protected function getMessages()
+    {
+        return [
+            'content.required' => 'The \'' . $this->companyDetailType . '\' field is required.'
+        ];
+    }
+
+    public function mount($detailType, $companyDetailType, $companyDetailId = null)
+    {
+        $this->detailType = $detailType;
+        $this->companyDetail = CompanyDetail::findOrNew($companyDetailId);
+        $this->companyDetailType = $companyDetailType;
+        
+        if ($this->companyDetail->id) {
+            $this->content = $this->companyDetail->content;
+        }
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        $this->companyDetail->type = $this->companyDetailType;
+        $this->companyDetail->content = $this->content;
+        $this->companyDetail->save();
+
+        $this->closeModal();
+
+        switch ($this->detailType) {
+            case 'Company':
+                $this->emitTo('company-details.index', 'refresh');
+                break;
+            case 'Purchase Order':
+                $this->emitTo('company-details.purchase-order-details', 'refresh');
+                break;
+            case 'Receipt':
+                $this->emitTo('company-details.receipt-details', 'refresh');
+                break;
+        }
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The ' . $this->detailType . ' \'' . $this->companyDetailType . '\' field was successfully recorded.',
+        ]);
     }
 
     public function render()
