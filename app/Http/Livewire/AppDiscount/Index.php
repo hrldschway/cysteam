@@ -2,130 +2,74 @@
 
 namespace App\Http\Livewire\AppDiscount;
 
-use App\Enums\DiscountType;
 use App\Models\AppDiscount;
-use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, WithPagination;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $appDiscountId;
-
-    public $name, $discount, $type;
-    public $is_percentage = false;
-
-    public $types;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['required'],
-            'discount' => ['numeric', 'required'],
-            'is_percentage' => ['boolean', 'required'],
-            'type' => ['required', new EnumValue(DiscountType::class)]
+            'refresh' => '$refresh',
+            'deleteAppDiscount'
         ];
     }
 
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->name = '';
-        $this->discount = '';
-        $this->is_percentage = '';
-        $this->type = '';
-        $this->appDiscountId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        AppDiscount::updateOrCreate(['id' => $this->appDiscountId], [
-            'name' => $this->name,
-            'discount' => $this->discount,
-            'is_percentage' => $this->is_percentage,
-            'type' => $this->type
-        ]);
-
-        session()->flash('message', $this->appDiscountId ? 'App Discount was updated.' : 'App Discount was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        if ($this->type) {
-            $this->dispatchBrowserEvent('reset-selected-discount-type');
-        }
-
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($appDiscountId)
-    {
-        $appDiscount = AppDiscount::find($appDiscountId);
-        $this->appDiscountId = $appDiscountId;
-
-        $this->name = $appDiscount->name;
-        $this->discount = $appDiscount->discount;
-        $this->is_percentage = $appDiscount->is_percentage;
-        $this->type = $appDiscount->type;
-
-        $this->isModal = true;
-    }
-
-    public function confirmDelete($appDiscountId)
-    {
-        session()->flash('message', 'App Discount was deleted!');
-
-        AppDiscount::find($appDiscountId)->delete();
-    }
-
-    public function confirm($appDiscountId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['appDiscountId' => $appDiscountId]);
-    }
-
-    public function updateSearch()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    public function hydrate()
+    public function delete(AppDiscount $appDiscount)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete App Discount',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteAppDiscount',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['appDiscount' => $appDiscount->id]
+        ]);
+    }
+
+    public function deleteAppDiscount($data)
+    {
+        if ($appDiscount = AppDiscount::find(Arr::get($data, 'data.appDiscount'))) {
+            $appDiscount->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The app discount has been deleted.',
+            ]);
+        }
     }
 
     public function render()
     {
-        $appDiscounts = AppDiscount::searchAppDiscounts($this->search)->orderBy('name')->paginate(15);
+        $appDiscounts = AppDiscount::searchAppDiscounts($this->search)
+            ->orderBy('name')->paginate();
 
-        $this->types = DiscountType::getValues();
-
-        return view('livewire.app-discount.index', compact('appDiscounts'));
+        return view('livewire.app-discount.index', 
+            compact('appDiscounts'));
     }
 }

@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\WalletTransactionType;
-use App\Http\Requests\ClaimRequest;
-use App\Models\Claim;
 use App\Models\ClaimType;
 use App\Models\Customer;
 use App\Models\Employee;
@@ -21,72 +18,9 @@ class ClaimController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
         return view('claim.index');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Claim  $claim
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Claim $claim)
-    {
-        return view('claim.show', compact('claim'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Claim  $claim
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Claim $claim)
-    {
-        $claimTypes = ClaimType::all('id', 'title');
-
-        return view('claim.edit', compact('claim', 'claimTypes'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Claim  $claim
-     * @return \Illuminate\Http\Response
-     */
-    public function update(ClaimRequest $request, Claim $claim)
-    {
-        $partner = explode('-', $request->partner_id);
-        $partnerId = $partner[0];
-
-        $claim->fill($request->validated());
-        $claim->partner_id = $partnerId;
-
-        if (array_key_exists(1, $partner)) {
-          $partnerType = $partner[1];
-
-          $claim->partner_type = $partnerType;
-        }
-
-        $claim->save();
-
-        return redirect()->route('claims.show', $claim->id)->withStatus('Claim was updated!');
-    }
-
-      /**
-     * Remove the specified resource in storage.
-     *
-     * @param  \App\Models\Claim  $claim
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Claim $claim)
-    {
-        $claim->delete();
-
-        return redirect()->route('claims.index')->withStatus('Claim was deleted!');
     }
 
     public function getPartners(Request $request)
@@ -151,16 +85,6 @@ class ClaimController extends Controller
             'results' => $partners->items(),
             'hasMorePages' => $partners->hasMorePages(),
         ]);
-    }
-
-    public function submit(Claim $claim)
-    {
-        $this->transaction($claim, $claim->partner, WalletTransactionType::FUND(), $claim->amount);
-
-        $claim->is_submitted = true;
-        $claim->save();
-
-        return redirect()->route('claims.show', $claim->id)->withStatus('Claim was submitted!');
     }
 
     public function claimTypes(Request $request)

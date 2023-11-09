@@ -260,14 +260,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('companyDetails.')->group(function () {
         Route::get('company-details', [CompanyDetailController::class, 'index'])->middleware('can:viewAny,' . CompanyDetail::class)->name('index');
-        Route::get('company-details/type/{type}/create', [CompanyDetailController::class, 'create'])->middleware('can:create,' . CompanyDetail::class)->name('create');
-        Route::get('company-details/{companyDetail}/type/{type}/edit', [CompanyDetailController::class, 'edit'])->middleware('can:update,companyDetail')->name('edit');
-
-        Route::post('company-details/type/{type}', [CompanyDetailController::class, 'store'])->middleware('can:create,' . CompanyDetail::class)->name('store');
-
-        Route::put('company-details/{companyDetail}/type/{type}', [CompanyDetailController::class, 'update'])->middleware('can:update,companyDetail')->name('update');
-
-        Route::delete('company-details/{companyDetail}', [CompanyDetailController::class, 'destroy'])->middleware('can:forceDelete,companyDetail')->name('destroy');
     });
 
     Route::get('purchase-order-details', [CompanyDetailController::class, 'purchaseOrderDetails'])->middleware('can:viewAny,' . CompanyDetail::class)->name('companyPurchaseOrderDetails.purchaseOrderDetails');
@@ -1524,9 +1516,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('claimTypes.')->group(function () {
         Route::get('claim-types', [ClaimTypeController::class, 'index'])->middleware('can:viewAny,' . ClaimType::class)->name('index');
-        Route::get('claim-types/{claimType}', [ClaimTypeController::class, 'show'])->middleware('can:view,claimType')->name('show');
-
-        Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->middleware('can:delete,claimType')->name('destroy');
     });
 
     /**
@@ -1538,13 +1527,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('claims', [ClaimController::class, 'index'])->middleware('can:viewAny,' . Claim::class)->name('index');
         Route::get('claims/claim-types', [ClaimController::class, 'claimTypes'])->name('claimTypes');
         Route::get('claims/partners', [ClaimController::class, 'getPartners'])->middleware('can:create,' . Claim::class)->name('getPartners');
-        Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->middleware('can:update,claim')->name('edit');
-        Route::get('claims/{claim}', [ClaimController::class, 'show'])->middleware('can:view,claim')->name('show');
-        Route::get('claims/{claim}/submit', [ClaimController::class, 'submit'])->middleware('can:update,claim')->name('submit');
-
-        Route::put('claims/{claim}', [ClaimController::class, 'update'])->middleware('can:update,claim')->name('update');
-
-        Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->middleware('can:delete,claim')->name('destroy');
     });
 
     /**
@@ -1673,9 +1655,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('appDiscounts.')->group(function () {
         Route::get('app-discounts', [AppDiscountController::class, 'index'])->middleware('can:viewAny,' . AppDiscount::class)->name('index');
-        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->middleware('can:view,appDiscount')->name('show');
-
-        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->middleware('can:delete,appDiscount')->name('destroy');
     });
 
     /**

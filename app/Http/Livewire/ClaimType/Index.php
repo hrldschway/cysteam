@@ -3,83 +3,28 @@
 namespace App\Http\Livewire\ClaimType;
 
 use App\Models\ClaimType;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $claimTypeId;
-
-    public $title, $description;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'title' => ['bail', 'required'],
-            'description' => ['nullable'],
+            'refresh' => '$refresh',
+            'deleteClaimType'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->title = '';
-        $this->description = '';
-        $this->claimTypeId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        ClaimType::updateOrCreate(['id' => $this->claimTypeId], [
-            'title' => $this->title,
-            'description' => $this->description,
-        ]);
-
-        session()->flash('message', $this->claimTypeId ? 'Claim Type was updated.' : 'Claim Type was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($claimTypeId)
-    {
-        
-        $claimType = ClaimType::find($claimTypeId);
-        $this->claimTypeId = $claimTypeId;
-
-        $this->title = $claimType->title;
-        $this->description = $claimType->description;
-
-        $this->isModal = true;
     }
 
     public function updatedSearch()
@@ -87,28 +32,44 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($claimTypeId)
+    public function delete(ClaimType $claimType)
     {
-        session()->flash('message', 'Claim Type was deleted!');
-
-        ClaimType::find($claimTypeId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Claim Type',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteClaimType',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['claimType' => $claimType->id]
+        ]);
     }
 
-    public function confirm($claimTypeId)
+    public function deleteClaimType($data)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['claimTypeId' => $claimTypeId]);
-    }
+        if ($claimType = ClaimType::find(Arr::get($data, 'data.claimType'))) {
+            $claimType->delete();
 
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The claim type has been deleted.',
+            ]);
+        }
     }
     
     public function render()
     {
-        $claimTypes = ClaimType::searchClaimTypes($this->search)->latest()->paginate();
+        $claimTypes = ClaimType::searchClaimTypes($this->search)
+            ->orderByDesc('id')->paginate();
 
-        return view('livewire.claim-type.index', compact('claimTypes'));
+        return view('livewire.claim-type.index', 
+            compact('claimTypes'));
     }
 }
