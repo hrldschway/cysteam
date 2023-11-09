@@ -47,7 +47,7 @@ class Index extends Component
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'The \'' . $companyDetail->type . '\' has been deleted.',
+                'text' => 'The Company \'' . $companyDetail->type . '\' has been deleted.',
             ]);
         }
     }
