@@ -67,13 +67,13 @@ trait CheckoutTrait
 
 		switch ($newCart->payment_type) {
 			case CartPaymentType::CASH:
-				$newCart->cash = $cart['payment']['amount'];
-				$newCart->change = $cart['payment']['change'] ?? 0;
+				$newCart->cash = (float) $cart['payment']['amount'];
+				$newCart->change = (float) $cart['payment']['change'] ?? 0;
 				break;
 			case CartPaymentType::CHEQUE:
 				$newCart->bank = $cart['payment']['bank_name'];
 				$newCart->cheque = $cart['payment']['check_number'];
-				$newCart->cash = $cart['payment']['amount'];
+				$newCart->cash = (float) $cart['payment']['amount'];
 				break;
 			case CartPaymentType::CREDIT:
 				$newCart->cash = 0;
@@ -81,21 +81,21 @@ trait CheckoutTrait
 				break;
 			default:
 				$newCart->payment_type = Arr::get($cart, 'payment.type', null);
-				$newCart->cash = $cart['payment']['amount'];
-				$newCart->change = $cart['payment']['change'] ?? 0;
+				$newCart->cash = (float) $cart['payment']['amount'];
+				$newCart->change = (float) $cart['payment']['change'] ?? 0;
 				break;
 		}
 
 		$newCart->service_charge_amount = Arr::get($cart['sales'], 'service_charge');
-		$newCart->gross_amount = $cart['sales']['gross_amount'];
-		$newCart->total_sales = $cart['sales']['total_sales'];
+		$newCart->gross_amount = (float) $cart['sales']['gross_amount'];
+		$newCart->total_sales = (float) $cart['sales']['total_sales'];
 
 		$newCart->vat_amount = 0;
 		$newCart->vatable_sales = 0;
 
 		if (env('VATABLE') == 1) {
-			$newCart->vat_amount = $cart['sales']['vat_amount'];
-			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
+			$newCart->vat_amount = (float) $cart['sales']['vat_amount'];
+			$newCart->vatable_sales = (float) $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 		}
 
 		$newCart->shipping_method = Arr::get($cart, 'shipping_method');
@@ -109,8 +109,8 @@ trait CheckoutTrait
 
 		$newCart->data = json_encode($cart);
 		$newCart->points = max((float) Arr::get($cart, 'points', 0), 0);
-		$newCart->redeemed_reward_points = Arr::get($cart, 'sales.redeemed_reward_points', 0);
-		$newCart->redeemed_reward_point_amount = Arr::get($cart, 'sales.redeemed_reward_point_amount', 0);
+		$newCart->redeemed_reward_points = (float) Arr::get($cart, 'sales.redeemed_reward_points', 0);
+		$newCart->redeemed_reward_point_amount = (float) Arr::get($cart, 'sales.redeemed_reward_point_amount', 0);
 		$newCart->save();
 
 		if ($customer = Customer::find($newCart->customer_id)) {
@@ -162,8 +162,8 @@ trait CheckoutTrait
 
 			// Get item cost
 			$cost = $this->getCartItemCostOfSales($cartItem);
-			$cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
-			$cartItem->cost = $cost['cartItemCost'];
+			$cartItem->cost_of_sales = (float) $cost['cartItemCostOfSales'];
+			$cartItem->cost = (float) $cost['cartItemCost'];
 
 			if (array_key_exists('variant', $item) || array_key_exists('modifier_items', $item)) {
 				$cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost);
@@ -292,7 +292,7 @@ trait CheckoutTrait
 		foreach ($sizes as $size) {
 			if ($selectedSize = Size::find(Arr::get($size, 'id'))) {
 				$cartItem->sizes()->attach($selectedSize, [
-					'total' => Arr::get($size, 'total', 0),
+					'total' => (float) Arr::get($size, 'total', 0),
 				]);
 			}
 		}
