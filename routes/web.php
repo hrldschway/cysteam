@@ -671,7 +671,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('purchaseRequestItems.')->group(function () {
         Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/create', [PurchaseRequestItemController::class, 'create'])->middleware('can:create,' . PurchaseRequestItem::class)->name('create');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/items', [PurchaseRequestItemController::class, 'items'])->name('items');
         Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/edit/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'edit'])->middleware('can:update,purchaseRequestItem')->name('edit');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'show'])->middleware('can:view,purchaseRequestItem')->name('show');
         Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'show'])->middleware('can:view,purchaseRequestItem')->name('show');
 
         Route::post('purchase-requests/{purchaseRequest}/purchase-request-items', [PurchaseRequestItemController::class, 'store'])->middleware('can:create,' . PurchaseRequestItem::class)->name('store');
