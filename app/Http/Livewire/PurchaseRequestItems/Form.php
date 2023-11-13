@@ -5,7 +5,6 @@ namespace App\Http\Livewire\PurchaseRequestItems;
 use App\Enums\ItemType;
 use App\Models\Inventory;
 use App\Models\InventoryAdjustment;
-use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -13,12 +12,15 @@ use App\Models\Size;
 use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 use App\Services\InventoryWithdrawalService;
-use Livewire\Component;
 use AttributeAccessor;
 use Illuminate\Support\Carbon;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
 
-class Form extends Component
+class Form extends ModalComponent
 {
+    use LivewireAlert;
+
     public $purchaseRequestId;
 
     public $purchaseRequestItemId;
@@ -50,8 +52,6 @@ class Form extends Component
     public $selectedSupplierItemId;
 
     public $itemSizes = [];
-
-    public $isButtonEnabled = true;
 
     public function rules()
     {
@@ -140,6 +140,11 @@ class Form extends Component
     {
         $this->calculateTotalQuantity();
     }
+    
+    public static function modalMaxWidth(): string
+    {
+        return '7xl';
+    }
 
     public function addSelectedSize($size)
     {
@@ -211,11 +216,11 @@ class Form extends Component
         $this->calculateTotalQuantity();
     }
 
-    public function store()
+    public function save()
     {
         $this->validate();
 
-        if ($this->isButtonEnabled) {
+        if ($this->totalQuantity > 0) {
             $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
 
             if (!$purchaseRequestItem) {
@@ -252,11 +257,27 @@ class Form extends Component
             foreach ($detachedSizes as $detachSize) {
                 $purchaseRequestItem->sizes()->detach($detachSize);
             }
-            
-            $this->isButtonEnabled = false;
-        }
 
-        return redirect()->route('purchaseRequests.show', $this->purchaseRequestId);
+            $this->closeModal();
+            $this->emitTo('purchase-request-items.index', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The purchase request item was successfully created.',
+            ]);
+        } else {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => null,
+                'toast' => false,
+                'title' => 'Cannot Proceed',
+                'text' => 'The total quantity must be greater than 0.',
+                'showConfirmButton' => true,
+                'onDismissed' => '',
+                'confirmButtonText' => 'Okay',
+            ]);
+        }
     }
 
     public function mount($purchaseRequestId, $purchaseRequestItemId = null)
