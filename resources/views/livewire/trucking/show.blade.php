@@ -278,14 +278,14 @@
     </div>
 
     <div class="d-flex justify-content-end">
-        <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary m-2">
-            <i class="icon-xl la la-eye"></i> View Trucking Report
+        <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-sm btn-primary m-2">
+            <i class="icon-md la la-eye"></i> View Trucking Report
         </a>
     </div>
 
     <div class="d-flex row">
         <div class="col-md-12">
-            <div class="card card-custom mb-10">
+            <div class="card card-custom gutter-b">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
                         <h3 class="card-label">
@@ -295,24 +295,24 @@
                     <div class="card-toolbar">
                         @if ($trucking->is_closed == 0)
                             <button wire:click="confirmDeleteTrucking({{ $trucking->id }})"
-                                class="btn btn-danger font-weight-bolder m-2 d-inline" type="submit">
-                                <i class="icon-xl la la-trash"></i>
+                                class="btn btn-sm btn-danger font-weight-bolder m-2 d-inline" type="submit">
+                                <i class="la la-trash"></i>
                             </button>
                         @endif
                         @if ($trucking->is_locked)
                             <button wire:click="confirmUnlockTrucking" id="unlock-trucking-btn"
-                                class="btn btn-lg btn-danger btn-icon" data-toggle="tooltip" title="Unlock Trucking">
+                                class="btn btn-sm btn-danger btn-icon" data-toggle="tooltip" title="Unlock Trucking">
                                 <i class="fas fa-lock"></i>
                             </button>
                         @else
                             <button wire:click="confirmLockTrucking" id="lock-trucking-btn"
-                                class="btn btn-lg btn-primary btn-icon" data-toggle="tooltip" title="Lock Trucking">
+                                class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip" title="Lock Trucking">
                                 <i class="fas fa-lock-open"></i>
                             </button>
                         @endif
                     </div>
                 </div>
-                <div class="card-body">
+                <div class="card-body pt-0">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                         <div class="row">
                             <div class="col-sm-12">
@@ -425,7 +425,7 @@
     </div>
 
     <div class="col-md-12">
-        @livewire('trucking.trucking-items', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-trucking-items'))
+        @livewire('trucking.trucking-items.index', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-trucking-items'))
 
         @livewire('trucking.trucking-carts', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-carts'))
 
