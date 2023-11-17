@@ -1029,14 +1029,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('truckingItems.')->group(function () {
-        Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->middleware('can:create,' . TruckingItem::class)->name('create');
-        Route::get('truckings/{trucking}/trucking-items/edit/{truckingItem}', [TruckingItemController::class, 'edit'])->middleware('can:update,truckingItem')->name('edit');
-
-        Route::post('truckings/{trucking}/trucking-items', [TruckingItemController::class, 'store'])->middleware('can:create,' . TruckingItem::class)->name('store');
-
-        Route::put('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'update'])->middleware('can:update,truckingItem')->name('update');
-
-        Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->middleware('can:delete,truckingItem')->name('destroy');
+        Route::get('truckings/{trucking}/items', [TruckingItemController::class, 'items'])->name('items');
     });
 
     Route::name('inventoryAdjustments.')->group(function () {
