@@ -12,9 +12,12 @@ class TruckingCarts extends Component
     use CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
+    public $search;
     public $pageName = 'cartsPage';
-
     public $truckingId;
 
     protected function getTrucking()
@@ -24,7 +27,8 @@ class TruckingCarts extends Component
 
     protected function getCartsQuery()
     {
-        return Cart::where('trucking_id', $this->truckingId);
+        return Cart::searchCarts($this->search)
+            ->where('trucking_id', $this->truckingId);
     }
 
     protected function getPaginatedCars()
