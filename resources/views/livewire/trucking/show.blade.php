@@ -426,14 +426,10 @@
 
     <div class="col-md-12">
         @livewire('trucking.trucking-items.index', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-trucking-items'))
-
         @livewire('trucking.trucking-carts', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-carts'))
-
+        @livewire('trucking.expenses.index', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-expenses'))
         @livewire('trucking.trucking-agents', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-agents'))
-
         @livewire('trucking.trucking-batch-deliveries', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-batch-deliveries'))
-
-        @livewire('trucking.trucking-expenses', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-expenses'))
     </div>
 </div>
 
