@@ -84,7 +84,8 @@ class AuthenticationController extends Controller
                 "description" => $request->user()->salesperson->description,
                 "name" => $request->user()->name,
                 "user_id" => $request->user()->id,
-                'use_salesperson_discount' => (bool) $request->user()->salesperson->use_salesperson_discount
+                'use_salesperson_discount' => (bool) $request->user()->salesperson->use_salesperson_discount,
+                'is_for_booking' => (bool) $request->user()->salesperson->is_for_booking
             ] : [],
             'customers' => $request->user()->salesperson && $request->user()->salesperson->is_salesperson_customers == 1 ? 'salespersons/' . $request->user()->salesperson->id . '/customers' : 'customers',
             'items' => $request->user()->salesperson && $request->user()->salesperson->is_salesperson_items == 1 ? 'salespersons/' . $request->user()->salesperson->id . '/items' : 'items'
