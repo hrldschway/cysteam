@@ -18,7 +18,8 @@ class Form extends ModalComponent
         return [
             'salesperson.user_id' => ['bail', 'required', 'exists:users,id'],
             'salesperson.description' => ['bail', 'required'],
-            'salesperson.use_salesperson_discount' => ['bail', 'boolean']
+            'salesperson.use_salesperson_discount' => ['bail', 'boolean'],
+            'salesperson.is_for_booking' => ['bail', 'boolean']
         ];
     }
 
