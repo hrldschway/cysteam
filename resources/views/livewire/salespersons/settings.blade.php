@@ -45,6 +45,34 @@
                                                 </span>
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Use Salesperson Discount</span>
+                                            </td>
+                                            <td>
+                                                <span class="switch switch-success switch-sm">
+                                                    <label>
+                                                        <input wire:model="use_salesperson_discount" type="checkbox" checked="checked" name="select"/>
+                                                        <span></span>
+                                                    </label>
+                                                </span>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> For App Booking</span>
+                                            </td>
+                                            <td>
+                                                <span class="switch switch-success switch-sm">
+                                                    <label>
+                                                        <input wire:model="is_for_booking" type="checkbox" checked="checked" name="select"/>
+                                                        <span></span>
+                                                    </label>
+                                                </span>
+                                            </td>
+                                        </tr>
                                     </tbody>
 
                                 </table>
