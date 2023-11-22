@@ -14,7 +14,7 @@
 
     <div class="card-body">
         {{-- User --}}
-        <div class="mb-5">
+        <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2">
                 User:
             </label>
@@ -32,7 +32,7 @@
         </div>
         {{-- User --}}
 
-        <div class="mb-5">
+        <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2">
                 Description:
             </label>
@@ -47,7 +47,7 @@
             @enderror
         </div>
 
-        <div class="mb-5">
+        <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2">
                 Allow salesperson to use Discount:
             </label>
@@ -55,6 +55,19 @@
                 <label>
                     <input wire:model="salesperson.use_salesperson_discount" type="checkbox" name="select"
                         @if ($salesperson->use_salesperson_discount) checked="checked" @endif />
+                    <span></span>
+                </label>
+            </span>
+        </div>
+
+        <div class="mb-8">
+            <label class="block text-gray-700 text-sm font-bold mb-2">
+                For App Booking:
+            </label>
+            <span class="switch switch-primary">
+                <label>
+                    <input wire:model="salesperson.is_for_booking" type="checkbox" name="select"
+                        @if ($salesperson->is_for_booking) checked="checked" @endif />
                     <span></span>
                 </label>
             </span>
