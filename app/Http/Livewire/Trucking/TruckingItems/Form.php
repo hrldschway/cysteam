@@ -1,42 +1,34 @@
 <?php
 
-namespace App\Http\Livewire\TruckingItems;
+namespace App\Http\Livewire\Trucking\TruckingItems;
 
 use App\Models\Item;
 use App\Models\Size;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
-use Illuminate\Support\Facades\DB;
-use Livewire\Component;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
 use AttributeAccessor;
+use Illuminate\Support\Facades\DB;
 
-class Form extends Component
+class Form extends ModalComponent
 {
-    // use GeneralInventorable;
+    use LivewireAlert;
 
     public $truckingId;
-
     public $truckingItemId;
-
     public $selectedItem;
-
     public $sizes = [];
-
     public $selectedSizes = [];
-
     public $quantityByPiece = 0;
-
     public $totalQuantity = 0;
-
     public $allowedTotalQuantity = 0;
-
     public $selectedSizeMessage;
-
-    public $isButtonEnabled = true;
 
     public function rules()
     {
         return [
+            'selectedItem' => ['bail', 'required', 'exists:items,id'],
             'selectedSizes.*.total' => ['nullable', 'numeric', 'min:0'],
             'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
             'totalQuantity' => ['nullable', 'numeric', 'min:0.1', 'max:' . $this->allowedTotalQuantity]
@@ -213,27 +205,27 @@ class Form extends Component
             foreach($detachedSizes as $detachSize) {
                 $truckingItem->sizes()->detach($detachSize);
             }
-            // $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         });
     }
 
-    public function submit()
+    public function save()
     {
         $this->validate();
 
-        if ($this->isButtonEnabled) {
-            $this->saveTruckingItem();
-            $this->isButtonEnabled = false;
-        }
+        $statusMessage = $this->truckingItemId ? 
+        'The trucking item was successfully updated.' :
+        'The trucking item was successfully added.';
+        
+        $this->saveTruckingItem();
 
-        $messageStatus = 'The trucking item was created.';
-        if($this->truckingItemId) {
-            $messageStatus = 'The trucking item was updated.';
-        }
-
-        session()->flash('status', $messageStatus);
-
-        return redirect()->route('truckings.show', $this->truckingId);
+        $this->closeModal();
+        $this->emitTo('trucking.trucking-items.index', 'refresh');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
     }
 
     public function detachSize($size)
@@ -290,13 +282,7 @@ class Form extends Component
 
         $truckingItems = $trucking->truckingItems->pluck('item_id');
 
-        $items = Item::whereNotIn('id', $truckingItems)
-                    ->whereHas('inventories', function ($query) {
-                        $query->where('quantity', '>', 0);
-                    })->orderBy('name')->get();
-
-        return view('livewire.trucking-items.form', compact(
-                'items', 'trucking', 'truckingItem'
-            ));
+        return view('livewire.trucking.trucking-items.form', 
+            compact('trucking', 'truckingItem'));
     }
 }

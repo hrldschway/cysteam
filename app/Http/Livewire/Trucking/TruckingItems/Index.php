@@ -1,39 +1,48 @@
 <?php
 
-namespace App\Http\Livewire\Trucking;
+namespace App\Http\Livewire\Trucking\TruckingItems;
 
 use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
-class TruckingItems extends Component
+class Index extends Component
 {
-    use CustomWithPagination, LivewireAlert;
+    use LivewireAlert, CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
+    public $search;
+    public $trucking;
     public $pageName = 'truckingItemsPage';
-
-    public $truckingId, $search;
 
     protected function getListeners()
     {
         return [
-            'deleteTruckingItem',
-            'refreshTruckingItems'
+            'refresh' => '$refresh',
+            'deleteTruckingItem'
         ];
     }
 
-    protected function getTrucking()
+    public function mount($truckingId)
     {
-        return Trucking::find($this->truckingId);
+        $this->trucking = Trucking::find($truckingId);
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
     }
 
     protected function getTruckingItemsQuery()
     {
-        $truckingItems = TruckingItem::where('trucking_id', $this->truckingId);
+        $truckingItems = TruckingItem::where('trucking_id', $this->trucking->id);
         if ($this->search) {
             $truckingItems = $truckingItems->whereHas('item', function ($query) {
                 $query->where('name', 'LIKE', '%' . $this->search . '%');
@@ -48,63 +57,44 @@ class TruckingItems extends Component
             ->paginate(10, ['*'], 'truckingItemsPage');
     }
 
-    public function updatedSearch()
+    public function delete(TruckingItem $truckingItem)
     {
-        $this->resetPage('truckingItemsPage');
-    }
-
-    public function confirmDeleteTruckingItem(TruckingItem $truckingItem)
-    {
-        $this->alert('warning', 'Are you sure?', [
+        $this->alert('warning', '', [
             'position' => 'center',
-            'timer' => '',
+            'timer' => null,
             'toast' => false,
-            'text' => 'Do you want to delete the trucking item?',
+            'title' => 'Delete Trucking Item',
+            'text' => 'Are you sure you want to do this?',
             'showConfirmButton' => true,
             'onConfirmed' => 'deleteTruckingItem',
             'showCancelButton' => true,
             'onDismissed' => '',
             'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
             'data' => ['truckingItem' => $truckingItem->id]
         ]);
     }
 
     public function deleteTruckingItem($data)
     {
-        $truckingItem = TruckingItem::find($data['data']['truckingItem']);
-        if ($truckingItem) {
+        if ($truckingItem = TruckingItem::find(Arr::get($data, 'data.truckingItem'))) {
             $truckingItem->sizes()->detach();
             $truckingItem->delete();
-            $this->alert('success', 'Successfully Deleted Trucking Item', [
+
+            $this->alert('success', '', [
                 'position' => 'center',
-                'timer' => '3000',
+                'timer' => 3000,
                 'toast' => false,
                 'text' => 'The trucking item has been deleted.',
-            ]);
-        } else {
-            $this->alert('error', 'Cannot Delete Trucking Item', [
-                'position' => 'center',
-                'timer' => '3000 ',
-                'toast' => false,
-                'text' => 'Unable to delete trucking item. The trucking item does not exist or has been already deleted.',
             ]);
         }
     }
 
-    public function refreshTruckingItems()
-    {
-        $refresh;
-    }
-
-    public function mount($truckingId)
-    {
-        $this->truckingId = $truckingId;
-    }
-
     public function render()
     {
-        $trucking = $this->getTrucking();
         $truckingItems = $this->getPaginatedTruckingItems();
-        return view('livewire.trucking.trucking-items', compact('trucking', 'truckingItems'));
+
+        return view('livewire.trucking.trucking-items.index', 
+            compact('truckingItems'));
     }
 }

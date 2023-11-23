@@ -2,92 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CostingMethod;
-use App\Enums\GeneralInventoryType;
-use App\Http\Requests\TruckingItemRequest;
-use App\Models\Item;
+use App\Enums\ItemType;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
-use App\Traits\TruckingItemAdjustmentTrait;
-use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TruckingItemController extends Controller
 {
-    use TruckingItemAdjustmentTrait, GeneralInventorable;
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Trucking $trucking)
+    public function items(Request $request, Trucking $trucking)
     {
-        return view('trucking_item.create', compact('trucking'));
-    }
+        $truckingItems = $trucking->truckingItems->pluck('item_id');
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(TruckingItemRequest $request, Trucking $trucking)
-    {
-        DB::transaction(function () use ($request) {
-            $truckingItem = new TruckingItem($request->validated());
-            $truckingItem->price = $truckingItem->item->price;
-            $quantity = $truckingItem->quantity;
-            
-            $item = TruckingItem::where('trucking_id', $truckingItem->trucking_id)->where('item_id', $truckingItem->item_id)->first();
+        $query = DB::table('items')
+            ->where('items.item_type', ItemType::GOODS)
+            ->whereNotIn('items.id', $truckingItems)
+            ->whereNull('items.deleted_at');
 
-            if (!empty($item)) {
-                $item->quantity += $truckingItem->quantity;
-                $item->save();
-                $truckingItem = $item;
-            } else {
-                $truckingItem->save();
-            }
-        });
+        $query->leftJoin('brands', 'items.brand_id', '=', 'brands.id')
+            ->select('items.id')
+            ->selectRaw('CONCAT(items.name, IFNULL(CONCAT(" (", brands.name, ")"), "")) as text');
 
-        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was added!');
-    }
+        if ($request->search) {
+            $query->where('items.name', 'LIKE', '%' . $request->search . '%');
+        }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\TruckingItem  $truckingItem
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Trucking $trucking, TruckingItem $truckingItem)
-    {
-        $items = Item::all('id', 'name');
-        
-        return view('trucking_item.edit', compact('truckingItem', 'trucking', 'items'));
-    }
+        $query = $query->orderBy('items.name')->paginate(5);
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\TruckingItem  $truckingItem
-     * @return \Illuminate\Http\Response
-     */
-    public function update(TruckingItemRequest $request, Trucking $trucking, TruckingItem $truckingItem)
-    {   
-        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\TruckingItem  $truckingItem
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Trucking $trucking, TruckingItem $truckingItem)
-    {
-        $truckingItem->delete();
-
-        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was deleted!'); 
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
     }
 }

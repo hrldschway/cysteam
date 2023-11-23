@@ -12,43 +12,42 @@
 @endsection
 
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            @if($purchaseRequest->state == App\Enums\PurchaseRequestState::REVIEW() && (auth()->user()->hasAnyRole(['Super Admin', 'Manager'])))
-                <a class="btn btn-sm btn-danger m-2 float-right"
-                    href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
-                    <i class="la la-remove"></i> Reject
-                </a>
-
-                <form action="{{ route('purchaseRequests.approve', $purchaseRequest->id) }}" method="POST">
-                    @csrf
-
-                    <button class="btn btn-sm btn-success m-2 mr-5 float-right" type="submit">
-                        <i class="la la-check"></i> Approve
-                    </button>
-                </form>
-            @endif
-
-            @if(($purchaseRequest->state == App\Enums\PurchaseRequestState::IN_PROGRESS() 
-                || $purchaseRequest->state == App\Enums\PurchaseRequestState::REJECTED()) 
-                && $purchaseRequest->purchaseRequestItems->isNotEmpty())
-                <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
-                    @csrf
-
-                    <button class="btn btn-sm btn-success m-2 mr-5 float-right" type="submit">
-                        <i class="la la-check"></i> Ready for Review
-                    </button>
-                </form>
-            @endif
-        </div>
-        
-        <div class="col-lg-12">
+    <div class="col-md-12 d-flex px-0">
+        <div class="col-md-8 pr-4 pl-0">
             <div class="card card-custom gutter-b">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
                         <h3 class="card-label">
                             Purchase Request Info
                         </h3>
+                    </div>
+                    <div class="card-toolbar">
+                        @if($purchaseRequest->state == App\Enums\PurchaseRequestState::REVIEW() && (auth()->user()->hasAnyRole(['Super Admin', 'Manager'])))
+                            <a class="btn btn-sm btn-danger m-2 float-right"
+                                href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
+                                <i class="la la-remove"></i> Reject
+                            </a>
+            
+                            <form action="{{ route('purchaseRequests.approve', $purchaseRequest->id) }}" method="POST">
+                                @csrf
+            
+                                <button class="btn btn-sm btn-success m-2 mr-5 float-right" type="submit">
+                                    <i class="la la-check"></i> Approve
+                                </button>
+                            </form>
+                        @endif
+            
+                        @if(($purchaseRequest->state == App\Enums\PurchaseRequestState::IN_PROGRESS() 
+                            || $purchaseRequest->state == App\Enums\PurchaseRequestState::REJECTED()) 
+                            && $purchaseRequest->purchaseRequestItems->isNotEmpty())
+                            <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
+                                @csrf
+            
+                                <button class="btn btn-sm btn-success m-2 mr-5 float-right" type="submit">
+                                    <i class="la la-check"></i> Ready for Review
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 </div>
                 <div class="card-body pt-0">
@@ -192,45 +191,9 @@
                 </div>
             </div>
         </div>
-        
-        @if($purchaseRequest->comments->isNotEmpty())
-            <div class="col-lg-12">
-                <div class="card card-custom mb-10">
-
-                    <div class="card-header flex-wrap">
-                        <div class="card-title">
-                            <h3 class="card-label">
-                                Comment
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <table
-                                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                                        <tbody>
-                                            @foreach($purchaseRequest->comments as $comment)
-                                            <tr>
-                                                <td style="width: 25%;">
-                                                    <span class="text-muted"> Comment #{{ $loop->iteration }}</span>
-                                                </td>
-                                                <td>
-                                                    {{ $comment->comment }}
-                                                </td>
-                                            </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endif
+        <div class="col-md-4 pr-0 pl-4">
+            @livewire('comments.index', ['modelId' => $purchaseRequest->id, 'modelType' => get_class($purchaseRequest)])
+        </div>
     </div>
     @livewire('purchase-request-items.index' , ['purchaseRequestId' => $purchaseRequest->id])
 @endsection
