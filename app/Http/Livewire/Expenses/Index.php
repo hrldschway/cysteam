@@ -54,7 +54,7 @@ class Index extends Component
             })->when($this->selectedFilter == 'notSubmitted', function ($query) {
                 $query->where('is_submitted', 0);
             })
-            ->orderByDesc('id')->paginate();
+            ->orderBy('expense_at', $this->sortBy)->paginate();
         
         return $query;
     }
