@@ -16,7 +16,8 @@ class Salesperson extends Model
         'description',
         'use_salesperson_discount',
         'is_salesperson_customers',
-        'is_salesperson_items'
+        'is_salesperson_items',
+        'is_for_booking'
     ];
 
     public function scopeSearchSalespersons($query, $search = '')

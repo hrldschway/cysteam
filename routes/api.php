@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\Api\PurchaseOrderItemController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ReceiptEntryController;
+use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\RefundController;
 use Illuminate\Support\Facades\Route;
@@ -343,6 +344,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
                 Route::get('monthly-report', [AccountingReportController::class, 'profitAndLostMonthlyReport']);
             });
         });
+    });
+
+    Route::name('suppliers')->group(function () {
+        Route::get('suppliers', [SupplierController::class, 'index']);
     });
 });
 

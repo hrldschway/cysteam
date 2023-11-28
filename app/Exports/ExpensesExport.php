@@ -85,7 +85,8 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             'Particulars',
             'Reference',
             'Amount',
-            'Date Created'
+            'Date Created',
+            'Expense Date'
         ];
     }
 
@@ -105,7 +106,8 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             $expense->particulars,
             $expense->reference,
             $expense->amount,
-            Carbon::parse($expense->created_at)->format('F j, Y')
+            Carbon::parse($expense->created_at)->format('F j, Y'),
+            Carbon::parse($expense->expense_at)->format('F j, Y')
         ];
     }
 }

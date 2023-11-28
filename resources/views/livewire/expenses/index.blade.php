@@ -50,11 +50,18 @@
                     </a>
                 </div>
 
-                <button class="btn btn-sm btn-primary"
+                <button class="btn btn-sm btn-primary mr-2"
                     wire:click="$emit('openModal', 'expenses.form')">
                     <i class="la la-plus"></i>
                     Create Expense
                 </button>
+
+                <a href="{{ route('reports.exportExpenses', 
+                    ['start' => $startDateRange, 'end' => $endDateRange, 'sortBy' => $sortBy]) }}" 
+                    class="btn btn-sm btn-primary">
+                    <i class="la la-download"></i>
+                    Export
+                </a>
             </div>
         </div>
   

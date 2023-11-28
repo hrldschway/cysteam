@@ -41,9 +41,10 @@
                                 <span class="text-muted mx-2">&#x25CF;</span>
                                 <span class="text-muted font-weight-normal flex-grow-1 font-size-sm">{{ $comment->created_at->diffForHumans() }}</span>
                                 @if ($comment->user_id == auth()->user()->id)
-                                    <i wire:click="removeComment({{ $comment->id }})" 
+                                    <i wire:click="removeComment({{ $comment->id }})" wire:loading.remove wire:target="removeComment({{ $comment->id }})"
                                         class="flaticon-delete-1 cursor-pointer text-danger" 
                                             title="Remove comment" data-toggle="tooltip"></i>
+                                    <span wire:loading wire:target="removeComment({{ $comment->id }})" class="spinner spinner-track spinner-muted spinner-md mr-6" role="status" aria-hidden="true"></span>
                                 @endif
                             </div>
                             <span class="text-dark-75 font-size-sm font-weight-normal">

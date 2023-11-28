@@ -131,7 +131,7 @@
                                                                     <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                     <span class="navi-text">Edit</span>
                                                                 </a>
-                                                            <li
+                                                            <li>
                                                         @endcan
                                                     @endif
     

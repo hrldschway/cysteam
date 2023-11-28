@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemType;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\SupplierItem;
 use App\Http\Requests\PurchaseRequestItemRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PurchaseRequestItemController extends Controller
 {
@@ -91,5 +94,45 @@ class PurchaseRequestItemController extends Controller
         $purchaseRequestItem->delete();
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request item was removed!');
+    }
+
+    public function items(Request $request, PurchaseRequest $purchaseRequest)
+    {
+        $purchaseRequestItems = $purchaseRequest->purchaseRequestItems->pluck('item_id');
+
+        $query = DB::table('items')
+            ->where('items.item_type', ItemType::GOODS)
+            ->whereNotIn('items.id', $purchaseRequestItems)
+            ->whereNull('items.deleted_at');
+
+        if ($purchaseRequest->supplier) {
+            $query->whereExists(function ($query) use ($purchaseRequest) {
+                $query->select(DB::raw(1))
+                    ->from('supplier_items')
+                    ->whereColumn('supplier_items.item_id', 'items.id')
+                    ->where('supplier_items.supplier_id', object_get($purchaseRequest, 'supplier_id', 0));
+            });
+        } else {
+            $query->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('supplier_items')
+                    ->whereColumn('supplier_items.item_id', 'items.id');
+            });
+        }
+
+        $query->leftJoin('brands', 'items.brand_id', '=', 'brands.id')
+            ->select('items.id')
+            ->selectRaw('CONCAT(items.name, IFNULL(CONCAT(" (", brands.name, ")"), "")) as text');
+
+        if ($request->search) {
+            $query->where('items.name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->orderBy('items.name')->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
     }
 }
