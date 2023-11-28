@@ -671,7 +671,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('purchaseRequestItems.')->group(function () {
         Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/create', [PurchaseRequestItemController::class, 'create'])->middleware('can:create,' . PurchaseRequestItem::class)->name('create');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/items', [PurchaseRequestItemController::class, 'items'])->name('items');
         Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/edit/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'edit'])->middleware('can:update,purchaseRequestItem')->name('edit');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'show'])->middleware('can:view,purchaseRequestItem')->name('show');
         Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'show'])->middleware('can:view,purchaseRequestItem')->name('show');
 
         Route::post('purchase-requests/{purchaseRequest}/purchase-request-items', [PurchaseRequestItemController::class, 'store'])->middleware('can:create,' . PurchaseRequestItem::class)->name('store');
@@ -1027,14 +1029,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('truckingItems.')->group(function () {
-        Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->middleware('can:create,' . TruckingItem::class)->name('create');
-        Route::get('truckings/{trucking}/trucking-items/edit/{truckingItem}', [TruckingItemController::class, 'edit'])->middleware('can:update,truckingItem')->name('edit');
-
-        Route::post('truckings/{trucking}/trucking-items', [TruckingItemController::class, 'store'])->middleware('can:create,' . TruckingItem::class)->name('store');
-
-        Route::put('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'update'])->middleware('can:update,truckingItem')->name('update');
-
-        Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->middleware('can:delete,truckingItem')->name('destroy');
+        Route::get('truckings/{trucking}/items', [TruckingItemController::class, 'items'])->name('items');
     });
 
     Route::name('inventoryAdjustments.')->group(function () {
