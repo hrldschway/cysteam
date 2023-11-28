@@ -16,25 +16,10 @@ trait BookingFirestoreTrait
 {
     protected function getCustomer($customerJson)
     {
-        if (!$customerDocumentId = object_get($customerJson, 'document_id', false)) {
-            throw new Exception("No customer document ID supplied. Unable to create booking", 400);
-        }
-
-        if ($customer = Customer::where('document_id', $customerDocumentId)->first()) {
+        if ($customer = Customer::where('id', object_get($customerJson, 'id'))->first()) {
             return $customer;
         }
-
-        $customer = new Customer([
-            'address' => object_get($customerJson, 'address'),
-            'contact_number' => object_get($customerJson, 'contact_number'),
-            'document_id' => $customerDocumentId,
-            'email' => object_get($customerJson, 'email'),
-            'personnel_name' => object_get($customerJson, 'name'),
-            'company' => object_get($customerJson, 'name'),
-            'mode_of_payment' => ModeOfPayment::CASH,
-        ]);
-        $customer->save();
-        return $customer;
+        throw new Exception('The selected customer doesnt exists in the database.', 404);
     }
 
     protected function getUser($userJson)
