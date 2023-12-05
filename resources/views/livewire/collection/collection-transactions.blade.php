@@ -1,22 +1,4 @@
 <div>
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-primary m-2 float-right"
-            href="
-         {{ route('collections.exportCollectionTransactions', [
-             'customer' => $selectedCustomer,
-             'salesperson' => $selectedSalesperson,
-             'paymentStatus' => $selectedPaymentStatus,
-             'receiptNo' => $receiptNo,
-             'dueDateFilter' => $dueDateFilter,
-             'startingDate' => $startingDate,
-             'endingDate' => $endingDate,
-             'orderBy' => $orderBy,
-             'isIncludedFullyPaid' => $isIncludedFullyPaid,
-         ]) }}">
-            <i class="icon-xl la la-download"></i> Export
-        </a>
-    </div>
-
     <div class="card card-custom mb-10">
         <div class="card-header d-flex flex-wrap">
             <div class="card-title">
@@ -27,10 +9,10 @@
             <div class="card-toolbar">
                 <div class="d-flex mr-7">
                     <label class="checkbox checkbox-square">
-                        <input wire:model="isIncludedFullyPaid" type="checkbox" name="Checkboxes13_1">
-                        <span class="mr-2"></span>Include fully paid</label>
+                        <input wire:model="displayFullyPaid" type="checkbox" name="Checkboxes13_1">
+                        <span class="mr-2"></span>Display fully paid</label>
                 </div>
-                <button wire:click="toggleFilters()" class="btn btn-icon btn-clean">
+                <button wire:click="toggleFilters()" class="btn btn-icon btn-clean mr-2">
                     @if ($filterToggle)
                         <svg id="solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                             class="text-muted w-6 h-6" style="">
@@ -48,6 +30,22 @@
                         </svg>
                     @endif
                 </button>
+                
+                <a class="btn btn-sm btn-primary mb-2 float-right"
+                    href="
+                {{ route('collections.exportCollectionTransactions', [
+                    'customer' => $selectedCustomer,
+                    'salesperson' => $selectedSalesperson,
+                    'paymentStatus' => $selectedPaymentStatus,
+                    'receiptNo' => $receiptNo,
+                    'dueDateFilter' => $dueDateFilter,
+                    'startingDate' => $startingDate,
+                    'endingDate' => $endingDate,
+                    'orderBy' => $orderBy,
+                    'displayFullyPaid' => $displayFullyPaid,
+                ]) }}">
+                    <i class="la la-download"></i> Export
+                </a>
             </div>
         </div>
 
