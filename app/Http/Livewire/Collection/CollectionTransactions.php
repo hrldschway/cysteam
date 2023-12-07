@@ -3,11 +3,11 @@
 namespace App\Http\Livewire\Collection;
 
 use App\Enums\CollectionPaymentStatus;
-use App\Models\Cart;
+use App\Models\CancelTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Payment;
 use App\Models\Salesperson;
-use App\Models\User;
 use App\Traits\CustomWithPagination;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -26,11 +26,11 @@ class CollectionTransactions extends Component
         'startingDate' => ['except' => null],
         'endingDate' => ['except' => null],
         'orderBy' => ['except' => 'due_date_at'],
-        'isIncludedFullyPaid' => ['except' => false],
+        'displayFullyPaid' => ['except' => false],
     ];
 
     public $selectedCustomer, $selectedCustomerText;
-    public $selectedSalesperson, $isIncludedFullyPaid = false;
+    public $selectedSalesperson, $displayFullyPaid = false;
     public $dueDateFilter, $dueDateTypes, $orderBy = 'due_date_at';
     public $receiptNo, $startingDate, $endingDate;
     public $selectedPaymentStatus, $paymentStatuses;
@@ -43,10 +43,10 @@ class CollectionTransactions extends Component
         
         return $salesPersons;
     }
-    
-    public function updatedIsIncludedFullyPaid($value)
+
+    public function updatedDisplayFullyPaid($value)
     {
-        $this->isIncludedFullyPaid = $value;
+        $this->displayFullyPaid = $value;
     }
 
     protected function getCollectionTransactions()
@@ -103,10 +103,12 @@ class CollectionTransactions extends Component
             $collectionTransactions = $collectionTransactions->whereDate($this->orderBy, '>=', $this->startingDate)
                 ->whereDate($this->orderBy, '<=', $this->endingDate);
         }
-        if (!$this->isIncludedFullyPaid) {
-			$collectionTransactions->where('balance', '>', 0);
+        if ($this->displayFullyPaid) {
+			$collectionTransactions->where('balance', 0)
+                ->where('source_type', '!=', Payment::class)
+                    ->where('source_type', '!=', CancelTransaction::class);
 		} else {
-			$collectionTransactions->where('balance', '>=', 0);
+			$collectionTransactions->where('balance', '>', 0);
 		}
         return $collectionTransactions->orderBy($this->orderBy)
             ->paginate(15, ['*'], 'collectionTransactionPage');
