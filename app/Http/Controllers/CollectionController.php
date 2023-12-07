@@ -125,7 +125,7 @@ class CollectionController extends Controller
                 ->forSalesperson($request->salesperson)->forPaymentStatus($request->paymentStatus)
                 ->forReceiptNo($request->receiptNo)->forDueDateFilter($request->dueDateFilter)
                 ->forStartingDate($request->startingDate)->forEndingDate($request->endingDate)
-                ->forOrderBy($request->orderBy)->forIsIncludedFullyPaid($request->isIncludedFullyPaid),
+                ->forOrderBy($request->orderBy)->forDisplayFullyPaid($request->displayFullyPaid),
             Carbon::today()->format('Y-m-d') . '-collection-transactions.xlsx'
         );
     }
