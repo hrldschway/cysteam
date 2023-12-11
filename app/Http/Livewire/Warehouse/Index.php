@@ -3,106 +3,73 @@
 namespace App\Http\Livewire\Warehouse;
 
 use App\Models\Warehouse;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class Index extends Component
 {
-    protected $paginationTheme = 'bootstrap';
+    use CustomWithPagination, LivewireAlert;
 
+    protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'search' => ['except' => '']
     ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $warehouseId;
-    public $name;
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
+            'refresh' => '$refresh',
+            'deleteWarehouse'
         ];
     }
 
-    public function updated($propertyName)
+    public function updatedSearch()
     {
-        $this->validateOnly($propertyName);
+        $this->resetPage();
     }
 
-    private function resetForm()
+    public function delete(Warehouse $warehouse)
     {
-        $this->reset(['name', 'warehouseId', 'isButtonEnabled']);
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($warehouseId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $warehouse = Warehouse::find($warehouseId);
-        $this->warehouseId = $warehouseId;
-
-        $this->name = $warehouse->name;
-
-        $this->isModal = true;
-    }
-
-    public function confirm($warehouseId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['warehouseId' => $warehouseId]);
-    }
-    
-    public function confirmDelete($warehouseId)
-    {
-        session()->flash('message', 'Warehouse was deleted!');
-
-        Warehouse::find($warehouseId)->delete();
-        $this->resetForm();
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
-        }
-
-        Warehouse::updateOrCreate(['id' => $this->warehouseId], [
-            'name' =>  $validated['name'],
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Warehouse',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteWarehouse',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['warehouse' => $warehouse->id]
         ]);
-
-        session()->flash('message', $this->warehouseId ? 'Warehouse was updated.' : 'Warehouse was created.');
-
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
     }
 
-    public function hydrate()
+    public function deleteWarehouse($data)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
+        if ($warehouse = Warehouse::find(Arr::get($data, 'data.warehouse'))) {
+            $warehouse->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The warehouse has been deleted.',
+            ]);
+        }
     }
     
     public function render()
     {
-        $warehouses = Warehouse::searchWarehouses($this->search)->latest()->paginate(15);
+        $warehouses = Warehouse::searchWarehouses($this->search)
+            ->orderByDesc('id')->paginate();
 
-        return view('livewire.warehouse.index', compact('warehouses'));
+        return view('livewire.warehouse.index', 
+            compact('warehouses'));
     }
 }
