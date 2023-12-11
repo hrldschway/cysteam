@@ -3,110 +3,73 @@
 namespace App\Http\Livewire\Shelves;
 
 use App\Models\Shelve;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use CustomWithPagination, LivewireAlert;
 
-    protected $paginationTheme  = 'bootstrap';
+    protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-    public $shelveId;
-    public $name;
-
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'name' => ['bail', 'required', 'unique:shelves,name,' . $this->shelveId],
+            'refresh' => '$refresh',
+            'deleteShelf'
         ];
     }
 
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-    
     public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    private function resetForm()
+    public function delete(Shelve $shelve)
     {
-        $this->reset(['name', 'shelveId', 'isButtonEnabled']);
-    }
-
-    public function openCreateModal()
-    {
-        $this->resetForm();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($shelveId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $shelve = Shelve::find($shelveId);
-        $this->shelveId = $shelveId;
-
-        $this->name = $shelve->name;
-
-        $this->isModal = true;
-    }
-
-    public function confirm($shelveId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['shelveId' => $shelveId]);
-    }
-    
-    public function confirmDelete($shelveId)
-    {
-        session()->flash('message', 'Shelve was deleted!');
-
-        Shelve::find($shelveId)->delete();
-        $this->resetForm();
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
-        }
-
-        Shelve::updateOrCreate(['id' => $this->shelveId], [
-            'name' => $validated['name'],
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Shelf',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteShelf',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['shelve' => $shelve->id]
         ]);
-
-        session()->flash('message', $this->shelveId ? 'Shelves was updated.' : 'Shelves was created.');
-
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
     }
-    
-    public function hydrate()
+
+    public function deleteShelf($data)
     {
-        $this->resetErrorBag();
-        $this->resetValidation();
-    }   
+        if ($shelve = Shelve::find(Arr::get($data, 'data.shelve'))) {
+            $shelve->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The shelf has been deleted.',
+            ]);
+        }
+    }
 
     public function render()
     {
-        $shelves = Shelve::searchShelves($this->search)->latest()->paginate(15);
+        $shelves = Shelve::searchShelves($this->search)
+            ->orderByDesc('id')->paginate();
 
-        return view('livewire.shelves.index', compact('shelves'));
+        return view('livewire.shelves.index', 
+            compact('shelves'));
     }
 }
