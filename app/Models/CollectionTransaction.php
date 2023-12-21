@@ -151,4 +151,9 @@ class CollectionTransaction extends Model
 	public function receiptLoanBalance() {
 		return $this->hasOne(ReceiptLoanBalance::class);
 	}	
+
+    public function deductions()
+    {
+        return $this->hasMany(Deduction::class);
+    }
 }
