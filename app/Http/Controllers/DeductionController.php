@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\DeductionType;
 use App\Http\Requests\DeductionRequest;
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Deduction;
 use Illuminate\Http\Request;
@@ -123,5 +125,14 @@ class DeductionController extends Controller
             'results' => $customers->items(),
             'hasMorePages' => $customers->hasMorePages()
         ]);
+    }
+
+    public function deductionTypes(
+        Collection $collection, 
+        CollectionTransaction $collectionTransaction
+    ) {
+        
+        return view('deduction.deduction_types', 
+            compact('collection', 'collectionTransaction'));
     }
 }
