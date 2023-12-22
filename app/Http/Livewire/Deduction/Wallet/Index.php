@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\Deduction\Wallet;
 
 use App\Enums\WalletTransactionType;
-use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
@@ -41,11 +40,6 @@ class Index extends Component
 
         $this->emit('getWalletAmount', $this->walletAmount, $this->selectedWalletTransactions);
     }
-
-    // public function useWallet()
-    // {
-    //     $this->emit('getWalletAmount', $this->walletAmount, $this->selectedWalletTransactions);
-    // }
 
     public function mount($collectionTransactionId, $walletTransactionIds = [], $walletAmount = 0)
     {
