@@ -40,7 +40,7 @@
                                             {{ $customer->name }}
                                         </a>
                                         <span class="text-muted text-sm">
-                                            @if($collectionTransaction->source_type != App\Models\LoanPenalty::class)
+                                            @if($collectionTransaction->source_type == App\Models\LoanPenalty::class)
                                                 Loan&nbsp;{{ $collectionTransaction->extra_parameter }}
                                             @else
                                                 {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($collectionTransaction->source_type)) }}
