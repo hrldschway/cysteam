@@ -1217,9 +1217,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('deductions.')->group(function () {
         Route::get('deductions', [DeductionController::class, 'index'])->middleware('can:viewAny,' . Deduction::class)->name('index');
         Route::get('deductions/customers', [DeductionController::class, 'customers'])->name('customers');
+        Route::get('deductions/deduction-types', [DeductionController::class, 'selectDeductionTypes'])->name('selectDeductionTypes');
         Route::get('deductions/create', [DeductionController::class, 'create'])->middleware('can:create,' . Deduction::class)->name('create');
         Route::get('deductions/customers/{customer}/edit/{deduction}', [DeductionController::class, 'edit'])->middleware('can:update,deduction')->name('edit');
         Route::get('deductions/customers/{customer}/details', [DeductionController::class, 'show'])->middleware('can:viewAny,' . Deduction::class)->name('show');
+        Route::get('deductions/collections/{collection}/collection-transactions/{collectionTransaction}/deduction-types', [DeductionController::class, 'deductionTypes'])->name('deductionTypes');
 
         Route::post('deductions', [DeductionController::class, 'store'])->middleware('can:create,' . Deduction::class)->name('store');
 

@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\DeductionType;
+use App\Enums\DeductionType as EnumDeductionType;
 use App\Http\Requests\DeductionRequest;
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Deduction;
+use App\Models\DeductionType;
 use Illuminate\Http\Request;
 
 class DeductionController extends Controller
@@ -28,7 +31,7 @@ class DeductionController extends Controller
     public function create()
     {
         $customers = Customer::all();
-        $deductionTypes = DeductionType::getValues();
+        $deductionTypes = EnumDeductionType::getValues();
 
         return view('deduction.create', compact('customers', 'deductionTypes'));
     }
@@ -69,7 +72,7 @@ class DeductionController extends Controller
     public function edit(Customer $customer, Deduction $deduction)
     {
         $customers = Customer::all();
-        $deductionTypes = DeductionType::getValues();
+        $deductionTypes = EnumDeductionType::getValues();
 
         return view('deduction.edit', compact('customer', 'deduction', 'customers', 'deductionTypes'));
     }
@@ -124,4 +127,33 @@ class DeductionController extends Controller
             'hasMorePages' => $customers->hasMorePages()
         ]);
     }
+
+    public function deductionTypes(
+        Collection $collection, 
+        CollectionTransaction $collectionTransaction
+    ) {
+        
+        return view('deduction.deduction_types', 
+            compact('collection', 'collectionTransaction'));
+    }
+
+    public function selectDeductionTypes(Request $request)
+	{
+        $deductionTypes = DeductionType::query();
+
+		$deductionTypes->select('id')->selectRaw('title as text');
+
+		if ($request->search) {
+			$deductionTypes->where('title', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$deductionTypes = $deductionTypes->paginate(5);
+
+        $items = $deductionTypes->items();
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $deductionTypes->hasMorePages(),
+        ]);
+	}
 }

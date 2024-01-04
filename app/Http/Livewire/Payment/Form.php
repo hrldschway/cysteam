@@ -31,8 +31,15 @@ class Form extends Component
     public $selectedWalletTransactions = [];
     public $remainingAmount;
     public $isUseWallet = false;
-    
-    protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
+
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'getWalletAmount',
+            'toggleWalletOff'
+        ];
+    }
 
     protected function rules()
     {
@@ -196,11 +203,20 @@ class Form extends Component
     public function render()
     {
         $collection = Collection::find($this->collectionId);
+        $customer = $collection->customer;
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $paymentTypes = PaymentType::getValues();
 
         $wallet = $collection->customer->wallet;
 
-        return view('livewire.payment.form', compact('collection', 'collectionTransaction', 'paymentTypes', 'wallet'));
+        return view('livewire.payment.form', 
+            compact(
+                'collection', 
+                'customer',
+                'collectionTransaction', 
+                'paymentTypes', 
+                'wallet'
+            )
+        );
     }
 }
