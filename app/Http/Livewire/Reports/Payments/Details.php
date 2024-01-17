@@ -21,7 +21,7 @@ class Details extends Component
 
     public function render()
     {
-        $walletTransactions = $this->payment->walletTransactions->paginate();
+        $walletTransactions = $this->payment->walletTransactions()->paginate();
 
         return view('livewire.reports.payments.details', 
             compact('walletTransactions'));
