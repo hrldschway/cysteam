@@ -164,7 +164,7 @@
                             <div class="d-flex align-items-center flex-nowrap">
                                 <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
                                 <div class="d-flex align-items-center">
-                                    @if($customer->pricing_id)
+                                    @if($customer->pricing)
                                         <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="mr-5">
                                             {{ $customer->pricing->name }}
                                         </a>
