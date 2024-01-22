@@ -40,7 +40,7 @@ trait WalletTrait
                 $walletTransaction->save();
 
                 $fund = WalletTransaction::where('wallet_id', $wallet->id)->where('type', WalletTransactionType::FUND)->get();
-                $less = WalletTransaction::where('wallet_id', $wallet->id)->where('type', WalletTransactionType::LESS)->get();
+                $less = WalletTransaction::where('wallet_id', $wallet->id)->where('type', WalletTransactionType::LESS)->whereDoesntHave('payment')->get();
 
                 $wallet->balance = $fund->sum('amount') - $less->sum('amount');
                 $wallet->update();

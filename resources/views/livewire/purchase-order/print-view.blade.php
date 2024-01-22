@@ -11,7 +11,7 @@
                         <img src="{{ $companyLogo }}" style="height: 100px; width: auto">
                     @endif
                     <div>
-                        <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">
+                        <h1 class="text-center text-uppercase" style="font-weight: 600;">
                             Purchase Order
                         </h1>
                     </div>
@@ -20,31 +20,31 @@
                     <div class="d-flex justify-content-between">
                         <div class=" d-flex justify-content-between">
                             <div class="d-flex flex-col justify-content-between">
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Address:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Tel No:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Mobile No:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Email Address:
                                 </span>
                             </div>
 
                             <div class="d-flex flex-col justify-content-between">
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ companyDetails('ADDRESS') }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ companyDetails('TELEPHONE_NO') }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ companyDetails('MOBILE_NO') }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ companyDetails('EMAIL') }}
                                 </span>
                             </div>
@@ -54,31 +54,31 @@
                     <div class="d-flex justify-content-between">
                         <div class=" d-flex justify-content-between">
                             <div class="d-flex flex-col justify-content-between">
-                                <span class="text-right font-weight-bold text-xl">
+                                <span class="text-right font-weight-bold fs-lg">
                                     Date:
                                 </span>
-                                <span class="text-right font-weight-bold text-xl">
+                                <span class="text-right font-weight-bold fs-lg">
                                     Purchase Order No:
                                 </span>
-                                <span class="text-right font-weight-bold text-xl">
+                                <span class="text-right font-weight-bold fs-lg">
                                     Purchase Request No:
                                 </span>
-                                <span class="text-right font-weight-bold text-xl">
+                                <span class="text-right font-weight-bold fs-lg">
                                     Terms:
                                 </span>
                             </div>
 
                             <div class="d-flex flex-col justify-content-between">
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ date('F j, Y') }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ $purchaseOrder->purchase_order_no }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ $purchaseOrder->name }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ $purchaseOrder->terms }}
                                 </span>
                             </div>
@@ -87,65 +87,65 @@
                 </div>
 
                 <div class="mt-5">
-                    <span class="text-xl font-medium">Vendor</span>
+                    <span class="fs-lg font-medium">Vendor</span>
                     <div class="d-flex justify-content-between">
                         <div class=" d-flex justify-content-between">
                             <div class="d-flex flex-col justify-content-between">
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Company Name:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Address:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Phone Number:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Total Volume:
                                 </span>
-                                <span class="text-left font-weight-bold text-xl">
+                                <span class="text-left font-weight-bold fs-lg">
                                     Total Weight:
                                 </span>
                             </div>
 
                             <div class="d-flex flex-col justify-content-between">
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     @if ($purchaseOrder->supplier && $purchaseOrder->supplier->name)
                                         {{ $purchaseOrder->supplier->name }}
                                     @endif
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     @if ($purchaseOrder->supplier && $purchaseOrder->supplier->address)
                                         {{ $purchaseOrder->supplier->address }}
                                     @endif
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     @if ($purchaseOrder->supplier && $purchaseOrder->supplier->contacts)
                                         {{ $purchaseOrder->supplier->contacts }}
                                     @endif
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ $purchaseOrder->volume ? number_format($purchaseOrder->volume, 2) : '-' }}
                                 </span>
-                                <span class="text-left text-xl ml-5">
+                                <span class="text-left fs-lg ml-5">
                                     {{ $purchaseOrder->weight ? number_format($purchaseOrder->weight, 2) : '-' }}
                                 </span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-12 mt-5">
-                    <table class="table">
+                <div class="col-12 mt-5 px-0">
+                    <table class="table fs-lg">
                         <thead>
                             <tr>
-                                <th>Quantity</th>
-                                <th>UOM</th>
-                                <th>Description</th>
-                                <th>Unit Price</th>
-                                <th>Discount Rate</th>
-                                <th>Discount</th>
-                                <th>Discounted Price</th>
-                                <th class="text-right">Amount</th>
+                                <th class="fs-md">Quantity</th>
+                                <th class="fs-md">UOM</th>
+                                <th class="fs-md">Description</th>
+                                <th class="fs-md whitespace-no-wrap">Unit Price</th>
+                                <th class="fs-md whitespace-no-wrap">Discount Rate</th>
+                                <th class="fs-md">Discount</th>
+                                <th class="fs-md whitespace-no-wrap">Discounted Price</th>
+                                <th class="text-right fs-md">Amount</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -154,13 +154,13 @@
                                     <td>
                                         @foreach ($purchaseOrderItem->sizes as $size)
                                             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                {{ round(object_get($size->pivot, 'total', 0), 3) }}
+                                                {{ formattedNumber(object_get($size->pivot, 'total', 0), 3) }}
                                             </span>
                                         @endforeach
 
                                         @if ($purchaseOrderItem->piece_quantity)
                                             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                {{ $purchaseOrderItem->piece_quantity }}
+                                                {{ formattedNumber($purchaseOrderItem->piece_quantity, 3) }}
                                             </span>
                                         @endif
                                     </td>
@@ -181,11 +181,9 @@
 
                                     <td>
                                         <div class="d-flex align-items-center">
-                                            <span
-                                                class="text-dark-75 line-height-sm d-block pb-1 
-                      @if (!$purchaseOrderItem->item->brand) pt-3 @endif">
+                                            <span class="text-dark-75 line-height-sm d-block pb-1 
+                                                @if (!$purchaseOrderItem->item->brand) pt-3 @endif">
                                                 {{ $purchaseOrderItem->item->name }}
-                                                </a>
                                             </span>
                                             @if ($purchaseOrderItem->item->brand)
                                                 <span
@@ -251,10 +249,10 @@
                 </div>
                 <div class="d-flex justify-content-end align-items-center mt-5 mr-10">
                     <div class="d-flex p-2 border-top border-dark">
-                        <h4 class="text-xl font-weight-bold">
+                        <h4 class="fs-lg font-weight-bold">
                             Total:
                         </h4>
-                        <h4 class="text-xl ml-5">
+                        <h4 class="fs-lg ml-5">
                             @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
                         </h4>
                     </div>
@@ -262,13 +260,13 @@
                 <!-- end: Invoice-->
                 <table class="border border-dark rounded" style="width: 400px">
                     <tr class="text-center">
-                        <th>
+                        <th class="fs-md">
                             Notes and Instructions:
                         </th>
                     </tr>
                     <tr class="border border-dark rounded" style="height: 100px">
                         <td class="p-2">
-                            <textarea wire:model.lazy="notesAndInstruction" style="width: 100%; height: 100px; margin-bottom: 0; resize: none;"></textarea>
+                            <textarea wire:model.lazy="notesAndInstruction" class="fs-lg" style="width: 100%; height: 100px; margin-bottom: 0; resize: none;"></textarea>
                         </td>
                     </tr>
                 </table>
@@ -276,35 +274,35 @@
                     <table class="w-100 text-center">
                         <tr>
                             <td class="w-25">
-                                <p class="font-weight-bold">
+                                <p class="font-weight-bold fs-lg">
                                     <u>Requested By</u>
                                 </p>
-                                <p>
+                                <p class="fs-lg">
                                     {{ companyPurchaseOrderDetails('REQUESTED_BY') }}
                                 </p>
                             </td>
                             <td class="w-25">
-                                <p class="font-weight-bold">
+                                <p class="font-weight-bold fs-lg">
                                     <u>Prepared By</u>
                                 </p>
-                                <p>
+                                <p class="fs-lg">
                                     {{ companyPurchaseOrderDetails('PREPARED_BY') }}
                                 </p>
                             </td>
                             <td class="w-25">
-                                <p class="font-weight-bold">
+                                <p class="font-weight-bold fs-lg">
                                     <u>Checked By</u>
                                 </p>
-                                <p>
+                                <p class="fs-lg">
                                     {{ companyPurchaseOrderDetails('CHECKED_BY') }}
                                 </p>
                             </td>
                             <td class="w-25">
                                 <div>
-                                    <p class="font-weight-bold">
+                                    <p class="font-weight-bold fs-lg">
                                         <u>Approved By</u>
                                     </p>
-                                    <p>
+                                    <p class="fs-lg">
                                         {{ companyPurchaseOrderDetails('APPROVED_BY') }}
                                     </p>
                                 </div>
@@ -324,3 +322,13 @@
         </div>
     </div>
 </div>
+
+<style>
+    .fs-lg {
+        font-size: 18px !important;
+    }
+
+    .fs-md {
+        font-size: 14px !important;
+    }
+</style>
