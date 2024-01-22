@@ -925,6 +925,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('reports.')->group(function () {
         Route::get('reports/summary-report', [SummaryReportController::class, 'summaryReport'])->middleware('can:viewReports,' . Cart::class)->name('summaryReport');
         Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->middleware('can:viewReports,' . Cart::class)->name('salesSummary');
+        Route::get('reports/payments', [ReportController::class, 'payments'])->name('payments');
+        Route::get('reports/payment-details/export', [ReportController::class, 'exportCustomerPaymentDeductions'])->name('exportCustomerPaymentDeductions');
+        Route::get('reports/payment-details/{payment}', [ReportController::class, 'paymentDetails'])->name('paymentDetails');
+        Route::get('reports/payment-deductions/export', [ReportController::class, 'exportPaymentDeductions'])->name('exportPaymentDeductions');
         Route::get('reports/sales-by-label', [ReportController::class, 'salesByLabel'])->middleware('can:viewReports,' . Cart::class)->name('salesByLabel');
         Route::get('reports/sales-by-label/{label}/sales-by-label-details', [ReportController::class, 'salesByLabelDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByLabelDetails');
         Route::get('reports/sales-by-item', [ReportController::class, 'salesByItem'])->middleware('can:viewReports,' . Cart::class)->name('salesByItem');

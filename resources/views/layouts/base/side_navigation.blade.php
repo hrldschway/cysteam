@@ -1109,6 +1109,19 @@
                                                     </a>
                                                 </li>
                                             @endcan
+                                            
+
+                                            <li class="menu-item menu-item-submenu 
+                                                @route(['reports.payments', 'reports.paymentDetails']) menu-item-active @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('reports.payments') }}"
+                                                    class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Payment Reports</span>
+                                                </a>
+                                            </li>
                                         @endif
                                     </ul>
                                 </div>

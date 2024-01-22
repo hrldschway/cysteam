@@ -112,4 +112,9 @@ class Payment extends Model
                 break;
         }
     }
+
+    public function walletTransactions()
+    {
+        return $this->hasMany(WalletTransaction::class);
+    }
 }

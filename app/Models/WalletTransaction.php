@@ -5,13 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WalletTransaction extends Model
 {
     use HasFactory, Loggable;
+    use SoftDeletes;
 
     protected $fillable = [
         'wallet_id',
+        'payment_id',
         'source_id',
         'source_type',
         'amount',
@@ -33,5 +36,10 @@ class WalletTransaction extends Model
     public function paymentAmountDetails()
     {
         return $this->hasMany(PaymentAmountDetail::class);
+    }
+
+    public function payment()
+    {
+        return $this->belongsTo(Payment::class);
     }
 }
