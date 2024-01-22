@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\CartState;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemSalesCollection;
 use App\Models\Cart;
@@ -21,6 +22,7 @@ class ApiReportController extends Controller
     public function salesAndCostAmount(Request $request)
     {
         $carts = DB::table('carts')
+            ->where('state', CartState::COMPLETED)
             ->selectRaw('SUM(total_sales) AS total_sales');
         $costOfSales = 0;
         if (filter_var($request->use_cost_of_sales, FILTER_VALIDATE_BOOLEAN)) {
@@ -29,14 +31,14 @@ class ApiReportController extends Controller
             $costOfSales = DB::table('expenses')
                 ->selectRaw('SUM(amount) AS cost_of_sales');
             if (checkIfValidDate($request->start) && checkIfValidDate($request->end)) {
-                $costOfSales = $costOfSales->whereDate('created_at', '>=', $request->start)
-                    ->whereDate('created_at', '<=', $request->end);
+                $costOfSales = $costOfSales->whereDate('receipt_date', '>=', $request->start)
+                    ->whereDate('receipt_date', '<=', $request->end);
             }
             $costOfSales = $costOfSales->pluck('cost_of_sales')->first();
         }
         if (checkIfValidDate($request->start) && checkIfValidDate($request->end)) {
-            $carts = $carts->whereDate('created_at', '>=', $request->start)
-                ->whereDate('created_at', '<=', $request->end);
+            $carts = $carts->whereDate('receipt_date', '>=', $request->start)
+                ->whereDate('receipt_date', '<=', $request->end);
         }
         $carts = $carts->first();
 

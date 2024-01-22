@@ -31,8 +31,15 @@ class Form extends Component
     public $selectedWalletTransactions = [];
     public $remainingAmount;
     public $isUseWallet = false;
-    
-    protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
+
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'getWalletAmount',
+            'toggleWalletOff'
+        ];
+    }
 
     protected function rules()
     {
@@ -170,6 +177,15 @@ class Form extends Component
 
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
                 $usedInputAmount = 0;
+
+                $newWalletTransaction = new WalletTransaction();
+                $newWalletTransaction->wallet_id = $walletTransaction->wallet_id;
+                $newWalletTransaction->payment_id = $this->payment->id;
+                $newWalletTransaction->source_id = $walletTransaction->source_id;
+                $newWalletTransaction->source_type = $walletTransaction->source_type;
+                $newWalletTransaction->amount = $paymentAmountDetail->wallet_amount;
+                $newWalletTransaction->type = WalletTransactionType::LESS;
+                $newWalletTransaction->save();
                 
                 $this->transaction($this->payment, $this->payment->customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
             }
@@ -196,11 +212,20 @@ class Form extends Component
     public function render()
     {
         $collection = Collection::find($this->collectionId);
+        $customer = $collection->customer;
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $paymentTypes = PaymentType::getValues();
 
         $wallet = $collection->customer->wallet;
 
-        return view('livewire.payment.form', compact('collection', 'collectionTransaction', 'paymentTypes', 'wallet'));
+        return view('livewire.payment.form', 
+            compact(
+                'collection', 
+                'customer',
+                'collectionTransaction', 
+                'paymentTypes', 
+                'wallet'
+            )
+        );
     }
 }

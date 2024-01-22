@@ -67,7 +67,7 @@
                                                     @case(App\Models\Deduction::class)
                                                         <a href="{{ route('deductions.show', $paymentAmountDetail->walletTransaction->wallet->partner->id) }}">
                                                             <span>
-                                                                Deductions ({{ $paymentAmountDetail->walletTransaction->source->deduction_type }})
+                                                                Deductions ({{ $walletTransaction->source->deductionType->title ?? $walletTransaction->source->deduction_type }})
                                                             </span>
                                                         </a>
                                                         @break

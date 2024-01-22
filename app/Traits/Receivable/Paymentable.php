@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
+use App\Models\WalletTransaction;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -102,6 +103,24 @@ trait Paymentable
                 if ($collectionTransaction = CollectionTransaction::find($paymentCollectionTransaction->reference_id)) {
                     $collectionTransaction->balance += $paymentCollectionTransaction->amount;
                     $collectionTransaction->save();
+                }
+
+                if ($payment = Payment::find($paymentCollectionTransaction->source_id)) {
+                    $walletTransactions = $payment->walletTransactions()->orderBy('id')->get();
+                    foreach($walletTransactions as $walletTransaction) {
+                        $paymentWalletTransaction = WalletTransaction::where('source_id', $payment->id)
+                            ->where('source_type', Payment::class)->first();
+                        $paymentWalletTransaction->delete();
+                        
+                        $oldWalletTransaction = WalletTransaction::where('source_id', $walletTransaction->source_id)
+                            ->where('source_type', $walletTransaction->source_type)
+                            ->where('type', 'fund')
+                            ->first();
+
+                        $oldWalletTransaction->remaining_amount += $walletTransaction->amount; 
+                        $oldWalletTransaction->save();
+                        $walletTransaction->delete();
+                    }
                 }
 
                 if ($collection = Collection::find($paymentCollectionTransaction->collection_id)) {

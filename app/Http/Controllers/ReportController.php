@@ -11,7 +11,10 @@ use App\Exports\CustomerReportDetailsExport;
 use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
+use App\Exports\ExportCustomerPaymentDeduction;
+use App\Exports\ExportCustomerPaymentDeductions;
 use App\Exports\InvoiceExport;
+use App\Exports\PaymentDeductionExport;
 use App\Exports\ReceiptExport;
 use App\Exports\RefundExport;
 use App\Exports\SalesByCustomerCategoryExport;
@@ -31,6 +34,7 @@ use App\Models\ExpenseDistribution;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
+use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\Salesperson;
 use App\Models\Supplier;
@@ -804,5 +808,35 @@ class ReportController extends Controller
         }
 
         return view('reports.supplier_item_sales');
+    }
+
+    public function payments(Request $request)
+    {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('reports.payments', [
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
+        return view('reports.payment.payment_reports');
+    }
+
+    public function paymentDetails(Payment $payment)
+    {
+        return view('reports.payment.payment_details', compact('payment'));
+    }
+
+    public function exportPaymentDeductions(Request $request)
+    {
+        return new PaymentDeductionExport($request);
+    }
+
+    public function exportCustomerPaymentDeductions(Request $request)
+    {
+        return new ExportCustomerPaymentDeductions($request);
     }
 }

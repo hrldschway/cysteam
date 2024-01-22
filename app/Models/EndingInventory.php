@@ -16,6 +16,15 @@ class EndingInventory extends Model
         'user_id'
     ];
 
+    public function scopeSearchEndingInventories($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('user', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

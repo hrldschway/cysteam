@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Booking;
 
 use App\Enums\BookingModule;
+use App\Enums\CartState;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Salesperson;
@@ -64,6 +65,10 @@ class Index extends Component
                     ->orWhere('customers.company', 'LIKE', '%' . $this->search . '%')
                     ->orWhere('customers.personnel_name', 'LIKE', '%' . $this->search . '%')
                     ->orWhere('customers.extension_name', 'LIKE', '%' . $this->search . '%');
+            })->where(function ($query) {
+                $query->whereHas('cart', function ($query) {
+                    $query->where('state', CartState::COMPLETED);
+                })->orWhereDoesntHave('cart');
             })
             ->when($this->selectedSalesperson != 'All', function ($query) {
                 $query->where('bookings.salesperson_id', $this->selectedSalesperson);

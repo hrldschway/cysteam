@@ -32,7 +32,9 @@ class Form extends ModalComponent
 
         if ($this->expense->id) {
             $this->supplierName = $this->expense->supplier->name;
-            $this->assetName = $this->expense->asset->name;
+            if ($this->expense->asset) {
+                $this->assetName = $this->expense->asset->name;
+            }
             $this->expense->expense_at = 
                 Carbon::parse($this->expense->expense_at)->format('F j, Y');
         }

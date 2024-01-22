@@ -56,10 +56,8 @@
                                                     @break
                                                 @case("App\Models\Deduction")
                                                     <span> Deduction </span>
-                                                    @if ($walletTransaction->source->deduction_type)
-                                                        <span class="text-info">ID: {{ $walletTransaction->source->id }} ( {{ $walletTransaction->source->deduction_type }} )</span>
-                                                    @else
-                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @if($walletTransaction->source)
+                                                        <span class="text-info">ID: {{ $walletTransaction->source->id }} ( {{ $walletTransaction->source->deductionType->title ?? $walletTransaction->source->deduction_type }} )</span>
                                                     @endif
                                                     @break
                                                 @case("App\Models\Refund")
