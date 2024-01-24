@@ -276,6 +276,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             'A' => NumberFormat::FORMAT_DATE_XLSX15,
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
             'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2
         ];
     }
 
