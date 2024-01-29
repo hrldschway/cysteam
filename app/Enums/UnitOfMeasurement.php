@@ -79,6 +79,7 @@ final class UnitOfMeasurement extends Enum
     const TRANSACTION = 'TR';
     const UNIT = 'UT';
     const VIAL = 'VL';
+    const VOLUME = 'VOL';
     const WEEK = 'WK';
     const YARD = 'YD';
     const YEAR = 'YR';
