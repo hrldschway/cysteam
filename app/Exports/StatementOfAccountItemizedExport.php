@@ -207,6 +207,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                             $receiptNo = null;
                         }
 
+                        $collectionTransaction = CollectionTransaction::where('source_type', get_class($cart))->where('source_id', $cart->id)->first();
                         $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
                             = ($cartItemSize->total_quantity * $cartItem->unit_price_with_discount);
 
@@ -220,6 +221,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                             'unit_price' => $cartItem->taxed_price_with_markup_amount,
                             'discounted_price' => $cartItem->unit_price_with_discount,
                             'amount' => $cartItemSizeTotalAmount,
+                            'remarks' => $collectionTransaction->remarks
                         ]);
                     }
 
@@ -230,8 +232,6 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                     if ($cartItem->quantity_by_piece) {
                         $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
                             = ($cartItem->quantity_by_piece * $cartItem->unit_price_with_discount);
-
-                        $collectionTransaction = CollectionTransaction::where('source_type', get_class($cart))->where('source_id', $cart->id)->first();
 
                         $transactionItems->push([
                             'date' => Date::dateTimeToExcel($receiptDate),
