@@ -206,8 +206,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                         if ($key != 0) {
                             $receiptNo = null;
                         }
-
-                        $collectionTransaction = CollectionTransaction::where('source_type', get_class($cart))->where('source_id', $cart->id)->first();
+                        
                         $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
                             = ($cartItemSize->total_quantity * $cartItem->unit_price_with_discount);
 
@@ -221,7 +220,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                             'unit_price' => $cartItem->taxed_price_with_markup_amount,
                             'discounted_price' => $cartItem->unit_price_with_discount,
                             'amount' => $cartItemSizeTotalAmount,
-                            'remarks' => $collectionTransaction->remarks
+                            'remarks' => $cart->description
                         ]);
                     }
 
@@ -243,7 +242,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                             'unit_price' => $cartItem->taxed_price_with_markup_amount,
                             'discounted_price' => $cartItem->unit_price_with_discount,
                             'amount' => $cartItemSizeTotalAmount,
-                            'remarks' => $collectionTransaction->remarks
+                            'remarks' => $cart->description
                         ]);
                     }
                 }
