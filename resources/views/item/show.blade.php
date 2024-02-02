@@ -27,7 +27,7 @@
 
     @livewire('inventories.item-inventories', ['itemId' => $item->id])
 
-    @livewire('item.variants', ['itemId' => $item->id])
+    @livewire('item.variants.index', ['itemId' => $item->id])
 
     @include('item.item-insights', ['itemId' => $item->id])
 
