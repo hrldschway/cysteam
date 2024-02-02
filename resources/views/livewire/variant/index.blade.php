@@ -51,7 +51,7 @@
                                                     <div class="d-flex align-items-center">
                                                         <div class="symbol symbol-45 symbol-light-primary">
                                                             <div class="symbol-label text-md">
-                                                                {{ getNameInitials($variant->name) }}
+                                                                {{ substr($variant->acronym, 0, 3) }}
                                                             </div>
                                                         </div>
                                                         <div class="ml-3 d-flex flex-col line-height-md">
