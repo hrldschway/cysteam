@@ -31,9 +31,9 @@
 
     @include('item.item-insights', ['itemId' => $item->id])
 
-    @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
+    @livewire('item.sizes.index', ['itemId' => $item->id], key(now()))
 
-    @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+    @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
 
     @if ($item->item_type != App\Enums\ItemType::GOODS)
         @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
