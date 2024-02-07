@@ -26,7 +26,7 @@ class Form extends ModalComponent
         $this->item = Item::find($itemId);
     }
 
-    public function attachSize()
+    public function attach()
     {
         $this->validate();
 
