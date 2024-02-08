@@ -523,4 +523,24 @@ class ItemController extends Controller
             'hasMorePages' => $sizes->hasMorePages()
         ]);
     }
+
+    public function getItems(Item $item, Request $request)
+    {
+        $itemCounterpartIds = $item->itemCounterparts()->pluck('counterpart_id');
+
+        $query = Item::whereNotIn('id', $itemCounterpartIds)->where('id', '!=', $item->id);
+
+        $query->select('id')->selectRaw('name as text');
+
+        if ($request->search) {
+            $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages()
+        ]);
+    }
 }
