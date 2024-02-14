@@ -92,21 +92,6 @@
                                             <td>
                                                 @money($supplierItem->discounted_price ?? 0, 'PHP')
                                             </td>
-                                            {{-- <td>
-                                                <div class="text-right">
-                                                    <a href="{{ route('suppliers.show', $supplierItem->supplier_id) }}"
-                                                        class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-eye"></i>
-                                                    </a>
-    
-                                                    <form method="POST" class="d-inline" action="{{ route('items.deleteItemSupplier', [$item->id, $supplierItem->id]) }}">
-                                                        @csrf
-    
-                                                        <input name="_method" type="hidden" value="DELETE">
-                                                        <button type="submit" class="btn btn-sm btn-clean btn-icon delete_confirm" data-toggle="tooltip" title='Delete'><i class="la la-trash"></i></button>
-                                                    </form>
-                                                </div>
-                                            </td> --}}
                                             <td class="text-right">
                                                 <div class="d-flex justify-content-end">
                                                     <a wire:click="detach({{ $supplierItem->id }})"
@@ -120,39 +105,6 @@
                                                         </svg><!--end::Svg Icon--></span>
                                                     </a>
                                                 </div>
-                                                {{-- <div wire:key="employee-schedule-{{ $itemVariant->id }}" class="dropdown dropdown-inline">
-                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                        <i class="ki ki-bold-more-ver"></i>
-                                                    </a>
-
-                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                        <ul class="navi navi-hover">
-                                                            <li class="navi-item">
-                                                                <a href="{{ route('supplierItems.show', [$itemVariant->item_id, $itemVariant->id]) }}" class="navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                    <span class="navi-text">View Details</span>
-                                                                </a>
-                                                            </li>
-                                                            
-                                                            <li class="navi-item">
-                                                                <a wire:click="$emit('openModal', 'item.variants.form', {{ json_encode(['itemId' => $item->id, 'itemVariantId' => $itemVariant->id]) }})" class="navi-link" style="cursor:pointer">
-                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                    <span class="navi-text">Edit</span>
-                                                                </a>
-                                                            </li>
-
-                                                            @if ($itemVariant->itemIngredients->isEmpty())
-                                                                <li class="navi-item">
-                                                                    <a wire:click="delete({{ $itemVariant->id }})"
-                                                                        class="navi-link" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </a>
-                                                                </li>
-                                                            @endif
-                                                        </ul>
-                                                    </div>
-                                                </div> --}}
                                             </td>
                                         </tr>
                                     @endforeach
@@ -176,7 +128,7 @@
                                     @if ($search)
                                         <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
                                     @else
-                                        <span class="text-lg text-dark mt-5">There are currently no item variants.</span>
+                                        <span class="text-lg text-dark mt-5">There are currently no item suppliers.</span>
                                     @endif
                                 </div>
                             </div>
