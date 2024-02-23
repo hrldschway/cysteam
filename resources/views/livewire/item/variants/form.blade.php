@@ -3,7 +3,7 @@
         <div class="card-title">
             <h3 class="card-label">
                 {{ $itemVariant->id ? 'Update' : 'Create' }} 
-                Create Item Variant
+                Item Variant
             </h3>
         </div>
     </div>
