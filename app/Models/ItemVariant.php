@@ -22,6 +22,15 @@ class ItemVariant extends Model
         'estimated_cost'
     ];
 
+    public function scopeSearchItemVariants($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('variant', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
+
     public function getEstimatedCostAttribute()
     {
         $itemIngredientCost = 0;

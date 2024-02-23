@@ -27,19 +27,19 @@
 
     @livewire('inventories.item-inventories', ['itemId' => $item->id])
 
-    @livewire('item.variants', ['itemId' => $item->id])
+    @livewire('item.variants.index', ['itemId' => $item->id])
 
     @include('item.item-insights', ['itemId' => $item->id])
 
-    @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
+    @livewire('item.sizes.index', ['itemId' => $item->id], key(now()))
 
-    @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+    @livewire('item.counterparts.index', ['itemId' => $item->id], key(now()))
 
     @if ($item->item_type != App\Enums\ItemType::GOODS)
         @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
     @endif
 
-    @include('item.related.supplier')
+    @livewire('item.suppliers.index', ['itemId' => $item->id], key(now()))
 
     <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="[
         'routeText' => 'Attach Manufacturer',

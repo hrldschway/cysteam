@@ -29,7 +29,8 @@ class Size extends Model
     public function scopeSearchSizes($query, $search = '')
     {
         return $query->where(function ($query) use ($search) {
-            $query->where('name', 'LIKE', '%' . $search . '%');
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                ->orWhere('unit_of_measurement', 'LIKE', '%' . $search . '%');
         });
     }
 

@@ -28,6 +28,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
         Route::get('items/item-placement/{item}/total-customers-placement', [ItemController::class, 'totalCustomersPlacement'])->middleware('can:viewAny,' . Item::class)->name('totalCustomersPlacement');
         Route::get('items/{item}/sizes', [ItemController::class, 'itemSizes'])->name('itemSizes');
+        Route::get('items/{item}/suppliers', [ItemController::class, 'getItemSuppliers'])->name('getItemSuppliers');
+        Route::get('items/{item}/counterparts', [ItemController::class, 'getItems'])->name('getItems');
         Route::get('items/{item}/export-customer-purchases', [ItemController::class, 'exportCustomerPurchases'])->middleware('can:view,item')->name('exportCustomerPurchases');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
