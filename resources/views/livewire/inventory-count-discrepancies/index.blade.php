@@ -146,7 +146,7 @@
                                                 <div class="ml-3">
                                                     <a href="{{ route('items.show', $inventoryCountDiscrepancy->item->id) }}" 
                                                         class="line-height-sm">
-                                                        {{ $inventoryCountDiscrepancy->item->name }}
+                                                        {{ $inventoryCountDiscrepancy->item->name_with_brand }}
                                                     </span>
                                                     <span class="text-muted d-block">
                                                         #{{ $inventoryCountDiscrepancy->id }}

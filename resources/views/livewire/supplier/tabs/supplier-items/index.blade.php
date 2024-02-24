@@ -35,7 +35,7 @@
                                             <div class="ml-3">
                                                 <a href="{{ route('items.show', $supplierItem->item_id) }}" 
                                                     class="line-height-sm d-block pb-2">
-                                                    {{ $supplierItem->item->name }}
+                                                    {{ $supplierItem->item->name_with_brand }}
                                                 </a>
                                             </div>
                                         </div>
