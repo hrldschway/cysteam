@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\GeneralInventoryType;
+use App\Enums\ItemType;
 use App\Exports\InventoryCountDiscrepancyExport;
 use App\Models\Item;
 use App\Models\InventoryCountDiscrepancy;
@@ -10,6 +11,7 @@ use App\Http\Resources\ItemResourceCollection;
 use App\Traits\GeneralInventorable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryCountDiscrepancyController extends Controller
@@ -40,14 +42,29 @@ class InventoryCountDiscrepancyController extends Controller
                 $query->whereDate('date', '=', Carbon::today());
             })->pluck('id');
 
-        $items = Item::select('id', 'name as text')
-            ->where('name', 'LIKE', '%' . $request->search . '%')
-            ->whereNotIn('id', $itemsWithCurrentDateInventoryCountDiscrepancy)
-            ->orderBy('name')
+        $query = DB::table('items')
+            ->where('items.item_type', ItemType::GOODS)
+            ->where('items.name', 'LIKE', '%' . $request->search . '%')
+            ->whereNotIn('items.id', $itemsWithCurrentDateInventoryCountDiscrepancy)
+            ->whereNull('items.deleted_at');
+
+        $query->leftJoin('brands', 'items.brand_id', '=', 'brands.id')
+            ->select('items.id')
+            ->selectRaw('CONCAT(items.name, IFNULL(CONCAT(" (", brands.name, ")"), "")) as text')
+            ->orderBy('items.name')
             ->simplePaginate(5);
-        
-        return response()->json(['results' => ItemResourceCollection::collection($items), 
-            'hasMorePages' => $items->hasMorePages()]);
+
+        if ($request->search) {
+            $query->where('items.name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->orderBy('items.name')->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
     }
 
     public function inventoryPurchasePrice(InventoryCountDiscrepancy $inventoryCountDiscrepancy)
