@@ -11,6 +11,13 @@ class Index extends Component
     public $modelType;
     public $commentMessage = '';
 
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
     public function mount($modelId, $modelType)
     {
         $this->modelId = $modelId;
