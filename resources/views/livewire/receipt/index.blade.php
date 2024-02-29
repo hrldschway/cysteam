@@ -37,34 +37,36 @@
             </div>
             <div class="card-toolbar">
                 <div wire:ignore>
-                    <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                        title="Select daterange" data-placement="left">
-                        <span class="text-muted font-size-base font-weight-bold"
-                            id="kt_dashboard_daterangepicker_title">
-                            Custom Date
-                        </span>
-                        <span class="text-primary font-size-base font-weight-bolder"
-                            id="kt_dashboard_daterangepicker_date">
-                            @if (request()->start)
-                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                            @endif
-
-                            @if (request()->end)
-                                {{ date('M j', strtotime(request()->end)) }}
-                            @endif
-                        </span>
-                    </a>
-                    <a class="btn btn-sm btn-primary ml-2 float-right"
-                        href="{{ route('reports.export', [
-                            'receipt_type' => $selectedReceiptNumber,
-                            'account_type' => $selectedAccountType,
-                            'mode_of_payment' => $selectedModeOfPayment,
-                            'start' => $startDateRange,
-                            'end' => $endDateRange,
-                        ]) }}">
-                        <i class="icon-md la la-download"></i> Export
-                    </a>
+                    <div class="input-group border border-muted rounded">
+                        <a class="btn bg-white font-weight-bold form-control" id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="Select daterange" data-placement="left">
+                            <span class="text-muted text-nowrap font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
+                                Select Date Range
+                            </span>
+    
+                            <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                                @if(request()->start)
+                                    {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                                @endif
+                                @if(request()->end)
+                                    {{ date('M j', strtotime(request()->end)) }}
+                                @endif
+                            </span>
+                        </a>
+                        <div class="input-group-append">
+                            <button class="btn btn-sm btn-secondary" type="submit">Filter By Date</button>
+                        </div>
+                    </div>
                 </div>
+                <a class="btn btn-sm btn-primary ml-3 float-right"
+                    href="{{ route('reports.export', [
+                        'start' => $startDateRange,
+                        'end' => $endDateRange,
+                        'receipt_type' => $selectedReceiptNumber,
+                        'account_type' => $selectedAccountType,
+                        'mode_of_payment' => $selectedModeOfPayment,
+                    ]) }}" target="_blank">
+                    <i class="icon-md la la-download"></i> Export
+                </a>
             </div>
         </div>
 
@@ -257,104 +259,128 @@
             <div wire:loading.remove>
                 @if ($carts->isNotEmpty())
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline"
-                            id="kt_datatable">
-                            <thead>
-                                <tr>
-                                    <th>Receipt no.</th>
-                                    <th>SR/DR No.</th>
-                                    <th>Customer</th>
-                                    <th>Total Sales</th>
-                                    <th>Payment Type</th>
-                                    @if(env('NFO_MODULE'))
-                                        <th>NFO State</th>
-                                    @endif
-                                    <th></th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @foreach ($carts as $cart)
+                        <div class="table-responsive">
+                            <table
+                                class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline"
+                                id="kt_datatable">
+                                <thead>
                                     <tr>
-                                        <td class="whitespace-no-wrap">
-                                            {{ $cart->reference_number }}
-                                        </td>
-                                        <td>
-                                            @if ($cart->si_number)
-                                                SI #{{ $cart->si_number }}
-                                            @elseif ($cart->dr_number)
-                                                DR #{{ $cart->dr_number }}
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if ($cart->customer)
-                                                <a href="{{ route('customers.show', $cart->customer->id) }}">
-                                                    {{ $cart->customer->name }}
-                                                </a>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                @money($cart->total_sales ?? 0, 'PHP')
-
-                                                @if ($cart->paymentAmountDetails->isNotEmpty())
-                                                    <button
-                                                        onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['cartId' => $cart->id]) }})"
-                                                        wire:key="cart-{{ $cart->id }}-amount-details"
-                                                        class="ml-1">
-                                                        <i
-                                                            class="las la-external-link-square-alt text-primary icon-lg"></i>
-                                                    </button>
-                                                @endif
+                                        <th>
+                                            <div class="d-flex flex-col">
+                                                <span>Receipt no.</span>
+                                                <span class="text-xs">(Date & Time)</span>
                                             </div>
-                                        </td>
-                                        <td>{{ $cart->payment_type }}</td>
+                                        </th>
+                                        <th>SR/DR No.</th>
+                                        <th>Customer</th>
+                                        <th>User</th>
+                                        <th>Total Sales</th>
+                                        <th>Payment Type</th>
                                         @if(env('NFO_MODULE'))
-                                            <td>
-                                                <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
-                                                    target="_blank">
-                                                    {{ $cart->nfo_state ?? '' }}
-                                                </a>
-                                            </td>
+                                            <th>NFO State</th>
                                         @endif
-                                        <td class="text-right">
-                                            <div class="d-flex justify-content-end align-items-center">
-                                                @can('carts_show')
-                                                    <a wire:click="checkIfHasCartReceipt({{ $cart->id }})"
-                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1"
-                                                        title="View receipt details" data-toggle="tooltip">
-                                                        <span class="svg-icon svg-icon-primary svg-icon-lg">
-                                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                                xmlns:xlink="http://www.w3.org/1999/xlink" width="24px"
-                                                                height="24px" viewBox="0 0 24 24" version="1.1">
-                                                                <g stroke="none" stroke-width="1" fill="none"
-                                                                    fill-rule="evenodd">
-                                                                    <rect x="0" y="0" width="24"
-                                                                        height="24" />
-                                                                    <path
-                                                                        d="M3,12 C3,12 5.45454545,6 12,6 C16.9090909,6 21,12 21,12 C21,12 16.9090909,18 12,18 C5.45454545,18 3,12 3,12 Z"
-                                                                        fill="#000000" fill-rule="nonzero"
-                                                                        opacity="0.3" />
-                                                                    <path
-                                                                        d="M12,15 C10.3431458,15 9,13.6568542 9,12 C9,10.3431458 10.3431458,9 12,9 C13.6568542,9 15,10.3431458 15,12 C15,13.6568542 13.6568542,15 12,15 Z"
-                                                                        fill="#000000" opacity="0.3" />
-                                                                </g>
-                                                            </svg>
-                                                        </span>
-                                                    </a>
-                                                @endcan
-                                            </div>
-                                        </td>
+                                        <th></th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                        @if (method_exists($carts, 'links'))
-                            <div class="d-flex justify-content-center">
-                                {{ $carts->links() }}
-                            </div>
-                        @endif
+                                </thead>
+
+                                <tbody>
+                                    @foreach ($carts as $cart)
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex flex-col line-height-md">
+                                                    <span class="whitespace-no-wrap">
+                                                        {{ $cart->reference_number }}
+                                                    </span>
+                                                    <span class="text-sm text-muted text-uppercase">
+                                                        {{ date('M-d-y h:i:sA', strtotime($cart->receipt_date)) }}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td class="text-truncate" 
+                                                title="@if ($cart->si_number) SI #{{ $cart->si_number }} @elseif ($cart->dr_number) DR #{{ $cart->dr_number }} @endif" 
+                                                style="max-width: 160px">
+                                                @if ($cart->si_number)
+                                                    SI #{{ $cart->si_number }}
+                                                @elseif ($cart->dr_number)
+                                                    DR #{{ $cart->dr_number }}
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if ($cart->customer)
+                                                    <a href="{{ route('customers.show', $cart->customer->id) }}">
+                                                        {{ $cart->customer->name }}
+                                                    </a>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if ($cart->salesman)
+                                                    <a href="{{ route('users.show', $cart->salesman->id) }}">
+                                                        {{ $cart->salesman->name }}
+                                                    </a>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @money($cart->total_sales ?? 0, 'PHP')
+
+                                                    @if ($cart->paymentAmountDetails->isNotEmpty())
+                                                        <button
+                                                            onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['cartId' => $cart->id]) }})"
+                                                            wire:key="cart-{{ $cart->id }}-amount-details"
+                                                            class="ml-1">
+                                                            <i
+                                                                class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                            <td>{{ $cart->payment_type }}</td>
+                                            @if(env('NFO_MODULE'))
+                                                <td>
+                                                    <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
+                                                        target="_blank">
+                                                        {{ $cart->nfo_state ?? '' }}
+                                                    </a>
+                                                </td>
+                                            @endif
+                                            <td class="text-right">
+                                                <div class="d-flex justify-content-end align-items-center">
+                                                    @can('carts_show')
+                                                        <a wire:click="checkIfHasCartReceipt({{ $cart->id }})"
+                                                            class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1"
+                                                            title="View receipt details" data-toggle="tooltip">
+                                                            <span class="svg-icon svg-icon-primary svg-icon-lg">
+                                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                                    xmlns:xlink="http://www.w3.org/1999/xlink" width="24px"
+                                                                    height="24px" viewBox="0 0 24 24" version="1.1">
+                                                                    <g stroke="none" stroke-width="1" fill="none"
+                                                                        fill-rule="evenodd">
+                                                                        <rect x="0" y="0" width="24"
+                                                                            height="24" />
+                                                                        <path
+                                                                            d="M3,12 C3,12 5.45454545,6 12,6 C16.9090909,6 21,12 21,12 C21,12 16.9090909,18 12,18 C5.45454545,18 3,12 3,12 Z"
+                                                                            fill="#000000" fill-rule="nonzero"
+                                                                            opacity="0.3" />
+                                                                        <path
+                                                                            d="M12,15 C10.3431458,15 9,13.6568542 9,12 C9,10.3431458 10.3431458,9 12,9 C13.6568542,9 15,10.3431458 15,12 C15,13.6568542 13.6568542,15 12,15 Z"
+                                                                            fill="#000000" opacity="0.3" />
+                                                                    </g>
+                                                                </svg>
+                                                            </span>
+                                                        </a>
+                                                    @endcan
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            @if (method_exists($carts, 'links'))
+                                <div class="d-flex justify-content-center">
+                                    {{ $carts->links() }}
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 @else
                     <div class="w-100 d-flex justify-content-center">
@@ -425,12 +451,11 @@
         });
     </script>
     <script>
-        $(function() {
+        $(function(){
             var start = moment("{{ request()->start ?? now() }}");
             var end = moment("{{ request()->end ?? now() }}");
             var startDate = "";
             var endDate = "";
-
             function cb(start, end, label) {
                 var title = '';
                 var range = '';
@@ -446,7 +471,8 @@
                 $('#kt_dashboard_daterangepicker_title').html(title);
             }
 
-            $('#kt_dashboard_daterangepicker').daterangepicker({
+            $('#kt_dashboard_daterangepicker').daterangepicker(
+                {
                     startDate: start,
                     endDate: end,
                     opens: 'left',
@@ -460,32 +486,28 @@
                         fromLabel: 'From',
                         toLabel: 'To',
                         customRangeLabel: 'Custom Range',
-                        monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-                            'September', 'October', 'November', 'December'
-                        ],
+                        monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                         firstDay: 1
                     }
-                },
-                function(start, end, label) {
-                    console.log("Callback has been called!");
-                    startDate = start;
-                    endDate = end;
+                    },
+                    function(start, end, label) {
+                        console.log("Callback has been called!");
+                        startDate = start;
+                        endDate = end;
 
-                    cb(start, end, '');
+                        cb(start, end, '');
 
-                });
+                    });
 
-            $(document).on('click', '.daterangepicker .applyBtn', function(e) {
-                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
-                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
-                console.log(startDate.format('YYYY-MM-DD'));
-                console.log(endDate.format('YYYY-MM-DD'));
+                    $(document).on('click', '.daterangepicker .applyBtn', function(e) {
+                        @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                        @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
 
-                if (!startDate) {
-                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
-                }
-            });
+                        if (!startDate) {
+                            @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                        }
+                    });
 
-        })
-    </script>
+                })
+            </script>
 @endpush
