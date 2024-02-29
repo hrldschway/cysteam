@@ -37,6 +37,7 @@ class Transaction extends Component
 
     protected $paginationTheme  = 'bootstrap';
     protected $queryString = [
+        'search' => ['except' => ''],
         'isFullyPaid' => ['except' => false],
         'selectedFilter' => ['except' => 'outstanding-balance'],
         'selectedCollectionGroup' => ['except' => 'All'],
@@ -48,6 +49,7 @@ class Transaction extends Component
 
     ];
 
+    public $search;
     public $collectionId;
     public $isFullyPaid = false;
     public $selectedFilter = 'outstanding-balance';
@@ -95,6 +97,11 @@ class Transaction extends Component
     public function updatedIsFullyPaid($value)
     {
         $this->isFullyPaid = $value;
+        $this->resetPage();
+    }
+
+    public function updatedSearch()
+    {
         $this->resetPage();
     }
 
@@ -563,7 +570,8 @@ class Transaction extends Component
             $this->dateFilter,
             $this->startDateRange,
             $this->endDateRange,
-            null
+            null,
+            ''
         )->where('source_type', '!=', Payment::class)->pluck('balance')->sum();
     }
 
@@ -577,7 +585,8 @@ class Transaction extends Component
             $this->dateFilter,
             $this->startDateRange,
             $this->endDateRange,
-            null
+            null,
+            ''
         )->where('source_type', Payment::class)->pluck('amount')->sum();
     }
 
@@ -593,7 +602,8 @@ class Transaction extends Component
             $this->dateFilter,
             $this->startDateRange,
             $this->endDateRange,
-            15
+            15,
+            $this->search
         );
     }
 
