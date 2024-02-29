@@ -125,7 +125,7 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
             number_format($receiptEntryInventory->quantity, 2),
             UnitOfMeasurement::PIECE,
             $receiptEntryInventory->purchase_price,
-            $receiptEntryInventory->item->price_with_tax,
+            object_get($receiptEntryInventory->item()->withTrashed()->select('price')->first(), 'price_with_tax'),
             null,
             null,
             null,
