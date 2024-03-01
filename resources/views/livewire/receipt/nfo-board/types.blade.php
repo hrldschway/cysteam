@@ -134,6 +134,14 @@
         height: 0;
     }
 
+    .board-receipts:hover::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .board-receipts:hover::-webkit-scrollbar-thumb {
+    background-color: #808080
+}
+
     .board-card {
         position: relative;
         background-color: #fff;

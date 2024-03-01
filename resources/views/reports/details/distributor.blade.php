@@ -102,8 +102,8 @@
         </div>
 
         <div class="d-flex justify-content-around mt-4">
-            <div class="d-flex flex-col justify-content-between border border-dark rounded-md p-5 mr-2"
-                style="height: 8rem; width: 50rem;">
+            <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-2 mr-2"
+                style="height: 8rem; width: 50rem">
                 <div class="d-flex">
                     <span class="col-3 text-dark text-lg">
                         Sold to:
@@ -118,6 +118,12 @@
                                 @endisset
                             @endif
                         </span>
+                    </span>
+                </div>
+                <div class="d-flex">
+                    <span class="col-3 text-left text-dark text-lg text-nowrap">Date and Time:</span>
+                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                        {{ date('F j, Y h:i:s A', strtotime($receipt->receipt_date)) }}
                     </span>
                 </div>
                 <div class="d-flex">

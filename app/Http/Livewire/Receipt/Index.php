@@ -24,8 +24,8 @@ class Index extends Component
         'selectedModeOfPayment' => ['except' => 'All'],
         'selectedAccountType' => ['except' => 'All'],
         'selectedNFOType' => ['except' => 'All'],
-        'startDateRange' => ['except' => null],
-        'endDateRange' => ['except' => null],
+        'startDateRange' => ['except' => '', 'as' => 'start'],
+        'endDateRange' => ['except' => '', 'as' => 'end'],
     ];
 
     public $search;
@@ -72,8 +72,8 @@ class Index extends Component
         $query = Cart::searchCarts($this->search)
             ->where('state', CartState::COMPLETED)
             ->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('created_at', '>=', $this->startDateRange)
-                    ->whereDate('created_at', '<=', $this->endDateRange);
+                $query->whereDate('receipt_date', '>=', $this->startDateRange)
+                    ->whereDate('receipt_date', '<=', $this->endDateRange);
             });
 
         if ($this->selectedReceiptNumber !== 'All') {
@@ -138,7 +138,7 @@ class Index extends Component
 
     public function render()
     {
-        $carts = $this->carts()->orderByDesc('id')->paginate();
+        $carts = $this->carts()->orderByDesc('receipt_date')->paginate();
         $modeOfPayments = ModeOfPayment::getValues();
         $nfoStats = $this->getNFOStats();
 
