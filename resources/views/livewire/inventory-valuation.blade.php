@@ -21,7 +21,7 @@
                 </div>
             </div>
             <div wire:ignore>
-                <div class="input-group mr-2 d-flex justify-content-end">
+                <div class="input-group d-flex justify-content-end">
                     <select wire:model="marginStatus" name="marginStatus" id="marginStatus"
                         class="form-control searchable-select">
                         <option value="all">All</option>
@@ -30,10 +30,16 @@
                         <option value="negative">Negative Margin</option>
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        <span class="input-group-text" type="submit">
+                            <i class="la la-filter"></i>
+                            Filter
+                        </span>
                     </div>
                 </div>
             </div>
+            <a href="{{ route('inventories.valuationStatistics') }}" class="btn btn-sm btn-primary ml-3">
+                View Statistics
+            </a>
         </div>
     </div>
     <div class="card-body pt-5">
