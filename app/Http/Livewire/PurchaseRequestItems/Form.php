@@ -259,6 +259,7 @@ class Form extends ModalComponent
             }
 
             $this->closeModal();
+            $this->emitTo('purchase-requests.details', 'refresh');
             $this->emitTo('purchase-request-items.index', 'refresh');
             $this->alert('success', '', [
                 'position' => 'center',
