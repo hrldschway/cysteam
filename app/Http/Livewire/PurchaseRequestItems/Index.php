@@ -61,6 +61,7 @@ class Index extends Component
         if ($purchaseRequestItem = PurchaseRequestItem::find(Arr::get($data, 'data.purchaseRequestItem'))) {
             $purchaseRequestItem->delete();
 
+            $this->emitTo('purchase-requests.details', 'refresh');
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,

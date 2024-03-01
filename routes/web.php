@@ -328,6 +328,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('inventories.')->group(function () {
         Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewValuation,' . Inventory::class)->name('valuation');
+        Route::get('inventories/valuation-statistics', [InventoryController::class, 'valuationStatistics'])->name('valuationStatistics');
         Route::get('inventories/brands', [InventoryController::class, 'brands'])->name('brands');
         Route::get('inventories/suppliers', [InventoryController::class, 'suppliers'])->name('suppliers');
         Route::get('inventories/items', [InventoryController::class, 'items'])->name('items');

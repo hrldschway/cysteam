@@ -10,10 +10,10 @@
                 <th class="whitespace-no-wrap">Interest Bal.</th>
                 <th class="whitespace-no-wrap">VAT Bal.</th>
                 <th>Balance</th>
-                <th class="whitespace-no-wrap">Due Date At</th>
-                <th class="whitespace-no-wrap">Payment At</th>
+                <th class="whitespace-no-wrap">Due Date</th>
+                <th class="whitespace-no-wrap">Payment Date</th>
                 <th>Remarks</th>
-                <th class="whitespace-no-wrap">Created At</th>
+                <th class="whitespace-no-wrap">Date Created</th>
                 <th></th>
             </tr>
         </thead>

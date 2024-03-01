@@ -263,7 +263,8 @@ trait AccountReceivableTrait
 		$dateFilter = 'due_date_at',
 		$startDateRange = null,
 		$endDateRange = null,
-		$perPage = null
+		$perPage = null,
+		$search = ''
 	) {
 		$query = CollectionTransaction::select(
 			'customers.name',
@@ -313,6 +314,10 @@ trait AccountReceivableTrait
 					ELSE 0
 				END AS is_bounced_check")
 		)
+			->join('carts', function($join) {
+				$join->on('carts.id', '=', 'collection_transactions.source_id')
+					->where('collection_transactions.source_type', '=', 'App\Models\Cart');
+			})
 			->join('collections', 'collections.id', '=', 'collection_transactions.collection_id')
 			->join('customers', 'customers.id', '=', 'collections.customer_id')
 			->leftJoin('loans', function ($join) {
@@ -342,6 +347,13 @@ trait AccountReceivableTrait
 			)
 			->when($isFullyPaid, function ($query) {
 				$query->where('collection_transactions.balance', '<=', 0)->where('collection_transactions.type', 'add');
+			})
+			->where(function ($query) use ($search) {
+				$query->where('collection_transactions.id', 'LIKE', '%' . $search . '%')
+					->orWhere('carts.si_number', 'LIKE', '%' . $search . '%')
+					->orWhere('carts.dr_number', 'LIKE', '%' . $search . '%')
+					->orWhere('carts.po_number', 'LIKE', '%' . $search . '%')
+					->orWhere('carts.total_sales', 'LIKE', '%' . $search . '%');
 			});
 
 		if (!$isFullyPaid) {

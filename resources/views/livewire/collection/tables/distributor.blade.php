@@ -6,10 +6,10 @@
             <th>Group</th>
             <th>Amount</th>
             <th>Balance</th>
-            <th>Due Date At</th>
-            <th>Payment At</th>
+            <th>Due Date</th>
+            <th>Payment Date</th>
             <th>Remarks</th>
-            <th>Created At</th>
+            <th>Date Created</th>
             <th></th>
         </tr>
     </thead>
@@ -38,7 +38,10 @@
                                 @case(App\Models\Cart::class)
                                     <div class="d-flex flex-col">
                                         @if ($collectionTransaction->receipt_number)
-                                            <span class="text-dark-75">
+                                            <span class="text-dark-75 text-truncate" 
+                                            data-toggle="tooltip"
+                                            data-title="{{ $collectionTransaction->receipt_number }}" 
+                                            style="max-width: 160px">
                                                 {{ $collectionTransaction->receipt_number }}
                                             </span>
                                         @endif
