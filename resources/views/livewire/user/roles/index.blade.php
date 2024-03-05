@@ -7,11 +7,13 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <button class="btn btn-sm btn-primary"
-                    wire:click="$emit('openModal', 'user.roles.form', {{ json_encode(['userId' => $user->id]) }})">
-                    <i class="la la-plus"></i>
-                    Attach Role
-                </button>
+                @if(auth()->user()->hasExactRoles(['Manager', 'Approver']) || auth()->user()->hasAnyRole(['Super Admin']))
+                    <button class="btn btn-sm btn-primary"
+                        wire:click="$emit('openModal', 'user.roles.form', {{ json_encode(['userId' => $user->id]) }})">
+                        <i class="la la-plus"></i>
+                        Attach Role
+                    </button>
+                @endif
             </div>
         </div>
 
