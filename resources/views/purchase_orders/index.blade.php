@@ -4,17 +4,19 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('purchaseDashboards.index') }}" class="text-primary">Purchase Dashboard</a>
+        <a href="{{ route('purchaseDashboards.index') }}" class="text-muted">
+            Purchase Dashboard
+        </a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Overview</a>
+        <span class="text-muted">Overview</span>
     </li>
 @endsection
 
 @section('content')
-    <div class="row">
-        <div class="col-xl-4">
-            <div class="card card-custom  gutter-b">
+    <div class="col-md-12 d-flex px-0 pb-0">
+        <div class="col-md-4 pr-3 pl-1">
+            <div class="card card-custom gutter-b">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>
@@ -33,8 +35,8 @@
             </div>
         </div>
 
-        <div class="col-xl-4">
-            <div class="card card-custom  gutter-b">
+        <div class="col-md-4 px-4">
+            <div class="card card-custom gutter-b">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>
@@ -53,8 +55,8 @@
             </div>
         </div>
 
-        <div class="col-xl-4">
-            <div class="card card-custom  gutter-b">
+        <div class="col-md-4 pl-3 pr-1">
+            <div class="card card-custom gutter-b">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>

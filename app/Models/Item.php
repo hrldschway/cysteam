@@ -245,7 +245,8 @@ class Item extends Model
     public function scopeSearchItems($query, $search = '')
     {
         return $query->where(function ($query) use ($search) {
-            $query->where('name', 'LIKE', '%' . $search . '%')
+            $query->where('id', 'LIKE', '%' . $search . '%')
+                ->orWhere('name', 'LIKE', '%' . $search . '%')
                 ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
                 ->orWhere('item_code', 'LIKE', '%' . $search . '%')
                 ->orWhereHas('brand', function ($query) use ($search) {

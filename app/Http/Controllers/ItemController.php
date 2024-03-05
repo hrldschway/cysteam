@@ -543,4 +543,47 @@ class ItemController extends Controller
             'hasMorePages' => $query->hasMorePages()
         ]);
     }
+
+    public function getItemSuppliers(Item $item, Request $request)
+    {
+        $supplierIds = SupplierItem::select('supplier_id')
+            ->where('item_id', $item->id)
+                ->pluck('supplier_id');
+
+        $query = Supplier::whereNotIn('id', $supplierIds)
+            ->where('is_principal', true);
+
+        $query->select('id')->selectRaw('name as text');
+
+        if ($request->search) {
+            $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages()
+        ]);
+    }
+
+    public function getManufacturers(Item $item, Request $request)
+    {
+        $itemManufacturersId = $item->manufacturers()->select('id')->pluck('id');
+
+        $query = Manufacturer::whereNotIn('id', $itemManufacturersId);
+
+        $query->select('id')->selectRaw('name as text');
+
+        if ($request->search) {
+            $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages()
+        ]);
+    }
 }

@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10 mt-5">
+<div class="card card-custom gutter-b">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -106,132 +106,130 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Supplier</th>
-                                <th>Total Amount</th>
+                                <th class="whitespace-no-wrap">Total Amount</th>
                                 <th>Terms</th>
-                                <th>Due Date</th>
+                                <th class="whitespace-no-wrap">Due Date</th>
                                 <th>State</th>
-                                <th style="width: 13%;"></th>
+                                <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @foreach($purchaseOrders as $purchaseOrder)
-                            <tr class="po-row">
-                                <td class="whitespace-no-wrap">
-                                    <div class="d-flex align-items-center">
-                                        @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance == 0)
-                                            <span class="bullet bullet-bar bg-success align-self-stretch"></span>
-                                        @endif
-                                        @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance == $purchaseOrder->total_amount)
-                                            <span class="bullet bullet-bar bg-secondary align-self-stretch"></span>
-                                        @endif
-                                        @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance !== $purchaseOrder->total_amount && $purchaseOrder->payableTransaction->balance != 0)
-                                            <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
-                                        @endif
+                                <tr class="po-row">
+                                    <td class="whitespace-no-wrap">
                                         <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $purchaseOrder->name }}
-                                                </span>
-                                                <span class="text-muted font-weight-bold">
-                                                    {{ $purchaseOrder->purchase_order_no }}
-                                                </span>
+                                            @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance == 0)
+                                                <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                                            @endif
+                                            @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance == $purchaseOrder->total_amount)
+                                                <span class="bullet bullet-bar bg-secondary align-self-stretch"></span>
+                                            @endif
+                                            @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance !== $purchaseOrder->total_amount && $purchaseOrder->payableTransaction->balance != 0)
+                                                <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
+                                            @endif
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3 line-height-md">
+                                                    <span class="text-dark-75 d-block">
+                                                        {{ $purchaseOrder->name }}
+                                                    </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        {{ $purchaseOrder->purchase_order_no }}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </td>
+                                    </td>
 
-                                <td>
-                                    @if ($purchaseOrder->supplier)
-                                    <div class="ml-3">
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                    <td>
+                                        @if ($purchaseOrder->supplier)
                                             <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
                                                 {{ $purchaseOrder->supplier->name }}
                                             </a>
-                                        </span>
-                                    </div>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2 total-sales">
-                                                @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
+                                    </td>
+
+                                    <td>
+                                        {{ $purchaseOrder->terms }}
+                                    </td>
+
+                                    <td>
+                                        @if ($purchaseOrder->due_date_at)
+                                            <span class="text-uppercase whitespace-no-wrap">
+                                                {{ date_format($purchaseOrder->due_date_at, 'M-d-y')  }}
                                             </span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @switch($purchaseOrder->state)
+                                            @case(App\Enums\PurchaseOrderState::COMPLETED)
+                                                <span class="label label-light-success label-inline whitespace-no-wrap text-uppercase">
+                                                    {{ $purchaseOrder->state }}
+                                                </span>
+                                            @break
+                                            @case(App\Enums\PurchaseOrderState::IN_PROGRESS)
+                                                <span class="label label-light-warning label-inline whitespace-no-wrap text-uppercase">
+                                                    {{ $purchaseOrder->state }}
+                                                </span>
+                                            @break
+                                            @case(App\Enums\PurchaseOrderState::CANCELLED)
+                                                <span class="label label-light-danger label-inline whitespace-no-wrap text-uppercase">
+                                                    {{ $purchaseOrder->state }}
+                                                </span>
+                                            @break
+                                        @endswitch
+                                    </td>
+
+                                    <td class="text-right">
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="las la-eye"></i></i></span>
+                                                            <span class="navi-text">View Purchase Order</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0)
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                <span class="navi-text">Set Due Date</span>
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="navi-item">
+                                                            <a wire:click="cancel({{ $purchaseOrder->id }})" class="navi-link cursor-pointer">
+                                                                <span class="navi-icon">
+                                                                    <i class="las la-window-close"></i>
+                                                                </span>
+                                                                <span class="navi-text">Cancel Purchase Order</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
+                                                    @if($purchaseOrder->state == App\Enums\PurchaseOrderState::CANCELLED && auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Purchaser']))
+                                                        <li class="navi-item">
+                                                            <a wire:click="retrieve({{ $purchaseOrder->id }})" class="navi-link cursor-pointer">
+                                                                <span class="navi-icon">
+                                                                    <i class="flaticon2-time"></i>
+                                                                </span>
+                                                                <span class="navi-text">Retrieve Purchase Order</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $purchaseOrder->terms }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-
-                                      <div class="ml-3">
-                                          <span class="text-dark-75 line-height-sm d-block pb-2">
-                                              @if ($purchaseOrder->due_date_at)
-                                                {{ date_format($purchaseOrder->due_date_at, 'F j, Y')  }}
-                                              @endif
-                                          </span>
-                                      </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $purchaseOrder->state }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <td class="text-right">
-                                  <div class="dropdown dropdown-inline">
-                                      <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                          <i class="ki ki-bold-more-ver"></i>
-                                      </a>
-                                      <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                          <ul class="navi navi-hover">
-                                              <li class="navi-item">
-                                                <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" class="navi-link">
-                                                    <span class="navi-icon"><i class="las la-eye"></i></i></span>
-                                                    <span class="navi-text">View Purchase Order</span>
-                                                </a>
-                                              </li>
-
-                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0)
-                                                <li class="navi-item">
-                                                    <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
-                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                        <span class="navi-text">Set Due Date</span>
-                                                    </a>
-                                                </li>
-
-                                                <li class="navi-item">
-                                                    <a wire:click="confirm({{ $purchaseOrder->id }})" class="navi-link" type="submit">
-                                                      <span class="navi-icon">
-                                                        <i class="las la-window-close"></i>
-                                                      </span>
-                                                      <span class="navi-text">Cancel Purchase Order</span>
-                                                    </a>
-                                                </li>
-                                              @endif
-                                          </ul>
-                                      </div>
-                                  </div>
-                              </td>
-                            </tr>
+                                    </td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>

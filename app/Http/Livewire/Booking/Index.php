@@ -109,7 +109,7 @@ class Index extends Component
             $duplicateBooking->customer_id = $booking->customer_id;
             $duplicateBooking->trucking_id = $booking->trucking_id;
             $duplicateBooking->salesperson_id = $booking->salesperson_id;
-            $duplicateBooking->salesman_id = $booking->salesman_id;
+            $duplicateBooking->salesman_id = auth()->user()->id;
             $duplicateBooking->dr_number = $booking->dr_number;
             $duplicateBooking->document_id = $booking->document_id;
             $duplicateBooking->si_number = $booking->si_number;

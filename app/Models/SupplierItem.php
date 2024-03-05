@@ -34,6 +34,15 @@ class SupplierItem extends Model
         'discounted_price',
     ];
 
+    public function scopeSearchSupplierItems($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('supplier', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
+
     public function getDiscountedPriceAttribute()
     {
         $supplier = Supplier::find($this->supplier_id);
@@ -64,22 +73,22 @@ class SupplierItem extends Model
                 }
             }
         } else {
-            if ($supplier->supplierDiscounts) {
-                $supplierDiscounts = $supplier->supplierDiscounts()->orderBy('created_at')->get();
-                if ($supplier->is_trailing_discount) {
-                    foreach ($supplierDiscounts as $supplierDiscount) {
-                        if ($supplierDiscount->is_percentage) {
-                            $percentDecimal = $supplierDiscount->discount / 100;
-                            $discountedPrice *= (1- $percentDecimal);
-                        }
-                    }
-                } else {
-                    $sumOfDiscounts = $supplierDiscounts->sum('discount');
-                    $notTrailingDiscount = $sumOfDiscounts / 100;
-                    $discountValue = $discountedPrice * $notTrailingDiscount;
-                    $discountedPrice -= $discountValue;
-                }
-            }
+            // if ($supplier->supplierDiscounts) {
+            //     $supplierDiscounts = $supplier->supplierDiscounts()->orderBy('created_at')->get();
+            //     if ($supplier->is_trailing_discount) {
+            //         foreach ($supplierDiscounts as $supplierDiscount) {
+            //             if ($supplierDiscount->is_percentage) {
+            //                 $percentDecimal = $supplierDiscount->discount / 100;
+            //                 $discountedPrice *= (1- $percentDecimal);
+            //             }
+            //         }
+            //     } else {
+            //         $sumOfDiscounts = $supplierDiscounts->sum('discount');
+            //         $notTrailingDiscount = $sumOfDiscounts / 100;
+            //         $discountValue = $discountedPrice * $notTrailingDiscount;
+            //         $discountedPrice -= $discountValue;
+            //     }
+            // }
         }
 
         return $discountedPrice;

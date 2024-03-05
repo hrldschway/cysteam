@@ -119,7 +119,8 @@ class Create extends ModalComponent
                 'trucking_id' => $this->truckingId,
                 'si_number' => $this->siNumber,
                 'dr_number' => $this->drNumber,
-                'booking_module' => $this->bookingModule
+                'booking_module' => $this->bookingModule,
+                'salesman_id' => auth()->user()->id
             ]);
 
             $bookingCookieService->disableUsingCustomPrice();

@@ -39,12 +39,7 @@
         @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
     @endif
 
-    @include('item.related.supplier')
+    @livewire('item.suppliers.index', ['itemId' => $item->id], key(now()))
 
-    <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="[
-        'routeText' => 'Attach Manufacturer',
-        'routeName' => 'items.attachManufacturerForm',
-        'routeParameters' => $item->id,
-    ]" :actionLinks="['show', 'destroy']"
-        :detachParameters="[$item->id]" />
+    @livewire('item.manufacturers.index', ['itemId' => $item->id], key(now()))
 @endsection

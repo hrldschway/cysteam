@@ -240,18 +240,24 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
+        return view('inventory.valuation');
+    }
+
+    public function valuationStatistics()
+    {
         $items = Item::select('id', 'price', 'item_type')
-            ->whereHas('inventories', function ($query) {
-                $query->where('quantity', '>', 0);
-            })->get();
+        ->whereHas('inventories', function ($query) {
+            $query->where('quantity', '>', 0);
+        })->get();
 
         $totalInventoryValue = $items->sum('inventory_value');
         $totalRetailValue = $items->sum('retail_value');
         $totalPotentialProfit = $items->sum('potential_profit');
         $totalMargin = AttributeAccessor::divnum($items->sum('potential_profit'), $items->sum('retail_value')) * 100;
 
-        return $items->isEmpty() ? view('inventory.empty_valuation')
-            : view('inventory.valuation', compact('totalInventoryValue', 'totalRetailValue', 'totalPotentialProfit', 'totalMargin'));
+        return view('inventory.valuation_statistics', 
+            compact('totalInventoryValue', 'totalRetailValue', 'totalPotentialProfit', 'totalMargin')
+        );
     }
 
     /**

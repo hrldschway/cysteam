@@ -167,7 +167,10 @@
                                 <tr>
                                     <th>Customer</th>
                                     <th>Salesperson</th>
-                                    <th>Trucking</th>
+                                    <th>User</th>
+                                    @if(env('TRUCKING'))
+                                        <th>Trucking</th>
+                                    @endif
                                     <th>Credit Limit</th>
                                     <th>Total Amount</th>
                                     <th></th>
@@ -240,19 +243,29 @@
                                         </td>
 
                                         <td>
-                                            @if ($booking->trucking)
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a
-                                                                href="{{ route('truckings.show', $booking->trucking->id) }}">
-                                                                {{ $booking->trucking->name }}
-                                                            </a>
-                                                        </span>
-                                                    </div>
-                                                </div>
+                                            @if($booking->salesman)
+                                                <a href="{{ route('users.show', $booking->salesman->id) }}" target="_blank">
+                                                    {{ $booking->salesman->name }}
+                                                </a>
                                             @endif
                                         </td>
+
+                                        @if(env('TRUCKING'))
+                                            <td>
+                                                @if ($booking->trucking)
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="ml-3">
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                <a
+                                                                    href="{{ route('truckings.show', $booking->trucking->id) }}">
+                                                                    {{ $booking->trucking->name }}
+                                                                </a>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </td>
+                                        @endif
 
                                         <td>
                                             <div class="d-flex align-items-center">
