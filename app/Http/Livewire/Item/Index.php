@@ -17,20 +17,26 @@ class Index extends Component
     use WithPagination, LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
-    protected $queryString = [
-        'search' => ['except' => ''],
-        'category' => ['except' => 'All'],
-        'section' => ['except' => 'All'],
-        'brand' => ['except' => 'All'],
-        'selectedState' => ['except' => 'All']
-    ];
 
     public $search;
     public $category = 'All';
     public $section = 'All';
     public $brand = 'All';
-    public $selectedState = 'All';
+    public $selectedType = 'All';
+    public $selectedItemStatus = 'active';
     public $itemTypes;
+
+    protected function queryString()
+    {
+        return [
+            'search' => ['except' => ''],
+            'category' => ['except' => 'All'],
+            'section' => ['except' => 'All'],
+            'brand' => ['except' => 'All'],
+            'selectedType' => ['except' => 'All', 'as' => 'type'],
+            'selectedItemStatus' => ['except' => '', 'as' => 'item_status']
+        ];
+    }
 
     protected function getListeners()
     {
@@ -41,9 +47,18 @@ class Index extends Component
     }
 
     protected function rules()
-    {       
+    {
         return [
             'name' => ['required'],
+        ];
+    }
+
+    protected function getItemStatuses()
+    {
+        return [
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'all' => 'All Items'
         ];
     }
 
@@ -54,7 +69,7 @@ class Index extends Component
             'category',
             'section',
             'brand',
-            'selectedState'
+            'selectedType'
         ])) {
             $this->resetPage();
         }
@@ -105,7 +120,7 @@ class Index extends Component
 
     public function mount()
     {
-      $this->itemTypes = ItemType::getValues();
+        $this->itemTypes = ItemType::getValues();
     }
 
     public function render()
@@ -117,29 +132,42 @@ class Index extends Component
         $categories = Category::whereHas('items')->get();
         $brands = Brand::whereHas('items')->get();
         $sections = Section::whereHas('items')->get();
+        $itemStatuses = $this->getItemStatuses();
 
         $items = Item::searchItems($this->search)
-            ->when($this->category != 'All', function($query) {
+            ->when($this->category != 'All', function ($query) {
                 $query->where('category_id', $this->category);
-            })->when($this->brand != 'All', function($query) {
+            })->when($this->brand != 'All', function ($query) {
                 $query->where('brand_id', $this->brand);
-            })->when($this->section != 'All', function($query) {
+            })->when($this->section != 'All', function ($query) {
                 $query->where('section_id', $this->section);
-            })->when($this->selectedState != 'All', function ($query) {
-                $query->where('item_type', $this->selectedState);
+            })->when($this->selectedType != 'All', function ($query) {
+                $query->where('item_type', $this->selectedType);
+            })->when(array_key_exists($this->selectedItemStatus, $itemStatuses), function ($query) {
+                switch ($this->selectedItemStatus) {
+                    case 'active':
+                        $query->active();
+                        break;
+                    case 'inactive':
+                        $query->active(false);
+                        break;
+                    default:
+                        $query;
+                        break;
+                }
+                return $query;
             })
             ->orderBy('name')->paginate();
 
-        return view('livewire.item.index', 
-            compact(
-                'items', 
-                'categories', 
-                'brands', 
-                'sections',
-                'itemGoods',
-                'itemServices',
-                'itemRentals'
-            )
-        );
+        return view('livewire.item.index', compact(
+            'itemStatuses',
+            'items',
+            'categories',
+            'brands',
+            'sections',
+            'itemGoods',
+            'itemServices',
+            'itemRentals'
+        ));
     }
 }
