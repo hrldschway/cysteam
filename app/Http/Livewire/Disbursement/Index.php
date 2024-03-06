@@ -3,30 +3,33 @@
 namespace App\Http\Livewire\Disbursement;
 
 use App\Models\Disbursement;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'startDateRange' => ['except' => null],
+        'endDateRange' => ['except' => null]
+    ];
 
     public $search;
-
     public $startDateRange;
-
     public $endDateRange;
 
-    public function updatedSearch()
+    protected function getListeners()
     {
-        $this->resetPage();
+        return [
+            'refresh' => '$refresh'
+        ];
     }
 
-    public function confirm($municipalityId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['municipalityId' => $municipalityId]);
-    }
-    public function updateSearch()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
