@@ -6,6 +6,7 @@ use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
 use App\Models\Presenters\ItemPresenter;
+use App\Models\Scopes\Item\ItemLocalScope;
 use Chelout\RelationshipEvents\Concerns\HasBelongsToManyEvents;
 use Chelout\RelationshipEvents\Traits\HasRelationshipObservables;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Optix\Media\HasMedia;
 
 class Item extends Model
 {
+    use ItemLocalScope;
     use ItemPresenter;
     use HasFactory;
     use HasMedia;
@@ -51,6 +53,7 @@ class Item extends Model
         'duration_before_expiration',
         'description',
         'is_available',
+        'is_active',
         'item_type',
         'width',
         'height',
