@@ -10,13 +10,17 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, ShouldQueue, WithHeadings, WithMapping, WithStyles
+class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, ShouldQueue, WithColumnFormatting, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
@@ -70,27 +74,38 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
         return $receiptEntryInventories;
     }
 
+    public function columnFormats(): array
+    {
+        return [
+            'M:N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2
+        ];
+    }
+
     public function headings(): array
     {
         return [
             '*',
-            'MRR Date',
-            'Batch No',
+            'MRR DATE',
+            'BATCH NO.',
             'PO ID',
             'PR ID',
             'MR ID',
-            'Supplier',
-            'Invoice No',
-            'DR No',
-            'Item Description',
-            'Quantity',
+            'SUPPLIER',
+            'INVOICE NO.',
+            'DR NO.',
+            'ITEM DESCRIPTION',
+            'QUANTITY',
             'UOM',
-            'Unit Price',
-            'Selling Price',
-            'Location',
-            'Name',
-            'Remarks',
-            'Branch'
+            'UNIT PRICE',
+            'SELLING PRICE',
+            'LOCATION',
+            'NAME',
+            'REMARKS',
+            'BRANCH',
+            'RECEIVED DATE',
+            'DUE DATE',
+            'BANK',
+            'CHECK NO.'
         ];
     }
 
@@ -98,7 +113,7 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
     {
         return [
             null,
-            $receiptEntryInventory->received_at ? $receiptEntryInventory->received_at->format('F j, Y') : null,
+            $receiptEntryInventory->received_at ? $receiptEntryInventory->received_at->format('F d, Y') : null,
             $receiptEntryInventory->batch,
             $receiptEntryInventory->purchase_order_id,
             $receiptEntryInventory->purchase_request_id,
@@ -110,19 +125,35 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
             number_format($receiptEntryInventory->quantity, 2),
             UnitOfMeasurement::PIECE,
             $receiptEntryInventory->purchase_price,
-            $receiptEntryInventory->item->price_with_tax,
+            object_get($receiptEntryInventory->item()->withTrashed()->select('price')->first(), 'price_with_tax'),
             null,
             null,
             null,
-            null
+            null,
+            $receiptEntryInventory->received_at->format('F d, Y'),
+            PurchaseOrder::selectRaw("DATE_FORMAT(due_date_at, '%M %d, %Y') as due_date")->where(
+                'id',
+                object_get($receiptEntryInventory->purchaseOrderItem, 'purchase_order_id')
+            )->pluck('due_date')->first(),
+            $receiptEntryInventory->bank,
+            $receiptEntryInventory->check_number
         ];
     }
 
     public function styles(Worksheet $worksheet)
     {
         return [
+            'A:V' => [
+                'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER],
+                'font' => ['name' => 'Cambria', 'size' => 10]
+            ],
             'K' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
-            'M' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]]
+            'M:N' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
+            'A1:V1' => [
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'color' => ['argb' => 'FF3C5291']],
+                'font' => ['color' => ['argb' => Color::COLOR_WHITE], 'size' => '12', 'bold' => 'true'],
+                'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
+            ],
         ];
     }
 }

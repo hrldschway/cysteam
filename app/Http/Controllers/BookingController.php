@@ -297,31 +297,34 @@ class BookingController extends Controller
         $supplier = Supplier::find($request->selectedSupplier);
         $category = Category::find($request->selectedCategory);
 
-        $availablePromoItems = Item::when($supplier && !$category, function ($query) use ($supplier) {
-            $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                $query->where('supplier_id', $supplier->id);
-            });
-        })->when($category && !$supplier, function ($query) use ($category) {
-            $query->where('category_id', $category->id);
-        })->when($category && $supplier, function ($query) use ($category, $supplier) {
-            $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                $query->where('supplier_id', $supplier->id);
-            })->where('category_id', $category->id);
-        })->pluck('id')->toArray();
+        $availablePromoItems = Item::active()
+            ->when($supplier && !$category, function ($query) use ($supplier) {
+                $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                });
+            })->when($category && !$supplier, function ($query) use ($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function ($query) use ($category, $supplier) {
+                $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                })->where('category_id', $category->id);
+            })->pluck('id')->toArray();
 
-        $notPromoItems = Item::when($supplier && !$category, function ($query) use ($supplier) {
-            $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                $query->where('supplier_id', $supplier->id);
-            });
-        })->when($category && !$supplier, function ($query) use ($category) {
-            $query->where('category_id', $category->id);
-        })->when($category && $supplier, function ($query) use ($category, $supplier) {
-            $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                $query->where('supplier_id', $supplier->id);
-            })->where('category_id', $category->id);
-        })->pluck('id')->toArray();
+        $notPromoItems = Item::active()
+            ->when($supplier && !$category, function ($query) use ($supplier) {
+                $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                });
+            })->when($category && !$supplier, function ($query) use ($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function ($query) use ($category, $supplier) {
+                $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                })->where('category_id', $category->id);
+            })->pluck('id')->toArray();
 
-        $items = Item::select('items.id as id')
+        $items = Item::active()
+            ->select('items.id as id')
             ->selectRaw("CONCAT(
                 IFNULL(items.name, ''),
                 IF(brands.name IS NULL, '',
