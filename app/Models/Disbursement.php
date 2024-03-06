@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\DisbursementPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Disbursement extends Model
 {
+    use DisbursementPresenter;
     use HasFactory, Loggable;
 
     protected $fillable = [
