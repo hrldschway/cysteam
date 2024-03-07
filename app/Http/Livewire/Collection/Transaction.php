@@ -100,14 +100,10 @@ class Transaction extends Component
         $this->resetPage();
     }
 
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
     public function updated($propertyName)
     {
         if (in_array($propertyName, [
+            'search',
             'isFullyPaid',
             'selectedFilter',
             'selectedCollectionGroup',

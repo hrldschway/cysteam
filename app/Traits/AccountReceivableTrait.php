@@ -6,6 +6,7 @@ use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
 use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
+use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
@@ -314,10 +315,6 @@ trait AccountReceivableTrait
 					ELSE 0
 				END AS is_bounced_check")
 		)
-			->join('carts', function($join) {
-				$join->on('carts.id', '=', 'collection_transactions.source_id')
-					->where('collection_transactions.source_type', '=', 'App\Models\Cart');
-			})
 			->join('collections', 'collections.id', '=', 'collection_transactions.collection_id')
 			->join('customers', 'customers.id', '=', 'collections.customer_id')
 			->leftJoin('loans', function ($join) {
@@ -347,6 +344,12 @@ trait AccountReceivableTrait
 			)
 			->when($isFullyPaid, function ($query) {
 				$query->where('collection_transactions.balance', '<=', 0)->where('collection_transactions.type', 'add');
+			});
+
+		if ($search != '') {
+			$query->join('carts', function ($join) {
+				$join->on('carts.id', '=', 'collection_transactions.source_id')
+					->where('collection_transactions.source_type', Cart::class);
 			})
 			->where(function ($query) use ($search) {
 				$query->where('collection_transactions.id', 'LIKE', '%' . $search . '%')
@@ -355,6 +358,7 @@ trait AccountReceivableTrait
 					->orWhere('carts.po_number', 'LIKE', '%' . $search . '%')
 					->orWhere('carts.total_sales', 'LIKE', '%' . $search . '%');
 			});
+		}
 
 		if (!$isFullyPaid) {
 			switch ($selectedFilter) {
