@@ -60,10 +60,12 @@ class DisbursementExport implements FromQuery, Responsable, WithHeadings, WithCo
         return [
             'Partner',
             'PO Number',
+            'Reference',
             'Particulars',
             'Mode of Payment',
             'Amount',
-            'Disburse At'
+            'Disburse At',
+            'Remarks'
         ];
     }
 
@@ -79,6 +81,7 @@ class DisbursementExport implements FromQuery, Responsable, WithHeadings, WithCo
         $purchaseOrder = PurchaseOrder::find($payableTransaction->source_id);
         $customer = Customer::find($disbursement->partner_id);
         $employee = Employee::find($disbursement->partner_id);
+        $disbursementPayableTransaction = PayableTransaction::where('source_type', get_class($disbursement))->where('source_id', $disbursement->id)->first();
 
         $partnerName = '';
         $modeOfPayment = '';
@@ -110,10 +113,12 @@ class DisbursementExport implements FromQuery, Responsable, WithHeadings, WithCo
         return [
             $partnerName,
             $purchaseOrder->purchase_order_no ?? '',
+            $disbursement->reference,
             $disbursement->particulars,
             $modeOfPayment,
             $disbursement->amount,
             $disbursement->disburse_at ? date('m/d/Y', strtotime($disbursement->disburse_at )) : date('m/d/Y', strtotime($disbursement->created_at )),
+            $disbursementPayableTransaction->remarks
         ];
     }
 }
