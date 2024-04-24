@@ -7,11 +7,6 @@
             </div>
         </div>
     @endif
-    <div class="w-100 d-flex justify-content-end mb-3">
-        <a href="{{ route('disbursements.export', ['start' => $startDateRange, 'end' => $endDateRange]) }}" class="btn btn-sm btn-primary">
-            <i class="la la-upload"></i>Export
-        </a>
-    </div>
     <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
@@ -20,9 +15,12 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('disbursements.create') }}" class="btn btn-sm btn-primary">
+                <a href="{{ route('disbursements.create') }}" class="btn btn-sm btn-primary mr-2">
                     <i class="la la-plus icon-md"></i>
                     Create Disbursement
+                </a>
+                <a href="{{ route('disbursements.export', ['start' => $startDateRange, 'end' => $endDateRange]) }}" class="btn btn-sm btn-primary">
+                    <i class="la la-upload"></i>Export
                 </a>
             </div>
         </div>
@@ -122,6 +120,9 @@
                                         <td>
                                             <span class="text-left">
                                                 {{ $disbursement->particulars }}
+                                                <i wire:click="$emit('openModal', 'disbursement.form', {{ json_encode(['disbursementId' => $disbursement->id]) }})" 
+                                                    class="la la-{{ $disbursement->particulars ? 'edit' : 'plus' }} cursor-pointer text-hover-primary ml-1" 
+                                                    data-title="Update disbursement particulars" data-toggle="tooltip"></i>
                                             </span>
                                         </td>
                                         <td>
