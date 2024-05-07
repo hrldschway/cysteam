@@ -9,7 +9,10 @@
                     </span>
                 </td>
                 <td>
-                    {{ $user->name }}
+                    {{ $user->name }} 
+                    @if($user->is_suspended)
+                        <span class="label label-danger label-inline font-weight-bold ml-2">SUSPENDED</span>
+                    @endif
                 </td>
             </tr>
 
@@ -56,6 +59,27 @@
                                 <span></span>
                             </label>
                         </span>
+                    </td>
+                </tr>
+            @endif
+
+            @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
+                <tr>
+                    <td style="width: 25%;">
+                        <span class="text-muted">
+                            Suspended:
+                        </span>
+                    </td>
+                    <td>
+                        @if($user->id != auth()->user()->id && !$user->hasAnyRole(['Super Admin']))
+                            <span class="switch switch-primary">
+                                <label>
+                                    <input wire:click="updateUserIsSuspended({{ $user->id }})" type="checkbox"
+                                        @if ($user->is_suspended) checked="checked" @endif name="select" />
+                                    <span></span>
+                                </label>
+                            </span>
+                        @endif
                     </td>
                 </tr>
             @endif
