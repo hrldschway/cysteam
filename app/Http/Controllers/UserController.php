@@ -155,4 +155,9 @@ class UserController extends Controller
 
         return redirect()->route('users.show', $user->id)->withStatus('The user has been logged out to the device.');
     }
+
+    public function suspendedUsers()
+    {
+        return view('user.suspended_users');
+    }
 }
