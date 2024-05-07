@@ -231,7 +231,7 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
     return redirect()->route('dashboard');
 })->name('dashboard');
 
-Route::group(['middleware' => ['auth']], function () {
+Route::group(['middleware' => ['auth', 'checkSuspended']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('cart-items', [DashboardController::class, 'cartItems'])->middleware('can:viewAny,' . CartItem::class)->name('dashboard.cartItems');
     Route::get('cart-items/export', [DashboardController::class, 'exportCartItems'])->name('dashboard.exportCartItems');
@@ -905,6 +905,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('users.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->middleware('can:viewAny,' . User::class)->name('index');
+        Route::get('users/suspended-user-accounts', [UserController::class, 'suspendedUsers'])->name('suspendedUsers');
         Route::get('users/{user}', [UserController::class, 'show'])->middleware('can:view,user')->name('show');
         Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->middleware('can:attachRole,user')->name('attachRoleForm');
         Route::get('users/{user}/notification/attach', [UserController::class, 'attachReceiveNotificationForm'])->middleware('can:edit,user')->name('attachReceiveNotificationForm');
