@@ -4,15 +4,15 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('users.index') }}" class="text-primary">
+        <a href="{{ route('users.index') }}" class="text-muted">
             Overview
         </a>
     </li>
 
     <li class="breadcrumb-item">
-        <a class="text-muted">
+        <span class="text-muted">
             User Details
-        </a>
+        </span>
     </li>
 @endsection
 
@@ -23,17 +23,6 @@
                 <h3 class="card-label">
                     User Details
                 </h3>
-            </div>
-            <div class="card-toolbar">
-                @can('users_delete')
-                    <form class="d-inline" action="{{ route('users.destroy', $user->id) }}" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </form>
-                @endcan
             </div>
         </div>
         <div class="card-body">
