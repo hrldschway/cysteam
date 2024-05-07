@@ -53,6 +53,28 @@ class UserDetails extends Component
         ]);
     }
 
+    public function updateUserIsSuspended($userId)
+    {
+        $user = User::find($userId);
+        $user->is_suspended = !$user->is_suspended;
+        $user->remember_token = null;
+        $user->save();
+
+        if ($user->is_suspended == 1) {
+            $statusMessage = 'The user\'s account has been successfully suspended.';
+        } else {
+            $statusMessage = 'The user\'s account has been successfully unsuspended.';
+        }
+
+        $this->emitTo('user.index', 'refresh');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
+    }
+
     public function mount($userId)
     {
         $this->userId = $userId;
