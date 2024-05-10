@@ -59,6 +59,11 @@ class AuthenticationController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
+        if ($user->is_suspended == 1)
+            return response()->json([
+                'message' => 'Your account is suspended. Please contact the administrator.'
+            ], 403);
+
         $accessToken =  $request->user()->createToken('Personal Access Token')->accessToken;
 
         if (!$user->active_user_device) {
