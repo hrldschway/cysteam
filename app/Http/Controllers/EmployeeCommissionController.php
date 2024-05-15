@@ -56,7 +56,7 @@ class EmployeeCommissionController extends Controller
 
     public function users(Request $request)
     {
-        $user = User::query();
+        $user = User::where('is_suspended', false);
 
         $user->select('id')
         ->selectRaw('name as text');
