@@ -167,7 +167,7 @@ class BookingController extends Controller
 
     public function salesmen(Request $request)
     {
-        $salesmen = User::query();
+        $salesmen = User::where('is_suspended', false);
 
         $salesmen->select('id')
             ->selectRaw('name as text');
