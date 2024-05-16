@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BookingModule;
+use App\Enums\UserRole;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\CustomerResource;
@@ -167,7 +168,10 @@ class BookingController extends Controller
 
     public function salesmen(Request $request)
     {
-        $salesmen = User::where('is_suspended', false);
+        $salesmen = User::where('is_suspended', false)
+            ->whereHas('roles', function ($query) {
+                $query->where('name', '!=', UserRole::SUPER_ADMIN);
+            });
 
         $salesmen->select('id')
             ->selectRaw('name as text');
