@@ -56,7 +56,8 @@ class SalesmanList extends Component
             $model->save();
         }
         $salespersons = Salesperson::whereHas('user', function ($query) {
-            $query->where('name', 'LIKE', '%' . $this->search . '%')->select('name');
+            $query->where('is_suspended', false)
+                ->where('name', 'LIKE', '%' . $this->search . '%')->select('name');
         })->get();
 
         return view('livewire.pos.salesman-list', compact('model', 'salespersons'));
