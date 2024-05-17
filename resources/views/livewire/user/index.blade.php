@@ -54,7 +54,7 @@
                                                     <div class="d-flex align-items-center">
                                                         @if ($user->file)
                                                             <img src="{{ $user->file->url }}"
-                                                                class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:fill">
+                                                                class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:cover">
                                                         @else
                                                             <div class="symbol symbol-45 symbol-light-primary">
                                                                 <div class="symbol-label text-md">
