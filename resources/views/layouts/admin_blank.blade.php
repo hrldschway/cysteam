@@ -67,6 +67,10 @@
 
 <body id="kt_body" class="page-loading">
 
+    @if(companyDetails('alert_message'))
+        @livewire('alert-message.index')
+    @endif
+
     @yield('content')
 
     <!--begin::Global Config(global config for global JS scripts)-->
