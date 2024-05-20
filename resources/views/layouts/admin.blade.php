@@ -65,7 +65,11 @@
 <!--begin::Body-->
 
 <body id="kt_body"
-    class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading print-content-only">
+    class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading print-content-only position-relative">
+
+    @if(companyDetails('alert_message'))
+        @livewire('alert-message.index')
+    @endif
 
     @include('layouts.base.mobile_header')
 
