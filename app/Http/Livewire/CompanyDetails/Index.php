@@ -41,6 +41,11 @@ class Index extends Component
     public function deleteCompanyDetail($data)
     {
         if ($companyDetail = CompanyDetail::find(Arr::get($data, 'data.companyDetail'))) {
+
+            if ($companyDetail->type == CompanyDetailType::ALERT_MESSAGE) {
+                redirect()->route('companyDetails.index');
+            }
+
             $companyDetail->delete();
 
             $this->alert('success', '', [
