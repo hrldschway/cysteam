@@ -65,9 +65,9 @@
                                 <h3 class="font-weight-bolder text-center font-size-h4 font-size-h1-lg line-height-md mb-0" style="color: #986923;">{{ companyDetails('Name') }}</h3>
                             </div>
                             @if (session('status'))
-                                <div class="mb-4 font-medium text-sm text-green-600">
-                                {{ session('status') }}
-                                </div>
+                                <span class="label label-danger label-inline font-weight-bold mb-4">
+                                    {{ session('status') }}
+                                </span>
                             @endif
                             <x-jet-validation-errors/>
                             <div class="w-100 form-group fv-plugins-icon-container">

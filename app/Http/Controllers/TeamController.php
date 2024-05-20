@@ -50,7 +50,7 @@ class TeamController extends Controller
     {
         $attachedUsers = $team->users->pluck('id');
 
-        $users = User::whereNotIn('id', $attachedUsers)->whereDoesntHave('team')->get()->except(1);
+        $users = User::whereNotIn('id', $attachedUsers)->where('is_suspended', false)->whereDoesntHave('team')->get()->except(1);
 
         return view('team.attach.user', compact('team', 'users'));
     }

@@ -31,7 +31,7 @@ class TaskController extends Controller
 
     public function users(Request $request)
     {
-        $users = User::query();
+        $users = User::where('is_suspended', false);
 
         $users->select('id')
             ->selectRaw("name as text");

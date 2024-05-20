@@ -19,21 +19,18 @@ class Index extends Component
 
     public $search;
 
-    protected function rules()
-    {
-        return [
-            'name' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'min:6']
-        ];
-    }
-
     public function getListeners()
     {
         return [
             'refresh' => '$refresh',
-            'deleteUser'
+            'deleteUser',
+            'updateUserIsSuspended'
         ];
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
     }
     
     public function delete(User $user)
@@ -68,9 +65,32 @@ class Index extends Component
         }
     }
 
+    public function updateUserIsSuspended($userId)
+    {
+        $user = User::find($userId);
+        $user->is_suspended = !$user->is_suspended;
+        $user->remember_token = null;
+        $user->save();
+
+        if ($user->is_suspended == 1) {
+            $statusMessage = 'The user\'s account has been successfully suspended.';
+        } else {
+            $statusMessage = 'The user\'s account has been successfully unsuspended.';
+        }
+
+        $this->emitTo('user.index', 'refresh');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
+    }
+
     public function render()
     {
         $users = User::searchUsers($this->search)
+            ->where('is_suspended', false)
             ->orderBy('name')->paginate(15);
 
         return view('livewire.user.index', 
