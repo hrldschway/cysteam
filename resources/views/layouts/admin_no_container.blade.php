@@ -62,6 +62,10 @@
 
 <body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed page-loading no-scrollbar">
 
+    @if(companyDetails('alert_message'))
+        @livewire('alert-message.index')
+    @endif
+    
     @include('layouts.base.mobile_header')
 
     <div class="d-flex flex-row justify-content-center flex-column-fluid page">
