@@ -66,7 +66,7 @@ class MerchandiserController extends Controller
 
     public function users(Request $request)
 	{
-        $query = User::query();
+        $query = User::where('is_suspended', false);
 
 		$query->select('id')->selectRaw('name as text');
 

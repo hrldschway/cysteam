@@ -28,19 +28,22 @@
                             </div> 
                         </div>
                     </div>
-                    <div wire:loading class="col-md-12 mt-8">
+                    <div wire:loading wire:target="search" class="col-md-12 mt-8">
                         <div class="w-100 d-flex justify-content-center align-items-center">
                             <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                             <span class="text-dark-75 text-xl">Loading...</span>
                         </div>
                     </div>
-                    <div wire:loading.remove class="col-md-12">
+                    <div wire:loading.remove wire:target="search" class="col-md-12">
                         @if ($users->isNotEmpty())
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <th>Name</th>
                                     <th>Email</th>
+                                    @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
+                                        <th>Suspended</th>
+                                    @endif
                                     <th></th>
                                 </thead>
                                 <tbody>
@@ -51,7 +54,7 @@
                                                     <div class="d-flex align-items-center">
                                                         @if ($user->file)
                                                             <img src="{{ $user->file->url }}"
-                                                                class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:fill">
+                                                                class="img-thumbnail img-fluid text-center" style="height: 45px; width: 45px; object-fit:cover">
                                                         @else
                                                             <div class="symbol symbol-45 symbol-light-primary">
                                                                 <div class="symbol-label text-md">
@@ -75,6 +78,18 @@
                                             <td>
                                                 {{ $user->email }}
                                             </td>
+                                            @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
+                                                <td>
+                                                    @if($user->id != auth()->user()->id && !$user->hasAnyRole(['Super Admin']))
+                                                        <div wire:loading.remove wire:target="updateUserIsSuspended({{ $user->id }})">
+                                                            <label class="checkbox checkbox-square">
+                                                                <input wire:click="updateUserIsSuspended({{ $user->id }})" @if ($user->is_suspended) checked @endif type="checkbox" name="Checkboxes13_1">
+                                                                <span></span></label>
+                                                        </div>
+                                                    @endif
+                                                    <span wire:loading wire:target="updateUserIsSuspended({{ $user->id }})" class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                                                </td>
+                                            @endif
                                             <td class="text-right">
                                                 @if(!$user->hasAnyRole(['Super Admin']) || auth()->user()->hasAnyRole(['Super Admin']))
                                                     <div class="dropdown dropdown-inline">

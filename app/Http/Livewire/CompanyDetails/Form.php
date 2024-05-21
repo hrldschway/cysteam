@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\CompanyDetails;
 
+use App\Enums\CompanyDetailType;
 use App\Models\CompanyDetail;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
@@ -49,6 +50,11 @@ class Form extends ModalComponent
         $this->companyDetail->save();
 
         $this->closeModal();
+
+        if ($this->companyDetail->type == CompanyDetailType::ALERT_MESSAGE) {
+            $this->emitTo('alert-message.index', 'refresh');
+            redirect()->route('companyDetails.index');
+        }
 
         switch ($this->detailType) {
             case 'Company':

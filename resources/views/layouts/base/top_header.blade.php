@@ -30,9 +30,9 @@
                         @if (Auth::user()->file)
                             <img src="{{ Auth::user()->file->url }}"
                                 class="rounded mx-auto d-block img-thumbnail text-center"
-                                style="height: 35px; width: 35px; object-fit:fill">
+                                style="height: 40px; width: 40px; object-fit:cover">
                         @else
-                            <span class="symbol symbol-lg-35 symbol-25 symbol-light-success">
+                            <span class="symbol symbol-lg-40 symbol-25 symbol-light-success">
                                 <span class="symbol-label font-weight-bold">
                                     <div class="symbol symbol-60 symbol-light-success">
                                         <div class="text-md">

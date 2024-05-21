@@ -40,6 +40,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'is_suspended',
         'allow_multiple_device',
         'use_cost_of_sales'
     ];
