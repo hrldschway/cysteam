@@ -2,11 +2,12 @@
 
 namespace App\Http\Livewire\AlertMessage;
 
+use Illuminate\Support\Facades\Cookie;
 use Livewire\Component;
 
 class Index extends Component
 {
-    public $displayAlert = true;
+    public $displayAlert;
 
     protected function getListeners()
     {
@@ -15,9 +16,19 @@ class Index extends Component
         ];
     }
 
+    public function mount()
+    {
+        $cookieValue = Cookie::get('alertDisplay');
+        if ($cookieValue != null) {
+            $this->displayAlert = $cookieValue;
+        }
+    }
+
     public function close()
     {
-        $this->displayAlert = false;
+        $this->displayAlert = 'hide';
+        $expiration = 60;
+        Cookie::queue('alertDisplay', $this->displayAlert, $expiration);
     }
 
     public function render()
