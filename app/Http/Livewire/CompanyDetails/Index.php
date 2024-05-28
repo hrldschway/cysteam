@@ -17,7 +17,9 @@ class Index extends Component
     {
         return [
             'refresh' => '$refresh',
-            'deleteCompanyDetail'
+            'deleteCompanyDetail',
+            'deactivateSubscription',
+            'activateSubscription'
         ];
     }
 
@@ -57,6 +59,79 @@ class Index extends Component
                 'text' => 'The Company \'' . $companyDetail->type . '\' has been deleted.',
             ]);
         }
+    }
+
+    public function deactivate(CompanyDetail $companyDetail)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Deactivate Subscription',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deactivateSubscription',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Confirm',
+            'cancelButtonText' => 'Close',
+            'reverseButtons' => true,
+            'data' => ['companyDetail' => $companyDetail->id]
+        ]);
+    }
+
+    public function deactivateSubscription($data)
+    {
+        if ($companyDetail = CompanyDetail::find(Arr::get($data, 'data.companyDetail'))) {
+            $companyDetail->content = 'Deactivated';
+            $companyDetail->save();
+        } else {
+            $companyDetail = new CompanyDetail();
+            $companyDetail->type = CompanyDetailType::SUBSCRIPTION;
+            $companyDetail->content = 'Deactivated';
+            $companyDetail->save();
+        }
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The company subscription was successfully deactivated.',
+        ]);
+    }
+
+    public function activate(CompanyDetail $companyDetail)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Activate Subscription',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'activateSubscription',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Confirm',
+            'cancelButtonText' => 'Close',
+            'reverseButtons' => true,
+            'data' => ['companyDetail' => $companyDetail->id]
+        ]);
+    }
+
+    public function activateSubscription($data)
+    {
+        if ($companyDetail = CompanyDetail::find(Arr::get($data, 'data.companyDetail'))) {
+            $companyDetail->content = 'Activated';
+            $companyDetail->save();
+        }
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The company subscription was successfully activated.',
+        ]);
     }
 
     public function render()
