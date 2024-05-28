@@ -12,6 +12,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 
 /**
  * @group Authentication
@@ -153,6 +154,8 @@ class AuthenticationController extends Controller
             $activeUserDevice->state = DeviceState::INACTIVE;
             $activeUserDevice->save();
         }
+
+        Cookie::queue(Cookie::forget('alertDisplay'));
 
         $request->user()->token()->revoke();
 
