@@ -27,7 +27,7 @@ class Index extends Component
     public function close()
     {
         $this->displayAlert = 'hide';
-        $expiration = 60;
+        $expiration = 30;
         Cookie::queue('alertDisplay', $this->displayAlert, $expiration);
     }
 
