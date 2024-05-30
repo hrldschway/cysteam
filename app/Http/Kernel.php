@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         'checkSuspended' => \App\Http\Middleware\CheckSuspended::class,
         'checkRestriction' => \App\Http\Middleware\Restricted::class,
+        'checkMaintenance' => \App\Http\Middleware\Maintenance::class,
     ];
 }
