@@ -33,7 +33,6 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::all();
         $totalCustomerCounts = Customer::all()->count();
 
         $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {

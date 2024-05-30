@@ -4,12 +4,13 @@ namespace App\Http\Livewire\Supplier\Tabs\SupplierItems;
 
 use App\Models\Supplier;
 use App\Models\SupplierItem as SupplierItemModel;
+use App\Traits\HistoryTrait;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
 
 class Form extends ModalComponent
 {
-    use LivewireAlert;
+    use LivewireAlert, HistoryTrait;
 
     public $supplier;
     public $supplierItemId;
@@ -62,13 +63,15 @@ class Form extends ModalComponent
         'The supplier item was successfully updated.' :
         'The supplier item was successfully created.';
 
-        SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
+        $supplierItem = SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
             'supplier_id' => $this->supplier->id,
             'item_id' => $this->itemId,
             'price' => $this->price,
             'remarks' => $this->remarks,
             'discount' => 0
         ]);
+
+        $this->generateSupplierItemHistory($supplierItem);
 
         $this->closeModal();
         $this->emitTo('supplier.tabs.supplier-items.index', 'refresh');

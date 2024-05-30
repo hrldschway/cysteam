@@ -205,4 +205,9 @@ class DashboardController extends Controller
     {
         return view('dashboard.restriction');
     }
+
+    public function maintenance()
+    {
+        return view('dashboard.maintenance');
+    }
 }
