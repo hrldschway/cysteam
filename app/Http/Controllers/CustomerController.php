@@ -40,11 +40,7 @@ class CustomerController extends Controller
             $query->where('balance', '<>', 0);
         })->count();
 
-        $totalCustomerTransactions = Customer::wherehas('carts', function ($query) {
-            $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
-        })->count();
-
-        return $customers->isEmpty() ? view('customer.empty') : view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
+        return view('customer.index', compact('totalCustomerCounts', 'totalCustomerIndebted'));
     }
 
     /**
