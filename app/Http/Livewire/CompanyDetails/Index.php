@@ -19,7 +19,9 @@ class Index extends Component
             'refresh' => '$refresh',
             'deleteCompanyDetail',
             'deactivateSubscription',
-            'activateSubscription'
+            'activateSubscription',
+            'onMaintenance',
+            'offMaintenance'
         ];
     }
 
@@ -59,6 +61,84 @@ class Index extends Component
                 'text' => 'The Company \'' . $companyDetail->type . '\' has been deleted.',
             ]);
         }
+    }
+
+    public function on(CompanyDetail $companyDetail)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Turn On Maintenance',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'onMaintenance',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Confirm',
+            'cancelButtonText' => 'Close',
+            'reverseButtons' => true,
+            'data' => ['companyDetail' => $companyDetail->id]
+        ]);
+    }
+
+    public function onMaintenance($data)
+    {
+        if ($companyDetail = CompanyDetail::find(Arr::get($data, 'data.companyDetail'))) {
+            $companyDetail->content = 'On';
+            $companyDetail->save();
+        } else {
+            $companyDetail = new CompanyDetail();
+            $companyDetail->type = CompanyDetailType::MAINTENANCE;
+            $companyDetail->content = 'On';
+            $companyDetail->save();
+        }
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The CYSTEAM maintenance was successfully turned on.',
+        ]);
+    }
+
+    public function off(CompanyDetail $companyDetail)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Turn Off Maintenance',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'offMaintenance',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Confirm',
+            'cancelButtonText' => 'Close',
+            'reverseButtons' => true,
+            'data' => ['companyDetail' => $companyDetail->id]
+        ]);
+    }
+
+    public function offMaintenance($data)
+    {
+        if ($companyDetail = CompanyDetail::find(Arr::get($data, 'data.companyDetail'))) {
+            $companyDetail->content = 'Off';
+            $companyDetail->save();
+        } else {
+            $companyDetail = new CompanyDetail();
+            $companyDetail->type = CompanyDetailType::MAINTENANCE;
+            $companyDetail->content = 'Off';
+            $companyDetail->save();
+        }
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The CYSTEAM maintenance was successfully turned off.',
+        ]);
     }
 
     public function deactivate(CompanyDetail $companyDetail)
