@@ -6,7 +6,6 @@ use App\Enums\BookingModule;
 use App\Enums\UserRole;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
-use App\Http\Resources\CustomerResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
@@ -15,7 +14,6 @@ use App\Models\Customer;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemVariant;
-use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -31,13 +29,7 @@ class BookingController extends Controller
      */
     public function index()
     {
-        $bookings = Booking::orderBy('created_at', 'desc')->paginate(15);
-
-        $totalCompleted = Booking::where('is_done', true)->count();
-
-        $totalInprogress = Booking::where('is_done', false)->count();
-
-        return $bookings->isEmpty() ? view('booking.empty') : view('booking.index', compact('bookings', 'totalCompleted', 'totalInprogress'));
+        return view('booking.index');
     }
 
     /**

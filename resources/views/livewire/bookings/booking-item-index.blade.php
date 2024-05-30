@@ -6,9 +6,23 @@
             </h3>
         </div>
         <div class="card-toolbar">
+            @if ($booking->booking_module == 'Booking')
+                <div class="d-flex justify-content-end">
+                    <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-sm btn-primary">
+                        Show Booking Comparison
+                    </a>
+                </div>
+            @endif
+            @if ($booking->booking_module == 'Quotation')
+                <div class="d-flex justify-content-end">
+                    <a href="{{ route('bookings.quotationToBooking', $booking->id) }}" class="btn btn-sm btn-primary">
+                        Convert Quotation to Booking
+                    </a>
+                </div>
+            @endif
             @if(!$booking->cart)
                 <button onclick="openBookingItemModalEvent('bookings.forms.booking-item-form', {{ json_encode(['bookingId' => $booking->id]) }})" wire:loading.attr="disabled" wire:target="openBookingItemModal"
-                    wire:click="openBookingItemModal" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    wire:click="openBookingItemModal" class="btn btn-sm btn-primary cursor-pointer ml-2">
                     <div class="d-flex align-items-center">
                         <span wire:loading wire:target="openBookingItemModal" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
                         <span wire:loading wire:target="openBookingItemModal">Opening Modal...</span>
