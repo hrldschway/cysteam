@@ -14,6 +14,7 @@ use BenSampo\Enum\Enum;
  * @method static static EMAIL()
  * @method static static MANAGER()
  * @method static static LOAN_SECURITY_DEPOSIT()
+ * @method static static MAINTENANCE()
  * @method static static ALERT_MESSAGE()
  * @method static static SUBSCRIPTION()
  */
@@ -29,6 +30,7 @@ final class CompanyDetailType extends Enum
     const EMAIL        = 'Email';
     const MANAGER        = 'Manager';
     const LOAN_SECURITY_DEPOSIT  = 'Loan Security Deposit';
+    const MAINTENANCE = 'Maintenance';
     const ALERT_MESSAGE = 'Alert Message';
     const SUBSCRIPTION = 'Subscription';
 
