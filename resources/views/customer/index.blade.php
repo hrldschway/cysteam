@@ -10,7 +10,7 @@
 
 @section('content')
 <div class="row">
-    <div class="col-xl-4">
+    <div class="col-xl-6">
         <div class="card card-custom  gutter-b">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
@@ -28,7 +28,7 @@
         </div>
     </div>
 
-    <div class="col-xl-4">
+    <div class="col-xl-6">
         <div class="card card-custom  gutter-b">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
@@ -40,23 +40,6 @@
                     </div>
                     <div class="d-flex align-items-center">
                         <i class="fa fa-users text-warning icon-2x"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-4">
-        <div class="card card-custom  gutter-b">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <div class="font-size-h3 font-weight-bolder">{{ $totalCustomerTransactions }}</div>
-                        <div class="text-black-50 font-size-md font-weight-bold">
-                         Customer who had a trans. within 30days
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center">
-                        <i class="fa fa-users text-success icon-2x"></i>
                     </div>
                 </div>
             </div>
