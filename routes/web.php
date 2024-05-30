@@ -231,7 +231,15 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
     return redirect()->route('dashboard');
 })->name('dashboard');
 
-Route::group(['middleware' => ['auth', 'checkSuspended']], function () {
+Route::group(['middleware' => ['auth']], function () {
+    Route::get('/restricted', [DashboardController::class, 'restricted'])->name('restricted');
+});
+
+Route::group(['middleware' => ['auth']], function () {
+    Route::get('/under-maintenance', [DashboardController::class, 'maintenance'])->name('maintenance');
+});
+
+Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'checkMaintenance']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('cart-items', [DashboardController::class, 'cartItems'])->middleware('can:viewAny,' . CartItem::class)->name('dashboard.cartItems');
     Route::get('cart-items/export', [DashboardController::class, 'exportCartItems'])->name('dashboard.exportCartItems');

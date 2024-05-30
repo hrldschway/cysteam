@@ -33,7 +33,6 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::all();
         $totalCustomerCounts = Customer::all()->count();
 
         $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {
@@ -44,7 +43,7 @@ class CustomerController extends Controller
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
         })->count();
 
-        return $customers->isEmpty() ? view('customer.empty') : view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
+        return view('customer.index', compact('totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
     }
 
     /**

@@ -200,4 +200,14 @@ class DashboardController extends Controller
     {
         return new DashboardCartItemsExport($request);
     }
+
+    public function restricted()
+    {
+        return view('dashboard.restriction');
+    }
+
+    public function maintenance()
+    {
+        return view('dashboard.maintenance');
+    }
 }
