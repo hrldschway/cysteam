@@ -5,6 +5,7 @@ namespace App\Http\Livewire\CompanyDetails;
 use App\Enums\CompanyDetailType;
 use App\Models\CompanyDetail;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cookie;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -43,6 +44,7 @@ class Index extends Component
         if ($companyDetail = CompanyDetail::find(Arr::get($data, 'data.companyDetail'))) {
 
             if ($companyDetail->type == CompanyDetailType::ALERT_MESSAGE) {
+                Cookie::queue(Cookie::forget('alertDisplay'));
                 redirect()->route('companyDetails.index');
             }
 
