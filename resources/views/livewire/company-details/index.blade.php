@@ -22,6 +22,7 @@
                         <tbody>
                             @foreach($companyDetailTypes as $companyDetailType)
                                 @if($companyDetailType != App\Enums\CompanyDetailType::LOGO() && 
+                                    $companyDetailType != App\Enums\CompanyDetailType::MAINTENANCE() &&
                                     $companyDetailType != App\Enums\CompanyDetailType::ALERT_MESSAGE() &&
                                     $companyDetailType != App\Enums\CompanyDetailType::SUBSCRIPTION())
                                     <tr>
@@ -76,6 +77,52 @@
                                 @endif
                             @endforeach
                             @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Maintenance:</span>
+                                    </td>
+                                    <td style="width: 63%">
+                                        @php 
+                                            $type = App\Enums\CompanyDetailType::MAINTENANCE();
+                                            $companyDetail = App\Models\CompanyDetail::where('type', $type)->first() 
+                                        @endphp
+                                        @if(($companyDetail && $companyDetail->type) && ($companyDetail->type == $type))
+                                            @if(strpos($companyDetail->content, ':') !== false)
+                                                @php $content = explode(':', $companyDetail->content) @endphp
+                                                {{ $content[0] }} - ({{ $content[1] }})
+                                            @else
+                                                {{ $companyDetail->content }}
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td width="width: 12%" class="d-flex justify-content-end">
+                                        @if(companyDetails('maintenance') == 'On')
+                                            <a wire:click="off({{ $companyDetail->id }})" data-title="Turn off maintenance" data-toggle="tooltip"
+                                                class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+                                                <span wire:loading.remove wire:target="off" class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24"/>
+                                                        <path d="M7.62302337,5.30262097 C8.08508802,5.000107 8.70490146,5.12944838 9.00741543,5.59151303 C9.3099294,6.05357769 9.18058801,6.67339112 8.71852336,6.97590509 C7.03468892,8.07831239 6,9.95030239 6,12 C6,15.3137085 8.6862915,18 12,18 C15.3137085,18 18,15.3137085 18,12 C18,9.99549229 17.0108275,8.15969002 15.3875704,7.04698597 C14.9320347,6.73472706 14.8158858,6.11230651 15.1281448,5.65677076 C15.4404037,5.20123501 16.0628242,5.08508618 16.51836,5.39734508 C18.6800181,6.87911023 20,9.32886071 20,12 C20,16.418278 16.418278,20 12,20 C7.581722,20 4,16.418278 4,12 C4,9.26852332 5.38056879,6.77075716 7.62302337,5.30262097 Z" fill="#000000" fill-rule="nonzero"/>
+                                                        <rect fill="#000000" opacity="0.3" x="11" y="3" width="2" height="10" rx="1"/>
+                                                    </g>
+                                                </svg><!--end::Svg Icon--></span>
+                                                <span wire:loading wire:target="off" class="spinner spinner-track spinner-primary spinner-sm mr-5" role="status" aria-hidden="true"></span>
+                                            </a>
+                                        @elseif (!companyDetails('maintenance') || companyDetails('maintenance') == 'Off')
+                                            <a wire:click="on({{ $companyDetail ? $companyDetail->id : null }})" data-title="Turn on maintenance" data-toggle="tooltip"
+                                                class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1">
+                                                <span wire:loading.remove wire:target="on" class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24"/>
+                                                        <path d="M7.62302337,5.30262097 C8.08508802,5.000107 8.70490146,5.12944838 9.00741543,5.59151303 C9.3099294,6.05357769 9.18058801,6.67339112 8.71852336,6.97590509 C7.03468892,8.07831239 6,9.95030239 6,12 C6,15.3137085 8.6862915,18 12,18 C15.3137085,18 18,15.3137085 18,12 C18,9.99549229 17.0108275,8.15969002 15.3875704,7.04698597 C14.9320347,6.73472706 14.8158858,6.11230651 15.1281448,5.65677076 C15.4404037,5.20123501 16.0628242,5.08508618 16.51836,5.39734508 C18.6800181,6.87911023 20,9.32886071 20,12 C20,16.418278 16.418278,20 12,20 C7.581722,20 4,16.418278 4,12 C4,9.26852332 5.38056879,6.77075716 7.62302337,5.30262097 Z" fill="#000000" fill-rule="nonzero"/>
+                                                        <rect fill="#000000" opacity="0.3" x="11" y="3" width="2" height="10" rx="1"/>
+                                                    </g>
+                                                </svg><!--end::Svg Icon--></span>
+                                                <span wire:loading wire:target="on" class="spinner spinner-track spinner-danger spinner-sm mr-5" role="status" aria-hidden="true"></span>
+                                            </a>
+                                        @endif
+                                    </td>
+                                </tr>
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Alert Message:</span>
@@ -149,11 +196,19 @@
                                     <td width="width: 12%" class="d-flex justify-content-end">
                                         @if(companyDetails('subscription') == 'Deactivated')
                                             <button wire:click="activate({{ $companyDetail->id }})" class="btn btn-sm btn-primary">
-                                                Activate
+                                                <span wire:loading.remove wire:target="activate">ACTIVATE</span>
+                                                <div class="d-flex align-items-center">
+                                                    <span wire:loading wire:target="activate" class="spinner spinner-track spinner-primary spinner-sm mr-5" role="status" aria-hidden="true"></span>
+                                                    <span wire:loading wire:target="activate" class="ml-2">ACTIVATING</span>
+                                                </div>
                                             </button>
                                         @elseif (!companyDetails('subscription') || companyDetails('subscription') == 'Activated')
                                             <button wire:click="deactivate({{ $companyDetail ? $companyDetail->id : null }})" class="btn btn-sm btn-danger">
-                                                DEACTIVATE
+                                                <span wire:loading.remove wire:target="deactivate">DEACTIVATE</span>
+                                                <div class="d-flex align-items-center">
+                                                    <span wire:loading wire:target="deactivate" class="spinner spinner-track spinner-danger spinner-sm mr-5" role="status" aria-hidden="true"></span>
+                                                    <span wire:loading wire:target="deactivate" class="ml-2">DEACTIVATING</span>
+                                                </div>
                                             </button>
                                         @endif
                                     </td>
