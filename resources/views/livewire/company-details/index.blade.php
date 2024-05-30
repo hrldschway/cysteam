@@ -21,7 +21,9 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
                             @foreach($companyDetailTypes as $companyDetailType)
-                                @if($companyDetailType != App\Enums\CompanyDetailType::LOGO() && $companyDetailType != App\Enums\CompanyDetailType::ALERT_MESSAGE())
+                                @if($companyDetailType != App\Enums\CompanyDetailType::LOGO() && 
+                                    $companyDetailType != App\Enums\CompanyDetailType::ALERT_MESSAGE() &&
+                                    $companyDetailType != App\Enums\CompanyDetailType::SUBSCRIPTION())
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted"> {{ $companyDetailType }}:</span>
@@ -123,6 +125,36 @@
                                                     </g>
                                                 </svg><!--end::Svg Icon--></span>
                                             </a>
+                                        @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Subscription:</span>
+                                    </td>
+                                    <td style="width: 63%">
+                                        @php 
+                                            $type = App\Enums\CompanyDetailType::SUBSCRIPTION();
+                                            $companyDetail = App\Models\CompanyDetail::where('type', $type)->first() 
+                                        @endphp
+                                        @if(($companyDetail && $companyDetail->type) && ($companyDetail->type == $type))
+                                            @if(strpos($companyDetail->content, ':') !== false)
+                                                @php $content = explode(':', $companyDetail->content) @endphp
+                                                {{ $content[0] }} - ({{ $content[1] }})
+                                            @else
+                                                {{ $companyDetail->content }}
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td width="width: 12%" class="d-flex justify-content-end">
+                                        @if(companyDetails('subscription') == 'Deactivated')
+                                            <button wire:click="activate({{ $companyDetail->id }})" class="btn btn-sm btn-primary">
+                                                Activate
+                                            </button>
+                                        @elseif (!companyDetails('subscription') || companyDetails('subscription') == 'Activated')
+                                            <button wire:click="deactivate({{ $companyDetail ? $companyDetail->id : null }})" class="btn btn-sm btn-danger">
+                                                DEACTIVATE
+                                            </button>
                                         @endif
                                     </td>
                                 </tr>
