@@ -341,6 +341,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('inventories/suppliers', [InventoryController::class, 'suppliers'])->name('suppliers');
         Route::get('inventories/items', [InventoryController::class, 'items'])->name('items');
         Route::get('inventories/purchase-orders', [InventoryController::class, 'purchaseOrders'])->name('purchaseOrders');
+        Route::get('inventories/reorder-point', [InventoryController::class, 'reorderPoint'])->name('reorderPoint');
         Route::get('inventories/stocking-level-monitoring', [InventoryController::class, 'stockingLevelMonitoring'])->name('stockingLevelMonitoring');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/expiryWatcher', [InventoryController::class, 'expiryWatcher'])->middleware('can:viewAny,' . Inventory::class)->name('expiryWatcher');

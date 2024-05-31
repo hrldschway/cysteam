@@ -442,4 +442,9 @@ class InventoryController extends Controller
             'hasMorePages' => $query->hasMorePages(),
         ]);
     }
+
+    public function reorderPoint()
+    {
+        return view('inventory.reorder_point');
+    }
 }
