@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Items Reorder Point
+                Items Reorder Point Monitoring
             </h3>
         </div>
     </div>
