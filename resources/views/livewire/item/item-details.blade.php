@@ -142,7 +142,9 @@
                                                 <span class="text-muted"> Reorder Point</span>
                                             </td>
                                             <td>
-                                                {{ $item->reorder_point }}
+                                                <a href="{{ route('inventories.reorderPoint') }}" class="text-dark">
+                                                    {{ $item->reorder_point }}
+                                                </a>
                                             </td>
                                         </tr>
 
