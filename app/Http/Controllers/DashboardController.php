@@ -154,7 +154,7 @@ class DashboardController extends Controller
 		$firstDayOfCurrentMonth = Carbon::now()->startOfMonth();
 		$profitAndLostThisMonth = $this->profitAndLossService->getMonthlyReport($firstDayOfCurrentMonth);
 
-		$firstDayOfLastMonth = Carbon::now()->subMonth()->startOfMonth();
+		$firstDayOfLastMonth = Carbon::now()->startOfMonth()->subMonth();
 		$profitAndLostLastMonth = $this->profitAndLossService->getMonthlyReport($firstDayOfLastMonth);
 
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
