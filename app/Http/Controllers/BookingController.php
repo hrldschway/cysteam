@@ -184,13 +184,11 @@ class BookingController extends Controller
     {
         $salespersons = DB::table('salespersons')
             ->join('users', 'salespersons.user_id', '=', 'users.id')
-            ->selectRaw('salespersons.*, CONCAT(users.name) as text')
-            ->get();
+            ->select('salespersons.id')
+            ->selectRaw('salespersons.*, CONCAT(users.name) as text');
 
         if ($request->search) {
-            $salespersons->whereHas('user', function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->search . '%');
-            });
+            $salespersons->where('users.name', 'LIKE', '%' . $request->search . '%');
         }
 
         $salespersons = $salespersons->paginate(5);
