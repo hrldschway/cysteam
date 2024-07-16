@@ -117,6 +117,7 @@
                             @hasSection('showDateFilterOnly')
                                 <x-date-filter-only :filter="request()->filter" />
                             @endif
+                            @yield('quick-search')
                         </div>
                     </div>
                     <!--end::Subheader-->
