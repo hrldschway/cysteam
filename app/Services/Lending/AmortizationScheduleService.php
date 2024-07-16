@@ -25,7 +25,7 @@ class AmortizationScheduleService
             "totalInterest" => $totalInterest,
             "totalVat" => $totalVat,
             "totalPayments" => (float)$principalAmount + $totalInterest + $totalVat,
-            "amortizationSchedules" => $this->calculateAmortizationSchedule($principalAmount, $term, $interestMethod, $interestRate, $amortizationDates, $repaymentFrequency),
+            "amortizationSchedules" => $this->calculateAmortizationSchedule($principalAmount, $term, $interestMethod, $interestRate, $amortizationDates, $repaymentFrequency, $vat),
         ];
     }
 
@@ -118,11 +118,11 @@ class AmortizationScheduleService
         }
     }
 
-    private function calculateAmortizationSchedule($principalAmount, $term, $interestMethod, $interestRate, $amortizationDates, $repaymentFrequency)
+    private function calculateAmortizationSchedule($principalAmount, $term, $interestMethod, $interestRate, $amortizationDates, $repaymentFrequency, $vat = 0)
     {
 		$amortizationSchedule = [];
 		$runningBalance = $principalAmount;
-		$vat = (float)env('TAX');
+		$vat = (float)$vat;
 
 		if ($interestMethod === 'Flat Interest') {
 			$interestRateDecimal = $interestRate / 100;
