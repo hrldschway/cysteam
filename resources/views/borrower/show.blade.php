@@ -11,6 +11,10 @@
     </li>
 @endsection
 
+@section('quick-search')
+    @livewire('borrowers.quick-search')
+@endsection
+
 @section('content')
     @livewire('borrowers.borrower-details', ['borrowerId' => $borrower->id])
 @endsection
