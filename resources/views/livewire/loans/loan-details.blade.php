@@ -43,8 +43,8 @@
                             </div>
                             <div class="d-flex align-items-center">
                                 @if ($loan->loan_number)
-                                    <span
-                                        class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
+                                    <span wire:click="$emit('openModal', 'loans.loan-number-form', {{ json_encode(['loanId' => $loan->id]) }})"
+                                        class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2 cursor-pointer">{{ $loan->loan_number }}</span>
                                 @endif
                                 @switch($loan->state)
                                     @case(App\Enums\LoanState::PROCESSING)
