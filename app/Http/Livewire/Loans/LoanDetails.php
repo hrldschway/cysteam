@@ -29,6 +29,7 @@ class LoanDetails extends Component
     protected function getListeners()
     {
         return [
+            'refresh' => '$refresh',
             'deleteLoan',
             'refreshLoan',
             'saveLoan'
