@@ -51,7 +51,8 @@
                         <div class="d-flex flex-column flex-grow-1 pr-8">
                             <div class="d-flex flex-wrap mb-4">
                                 @if($borrower->borrower_no)
-                                    <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                    <span wire:click="$emit('openModal', 'borrowers.update-borrower-number', {{ json_encode(['borrowerId' => $borrower->id]) }})" 
+                                        class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2 cursor-pointer">
                                         <i class="flaticon2-user mr-2 font-size-lg"></i>
                                         {{ $borrower->borrower_no }}
                                     </span>
