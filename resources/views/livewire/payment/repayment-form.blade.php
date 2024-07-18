@@ -160,7 +160,7 @@
 
                             <div class="col-md-6">
                                 <div wire:ignore class="input-group date">
-                                    <input id="paymentDate" type="text" class="form-control datepicker field"
+                                    <input id="paymentDate" type="text" class="form-control datepicker field" data-date-autoclose="true" 
                                         name="date" readonly placeholder="Select date" />
                                     <div class="input-group-append">
                                         <span class="input-group-text">
@@ -280,24 +280,23 @@
 	var amortizationPrincipalAmount = {{ $amortizationSchedule->principal_amount}};
     $(document).ready(function() {
         renderDatePicker();
-    });
 
-    function renderDatePicker() {
-        var arrows;
-        arrows = {
-            leftArrow: '<i class="la la-angle-left"></i>',
-            rightArrow: '<i class="la la-angle-right"></i>'
-        }
-        $(function() {
-            $('.datepicker').datepicker({
-                todayHighlight: true,
-                orientation: "top left",
-                templates: arrows
+        function renderDatePicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    templates: arrows
+                });
             });
-        });
 
-        $('#paymentDate').on('change', function(e) {
-            @this.set('payment.date', e.target.value);
-        });
-    }
+            $('#paymentDate').on('change', function(e) {
+                @this.set('payment.date', e.target.value);
+            });
+        }
+    });
 </script>
