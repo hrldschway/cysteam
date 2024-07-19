@@ -101,25 +101,48 @@ trait Paymentable
                 $paymentCollectionTransaction->save();
 
                 if ($collectionTransaction = CollectionTransaction::find($paymentCollectionTransaction->reference_id)) {
-                    $collectionTransaction->balance += $paymentCollectionTransaction->amount;
+                    if ($collectionTransaction->source_type == AmortizationSchedule::class) {
+                        $amortizationSchedule = AmortizationSchedule::where('loan_id', $collectionTransaction->loan_id)
+                            ->where('due_date', $collectionTransaction->due_date_at)->first();
+    
+                        switch ($paymentCollectionTransaction->payment_type) {
+                            case PaymentAmountType::LENDING_LOAN_PRINCIPAL:
+                                $collectionTransaction->principal_balance += $amortizationSchedule->latest_principal;
+                                $collectionTransaction->balance += $collectionTransaction->principal_balance;
+                                break;
+                            case PaymentAmountType::LENDING_LOAN_INTEREST:
+                                $collectionTransaction->interest_balance += $amortizationSchedule->latest_interest;
+                                $collectionTransaction->balance += $collectionTransaction->interest_balance;
+                                break;
+                            case PaymentAmountType::LENDING_LOAN_VAT:
+                                $collectionTransaction->vat_balance += $amortizationSchedule->latest_vat;
+                                $collectionTransaction->balance += $collectionTransaction->vat_balance;
+                                break;
+                        }
+                    } else {
+                        $collectionTransaction->balance += $paymentCollectionTransaction->amount;
+                    }
+
                     $collectionTransaction->save();
                 }
 
                 if ($payment = Payment::find($paymentCollectionTransaction->source_id)) {
-                    $walletTransactions = $payment->walletTransactions()->orderBy('id')->get();
-                    foreach($walletTransactions as $walletTransaction) {
-                        $paymentWalletTransaction = WalletTransaction::where('source_id', $payment->id)
-                            ->where('source_type', Payment::class)->first();
-                        $paymentWalletTransaction->delete();
-                        
-                        $oldWalletTransaction = WalletTransaction::where('source_id', $walletTransaction->source_id)
-                            ->where('source_type', $walletTransaction->source_type)
-                            ->where('type', 'fund')
-                            ->first();
-
-                        $oldWalletTransaction->remaining_amount += $walletTransaction->amount; 
-                        $oldWalletTransaction->save();
-                        $walletTransaction->delete();
+                    if (!env('LENDING') && $payment->walletTransactions()->count() > 1) {
+                        $walletTransactions = $payment->walletTransactions()->orderBy('id')->get();
+                        foreach($walletTransactions as $walletTransaction) {
+                            $paymentWalletTransaction = WalletTransaction::where('source_id', $payment->id)
+                                ->where('source_type', Payment::class)->first();
+                            $paymentWalletTransaction->delete();
+                            
+                            $oldWalletTransaction = WalletTransaction::where('source_id', $walletTransaction->source_id)
+                                ->where('source_type', $walletTransaction->source_type)
+                                ->where('type', 'fund')
+                                ->first();
+    
+                            $oldWalletTransaction->remaining_amount += $walletTransaction->amount; 
+                            $oldWalletTransaction->save();
+                            $walletTransaction->delete();
+                        }
                     }
                 }
 
@@ -158,8 +181,20 @@ trait Paymentable
             }
             DB::commit();
         } catch (\Throwable $th) {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => 'Transaction failed!',
+            ]);
             DB::rollBack();
         } catch (\Exception $e) {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => 'Transaction failed!',
+            ]);
             DB::rollBack();
         }
     }
