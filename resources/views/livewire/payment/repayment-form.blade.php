@@ -97,7 +97,7 @@
 										</span>
 		
 										@error('principal_amount')
-											<span class="text-warning d-block">
+											<span class="text-red-500 d-block">
 												<strong>{{ $message }}</strong>
 											</span>
 										@enderror
