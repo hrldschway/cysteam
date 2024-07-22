@@ -16,6 +16,7 @@ class LoanPenaltyForm extends ModalComponent
     public $loanId;
     public $loanPenalty;
 	public $loan;
+    public $amount;
 
     protected function rules()
     {
@@ -23,7 +24,7 @@ class LoanPenaltyForm extends ModalComponent
             'loanPenalty.id' => ['bail', 'nullable'],
             'loanPenalty.charge_type' => ['bail', 'required'],
             'loanPenalty.description' => ['bail', 'required'],
-            'loanPenalty.amount' => ['bail', 'required', 'numeric'],
+            'amount' => ['bail', 'required', 'numeric'],
         ];
     }
 
@@ -31,8 +32,8 @@ class LoanPenaltyForm extends ModalComponent
     {
         return [
             'loanPenalty.description.required' => 'Description field is required',
-            'loanPenalty.amount.required' => 'Amount field is required.',
-            'loanPenalty.amount.numeric' => 'Provide a valid amount.',
+            'amount.required' => 'Amount field is required.',
+            'amount.numeric' => 'Provide a valid amount.',
         ];
     }
 
@@ -40,13 +41,26 @@ class LoanPenaltyForm extends ModalComponent
     {
 		$this->loan = Loan::find($loanId);
         $this->loanPenalty = LoanPenalty::findOrNew($loanPenaltyId);
+
+        if ($this->loanPenalty->id) {
+            $this->amount = $this->loanPenalty->amount;
+        }
     }
 
     public function save()
     {
         $this->validate();
 
-        $vat = $this->loanPenalty->amount * $this->loan->vat_percentage;
+        $vat = $this->amount * $this->loan->vat_percentage;
+
+        if ($this->loanPenalty->id && $this->amount != $this->loanPenalty->amount) {
+            $this->loanPenalty->amount = $this->amount + $vat;
+        } elseif ($this->loanPenalty->id && $this->amount == $this->loanPenalty->amount) {
+            $this->loanPenalty->amount = $this->loanPenalty->amount;
+        } elseif (!$this->loanPenalty->id) {
+            $this->loanPenalty->amount = $this->amount + $vat;
+        }
+
         $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been created.';
         if ($this->loanPenalty->id) {
             $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been updated.';
@@ -55,7 +69,6 @@ class LoanPenaltyForm extends ModalComponent
         $this->loanPenalty->loan_id = $this->loan->id;
         $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
         $this->loanPenalty->description = $this->loanPenalty->description;
-        $this->loanPenalty->amount = $this->loanPenalty->amount + $vat;
         $this->loanPenalty->user_id = Auth::user()->id;
         $this->loanPenalty->save();
 		
