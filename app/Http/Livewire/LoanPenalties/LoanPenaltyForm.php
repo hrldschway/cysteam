@@ -14,9 +14,7 @@ class LoanPenaltyForm extends ModalComponent
     use LivewireAlert;
 
     public $loanId;
-
     public $loanPenalty;
-
 	public $loan;
 
     protected function rules()
@@ -40,7 +38,7 @@ class LoanPenaltyForm extends ModalComponent
 
     public function mount($loanId, $loanPenaltyId = null)
     {
-        $this->loanId = $loanId;
+		$this->loan = Loan::find($loanId);
         $this->loanPenalty = LoanPenalty::findOrNew($loanPenaltyId);
     }
 
@@ -49,12 +47,10 @@ class LoanPenaltyForm extends ModalComponent
         $this->validate();
 
         $vat = $this->loanPenalty->amount * ($this->loan->vat_percentage ?? 0);
-        $statusMessage = 'Penalty has been created.';
+        $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been created.';
         if ($this->loanPenalty->id) {
-            $statusMessage = 'Penalty has been updated.';
+            $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been updated.';
         }
-        
-		$this->loan = Loan::find($this->loanId);
 
         $this->loanPenalty->loan_id = $this->loan->id;
         $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
@@ -63,7 +59,6 @@ class LoanPenaltyForm extends ModalComponent
         $this->loanPenalty->user_id = Auth::user()->id;
         $this->loanPenalty->save();
 		
-
         $this->closeModal();
         $this->emitTo('loan-penalties.loan-penalty-index', 'refresh');
         $this->alert('success', '', [
