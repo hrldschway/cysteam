@@ -42,11 +42,11 @@ class LoanPenaltyForm extends ModalComponent
         $this->loanPenalty = LoanPenalty::findOrNew($loanPenaltyId);
     }
 
-    public function saveLoanPenalty()
+    public function save()
     {
         $this->validate();
 
-        $vat = $this->loanPenalty->amount * ($this->loan->vat_percentage ?? 0);
+        $vat = $this->loanPenalty->amount * $this->loan->vat_percentage;
         $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been created.';
         if ($this->loanPenalty->id) {
             $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been updated.';
