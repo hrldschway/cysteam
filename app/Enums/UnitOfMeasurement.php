@@ -83,4 +83,6 @@ final class UnitOfMeasurement extends Enum
     const WEEK = 'WK';
     const YARD = 'YD';
     const YEAR = 'YR';
+    const TRUCK_LOAD = 'TL';
+    const CUBIC_METER = 'CUM';
 }
