@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
+use App\Enums\ItemType;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
 use App\Enums\VatType;
@@ -238,13 +239,27 @@ class SupplierController extends Controller
 
     public function items(Request $request)
     {
-        $items = Item::select('id', 'name as text')
-            ->where('name', 'LIKE', '%' . $request->search . '%');
+        $query = DB::table('items')
+            ->where('items.item_type', ItemType::GOODS)
+            ->where('items.name', 'LIKE', '%' . $request->search . '%')
+            ->whereNull('items.deleted_at');
 
-        $items = $items->orderBy('name')->simplePaginate(5);
+        $query->leftJoin('brands', 'items.brand_id', '=', 'brands.id')
+            ->select('items.id')
+            ->selectRaw('CONCAT(items.name, IFNULL(CONCAT(" (", brands.name, ")"), "")) as text')
+            ->orderBy('items.name')
+            ->simplePaginate(5);
+
+        if ($request->search) {
+            $query->where('items.name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $query = $query->orderBy('items.name')->paginate(5);
+
         return response()->json([
-            'results' => ItemResourceCollection::collection($items),
-            'hasMorePages' => $items->hasMorePages(),
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
         ]);
     }
 

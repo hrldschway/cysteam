@@ -23,6 +23,7 @@ use App\Traits\Lending\Loanable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log; 
 
 trait CollectionTrait
 {
@@ -173,11 +174,13 @@ trait CollectionTrait
 						$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
 						$parentCollectionTransaction->principal_balance = max($parentCollectionTransaction->principal_balance - $amount, 0);
 					}
-				}else if (PaymentAmountType::LENDING_LOAN_INTEREST == $payment_amount_type && $parentCollectionTransaction->interest_balance > 0) {
+				}else if (PaymentAmountType::LENDING_LOAN_INTEREST == $payment_amount_type) {
 					$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
-				}else if (PaymentAmountType::LENDING_LOAN_VAT == $payment_amount_type && $parentCollectionTransaction->vat_balance > 0) {
+				}else if (PaymentAmountType::LENDING_LOAN_VAT == $payment_amount_type) {
 					$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
 				}
+
+				Log::info("payment_amount_type => $payment_amount_type"); 
 				$parentCollectionTransaction->save();
 
 

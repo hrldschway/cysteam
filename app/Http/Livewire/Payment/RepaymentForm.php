@@ -56,6 +56,9 @@ class RepaymentForm extends Component
 
     protected function rules()
     {
+		$amortizationPrincipalBalance = $this->collectionTransaction->amortizationSchedule->latest_principal - $this->totalPrincipalAmountPaid;
+		$amortizationInterestBalance = $this->collectionTransaction->interest_balance - $this->totalInterestAmountPaid;
+
         return [
             'payment.amount' => ['nullable', 'numeric', 'gt:0'],
             'payment.date' => ['required'],
@@ -63,8 +66,8 @@ class RepaymentForm extends Component
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
             'payment.payment_amount_type' => ['nullable'],
-            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
-            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
+            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0', 'lte:' . $amortizationPrincipalBalance],
+            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0', 'lte:' . $amortizationInterestBalance],
             'vat_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
         ];
     }
