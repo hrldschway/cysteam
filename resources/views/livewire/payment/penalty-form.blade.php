@@ -110,7 +110,7 @@
                         <div class="form-group row">
                             <label for="penalty_vat_amount" class="col-md-4 col-form-label text-md-right">Penalty Vat Amount:</label>
                             <div class="col-md-6">
-                                <input type="text" value="{{ $penalty_vat_amount }}" readonly id="penalty_vat_amount" class="form-control text-right"
+                                <input type="text" value="{{ round($penalty_vat_amount, 2) }}" readonly id="penalty_vat_amount" class="form-control text-right"
                                     placeholder="Enter penalty VAT amount" autocomplete="off" autofocus>
 
                                 <div class="w-100 d-flex flex-col align-items-end">

@@ -10,14 +10,15 @@ use App\Models\CollectionTransaction;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class PenaltyForm extends Component
 {
-    use CollectionTrait;
+    use CollectionTrait, LivewireAlert;
 
     public $collectionId;
-    public $collectionTransactionId;
+    public $collectionTransaction;
     public Payment $payment;
 
     public $totalPenaltyAmount = 0;
@@ -37,11 +38,7 @@ class PenaltyForm extends Component
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
             'payment.payment_amount_type' => ['nullable'],
-            'penalty_amount' => ['required', 'numeric', 'between:0,9999999999.99', 'gt:0', 'min:0', function ($attr, $val, $fail) {
-                if (bccomp($val, $this->totalPenaltyAmount) === 1) {
-                    $fail('The paid amount exceeds the penalty balance.');  
-                }
-            }],
+            'penalty_amount' => ['required', 'numeric', 'between:0,9999999999.99', 'gt:0', 'min:0', 'lte:' . round($this->totalPenaltyAmount, 2)],
         ];
     }
 
@@ -61,13 +58,9 @@ class PenaltyForm extends Component
     public function mount($collectionId, $collectionTransactionId)
     {
         $this->collectionId = $collectionId;
-        $this->collectionTransactionId = $collectionTransactionId;
-		
-
-        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
-		$this->loan = $collectionTransaction->loan;
-
-        $amount = floatval($collectionTransaction->balance);
+        $this->collectionTransaction = CollectionTransaction::find($collectionTransactionId);
+		$this->loan = $this->collectionTransaction->loan;
+        $amount = floatval($this->collectionTransaction->balance);
 
         $this->totalPenaltyAmount = $amount / (1 + env('TAX'));
         $this->totalPenaltyVatAmount = $amount - $this->totalPenaltyAmount;
@@ -148,28 +141,28 @@ class PenaltyForm extends Component
     public function savePayment()
     {
         $this->validate();
+        $this->payment($this->collectionTransaction);
 
-        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => '2000',
+            'toast' => false,
+            'text' => 'The payment has been processed successfully.',
+        ]);
 
-        $this->payment($collectionTransaction);
-
-        return redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id);
+        return redirect()->route('collections.transactions', $this->collectionTransaction->collection->customer->id);
     }
 
     public function render()
     {
         $collection = Collection::find($this->collectionId);
-        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $paymentTypes = PaymentType::getValues();
-        $loan = $collectionTransaction->loan;
 
         return view(
             'livewire.payment.penalty-form',
             compact(
                 'collection',
-                'collectionTransaction',
-                'paymentTypes',
-                'loan'
+                'paymentTypes'
             )
         );
     }

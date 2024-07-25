@@ -234,15 +234,6 @@
                                             @endif
     
                                             <li class="navi-item">
-                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
-                                                    class="navi-link cursor-pointer">
-                                                    <span class="navi-icon"><i
-                                                            class="la la-calendar"></i></span>
-                                                    <span class="navi-text">Set Due Date</span>
-                                                </a>
-                                            </li>
-    
-                                            <li class="navi-item">
                                                 <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                     wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
                                                     class="navi-link cursor-pointer">
@@ -336,14 +327,6 @@
                                             @endif
     
                                             <li class="navi-item">
-                                                <a href="" class="navi-link">
-                                                    <span class="navi-icon"><i
-                                                            class="la la-eye"></i></span>
-                                                    <span class="navi-text">View Details</span>
-                                                </a>
-                                            </li>
-    
-                                            <li class="navi-item">
                                                 <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                     class="navi-link cursor-pointer">
                                                     <span class="navi-icon"><i
@@ -388,6 +371,16 @@
                                                     <span class="navi-icon"><i
                                                             class="la la-history"></i></span>
                                                     <span class="navi-text">History</span>
+                                                </a>
+                                            </li>
+                                            
+                                            <li class="navi-item">
+                                                <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"
+                                                    class="navi-link" type="submit">
+                                                    <span class="navi-icon">
+                                                        <i class="las la-window-close"></i>
+                                                    </span>
+                                                    <span class="navi-text">Cancel Transaction</span>
                                                 </a>
                                             </li>
                                         </ul>

@@ -10,6 +10,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Debt;
+use App\Models\LoanPenalty;
 use App\Traits\CollectionTrait;
 use Illuminate\Http\Request;
 
@@ -44,6 +45,11 @@ class CollectionTransactionController extends Controller
           case Debt::class:
               $debt = Debt::find($collectionTransaction->source_id);
               $remarks = $debt->receipt_number ? 'Debt: ' . $debt->receipt_number : 'Canceled debt';
+            break;
+          case LoanPenalty::class:
+              $loanPenalty = LoanPenalty::find($collectionTransaction->source_id);
+              $remarks = 'Deleted Loan Penalty ID #' . $loanPenalty->id;
+              $loanPenalty->delete();
             break;
         }
 
