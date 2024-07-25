@@ -1,13 +1,13 @@
 <div>
-    <div class="w-100 d-flex justify-content-end align-items-end px-4 mb-2">
-        @if (!$loanApplication || $loanApplication->is_rejected)
+    @if (!$loanApplication || $loanApplication->is_rejected)
+        <div class="w-100 d-flex justify-content-end align-items-end px-4 mb-2">
             <a wire:click="submitLoanApplication" class="btn btn-primary mb-2 float-right">
                 <i class="icon-xl flaticon-list"></i>
                 Submit Loan Application
             </a>
-        @endif
-    </div>
-    <div class="d-flex flex-row mb-7">
+        </div>
+    @endif
+    <div class="d-flex flex-row row mb-7">
         <!--begin::Aside-->
         <div class="flex-row-auto offcanvas-mobile col-lg-4" id="kt_profile_aside">
             <!--begin::Profile Card-->

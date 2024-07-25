@@ -14,10 +14,9 @@ class LoanPenaltyForm extends ModalComponent
     use LivewireAlert;
 
     public $loanId;
-
     public $loanPenalty;
-
 	public $loan;
+    public $amount;
 
     protected function rules()
     {
@@ -25,7 +24,7 @@ class LoanPenaltyForm extends ModalComponent
             'loanPenalty.id' => ['bail', 'nullable'],
             'loanPenalty.charge_type' => ['bail', 'required'],
             'loanPenalty.description' => ['bail', 'required'],
-            'loanPenalty.amount' => ['bail', 'required', 'numeric'],
+            'amount' => ['bail', 'required', 'numeric'],
         ];
     }
 
@@ -33,37 +32,46 @@ class LoanPenaltyForm extends ModalComponent
     {
         return [
             'loanPenalty.description.required' => 'Description field is required',
-            'loanPenalty.amount.required' => 'Amount field is required.',
-            'loanPenalty.amount.numeric' => 'Provide a valid amount.',
+            'amount.required' => 'Amount field is required.',
+            'amount.numeric' => 'Provide a valid amount.',
         ];
     }
 
     public function mount($loanId, $loanPenaltyId = null)
     {
-        $this->loanId = $loanId;
+		$this->loan = Loan::find($loanId);
         $this->loanPenalty = LoanPenalty::findOrNew($loanPenaltyId);
+
+        if ($this->loanPenalty->id) {
+            $this->amount = $this->loanPenalty->amount;
+        }
     }
 
-    public function saveLoanPenalty()
+    public function save()
     {
         $this->validate();
 
-        $vat = $this->loanPenalty->amount * ($this->loan->vat_percentage ?? 0);
-        $statusMessage = 'Penalty has been created.';
-        if ($this->loanPenalty->id) {
-            $statusMessage = 'Penalty has been updated.';
+        $vat = $this->amount * $this->loan->vat_percentage;
+
+        if ($this->loanPenalty->id && $this->amount != $this->loanPenalty->amount) {
+            $this->loanPenalty->amount = $this->amount + $vat;
+        } elseif ($this->loanPenalty->id && $this->amount == $this->loanPenalty->amount) {
+            $this->loanPenalty->amount = $this->loanPenalty->amount;
+        } elseif (!$this->loanPenalty->id) {
+            $this->loanPenalty->amount = $this->amount + $vat;
         }
-        
-		$this->loan = Loan::find($this->loanId);
+
+        $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been created.';
+        if ($this->loanPenalty->id) {
+            $statusMessage = 'Loan ' . $this->loanPenalty->charge_type . ' has been updated.';
+        }
 
         $this->loanPenalty->loan_id = $this->loan->id;
         $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
         $this->loanPenalty->description = $this->loanPenalty->description;
-        $this->loanPenalty->amount = $this->loanPenalty->amount + $vat;
         $this->loanPenalty->user_id = Auth::user()->id;
         $this->loanPenalty->save();
 		
-
         $this->closeModal();
         $this->emitTo('loan-penalties.loan-penalty-index', 'refresh');
         $this->alert('success', '', [

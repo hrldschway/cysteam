@@ -36,7 +36,7 @@
                 Description:
             </label>
 
-            <input wire:model.lazy="loanPenalty.description" type="text"
+            <input wire:model.lazy="loanPenalty.description" type="text" placeholder="Enter description"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
             @error('loanPenalty.description')
@@ -52,12 +52,12 @@
                 Amount:
             </label>
 
-            <input wire:model.lazy="loanPenalty.amount" type="text"
+            <input wire:model.lazy="amount" type="text" placeholder="Enter amount"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             <div class="d-flex flex-col">
                 <i class="text-dark-50 text-xs mt-1">12% VAT will be automatically added to the amount if applicable.</i>
     
-                @error('loanPenalty.amount')
+                @error('amount')
                     <span class="text-red-500">
                         {{ $message }}
                     </span>
@@ -74,9 +74,12 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="saveLoanPenalty()" wire:loading.attr="disabled" type="button"
-                    class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
-                    Save
+                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                    <div class="d-flex align-items-center">
+                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="save">Saving...</span>
+                    </div>
+                    <span wire:loading.remove wire:target="save">Save</span>
                 </button>
             </span>
         </div>
@@ -93,7 +96,6 @@
         $('#charge-type').select2({
             placeholder: 'Select a charge type.',
             width: "100%",
-            // disabled: @this.loanPenalty.id ? true : false,
         });
 
         let selected = $("<option selected='selected'></option>")
