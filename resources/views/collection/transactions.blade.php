@@ -11,6 +11,10 @@
     </li>
 @endsection
 
+@section('quick-search')
+    @livewire('collection.quick-search')
+@endsection
+
 @section('content')
     @livewire('collection.transaction', ['collectionId' => $collection->id])
 @endsection

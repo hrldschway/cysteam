@@ -1,7 +1,7 @@
 <div>
     <div class="position-relative">
         <div class="input-group input-group-sm input-group-solid" style="max-width: 200px">
-            <input wire:model.debounce.500ms="search" type="text" class="form-control" id="kt_subheader_search_form" placeholder="Search...">
+            <input wire:model.debounce.500ms="search" type="text" class="form-control" id="kt_subheader_search_form" placeholder="Search for borrowers...">
             <div class="input-group-append">
                 <span class="input-group-text">
                     <span wire:loading.remove wire:target="search" class="svg-icon">
