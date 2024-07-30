@@ -181,7 +181,7 @@
                             @endif
                         </div>
                     </div>
-                    @if($loans->isNotEmpty())
+                    @if(env('LENDING') && $loans->isNotEmpty())
                         <div class="w-100 d-flex align-items-start">
                             <span class="text-dark-50 font-weight-bold mr-3">Loans: </span>
                             <div class="w-100 d-flex flex-wrap">
