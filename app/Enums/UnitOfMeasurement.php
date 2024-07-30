@@ -85,4 +85,5 @@ final class UnitOfMeasurement extends Enum
     const YEAR = 'YR';
     const TRUCK_LOAD = 'TL';
     const CUBIC_METER = 'CUM';
+    const SACK = 'SCK';
 }
