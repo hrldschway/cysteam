@@ -130,7 +130,7 @@
                     </div>
                     
                     <div class="d-flex flex-wrap justify-content-between mt-1" style="width: 65%">
-                        <div class="d-flex flex-column flex-grow-1 pr-8">
+                        <div class="w-100 d-flex flex-column">
                             <div class="d-flex flex-wrap mb-4">
                                 @if($collection->customer->email)
                                     <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
@@ -154,17 +154,6 @@
                             @if(env('LENDING'))
                                 @if($collection->customer->borrower && $collection->customer->borrower->description)
                                     <span class="font-weight-bold text-dark-50 mb-2">{{ $collection->customer->borrower->description }}</span>
-                                @endif
-                                @if($loans->isNotEmpty())
-                                    <div class="d-flex align-items-center">
-                                        <span class="text-dark-50 font-weight-bold mr-3">Loans: </span>
-                                        @foreach ($loans as $loan)
-                                            <a href="{{ route('loans.show', $loan->id) }}" target="_blank"
-                                                class="label label-md label-light-primary font-weight-bold label-inline whitespace-no-wrap px-5 mr-2">
-                                                {{ $loan->loan_number }}
-                                            </a>
-                                        @endforeach
-                                    </div>
                                 @endif
                             @else
                                 <div class="d-flex">
@@ -192,6 +181,19 @@
                             @endif
                         </div>
                     </div>
+                    @if($loans->isNotEmpty())
+                        <div class="w-100 d-flex align-items-start">
+                            <span class="text-dark-50 font-weight-bold mr-3">Loans: </span>
+                            <div class="w-100 d-flex flex-wrap">
+                                @foreach ($loans as $loan)
+                                    <a href="{{ route('loans.show', $loan->id) }}" target="_blank"
+                                        class="label label-md label-light-primary font-weight-bold label-inline whitespace-no-wrap px-5 mr-2 mb-2">
+                                        {{ $loan->loan_number }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
             
