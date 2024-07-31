@@ -79,6 +79,11 @@ class Form extends ModalComponent
         return array_merge($commonRules, $specificRules);
     }
 
+    protected function updatedOldBirthday($value)
+    {
+        $this->customer->date_of_birth = $value ? Carbon::parse($value)->format('Y-m-d') : null;
+    }
+
     public function mount(?int $customerId = null)
     {
         $this->customer = Customer::findOrNew($customerId);
@@ -125,7 +130,7 @@ class Form extends ModalComponent
         $this->customer->barangay_id = $this->customer->barangay_id ?? null;
         $this->customer->contact_number = $this->customer->contact_number ?? null;
         $this->customer->email = $this->customer->email ?? null;
-        $this->customer->date_of_birth = isset($this->customer->date_of_birth) ? Carbon::parse($this->customer->date_of_birth)->format('Y-m-d') : null;
+        $this->customer->date_of_birth = $this->oldBirthday ? Carbon::parse($this->oldBirthday)->format('Y-m-d') : null;
         $this->customer->mode_of_payment = $this->customer->mode_of_payment ?? ModeOfPayment::CASH;
         $this->customer->payment_terms = $this->customer->payment_terms ?? null;
         $this->customer->credit_limit = $this->customer->credit_limit ?? null;
