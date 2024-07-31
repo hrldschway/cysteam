@@ -295,7 +295,7 @@
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">pay {{ companyDetails('Name') }}. the sum of</span>
-            <span class="text-md font-bold float-right text-center text-underline w-620 whitespace-nowrap">
+            <span class="text-md font-bold float-right text-center text-underline w-500 whitespace-nowrap">
                 {{ convertNumberToWords($loan->amount) }} (P{{ number_format($loan->amount, 2) }})
             </span>
         </div>

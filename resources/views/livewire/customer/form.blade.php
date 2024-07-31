@@ -622,7 +622,7 @@
             });
 
             $('#birthday-date').on('change', function(e) {
-                @this.set('customer.date_of_birth', e.target.value);
+                @this.set('oldBirthday', e.target.value);
             });
         }
 
