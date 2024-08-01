@@ -20,6 +20,7 @@ class Details extends Component
 
     public $search;
     public $purchaseOrder;
+    public $updatedTotalGrossSales;
 
     public function getListeners()
     {
@@ -38,6 +39,7 @@ class Details extends Component
     public function mount($purchaseOrderId)
     {
         $this->purchaseOrder = PurchaseOrder::find($purchaseOrderId);
+        $this->getTheUpdatedTotalGrossSales();
     }
 
     public function calculateVolume()
@@ -173,6 +175,23 @@ class Details extends Component
                 'text' => 'The file has been deleted.',
             ]);
         }
+    }
+
+    public function getTheUpdatedTotalGrossSales()
+    {
+        $this->updatedTotalGrossSales = 0;
+
+        foreach ($this->purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            foreach ($purchaseOrderItem->sizes as $size) {
+                $this->updatedTotalGrossSales += ($purchaseOrderItem->item->price_with_tax * $size->total_quantity);
+            }
+
+            if ($purchaseOrderItem->piece_quantity) {
+                $this->updatedTotalGrossSales += $purchaseOrderItem->item->price_with_tax * $purchaseOrderItem->piece_quantity;
+            }
+        }
+
+        return $this->updatedTotalGrossSales;
     }
 
     public function render()

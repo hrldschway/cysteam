@@ -136,6 +136,42 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Total Gross Sales</span>
+                                            </td>
+                                            <td>
+                                                @money($purchaseOrder->total_gross_sales ?? 0, 'PHP')
+                                            </td>
+                                            <td class="text-right">
+                                                @if($purchaseOrder->total_gross_sales != $updatedTotalGrossSales)
+                                                    <a wire:click="$emit('openModal', 'purchase-orders.view-total-gross-profit', {{ json_encode(['updatedTotalGrossSales' => $updatedTotalGrossSales, 'term' => 'Sales']) }})" 
+                                                        data-title="View updated total gross sales" data-toggle="tooltip"
+                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+                                                        <i class="flaticon-refresh icon-md text-primary"></i>
+                                                    </a>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Gross Profit</span>
+                                            </td>
+                                            <td>
+                                                @money($purchaseOrder->total_gross_sales - $purchaseOrder->total_ordered_amount ?? 0, 'PHP')
+                                            </td>
+                                            <td class="text-right">
+                                                @if($purchaseOrder->total_gross_sales != $updatedTotalGrossSales)
+                                                    <a wire:click="$emit('openModal', 'purchase-orders.view-total-gross-profit', {{ json_encode(['updatedTotalGrossSales' => $updatedTotalGrossSales - $purchaseOrder->total_ordered_amount, 'term' => 'Profit']) }})" 
+                                                        data-title="View updated total gross profit" data-toggle="tooltip"
+                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+                                                        <i class="flaticon-refresh icon-md text-primary"></i>
+                                                    </a>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Total Received Amount</span>
                                             </td>
                                             <td>
@@ -501,13 +537,16 @@
                                 class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
-                                        <th>Item</th>
+                                        <th style="min-width: 200px">Item</th>
                                         <th>Qty</th>
                                         <th class="text-center">UOM</th>
-                                        <th class="text-center">Gross Price</th>
-                                        <th class="text-center" title="Discounted Rate" style="width:200px">Disc Rate</th>
-                                        <th class="text-center" title="Discounted Price">Price/Disc Price</th>
-                                        <th class="text-center">Total</th>
+                                        <th class="text-center">Cost</th>
+                                        <th class="text-center whitespace-no-wrap">Selling Price</th>
+                                        <th class="text-center whitespace-no-wrap" title="Discounted Rate" style="width:200px">Disc Rate</th>
+                                        <th class="text-center whitespace-no-wrap" title="Discounted Price">Price/Disc Price</th>
+                                        <th class="text-center whitespace-no-wrap">Total Cost</th>
+                                        <th class="text-center whitespace-no-wrap">Gross Sales</th>
+                                        <th class="text-center whitespace-no-wrap">Gross Profit</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -574,6 +613,10 @@
                                                 @money($purchaseOrderItem->price ?? 0, 'PHP')
                                             </td>
 
+                                            <td class="text-center">
+                                                @money($purchaseOrderItem->selling_price ?? 0, 'PHP')
+                                            </td>
+
                                             <td class="text-left">
                                                 @php
                                                     $discountedPrice = $purchaseOrderItem->price;
@@ -617,6 +660,34 @@
                                                 @if ($purchaseOrderItem->piece_quantity)
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                         @money($discountedPrice * $purchaseOrderItem->piece_quantity, 'PHP')
+                                                    </span>
+                                                @endif
+                                            </td>
+
+                                            <td class="text-center">
+                                                @foreach ($purchaseOrderItem->sizes as $size)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money($purchaseOrderItem->selling_price * $size->total_quantity ?? 0, 'PHP')
+                                                    </span>
+                                                @endforeach
+
+                                                @if ($purchaseOrderItem->piece_quantity)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money($purchaseOrderItem->selling_price * $purchaseOrderItem->piece_quantity, 'PHP')
+                                                    </span>
+                                                @endif
+                                            </td>
+
+                                            <td class="text-center">
+                                                @foreach ($purchaseOrderItem->sizes as $size)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money(($purchaseOrderItem->selling_price * $size->total_quantity) - ($discountedPrice * $size->total_quantity) ?? 0, 'PHP')
+                                                    </span>
+                                                @endforeach
+
+                                                @if ($purchaseOrderItem->piece_quantity)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money(($purchaseOrderItem->selling_price * $purchaseOrderItem->piece_quantity) - ($discountedPrice * $purchaseOrderItem->piece_quantity), 'PHP')
                                                     </span>
                                                 @endif
                                             </td>
