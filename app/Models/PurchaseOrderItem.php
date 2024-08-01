@@ -24,6 +24,7 @@ class PurchaseOrderItem extends Model
         'item_id',
         'quantity',
         'price',
+        'selling_price',
         'discount_rate',
         'discounted_price',
         'discount',
