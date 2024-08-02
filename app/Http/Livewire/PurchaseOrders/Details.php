@@ -20,6 +20,7 @@ class Details extends Component
 
     public $search;
     public $purchaseOrder;
+    public $updatedTotalGrossSales;
 
     public function getListeners()
     {
@@ -39,6 +40,7 @@ class Details extends Component
     public function mount($purchaseOrderId)
     {
         $this->purchaseOrder = PurchaseOrder::find($purchaseOrderId);
+        $this->getTheUpdatedTotalGrossSales();
     }
 
     public function calculateVolume()

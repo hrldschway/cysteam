@@ -529,13 +529,16 @@
                                 class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
-                                        <th>Item</th>
+                                        <th style="min-width: 200px">Item</th>
                                         <th>Qty</th>
                                         <th class="text-center">UOM</th>
-                                        <th class="text-center">Gross Price</th>
-                                        <th class="text-center" title="Discounted Rate" style="width:200px">Disc Rate</th>
-                                        <th class="text-center" title="Discounted Price">Price/Disc Price</th>
-                                        <th class="text-center">Total</th>
+                                        <th class="text-center">Cost</th>
+                                        <th class="text-center whitespace-no-wrap">Selling Price</th>
+                                        <th class="text-center whitespace-no-wrap" title="Discounted Rate" style="width:200px">Disc Rate</th>
+                                        <th class="text-center whitespace-no-wrap" title="Discounted Price">Price/Disc Price</th>
+                                        <th class="text-center whitespace-no-wrap">Total Cost</th>
+                                        <th class="text-center whitespace-no-wrap">Gross Sales</th>
+                                        <th class="text-center whitespace-no-wrap">Gross Profit</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -602,6 +605,10 @@
                                                 @money($purchaseOrderItem->price ?? 0, 'PHP')
                                             </td>
 
+                                            <td class="text-center">
+                                                @money($purchaseOrderItem->selling_price ?? 0, 'PHP')
+                                            </td>
+
                                             <td class="text-left">
                                                 @php
                                                     $discountedPrice = $purchaseOrderItem->price;
@@ -645,6 +652,34 @@
                                                 @if ($purchaseOrderItem->piece_quantity)
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                         @money($discountedPrice * $purchaseOrderItem->piece_quantity, 'PHP')
+                                                    </span>
+                                                @endif
+                                            </td>
+
+                                            <td class="text-center">
+                                                @foreach ($purchaseOrderItem->sizes as $size)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money($purchaseOrderItem->selling_price * $size->total_quantity ?? 0, 'PHP')
+                                                    </span>
+                                                @endforeach
+
+                                                @if ($purchaseOrderItem->piece_quantity)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money($purchaseOrderItem->selling_price * $purchaseOrderItem->piece_quantity, 'PHP')
+                                                    </span>
+                                                @endif
+                                            </td>
+
+                                            <td class="text-center">
+                                                @foreach ($purchaseOrderItem->sizes as $size)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money(($purchaseOrderItem->selling_price * $size->total_quantity) - ($discountedPrice * $size->total_quantity) ?? 0, 'PHP')
+                                                    </span>
+                                                @endforeach
+
+                                                @if ($purchaseOrderItem->piece_quantity)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @money(($purchaseOrderItem->selling_price * $purchaseOrderItem->piece_quantity) - ($discountedPrice * $purchaseOrderItem->piece_quantity), 'PHP')
                                                     </span>
                                                 @endif
                                             </td>

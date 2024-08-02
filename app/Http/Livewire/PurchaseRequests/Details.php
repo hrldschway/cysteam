@@ -83,6 +83,8 @@ class Details extends Component
 
                         $purchaseOrderItem->original_quantity = $purchaseRequestItem->quantity;
 
+                        $purchaseOrderItem->selling_price = $purchaseRequestItem->item->price_with_tax;
+
                         $purchaseOrderItem->state = PurchaseOrderItemState::getValue('IN_PROGRESS');
 
                         $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
