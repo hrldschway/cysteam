@@ -26,7 +26,8 @@ class Details extends Component
         return [
             'refresh' => '$refresh',
             'saveFile',
-            'deleteFile'
+            'deleteFile',
+            'recalculateTotalGrossSales'
         ];
     }
 
@@ -172,6 +173,43 @@ class Details extends Component
                 'toast' => false,
                 'text' => 'The file has been deleted.',
             ]);
+        }
+    }
+
+    public function recalculate(PurchaseOrder $purchaseOrder)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Recalculate Total Gross Sales',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'recalculateTotalGrossSales',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Recalculate',
+            'reverseButtons' => true,
+            'data' => ['purchaseOrder' => $purchaseOrder->id]
+        ]);
+    }
+
+    public function recalculateTotalGrossSales($data)
+    {
+        if ($purchaseOrder = PurchaseOrder::find(Arr::get($data, 'data.purchaseOrder'))) {
+            foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+                $purchaseOrderItem->selling_price = $purchaseOrderItem->item->price_with_tax;
+                $purchaseOrderItem->save();
+            }
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The total gross sales was successfully recalculated.',
+            ]);
+
+            return redirect()->route('purchaseOrders.show', $purchaseOrder->id);
         }
     }
 

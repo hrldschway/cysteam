@@ -40,6 +40,40 @@ trait PurchaseOrderPresenter
         return $totalOrderedAmount;
     }
 
+    public function getTotalGrossSalesAttribute()
+    {
+        $totalGrossSales = 0;
+
+        foreach ($this->purchaseOrderItems as $purchaseOrderItem) {
+            foreach ($purchaseOrderItem->sizes as $size) {
+                $totalGrossSales += ($purchaseOrderItem->selling_price * $size->total_quantity);
+            }
+
+            if ($purchaseOrderItem->piece_quantity) {
+                $totalGrossSales += $purchaseOrderItem->selling_price * $purchaseOrderItem->piece_quantity;
+            }
+        }
+
+        return $totalGrossSales;
+    }
+
+    public function getUpdatedTotalGrossSalesAttribute()
+    {
+        $updatedTotalGrossSales = 0;
+
+        foreach ($this->purchaseOrderItems as $purchaseOrderItem) {
+            foreach ($purchaseOrderItem->sizes as $size) {
+                $updatedTotalGrossSales += ($purchaseOrderItem->item->price_with_tax * $size->total_quantity);
+            }
+
+            if ($purchaseOrderItem->piece_quantity) {
+                $updatedTotalGrossSales += $purchaseOrderItem->item->price_with_tax * $purchaseOrderItem->piece_quantity;
+            }
+        }
+
+        return $updatedTotalGrossSales;
+    }
+
     public function getTotalCostAttribute(): float
     {
         return $this->purchaseOrderItems()->selectRaw('sum(quantity * discounted_price)

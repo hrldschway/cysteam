@@ -56,6 +56,8 @@ class PurchaseOrder extends Model
 
     protected $appends = [
         'total_ordered_amount',
+        'total_gross_sales',
+        'updated_total_gross_sales'
     ];
 
     public function newEloquentBuilder($query): PurchaseOrderQueryBuilder
