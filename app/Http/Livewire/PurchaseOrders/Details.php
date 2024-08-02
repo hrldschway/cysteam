@@ -27,7 +27,8 @@ class Details extends Component
         return [
             'refresh' => '$refresh',
             'saveFile',
-            'deleteFile'
+            'deleteFile',
+            'recalculateTotalGrossSales'
         ];
     }
 
@@ -39,7 +40,6 @@ class Details extends Component
     public function mount($purchaseOrderId)
     {
         $this->purchaseOrder = PurchaseOrder::find($purchaseOrderId);
-        $this->getTheUpdatedTotalGrossSales();
     }
 
     public function calculateVolume()
@@ -177,21 +177,41 @@ class Details extends Component
         }
     }
 
-    public function getTheUpdatedTotalGrossSales()
+    public function recalculate(PurchaseOrder $purchaseOrder)
     {
-        $this->updatedTotalGrossSales = 0;
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Recalculate Total Gross Sales',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'recalculateTotalGrossSales',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Recalculate',
+            'reverseButtons' => true,
+            'data' => ['purchaseOrder' => $purchaseOrder->id]
+        ]);
+    }
 
-        foreach ($this->purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-            foreach ($purchaseOrderItem->sizes as $size) {
-                $this->updatedTotalGrossSales += ($purchaseOrderItem->item->price_with_tax * $size->total_quantity);
+    public function recalculateTotalGrossSales($data)
+    {
+        if ($purchaseOrder = PurchaseOrder::find(Arr::get($data, 'data.purchaseOrder'))) {
+            foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+                $purchaseOrderItem->selling_price = $purchaseOrderItem->item->price_with_tax;
+                $purchaseOrderItem->save();
             }
 
-            if ($purchaseOrderItem->piece_quantity) {
-                $this->updatedTotalGrossSales += $purchaseOrderItem->item->price_with_tax * $purchaseOrderItem->piece_quantity;
-            }
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The total gross sales was successfully recalculated.',
+            ]);
+
+            return redirect()->route('purchaseOrders.show', $purchaseOrder->id);
         }
-
-        return $this->updatedTotalGrossSales;
     }
 
     public function render()
