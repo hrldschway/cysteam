@@ -126,7 +126,25 @@
 
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted"> Total Ordered Amount</span>
+                                                <span class="text-muted"> Total Gross Sales</span>
+                                            </td>
+                                            <td>
+                                                @money($purchaseOrder->total_gross_sales ?? 0, 'PHP')
+                                            </td>
+                                            <td class="text-right">
+                                                @if($purchaseOrder->total_gross_sales != $purchaseOrder->updated_total_gross_sales)
+                                                    <a wire:click="recalculate({{ $purchaseOrder }})" 
+                                                        data-title="Recalculate the total gross sales" data-toggle="tooltip"
+                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+                                                        <i class="flaticon-refresh icon-md text-primary"></i>
+                                                    </a>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Cost</span>
                                             </td>
                                             <td>
                                                 @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
@@ -136,37 +154,12 @@
 
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted"> Total Gross Sales</span>
-                                            </td>
-                                            <td>
-                                                @money($purchaseOrder->total_gross_sales ?? 0, 'PHP')
-                                            </td>
-                                            <td class="text-right">
-                                                @if($purchaseOrder->total_gross_sales != $updatedTotalGrossSales)
-                                                    <a wire:click="$emit('openModal', 'purchase-orders.view-total-gross-profit', {{ json_encode(['updatedTotalGrossSales' => $updatedTotalGrossSales, 'term' => 'Sales']) }})" 
-                                                        data-title="View updated total gross sales" data-toggle="tooltip"
-                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
-                                                        <i class="flaticon-refresh icon-md text-primary"></i>
-                                                    </a>
-                                                @endif
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Total Gross Profit</span>
                                             </td>
                                             <td>
                                                 @money($purchaseOrder->total_gross_sales - $purchaseOrder->total_ordered_amount ?? 0, 'PHP')
                                             </td>
-                                            <td class="text-right">
-                                                @if($purchaseOrder->total_gross_sales != $updatedTotalGrossSales)
-                                                    <a wire:click="$emit('openModal', 'purchase-orders.view-total-gross-profit', {{ json_encode(['updatedTotalGrossSales' => $updatedTotalGrossSales - $purchaseOrder->total_ordered_amount, 'term' => 'Profit']) }})" 
-                                                        data-title="View updated total gross profit" data-toggle="tooltip"
-                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
-                                                        <i class="flaticon-refresh icon-md text-primary"></i>
-                                                    </a>
-                                                @endif
+                                            <td>
                                             </td>
                                         </tr>
 
@@ -492,7 +485,6 @@
                                         </tr>
                                     </tbody>
                                 </table>
-
                             </div>
                         </div>
                     </div>
