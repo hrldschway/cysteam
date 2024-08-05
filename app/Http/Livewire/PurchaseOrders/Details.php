@@ -40,7 +40,6 @@ class Details extends Component
     public function mount($purchaseOrderId)
     {
         $this->purchaseOrder = PurchaseOrder::find($purchaseOrderId);
-        $this->getTheUpdatedTotalGrossSales();
     }
 
     public function calculateVolume()
