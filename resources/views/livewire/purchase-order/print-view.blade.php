@@ -273,38 +273,48 @@
                 <div class="mt-20">
                     <table class="w-100 text-center">
                         <tr>
-                            <td class="w-25">
-                                <p class="font-weight-bold fs-lg">
-                                    <u>Requested By</u>
-                                </p>
-                                <p class="fs-lg">
-                                    {{ companyPurchaseOrderDetails('REQUESTED_BY') }}
-                                </p>
+                            <td class="w-25 px-5">
+                                <div class="d-flex flex-col">
+                                    <span class="fs-lg">
+                                        {{ companyPurchaseOrderDetails('REQUESTED_BY') }}
+                                    </span>
+                                    <div class="border-b border-dark"></div>
+                                    <span class="font-weight-bold fs-lg">
+                                        Requested By
+                                    </span>
+                                </div>
                             </td>
-                            <td class="w-25">
-                                <p class="font-weight-bold fs-lg">
-                                    <u>Prepared By</u>
-                                </p>
-                                <p class="fs-lg">
-                                    {{ companyPurchaseOrderDetails('PREPARED_BY') }}
-                                </p>
+                            <td class="w-25 px-5">
+                                <div class="d-flex flex-col">
+                                    <span class="fs-lg">
+                                        {{ companyPurchaseOrderDetails('PREPARED_BY') }}
+                                    </span>
+                                    <div class="border-b border-dark"></div>
+                                    <span class="font-weight-bold fs-lg">
+                                        Prepared By
+                                    </span>
+                                </div>
                             </td>
-                            <td class="w-25">
-                                <p class="font-weight-bold fs-lg">
-                                    <u>Checked By</u>
-                                </p>
-                                <p class="fs-lg">
-                                    {{ companyPurchaseOrderDetails('CHECKED_BY') }}
-                                </p>
+                            <td class="w-25 px-5">
+                                <div class="d-flex flex-col">
+                                    <span class="fs-lg">
+                                        {{ companyPurchaseOrderDetails('CHECKED_BY') }}
+                                    </span>
+                                    <div class="border-b border-dark"></div>
+                                    <span class="font-weight-bold fs-lg">
+                                        Checked By
+                                    </span>
+                                </div>
                             </td>
-                            <td class="w-25">
-                                <div>
-                                    <p class="font-weight-bold fs-lg">
-                                        <u>Approved By</u>
-                                    </p>
-                                    <p class="fs-lg">
+                            <td class="w-25 px-5">
+                                <div class="d-flex flex-col">
+                                    <span class="fs-lg">
                                         {{ companyPurchaseOrderDetails('APPROVED_BY') }}
-                                    </p>
+                                    </span>
+                                    <div class="border-b border-dark"></div>
+                                    <span class="font-weight-bold fs-lg">
+                                        Approved By
+                                    </span>
                                 </div>
                             </td>
                         </tr>
