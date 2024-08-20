@@ -21,14 +21,14 @@
                         </div>
                     </div>
                     <div wire:loading class="col-md-12">
-                        <div class="w-100 d-flex justify-content-center align-items-center mb-5">
-                            <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                        <div class="w-100 d-flex justify-content-center align-items-center">
+                            <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                             <span class="text-dark-75 text-xl">Loading...</span>
                         </div>
                     </div>
-					<div class="table-responsive">
+					<div wire:loading.remove>
                         @if ($accountReceivables->isNotEmpty())
-                            <table wire:loading.remove class="table table-borderless table-vertical-center table-head-custom table-head-bg">
+                            <table class="table table-responsive table-borderless table-vertical-center table-head-custom table-head-bg">
                                 <thead>
                                     <th class="whitespace-no-wrap">Customer</th>
                                     <th class="whitespace-no-wrap">Total</th>
@@ -179,6 +179,11 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            @if (method_exists($accountReceivables, 'links'))
+                                <div class="w-100 d-flex justify-content-center">
+                                    {{ $accountReceivables->links() }}
+                                </div>
+                            @endif
                         @else
                             <div class="w-100 d-flex justify-content-center">
                                 <div class="d-flex flex-col align-items-center">
@@ -190,16 +195,11 @@
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
                                     @if ($search)
-                                        <span class="text-lg text-dark mt-5">There are no results for "{{ $search }}".</span>
+                                        <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
                                     @else
                                         <span class="text-lg text-dark mt-5">No results found.</span>
                                     @endif
                                 </div>
-                            </div>
-                        @endif
-                        @if (method_exists($accountReceivables, 'links'))
-                            <div class="w-100 d-flex justify-content-center">
-                                {{ $accountReceivables->links() }}
                             </div>
                         @endif
 					</div>
