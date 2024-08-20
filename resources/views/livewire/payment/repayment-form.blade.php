@@ -93,7 +93,7 @@
 
 									<div class="d-flex flex-col align-items-end">
 										<span class="text-muted text-xs mt-2">
-											Amortization Principal Balance: @money(($this->collectionTransaction->amortizationSchedule->latest_principal - $totalPrincipalAmountPaid) ?? 0, 'PHP')
+											Amortization Principal Balance: @money(($this->collectionTransaction->principal_balance - $totalPrincipalAmountPaid) ?? 0, 'PHP')
 										</span>
 		
 										@error('principal_amount')
