@@ -60,8 +60,8 @@ class RepaymentForm extends Component
             'payment.amount' => ['nullable', 'numeric', 'gt:0'],
             'payment.date' => ['required'],
             'payment.payment_type' => ['required'],
-            'payment.bank'  => ['nullable'],
-            'payment.check_number' => ['nullable'],
+            'payment.bank'  => [$this->payment->payment_type == PaymentType::CHECK ? 'required' : 'nullable'],
+            'payment.check_number' => [$this->payment->payment_type == PaymentType::CHECK ? 'required' : 'nullable'],
             'payment.payment_amount_type' => ['nullable'],
             'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
             'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
@@ -74,9 +74,34 @@ class RepaymentForm extends Component
         $this->validateOnly($propertyName);
     }
 
+	public function getCustomValidation()
+	{
+		$nextCT = CollectionTransaction::where('loan_id', $this->collectionTransaction->loan_id)
+			->where('due_date_at', '>', $this->collectionTransaction->due_date_at)
+			->where('source_type', AmortizationSchedule::class)
+			->whereNotNull('due_date_at')
+			->orderBy('due_date_at')
+			->first();
+
+		if (!is_null($nextCT)) {
+			$totalPrincipalAmountOfCurrentAndNextCT = $this->collectionTransaction->principal_balance + $nextCT->principal_balance;
+			$totalInterestAmountOfCurrentAndNextCT = $this->collectionTransaction->interest_balance + $nextCT->interest_balance;
+	
+			if ($this->principal_amount > $totalPrincipalAmountOfCurrentAndNextCT) {
+				return  session()->flash('message', '₱' . number_format($totalPrincipalAmountOfCurrentAndNextCT, 2) . ' is the maximum principal amount allowed.');
+			}
+			
+			if ($this->interest_amount > $totalInterestAmountOfCurrentAndNextCT) {
+				return  session()->flash('message', '₱' . number_format($totalInterestAmountOfCurrentAndNextCT, 2) . ' is the maximum interest amount allowed.');
+			}
+		}
+	}
+
     public function savePayment($isRedirectToCashReceipt = false)
     {
-        $this->validate();
+		$this->getCustomValidation();
+		$this->validate();
+
 		if ($this->principal_amount > $this->loanPrincipalBalance) {
 			return  session()->flash('message', "You can't make this repayment because you're paying back a sum that exceeds the principal balance.");
 		}
@@ -96,10 +121,10 @@ class RepaymentForm extends Component
         $inputAmount = $this->payment->amount ? $this->payment->amount : 0;
         $amount = $inputAmount;
         $balance = $collectionTransaction->balance;
+
 		$principalDifference = 0;
 		$interestDifference = 0;
 		$vatDifference = 0;
-
 
 		$nextCT = CollectionTransaction::where('loan_id', $collectionTransaction->loan_id)
 			->where('due_date_at', '>', $collectionTransaction->due_date_at)
@@ -108,25 +133,27 @@ class RepaymentForm extends Component
 			->orderBy('due_date_at')
 			->first();
 
-		if ($this->principal_amount > $collectionTransaction->principal_balance) {
-			$principalDifference = $this->principal_amount - $collectionTransaction->principal_balance;
-			$nextCT->balance -= $principalDifference;
-			$nextCT->principal_balance -= $principalDifference;
-			$nextCT->save();
-		}
-
-		if ($this->interest_amount > $collectionTransaction->interest_balance) {
-			$interestDifference = $this->interest_amount - $collectionTransaction->interest_balance;
-			$nextCT->balance -= $interestDifference;
-			$nextCT->interest_balance -= $interestDifference;
-			$nextCT->save();
-		}
-
-		if ($this->vat_amount > $collectionTransaction->vat_balance) {
-			$vatDifference = $this->vat_amount - $collectionTransaction->vat_balance;
-			$nextCT->balance -= $vatDifference;
-			$nextCT->vat_balance -= $vatDifference;
-			$nextCT->save();
+		if (!is_null($nextCT)) {
+			if ($this->principal_amount > $collectionTransaction->principal_balance) {
+				$principalDifference = $this->principal_amount - $collectionTransaction->principal_balance;
+				$nextCT->balance -= $principalDifference;
+				$nextCT->principal_balance -= $principalDifference;
+				$nextCT->save();
+			}
+	
+			if ($this->interest_amount > $collectionTransaction->interest_balance) {
+				$interestDifference = $this->interest_amount - $collectionTransaction->interest_balance;
+				$nextCT->balance -= $interestDifference;
+				$nextCT->interest_balance -= $interestDifference;
+				$nextCT->save();
+			}
+	
+			if ($this->vat_amount > $collectionTransaction->vat_balance) {
+				$vatDifference = $this->vat_amount - $collectionTransaction->vat_balance;
+				$nextCT->balance -= $vatDifference;
+				$nextCT->vat_balance -= $vatDifference;
+				$nextCT->save();
+			}
 		}
 
         $this->payment->amount = $amount;
@@ -377,6 +404,7 @@ class RepaymentForm extends Component
     public function render()
     {
         $collection = Collection::find($this->collectionId);
+		$customer = $collection->customer;
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $paymentTypes = PaymentType::getValues();
 
@@ -389,7 +417,15 @@ class RepaymentForm extends Component
 			}
 		}
 
-        return view('livewire.payment.repayment-form', compact('collection', 'collectionTransaction', 'paymentTypes', 'amortizationSchedule'));
+        return view('livewire.payment.repayment-form', 
+			compact(
+				'collection', 
+				'collectionTransaction', 
+				'paymentTypes', 
+				'amortizationSchedule',
+				'customer'
+			)
+		);
     }
 
 	public function ordinal($number) {
