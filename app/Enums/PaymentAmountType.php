@@ -14,7 +14,7 @@ use BenSampo\Enum\Enum;
  */
 final class PaymentAmountType extends Enum
 {
-    const LENDING_LOAN_VAT       =  'Lending Loan Vat';
+    const LENDING_LOAN_VAT       =  'Lending Loan VAT';
     const LENDING_LOAN_INTEREST  =  'Lending Loan Interest';
     const LENDING_LOAN_PRINCIPAL =  'Lending Loan Principal';
     const PENALTY                =  'Penalty';

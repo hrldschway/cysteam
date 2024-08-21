@@ -147,6 +147,7 @@ trait CollectionTrait
 				$collectionTransaction->payment_type = $payment_amount_type;
 				$collectionTransaction->due_date_at = $payment->date;
 				$collectionTransaction->reference_id = $payment->collection_transaction_id;
+				$collectionTransaction->remarks = $payment_amount_type;			
 				
 				$collectionTransaction->collection_group_id = $parentCollectionTransaction->collection_group_id;
 				$collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
