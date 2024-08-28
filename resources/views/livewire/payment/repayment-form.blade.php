@@ -7,68 +7,50 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- Customer --}}
-                    <div class="form-group row d-flex align-items-center">
-                        <label for="name" class="col-md-4 col-form-label text-md-right">Borrower:</label>
-                        <a href="{{ route('borrowers.show', $loan->borrower->id) }}"
-                            class="col-md-4 col-form-label d-flex flex-col">
-                            @switch(1)
-                                @case(env('LENDING'))
-                                    <span class="text-md font-weight-bolder">
-                                        {{ $collection->customer->name }}
+                    <div class="w-100 d-flex flex-col mb-5 pb-8" style="border-bottom: 1px solid #eee">
+                        <div class="d-flex">
+                            <div class="mr-5">
+                                @if($customer->file)
+                                    <div class="d-flex flex-col">
+                                        <a href="{{ $customer->file->url }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
+                                            <img src="{{ $customer->file->url }}" alt="image" style="
+                                                max-height: 60px;
+                                                min-height: 60px;
+                                                max-width: 60px;
+                                                min-width: 60px;
+                                                object-fit: cover;">
+                                        </a>
+                                    </div>
+                                @else
+                                    <div class="symbol symbol-50 symbol-lg-60 symbol-light-primary">
+                                        <span class="font-size-h3 symbol-label font-weight-boldest">{{ getNameInitials($customer->name) }}</span>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="d-flex flex-col justify-content-between">
+                                <div class="d-flex flex-col line-height-md">
+                                    <a href="{{ route('customers.show', $customer->id) }}" target="_blank" 
+                                        class="font-weight-bold">
+                                        {{ $customer->name }}
+                                    </a>
+                                    <span class="text-dark-50 text-sm font-weight-bold">{{ $customer->company }}</span>
+                                    <span class="text-muted text-sm">
+                                        #<span class="text-dark-75 font-weight-bold">{{ $collectionTransaction->id }}</span>
                                     </span>
-                                    @if ($collection->customer->company)
-                                        <span class="text-sm text-muted">
-                                            {{ $collection->customer->company }}
-                                        </span>
-                                    @endif
-                                @break
-
-                                @case(env('RETAIL'))
-                                    <span class="text-md font-weight-bolder">
-                                        {{ $collection->customer->name }}
-                                    </span>
-                                    @if ($collection->customer->company)
-                                        <span class="text-sm text-muted">
-                                            {{ $collection->customer->company }}
-                                        </span>
-                                    @endif
-                                @break
-
-                                @default
-                                    @if (env('DISTRIBUTOR_POS'))
-                                        <span class="text-md font-weight-bolder">
-                                            {{ $collection->customer->company }}
-                                        </span>
-                                        @if ($collection->customer->extension_name)
-                                            <span class="text-sm text-muted">
-                                                {{ $collection->customer->extension_name }}
-                                            </span>
-                                        @endif
+                                    @if($collection->customer->wallet && $collection->customer->wallet->balance > 0)
                                     @else
-                                        <span class="text-md font-weight-bolder">
-                                            {{ $collection->customer->personnel_name }}
-                                        </span>
-                                        @if ($collection->customer->company)
-                                            <span class="text-sm text-muted">
-                                                {{ $collection->customer->company }}
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-muted text-sm mr-2">Total Amortization Balance: </span>
+                                            <span class="text-success font-weight-bolder text-sm mr-2">
+                                                @money($collectionTransaction->balance ?? 0, 'PHP')
                                             </span>
-                                        @endif
+                                        </div>
                                     @endif
-                            @endswitch
-                        </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     {{-- Customer --}}
-
-                    {{-- Outstanding Balance --}}
-                    <div class="form-group row">
-                        <label for="balance" class="col-md-4 col-form-label text-md-right">Total Amortization Balance:</label>
-
-                        <span class="col-md-6 col-form-label">
-                            @money($collectionTransaction->balance ?? 0, 'PHP')
-                        </span>
-                    </div>
-                    {{-- Outstanding Balance --}}
 
                     <form wire:submit.prevent="savePayment">
                         @csrf
@@ -83,103 +65,104 @@
                             </div>
                         @endif
                         {{-- Principal Amount --}}
-						@if ($this->collectionTransaction->extra_parameter != 'Generated Interest')
-							<div class="form-group row">
-								<label for="principal_amount" class="col-md-4 col-form-label text-md-right">
-									Principal Amount:
-								</label>
-								<div class="col-md-6">
-									<input type="text" wire:model.lazy="principal_amount" id="principal_amount" class="form-control text-right" placeholder="Enter principal amount" autocomplete="off" autofocus>
-
-									<div class="d-flex flex-col align-items-end">
-										<span class="text-muted text-xs mt-2">
-											Amortization Principal Balance: @money(($this->collectionTransaction->amortizationSchedule->latest_principal - $totalPrincipalAmountPaid) ?? 0, 'PHP')
-										</span>
-		
-										@error('principal_amount')
-											<span class="text-red-500 d-block">
-												<strong>{{ $message }}</strong>
-											</span>
-										@enderror
-									</div>
-								</div>
-							</div>
-						@endif
-                        {{-- Principal Amount --}}
-
-						{{-- Interest Amount --}}
-						<div class="form-group row">
-							<label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest
-								Amount:</label>
-							<div class="col-md-6">
-								<input type="text" wire:model="interest_amount" id="interest_amount" class="form-control text-right" placeholder="Enter interest amount" autocomplete="off" autofocus>
-
-								<div class="d-flex flex-col align-items-end">
-									<span class="text-muted text-xs mt-2">
-										Amortization Interest Balance: @money(($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) ?? 0, 'PHP')
-										{{-- @if ($generatedInterests)
-											Amortization Interest Balance + Generated Interest: @money((($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) + $totalPayableInterestAmount) ?? 0, 'PHP')
-										@else
-											Amortization Interest Balance: @money((($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) + $totalPayableInterestAmount) ?? 0, 'PHP')
-										@endif --}}
-									</span>
-	
-									@error('interest_amount')
-										<span class="text-red-500">
-											<strong>{{ $message }}</strong>
-										</span>
-									@enderror
-								</div>
-							</div>
-						</div>
-						{{-- Interest Amount --}}
-
-						{{-- Vat Amount --}}
-						<div class="form-group row">
-							<label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
-							<div class="col-md-6">
-								<input type="text" value="{{ number_format($vat_amount, 2) }}" readonly id="vat_amount" class="form-control text-right" placeholder="Enter VAT amount" autocomplete="off" autofocus>
-
-								<div class="d-flex flex-col align-items-end">
-									@error('vat_amount')
-										<span class="text-red-500">
-											<strong>{{ $message }}</strong>
-										</span>
-									@enderror
-								</div>
-							</div>
-						</div>
-						{{-- Vat Amount --}}
-					
-
-                        {{-- Date --}}
-                        <div class="form-group row">
-                            <label for="paymentDate" class="col-md-4 col-form-label text-md-right">
-                                Payment Date:
-                            </label>
-
+                        <div class="row">
                             <div class="col-md-6">
-                                <div wire:ignore class="input-group date">
-                                    <input id="paymentDate" type="text" class="form-control datepicker field" data-date-autoclose="true" 
-                                        name="date" readonly placeholder="Select date" />
-                                    <div class="input-group-append">
-                                        <span class="input-group-text">
-                                            <i class="la la-calendar-check-o"></i>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1"
+                                        class="block text-gray-700 text-sm font-bold mb-1">Principal Amount</label>
+        
+                                    <input type="text" wire:model.lazy="principal_amount" id="principal_amount" 
+                                        class="form-control text-right" placeholder="Enter principal amount" 
+                                            autocomplete="off" autofocus>
+        
+                                    <div class="d-flex flex-col align-items-end">
+                                        <span class="text-muted text-xs mt-2">
+                                            Amortization Principal Balance: @money(($this->collectionTransaction->principal_balance - $totalPrincipalAmountPaid) ?? 0, 'PHP')
                                         </span>
+        
+                                        @error('principal_amount')
+                                            <span class="text-red-500 d-block">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
                                     </div>
                                 </div>
-                                @error('payment.date')
-                                    <span class="text-red-500">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1"
+                                        class="block text-gray-700 text-sm font-bold mb-1">Interest Amount</label>
+        
+                                    <input type="text" wire:model="interest_amount" id="interest_amount" 
+                                        class="form-control text-right" placeholder="Enter interest amount" 
+                                            autocomplete="off" autofocus>
+
+                                    <div class="d-flex flex-col align-items-end">
+                                        <span class="text-muted text-xs mt-2">
+                                            Amortization Interest Balance: @money(($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) ?? 0, 'PHP')
+                                            {{-- @if ($generatedInterests)
+                                                Amortization Interest Balance + Generated Interest: @money((($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) + $totalPayableInterestAmount) ?? 0, 'PHP')
+                                            @else
+                                                Amortization Interest Balance: @money((($this->collectionTransaction->interest_balance - $totalInterestAmountPaid) + $totalPayableInterestAmount) ?? 0, 'PHP')
+                                            @endif --}}
+                                        </span>
+        
+                                        @error('interest_amount')
+                                            <span class="text-red-500">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1"
+                                        class="block text-gray-700 text-sm font-bold mb-1">VAT Amount</label>
+
+                                    <input type="text" value="{{ number_format($vat_amount, 2) }}" readonly id="vat_amount" 
+                                        class="form-control text-right" placeholder="Enter VAT amount" 
+                                            autocomplete="off" autofocus>
+
+                                    <div class="d-flex flex-col align-items-end">
+                                        @error('vat_amount')
+                                            <span class="text-red-500">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1"
+                                        class="block text-gray-700 text-sm font-bold mb-1">Payment Date</label>
+    
+                                    <div wire:ignore class="input-group date">
+                                        <input wire:model="payment.date" id="paymentDate" type="text" class="form-control datepicker field" data-date-autoclose="true" 
+                                            name="date" readonly placeholder="Select date" />
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">
+                                                <i class="la la-calendar-check-o"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+    
+                                    @error('payment.date')
+                                        <span class="text-red-500">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
                             </div>
                         </div>
-                        {{-- Date --}}
 
                         {{-- Payment Type --}}
-                        <div class="form-group row">
-                            <label for="payment_type" class="col-md-4 col-form-label text-md-right">Payment
+                        <div class="form-group row mb-3">
+                            <label for="payment_type" class="col-md-4 col-form-label text-md-right text-gray-700 text-sm font-bold">Payment
                                 Type:</label>
                             <div class="col-md-6 radio-inline">
                                 @foreach ($paymentTypes as $paymentType)
@@ -202,68 +185,59 @@
                         </div>
                         {{-- Payment Type --}}
 
-                        {{-- Bank --}}
-                        <div class="form-group row">
-                            <label for="bank" class="col-md-4 col-form-label text-md-right">Bank:</label>
-                            <div class="col-md-6">
-                                <input wire:model.lazy="payment.bank" type="text" id="bank" class="form-control"
-                                    placeholder="Bank" autocomplete="off" autofocus>
-
-                                @error('payment.bank')
-                                    <span class="text-red-500">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                        @if($this->payment->payment_type == App\Enums\PaymentType::CHECK)
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="exampleFormControlInput1"
+                                            class="block text-gray-700 text-sm font-bold mb-1">Bank</label>
+                                        
+                                        <input wire:model.lazy="payment.bank" type="text" id="bank" class="form-control"
+                                            placeholder="Bank" autocomplete="off" autofocus>
+        
+                                        @error('payment.bank')
+                                            <span class="text-red-500">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            
+                            
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="exampleFormControlInput1"
+                                            class="block text-gray-700 text-sm font-bold mb-1">Check Number</label>
+                                        
+                                        <input wire:model.lazy="payment.check_number" type="text" id="check_number"
+                                            class="form-control" placeholder="Check Number" autocomplete="off" autofocus>
+        
+                                        @error('payment.check_number')
+                                            <span class="text-red-500">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        {{-- Bank --}}
+                        @endif
 
-                        {{-- Check Number --}}
-                        <div class="form-group row">
-                            <label for="check_number" class="col-md-4 col-form-label text-md-right">Check
-                                Number:</label>
-                            <div class="col-md-6">
-                                <input wire:model.lazy="payment.check_number" type="text" id="check_number"
-                                    class="form-control" placeholder="Check Number" autocomplete="off" autofocus>
+                        <div class="w-100 d-flex justify-content-end mt-8">
+                            <button wire:click.prevent="savePayment({{ false }})" class="btn btn-primary py-2 px-4 rounded mr-3" wire:loading.attr="disabled" wire:target="savePayment({{ false }})">
+                                <div class="d-flex align-items-center">
+                                    <span wire:loading wire:target="savePayment({{ false }})" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                    <span wire:loading wire:target="savePayment({{ false }})">Creating...</span>
+                                </div>
+                                <span wire:loading.remove wire:target="savePayment({{ false }})">Create Payment</span>
+                            </button>
 
-                                @error('payment.check_number')
-                                    <span class="text-red-500">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        {{-- Check Number --}}
-
-                        <div class="form-group row mb-0">
-                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-								@if ($principal_amount > $loanPrincipalBalance)
-									<p class="text-danger font-size-lg font-weight-normal pt-5 mb-2 text-primary">
-										You can't make this repayment because you're paying back a sum that exceeds the principal balance.
-									</p>
-								{{-- @elseif (($interest_amount + $totalInterestAmountPaid) > ($collectionTransaction->amortizationSchedule->latest_interest + $totalPayableInterestAmount))
-									<p class="text-danger font-size-lg font-weight-normal pt-5 mb-2 text-primary">
-										You can't make this repayment because you're paying back a sum that exceeds the interest balance of @money(($collectionTransaction->amortizationSchedule->latest_interest + $totalPayableInterestAmount) - $totalInterestAmountPaid, 'PHP').
-									</p> --}}
-								@elseif ($principal_amount <= $loanPrincipalBalance)
-									<button wire:click.prevent="savePayment({{ false }})" class="btn btn-primary py-2 px-4 rounded mr-3" wire:loading.attr="disabled" wire:target="savePayment({{ false }})">
-										<div class="d-flex align-items-center">
-											<span wire:loading wire:target="savePayment({{ false }})" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-											<span wire:loading wire:target="savePayment({{ false }})">Creating...</span>
-										</div>
-										<span wire:loading.remove wire:target="savePayment({{ false }})">Create Payment</span>
-									</button>
-
-									<button wire:click.prevent="savePayment({{ true }})" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment({{ true }})">
-										<div class="d-flex align-items-center">
-											<span wire:loading wire:target="savePayment({{ true }})" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-											<span wire:loading wire:target="savePayment({{ true }})">Creating...</span>
-										</div>
-										<span wire:loading.remove wire:target="savePayment({{ true }})">Create and View Cash Receipt</span>
-									</button>
-								@endif
-                                
-                            </div>
+                            <button wire:click.prevent="savePayment({{ true }})" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment({{ true }})">
+                                <div class="d-flex align-items-center">
+                                    <span wire:loading wire:target="savePayment({{ true }})" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                    <span wire:loading wire:target="savePayment({{ true }})">Creating...</span>
+                                </div>
+                                <span wire:loading.remove wire:target="savePayment({{ true }})">Create and View Cash Receipt</span>
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -290,6 +264,7 @@
             $(function() {
                 $('.datepicker').datepicker({
                     todayHighlight: true,
+                    orientation: "bottom right",
                     templates: arrows
                 });
             });
