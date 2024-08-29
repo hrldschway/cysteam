@@ -90,6 +90,12 @@
                                             {{ $loan->state }}
                                         </div>
                                     @break
+
+                                    @case(App\Enums\LoanState::CANCELLED)
+                                        <div class="label label-md label-light-danger label-inline mt-2 mr-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                    @break
                                 @endswitch
                                 @if ($loan->loan_number)
                                     <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedLoan' => $loan->id, 'selectedFilter' => 'outstanding-balance']) }}"
