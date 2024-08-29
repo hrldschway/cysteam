@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\Cart;
@@ -329,6 +330,7 @@ trait AccountReceivableTrait
 			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
 			->whereNull('collection_transactions.deleted_at')
 			->where('collections.id', $collectionId)
+			->where('loans.state', '!=', LoanState::CANCELLED)
 			->where('collection_transactions.type', '!=', CollectionTransactionType::CANCEL)
 			->when($collectionGroupId != 'All', function ($query) use ($collectionGroupId) {
 				$query->where('collection_transactions.collection_group_id', $collectionGroupId);
