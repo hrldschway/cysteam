@@ -159,7 +159,7 @@ class LoanSettingForm extends Component
             whereHas('loan', function ($query) {
                 $query->where('loan_id', $this->loan->id);
             })->where('source_type', Payment::class)
-            ->where('type', CollectionTransactionType::ADD)->exists();
+            ->where('type', CollectionTransactionType::PAYMENT)->exists();
 
         return view('livewire.loan-settings.loan-setting-form', 
             compact(
