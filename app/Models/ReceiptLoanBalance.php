@@ -41,7 +41,7 @@ class ReceiptLoanBalance extends Model
      */
     public function loan()
     {
-        return $this->belongsTo('App\Loan');
+        return $this->belongsTo(Loan::class);
     }
 
     /**
@@ -49,6 +49,6 @@ class ReceiptLoanBalance extends Model
      */
     public function collectionTransaction()
     {
-        return $this->belongsTo('App\CollectionTransaction', 'collection_transaction_id');
+        return $this->belongsTo(CollectionTransaction::class, 'collection_transaction_id');
     }
 }

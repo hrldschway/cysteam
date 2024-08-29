@@ -114,7 +114,7 @@
                     <div class="d-flex flex-column text-dark-75">
                         <span class="font-weight-bolder font-size-sm">Total Loan</span>
                         <span class="font-weight-bolder font-size-h5">
-                        <span class="text-dark-50 font-weight-bold">@money($borrower->loans()->sum('amount'), 'PHP')
+                        <span class="text-dark-50 font-weight-bold">@money($totalPrincipalAmount, 'PHP')
                     </div>
                 </div>
                 <!--end::Item-->
@@ -126,7 +126,7 @@
                     <div class="d-flex flex-column text-dark-75">
                         <span class="font-weight-bolder font-size-sm">Total Interest</span>
                         <span class="font-weight-bolder font-size-h5">
-                        <span class="text-dark-50 font-weight-bold">@money($borrower->loans->sum('total_interest'), 'PHP')
+                        <span class="text-dark-50 font-weight-bold">@money($totalInterestAmount, 'PHP')
                     </div>
                 </div>
                 <!--end::Item-->

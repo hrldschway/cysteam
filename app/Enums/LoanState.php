@@ -12,6 +12,7 @@ use BenSampo\Enum\Enum;
  * @method static static NOT_TAKEN_UP()
  * @method static static APPROVED()
  * @method static static REJECTED()
+ * @method static static CANCELLED()
  */
 final class LoanState extends Enum
 {
@@ -22,4 +23,5 @@ final class LoanState extends Enum
     const NOT_TAKEN_UP  =   'Not Taken Up';
     const APPROVED      =   'Approved';
     const REJECTED      =   'Rejected';
+    const CANCELLED     =   'Cancelled';
 }

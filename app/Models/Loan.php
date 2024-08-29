@@ -112,6 +112,6 @@ class Loan extends Model
 
 	public function receiptLoanBalances()
     {
-        return $this->hasMany('App\ReceiptLoanBalance', 'loan_id');
+        return $this->hasMany(ReceiptLoanBalance::class, 'loan_id');
     }
 }

@@ -3,13 +3,9 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\BorrowerApplicationState;
-use App\Enums\PaymentAmountType;
 use App\Models\BorrowerApplication;
-use App\Models\CollectionTransaction;
 use App\Models\Comment;
 use App\Models\Loan;
-use App\Models\LoanPenalty;
-use App\Models\Payment;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -30,15 +26,10 @@ class LoanDetails extends Component
     {
         return [
             'refresh' => '$refresh',
+            'refreshLoan' => '$refresh',
             'deleteLoan',
-            'refreshLoan',
             'saveLoan'
         ];
-    }
-
-    public function refreshLoan()
-    {
-        $refresh;
     }
 
     public function changeTabDisplay($tabDisplay)

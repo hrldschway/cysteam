@@ -2,9 +2,14 @@
 
 namespace App\Http\Livewire\LoanSettings;
 
+use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
+use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanSetting;
+use App\Models\Payment;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -12,7 +17,7 @@ class LoanSettingForm extends Component
 {
     use LivewireAlert;
 
-    public $loanId, $loanSettingId;
+    public $loanSettingId;
     public $loanSetting;
     public $settingLoanState;
     public $loan;
@@ -31,8 +36,7 @@ class LoanSettingForm extends Component
 
     public function mount($loanId, $loanSettingId = null)
     {
-        $this->loanId = $loanId;
-        $this->loan = Loan::find($this->loanId);
+        $this->loan = Loan::find($loanId);
         $this->settingLoanState = $this->loan->state;
         $this->loanSetting = LoanSetting::findOrNew($loanSettingId);
 
@@ -54,7 +58,7 @@ class LoanSettingForm extends Component
 
         $statusMessage = 'Loan settings updated.';
 
-        $this->loanSetting->loan_id = $this->loanId;
+        $this->loanSetting->loan_id = $this->loan->id;
         $this->loanSetting->save();
 
         $this->loan->state = $this->settingLoanState;
@@ -73,10 +77,95 @@ class LoanSettingForm extends Component
         ]);
     }
 
+    public function cancel(int $loanId)
+    {
+        $this->dispatchBrowserEvent('cancel-loan', compact('loanId'));
+    }
+
+    public function validateCancelLoanPassword(int $loanId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
+    public function cancelLoan(int $loan, $attributes = [])
+    {
+        if ($loan = Loan::find($loan)) {
+            $loan->loan_number = $loan->loan_number . ' - CANCELLED';
+            $loan->state = LoanState::CANCELLED;
+            $loan->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => 'The loan has been cancelled.',
+            ]);
+
+            return redirect()->route('borrowers.show', $this->loan->borrower_id);
+        }
+    }
+
+    public function restore(int $loanId)
+    {
+        $this->dispatchBrowserEvent('restore-loan', compact('loanId'));
+    }
+
+    public function validateRestoreLoanPassword(int $loanId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
+    public function restoreLoan(int $loan, $attributes = [])
+    {
+        if ($loan = Loan::find($loan)) {
+            $loan->loan_number = str_replace(' - CANCELLED', '', $loan->loan_number);
+            $loan->state = LoanState::OPEN;
+            $loan->save();
+            
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => 'The loan has been cancelled.',
+            ]);
+
+            return redirect()->route('loans.show', $loan->id);
+        }
+    }
+
     public function render()
     {
         $loanStates = [LoanState::OPEN, LoanState::DEFAULT];
 
-        return view('livewire.loan-settings.loan-setting-form', compact('loanStates'));
+        $hasPayment = CollectionTransaction::
+            whereHas('loan', function ($query) {
+                $query->where('loan_id', $this->loan->id);
+            })->where('source_type', Payment::class)
+            ->where('type', CollectionTransactionType::PAYMENT)->exists();
+
+        return view('livewire.loan-settings.loan-setting-form', 
+            compact(
+                'loanStates',
+                'hasPayment'
+            )
+        );
     }
 }

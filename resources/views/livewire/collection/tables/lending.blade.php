@@ -72,6 +72,11 @@
                                 {{ $collectionTransaction->collection_group_name }}
                             </span>
                         @endif
+                        @if($collectionTransaction->loan)
+                            <span class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
+                                {{ $collectionTransaction->loan->loan_number }}
+                            </span>
+                        @endif
                     </td>
                     <td class="align-top">
                         @switch($collectionTransaction->source_type)

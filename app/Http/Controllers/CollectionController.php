@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
 use App\Exports\Collection\CollectionTransactionsExport;
 use App\Exports\CollectionOverviewExport;
 use App\Exports\StatementOfAccountExport;
@@ -201,12 +202,13 @@ class CollectionController extends Controller
 
     public function loans(Request $request, Customer $customer)
     {
-        $loans = Loan::where(
-            'borrower_id',
-            Borrower::select('id')
-                ->where('customer_id', $customer->id)
-                ->pluck('id')
-                ->first()
+        $loans = Loan::where('state', '!=', LoanState::CANCELLED)
+            ->where(
+                'borrower_id',
+                Borrower::select('id')
+                    ->where('customer_id', $customer->id)
+                    ->pluck('id')
+                    ->first()
         );
 
         $loans->select('id')
