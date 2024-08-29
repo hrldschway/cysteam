@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Collection;
 
 use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentHistoryTypeEnum;
+use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
@@ -620,11 +621,17 @@ class Transaction extends Component
         $loans = [];
 
         $totalAmountPayable = CollectionTransaction::where('collection_id', $this->collectionId)->where('type', 'add')
+            ->whereHas('loan', function ($query) {
+                $query->where('state', '!=', LoanState::CANCELLED);
+            })
             ->when($this->selectedLoan && is_numeric($this->selectedLoan), function ($query) {
                 $query->where('loan_id', $this->selectedLoan);
             })
             ->sum('amount');
         $totalAmountPayment = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
+            ->whereHas('loan', function ($query) {
+                $query->where('state', '!=', LoanState::CANCELLED);
+            })
             ->when($this->selectedLoan && is_numeric($this->selectedLoan), function ($query) {
                 $query->where('loan_id', $this->selectedLoan);
             })
@@ -666,6 +673,7 @@ class Transaction extends Component
                 ->sum('amount');
 
             $loans = Loan::select('id', 'loan_number')
+                ->where('state', '!=', LoanState::CANCELLED)
                 ->where(
                     'borrower_id',
                     Borrower::select('id')
