@@ -8,10 +8,15 @@ use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\Collateral;
 use App\Models\CollectionTransaction;
+use App\Models\File;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
+use App\Models\LoanFile;
 use App\Models\LoanGuarantor;
+use App\Models\LoanPenalty;
+use App\Models\LoanPromissoryNote;
 use App\Models\LoanSetting;
+use App\Models\ReceiptLoanBalance;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -25,20 +30,16 @@ class LoanIndex extends Component
     use CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
     protected $pageName = 'loanPage';
-
+    
     public $borrowerId;
-
     public $search;
-
     public $selectedState = 'All';
-
-    public $loanStates;
 
     protected function getLoans()
     {
-        $loans = Loan::where('borrower_id', $this->borrowerId)->where('state', '!=', LoanState::REJECTED);
+        $loans = Loan::where('borrower_id', $this->borrowerId)->where('state', '!=', LoanState::REJECTED)
+            ->where('state', '!=', LoanState::CANCELLED);
 
         if (in_array($this->selectedState, LoanState::getValues())) {
             $loans = $loans->where('state', $this->selectedState);
@@ -164,9 +165,16 @@ class LoanIndex extends Component
                 ]);
             } else {
                 BorrowerApplication::where('loan_id', $loan->id)->delete();
+                CollectionTransaction::where('loan_id', $loan->id)->delete();
                 Collateral::where('loan_id', $loan->id)->delete();
                 LoanDeduction::where('loan_id', $loan->id)->delete();
                 LoanGuarantor::where('loan_id', $loan->id)->delete();
+                LoanSetting::where('loan_id', $loan->id)->delete();
+                LoanFile::where('loan_id', $loan->id)->delete();
+                LoanPenalty::where('loan_id', $loan->id)->delete();
+                LoanPromissoryNote::where('loan_id', $loan->id)->delete();
+                ReceiptLoanBalance::where('loan_id', $loan->id)->delete();
+                $loan->files()->delete();
                 $loan->delete();
                 $this->alert('success', '', [
                     'position' => 'center',
@@ -180,7 +188,6 @@ class LoanIndex extends Component
 
     public function mount($borrowerId)
     {
-        $this->loanStates = LoanState::getValues();
         $this->borrowerId = $borrowerId;
     }
 
