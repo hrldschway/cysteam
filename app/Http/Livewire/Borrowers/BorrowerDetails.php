@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Borrowers;
 
+use App\Enums\LoanState;
 use App\Models\BankTransaction;
 use App\Models\Borrower;
 use App\Models\CollectionTransaction;
@@ -30,9 +31,17 @@ class BorrowerDetails extends Component
 
     public function render()
     {
+        $totalPrincipalAmount = $this->borrower->loans()->where('state', '!=', LoanState::CANCELLED)
+            ->where('state', '!=', LoanState::REJECTED)->sum('amount');
+
+        $totalInterestAmount = $this->borrower->loans()->where('state', '!=', LoanState::CANCELLED)
+            ->where('state', '!=', LoanState::REJECTED)->sum('total_interest');
+
         $totalLoanPenaltiesAmount = CollectionTransaction::
             where('borrower_id', $this->borrower->id)
-                ->where('source_type', LoanPenalty::class)->sum('amount');
+            ->whereHas('loan', function ($query) {
+                $query->where('state', '!=', LoanState::CANCELLED);
+            })->where('source_type', LoanPenalty::class)->sum('amount');
 
         $borrowerBankTransactionsCount = BankTransaction::whereHas('bank', function ($query) {
             $query->where('borrower_id', $this->borrower->id);
@@ -43,6 +52,8 @@ class BorrowerDetails extends Component
 
         return view('livewire.borrowers.borrower-details', 
             compact(
+                'totalPrincipalAmount',
+                'totalInterestAmount',
                 'totalLoanPenaltiesAmount',
                 'borrowerBankTransactionsCount',
                 'borrowerComments'
