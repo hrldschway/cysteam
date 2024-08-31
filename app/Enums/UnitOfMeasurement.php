@@ -87,4 +87,6 @@ final class UnitOfMeasurement extends Enum
     const CUBIC_METER = 'CUM';
     const SACK = 'SCK';
     const TONNER = 'TON';
+    const TRAY = 'TRAY';
+    const TRIP = 'TRIP';
 }
