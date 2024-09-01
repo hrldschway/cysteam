@@ -330,7 +330,9 @@ trait AccountReceivableTrait
 			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
 			->whereNull('collection_transactions.deleted_at')
 			->where('collections.id', $collectionId)
-			->where('loans.state', '!=', LoanState::CANCELLED)
+			->when(env('LENDING'), function ($query) {
+				$query->where('loans.state', '!=', LoanState::CANCELLED);
+			})
 			->where('collection_transactions.type', '!=', CollectionTransactionType::CANCEL)
 			->when($collectionGroupId != 'All', function ($query) use ($collectionGroupId) {
 				$query->where('collection_transactions.collection_group_id', $collectionGroupId);
