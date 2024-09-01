@@ -621,17 +621,21 @@ class Transaction extends Component
         $loans = [];
 
         $totalAmountPayable = CollectionTransaction::where('collection_id', $this->collectionId)->where('type', 'add')
-            ->whereHas('loan', function ($query) {
-                $query->where('state', '!=', LoanState::CANCELLED);
-            })
+            ->when(env('LENDING'), function ($query) {
+                $query->whereHas('loan', function ($query) {
+                    $query->where('state', '!=', LoanState::CANCELLED);
+                });
+            }) 
             ->when($this->selectedLoan && is_numeric($this->selectedLoan), function ($query) {
                 $query->where('loan_id', $this->selectedLoan);
             })
             ->sum('amount');
         $totalAmountPayment = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
-            ->whereHas('loan', function ($query) {
-                $query->where('state', '!=', LoanState::CANCELLED);
-            })
+            ->when(env('LENDING'), function ($query) {
+                $query->whereHas('loan', function ($query) {
+                    $query->where('state', '!=', LoanState::CANCELLED);
+                });
+            })    
             ->when($this->selectedLoan && is_numeric($this->selectedLoan), function ($query) {
                 $query->where('loan_id', $this->selectedLoan);
             })
