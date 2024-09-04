@@ -89,4 +89,5 @@ final class UnitOfMeasurement extends Enum
     const TONNER = 'TON';
     const TRAY = 'TRAY';
     const TRIP = 'TRIP';
+    const TANK = 'TANK';
 }
