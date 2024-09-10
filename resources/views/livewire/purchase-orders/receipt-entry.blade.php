@@ -10,9 +10,18 @@
 
                 <div class="card-toolbar">
                     @if ($purchaseOrder->is_completed)
-                        <div class="btn btn-sm btn-success" disabled style="cursor: not-allowed">
-                            <i class="icon-md la la-check-circle"></i> Completed
-                        </div>
+                        @if($hasNoReceiptEntryInventory && $hasNoPayable)
+                            <div wire:ignore>
+                                <button wire:click="revert({{ $purchaseOrder->id }})" class="btn btn-sm btn-primary mr-2">
+                                    <i class="la la-undo-alt icon-md pr-0"></i>
+                                    Revert
+                                </button>
+                            </div>
+                        @endif
+                        <span class="label label-light-success label-inline">
+                            <i class="la la-check-double icon-md text-success mr-1"></i>
+                            <span class="font-weight-bolder">COMPLETED</span>
+                        </span>
                     @else
                         @if ($purchaseOrder->has_receipt_entry_inventory_without_payable)
                             <button class="btn btn-sm btn-primary mr-2"
@@ -26,7 +35,7 @@
 
                             @if ($purchaseOrder->is_finalized)
                                 <button class="btn btn-sm btn-primary" wire:click="confirmCompletePurchaseOrder">
-                                    <i class="icon-md la la-check-circle"></i> Complete
+                                    <i class="icon-md la la-check-circle"></i> Mark As Completed
                                 </button>
                             @endif
                         @endif
@@ -34,7 +43,7 @@
                 </div>
             </div>
 
-            <div class="card-body">
+            <div class="card-body pt-0">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">
