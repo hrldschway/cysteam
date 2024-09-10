@@ -5,7 +5,9 @@ namespace App\Http\Livewire\PurchaseOrders;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseOrderState;
 use App\Models\File;
+use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
+use App\Models\ReceiptEntryInventory;
 use App\Traits\GeneralInventorable;
 use App\Traits\DiscountTrait;
 use Illuminate\Support\Arr;
@@ -36,7 +38,8 @@ class ReceiptEntry extends Component
             'refreshReceiptEntries',
             'refresh' => '$refresh',
             'saveFile',
-            'deleteFile'
+            'deleteFile',
+            'revertPurchaseOrder'
         ];
     }
 
@@ -165,6 +168,7 @@ class ReceiptEntry extends Component
             'showCancelButton' => true,
             'onDismissed' => '',
             'cancelButtonText' => 'No',
+            'reverseButtons' => true,
         ]);
     }
 
@@ -179,6 +183,7 @@ class ReceiptEntry extends Component
             'onConfirmed' => 'completePurchaseOrder',
             'showCancelButton' => true,
             'onDismissed' => '',
+            'reverseButtons' => true,
         ]);
     }
 
@@ -283,6 +288,57 @@ class ReceiptEntry extends Component
         }
     }
 
+    public function revert(PurchaseOrder $purchaseOrder)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Revert Completed Purchase Order',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'revertPurchaseOrder',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'CONFIRM',
+            'reverseButtons' => true,
+            'data' => ['purchaseOrder' => $purchaseOrder->id]
+        ]);
+    }
+
+    public function revertPurchaseOrder($data)
+    {
+        if ($purchaseOrder = PurchaseOrder::find(Arr::get($data, 'data.purchaseOrder'))) {
+            $hasNoReceiptEntryInventory = ReceiptEntryInventory::
+                whereIn('purchase_order_item_id', $purchaseOrder->purchaseOrderItems()->select('id')->pluck('id'))
+                    ->doesntExist();
+
+            $hasNoPayable = PayableTransaction::where('source_type', PurchaseOrder::class)
+                ->where('source_id', $purchaseOrder->id)
+                    ->doesntExist();
+            if ($hasNoReceiptEntryInventory && $hasNoPayable) {
+                $purchaseOrder->state = PurchaseOrderState::IN_PROGRESS;
+                $purchaseOrder->save();
+
+                $this->alert('success', '', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'The completed purchase order was successfully reverted.',
+                ]);
+            } else {
+                $this->alert('warning', '', [
+                    'position' => 'center',
+                    'timer' => null,
+                    'toast' => false,
+                    'showCancelButton' => true,
+                    'cancelButtonText' => 'Close',
+                    'text' => 'Please note that purchase orders sent to Payables or Inventories cannot be modified or canceled after submission. Please review all details carefully before proceeding.',
+                ]);
+            }
+        }
+    }
+
     public function render()
     {
         $purchaseOrder = $this->getPurchaseOrder();
@@ -314,13 +370,23 @@ class ReceiptEntry extends Component
             return $file;
         });
 
+        $hasNoReceiptEntryInventory = ReceiptEntryInventory::
+            whereIn('purchase_order_item_id', $purchaseOrder->purchaseOrderItems()->select('id')->pluck('id'))
+                ->doesntExist();
+
+        $hasNoPayable = PayableTransaction::where('source_type', PurchaseOrder::class)
+            ->where('source_id', $purchaseOrder->id)
+                ->doesntExist();
+
         return view('livewire.purchase-orders.receipt-entry', compact(
             'isCompleted',
             'purchaseOrder',
             'purchaseOrderItems',
             'receiptEntries',
             'isReadyForInventory',
-            'supportingFiles'
+            'supportingFiles',
+            'hasNoReceiptEntryInventory',
+            'hasNoPayable'
         ));
     }
 }
