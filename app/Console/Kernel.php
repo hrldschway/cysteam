@@ -41,6 +41,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('accounting:process-accounting-transactions')->everyThirtyMinutes();
         $schedule->command('network-flow-operation:generate')->everyMinute();
         $schedule->command('reward:sync')->everyMinute();
+        $schedule->command('subscription-payment:generate')->monthly();
+        $schedule->command('subscription:deactivate')->monthlyOn(16);
 		$schedule->command('loan:generate-interest')
 					->everyMinute()
 					->between('1:00', '3:00');

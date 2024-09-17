@@ -212,6 +212,7 @@ use App\Http\Controllers\SalespersonTargetSaleController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
+use App\Http\Controllers\SubscriptionPaymentController;
 use App\Http\Controllers\TaskController;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
@@ -237,6 +238,13 @@ Route::group(['middleware' => ['auth']], function () {
 
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/under-maintenance', [DashboardController::class, 'maintenance'])->name('maintenance');
+});
+
+Route::group(['middleware' => ['auth', 'checkSuspended', 'checkMaintenance']], function () {
+    Route::name('subscriptionPayments.')->group(function () {
+        Route::get('subscription-payments', [SubscriptionPaymentController::class, 'index'])->name('index');
+        Route::get('subscription-payments/{subscriptionPayment}', [SubscriptionPaymentController::class, 'show'])->name('show');
+    });
 });
 
 Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'checkMaintenance']], function () {

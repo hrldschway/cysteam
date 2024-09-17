@@ -1,0 +1,85 @@
+<div>
+    @if($isVisible)
+        <div class="alert-display bg-light-warning">
+            <div class="d-flex">
+                <span class="svg-icon svg-icon-warning svg-icon-2x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Code\Warning-2.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                        <rect x="0" y="0" width="24" height="24"/>
+                        <path d="M11.1669899,4.49941818 L2.82535718,19.5143571 C2.557144,19.9971408 2.7310878,20.6059441 3.21387153,20.8741573 C3.36242953,20.9566895 3.52957021,21 3.69951446,21 L21.2169432,21 C21.7692279,21 22.2169432,20.5522847 22.2169432,20 C22.2169432,19.8159952 22.1661743,19.6355579 22.070225,19.47855 L12.894429,4.4636111 C12.6064401,3.99235656 11.9909517,3.84379039 11.5196972,4.13177928 C11.3723594,4.22181902 11.2508468,4.34847583 11.1669899,4.49941818 Z" fill="#000000" opacity="0.3"/>
+                        <rect fill="#000000" x="11" y="9" width="2" height="7" rx="1"/>
+                        <rect fill="#000000" x="11" y="17" width="2" height="2" rx="1"/>
+                    </g>
+                </svg><!--end::Svg Icon--></span>
+                <div class="d-flex flex-col ml-2 mt-1">
+                    <span class="text-warning text-xl font-weight-bolder">Subscription Renewal</span>
+                    <span>
+                        Please provide proof of payment within 15 days. You can do so by 
+                        uploading a screenshot or photo of your receipt
+                        <a href="{{ route('subscriptionPayments.show', $subscriptionPayment->id) }}" class="click-link">
+                            here<span class="text-dark-75">.</span>
+                        </a>
+                    </span>
+                </div>
+            </div>
+            <div class="mt-2">
+                <i wire:click="close" wire:loading.remove class="la la-close text-warning cursor-pointer"></i>
+                <span wire:loading wire:target="close" style="margin-bottom: 5px"
+                    class="spinner spinner-track spinner-warning spinner-sm mr-5" role="status" aria-hidden="true"></span>
+            </div>
+        </div>
+    @endif
+
+    @if($isHidden)
+        <div class="alert-display bg-light-danger">
+            <div class="d-flex">
+                <span class="svg-icon svg-icon-danger svg-icon-2x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Code\Warning-2.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                        <rect x="0" y="0" width="24" height="24"/>
+                        <path d="M11.1669899,4.49941818 L2.82535718,19.5143571 C2.557144,19.9971408 2.7310878,20.6059441 3.21387153,20.8741573 C3.36242953,20.9566895 3.52957021,21 3.69951446,21 L21.2169432,21 C21.7692279,21 22.2169432,20.5522847 22.2169432,20 C22.2169432,19.8159952 22.1661743,19.6355579 22.070225,19.47855 L12.894429,4.4636111 C12.6064401,3.99235656 11.9909517,3.84379039 11.5196972,4.13177928 C11.3723594,4.22181902 11.2508468,4.34847583 11.1669899,4.49941818 Z" fill="#000000" opacity="0.3"/>
+                        <rect fill="#000000" x="11" y="9" width="2" height="7" rx="1"/>
+                        <rect fill="#000000" x="11" y="17" width="2" height="2" rx="1"/>
+                    </g>
+                </svg><!--end::Svg Icon--></span>
+                <div class="d-flex flex-col ml-2 mt-1">
+                    <span class="text-danger text-xl font-weight-bolder">Payment Rejected</span>
+                    <span>
+                        Please review your payment and ensure it's sufficient. If the photo or screenshot 
+                        of your receipt is unclear, please upload a higher-quality image. If you need to 
+                        fix your payment,
+                        <a href="{{ route('subscriptionPayments.show', $subscriptionPayment->id) }}" class="click-link text-primary">
+                            click here<span class="text-dark-75">.</span>
+                        </a>
+                    </span>
+                </div>
+            </div>
+            <div class="mt-2">
+                <i wire:click="close" wire:loading.remove class="la la-close text-danger cursor-pointer"></i>
+                <span wire:loading wire:target="close" style="margin-bottom: 5px"
+                    class="spinner spinner-track spinner-danger spinner-sm mr-5" role="status" aria-hidden="true"></span>
+            </div>
+        </div>
+    @endif
+</div>
+
+<style>
+    .alert-display {
+        top: 10px;
+        right: 10px;
+        position: fixed;
+        padding: 15px;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+        z-index: 9999;
+        width: 300px;
+        display: flex;
+    }
+
+    .close-btn {
+        top: 10px;
+        right: 10px;
+        position: absolute;
+    }
+
+    .click-link:hover {
+        text-decoration: underline !important;
+    }
+</style>
