@@ -70,6 +70,7 @@
     @if(companyDetails('alert_message'))
         @livewire('alert-message.index')
     @endif
+    @livewire('subscription-payments.alert-display')
 
     @include('layouts.base.mobile_header')
 
