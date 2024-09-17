@@ -42,15 +42,20 @@ class AlertDisplay extends Component
         $subscriptionPayment = SubscriptionPayment::whereMonth('due_date', Carbon::parse(now())->format('m'))
             ->whereYear('due_date', Carbon::parse(now())->format('Y'))->first();
 
-        $isVisible = $this->displaySubscriptionAlert != 'hide' && 
-            $currentRouteName != 'subscriptionPayments.index' && 
-            $currentRouteName != 'subscriptionPayments.show' &&
-            $subscriptionPayment->payment_status != ClientPaymentStatus::APPROVED;
-
-        $isHidden = $this->displaySubscriptionAlert != 'hide' && 
-            $currentRouteName != 'subscriptionPayments.index' && 
-            $currentRouteName != 'subscriptionPayments.show' &&
-            $subscriptionPayment->payment_status == ClientPaymentStatus::REJECTED;
+        if ($subscriptionPayment) {
+            $isVisible = $this->displaySubscriptionAlert != 'hide' && 
+                $currentRouteName != 'subscriptionPayments.index' && 
+                $currentRouteName != 'subscriptionPayments.show' &&
+                $subscriptionPayment->payment_status != ClientPaymentStatus::APPROVED;
+    
+            $isHidden = $this->displaySubscriptionAlert != 'hide' && 
+                $currentRouteName != 'subscriptionPayments.index' && 
+                $currentRouteName != 'subscriptionPayments.show' &&
+                $subscriptionPayment->payment_status == ClientPaymentStatus::REJECTED;
+        } else {
+            $isVisible = false;
+            $isHidden = false;
+        }
 
         return view('livewire.subscription-payments.alert-display', 
             compact(
