@@ -22,6 +22,7 @@ use App\Models\PurchaseRequest;
 use App\Models\Refund;
 use App\Models\User;
 use App\Models\Salesperson;
+use App\Models\SubscriptionPayment;
 use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Support\Carbon;
 use App\Services\Accounting\ProfitAndLossService;
@@ -203,7 +204,11 @@ class DashboardController extends Controller
 
     public function restricted()
     {
-        return view('dashboard.restriction');
+        $subscriptionPaymentId = SubscriptionPayment::select('id')
+            ->whereMonth('due_date', Carbon::parse(now())->format('m'))
+            ->whereYear('due_date', Carbon::parse(now())->format('Y'))->pluck('id')->first();
+
+        return view('dashboard.restriction', compact('subscriptionPaymentId'));
     }
 
     public function maintenance()
