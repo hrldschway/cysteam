@@ -6,49 +6,75 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            @if($paymentMethod == 'GCash')
-                <img src="https://ucarecdn.com/5997fffd-8243-40d7-9f78-ec70edf462a6/" alt="Gcash logo" class="h-40px rounded-md">
-            @else
-                <img src="https://ucarecdn.com/09cf6bbc-b1ba-4938-ab4e-ab5a3b8e65a7/" alt="Chinabank logo" class="h-40px rounded-md" style="border: 1px solid #ddd">
-            @endif
+            @switch($paymentMethod)
+                @case('GCash')
+                    <img src="https://ucarecdn.com/5997fffd-8243-40d7-9f78-ec70edf462a6/" alt="Gcash logo" class="h-40px rounded-md">
+                @break
+                @case('Maya')
+                    <img src="https://ucarecdn.com/7074e000-1a64-47c1-98bb-2d767e938222/" alt="Gcash logo" class="h-40px rounded-md">
+                @break
+                @case('Chinabank')
+                    <img src="https://ucarecdn.com/09cf6bbc-b1ba-4938-ab4e-ab5a3b8e65a7/" alt="Chinabank logo" class="h-40px rounded-md" style="border: 1px solid #ddd">
+                @break
+            @endswitch
         </div>
     </div>
     <div class="card-body">
-        @if($paymentMethod == 'GCash')
-        <div class="w-100 d-flex justify-content-center mb-8">
-            <a href="https://ucarecdn.com/8f4e4717-3bf2-486d-816d-774f7c8dd357/" target="_blank">
-                <img src="https://ucarecdn.com/8f4e4717-3bf2-486d-816d-774f7c8dd357/" 
-                    alt="GCASH QR CODE" class="h-400px">
-            </a>
-        </div>
-        @else
-            <div class="d-flex flex-col mb-8">
-                <div class="d-flex flex-col p-5 border-b border-dashed border-muted mb-4">
-                    <span class="text-sm font-bold text-dark-50">
-                        Account Number:
-                    </span>
-                    <span class="font-bold">
-                        118700008771
-                    </span>
+        
+        @switch($paymentMethod)
+            @case('GCash')
+                <div class="w-100 d-flex flex-col align-items-center mb-8">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="text-dark-75 font-weight-bold mr-2">GCash Number:</span>
+                        <span class="text-primary font-weight-bolder">0909 194 8536</span>
+                    </div>
+                    <a href="https://ucarecdn.com/8f4e4717-3bf2-486d-816d-774f7c8dd357/" target="_blank">
+                        <img src="https://ucarecdn.com/8f4e4717-3bf2-486d-816d-774f7c8dd357/" 
+                            alt="GCASH QR CODE" class="h-400px">
+                    </a>
                 </div>
-                <div class="d-flex flex-col p-5 border-b border-dashed border-muted mb-4">
-                    <span class="text-sm font-bold text-dark-50">
-                        Account Name:
-                    </span>
-                    <span class="font-bold">
-                        SprintyDigital IT Solutions
-                    </span>
+            @break
+            @case('Maya')
+                <div class="w-100 d-flex flex-col align-items-center mb-8">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="text-dark-75 font-weight-bold mr-2">Maya Number:</span>
+                        <span class="text-success font-weight-bolder">0909 194 8536</span>
+                    </div>
+                    <a href="https://ucarecdn.com/232bd249-57dd-4083-b5ba-86eb685ab86c/" target="_blank">
+                        <img src="https://ucarecdn.com/232bd249-57dd-4083-b5ba-86eb685ab86c/" 
+                            alt="GCASH QR CODE" class="h-400px">
+                    </a>
                 </div>
-                <div class="d-flex flex-col p-5 border-b border-dashed border-muted mb-4">
-                    <span class="text-sm font-bold text-dark-50">
-                        Bank:
-                    </span>
-                    <span class="font-bold">
-                        Chinabank
-                    </span>
+            @break
+            @case('Chinabank')
+                <div class="d-flex flex-col mb-8">
+                    <div class="d-flex flex-col p-3 border-b border-dashed border-muted mb-4">
+                        <span class="text-sm font-bold text-dark-50">
+                            Account Number:
+                        </span>
+                        <span class="font-bold">
+                            118700008771
+                        </span>
+                    </div>
+                    <div class="d-flex flex-col p-3 border-b border-dashed border-muted mb-4">
+                        <span class="text-sm font-bold text-dark-50">
+                            Account Name:
+                        </span>
+                        <span class="font-bold">
+                            SprintyDigital IT Solutions
+                        </span>
+                    </div>
+                    <div class="d-flex flex-col p-3 border-b border-dashed border-muted mb-4">
+                        <span class="text-sm font-bold text-dark-50">
+                            Bank:
+                        </span>
+                        <span class="font-bold">
+                            Chinabank
+                        </span>
+                    </div>
                 </div>
-            </div>
-        @endif
+            @break
+        @endswitch
 
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">

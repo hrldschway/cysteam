@@ -26,10 +26,10 @@
                                     $companyDetailType != App\Enums\CompanyDetailType::ALERT_MESSAGE() &&
                                     $companyDetailType != App\Enums\CompanyDetailType::SUBSCRIPTION())
                                     <tr>
-                                        <td style="width: 25%;">
+                                        <td class="whitespace-no-wrap" style="width: 30%;">
                                             <span class="text-muted"> {{ $companyDetailType }}:</span>
                                         </td>
-                                        <td style="width: 63%">
+                                        <td style="width: 50%">
                                             @php $companyDetail = App\Models\CompanyDetail::where('type', $companyDetailType)->first() @endphp
                                             @if(($companyDetail && $companyDetail->type) && ($companyDetail->type == $companyDetailType))
                                                 @if(strpos($companyDetail->content, ':') !== false)
@@ -40,7 +40,7 @@
                                                 @endif
                                             @endif
                                         </td>
-                                        <td width="width: 12%" class="d-flex justify-content-end">
+                                        <td width="width: 20%" class="d-flex justify-content-end">
                                             @if($companyDetail)
                                                 <a wire:click="$emit('openModal', 'company-details.form', {{ json_encode(['detailType' => 'Company', 'companyDetailType' => $companyDetailType, 'companyDetailId' => $companyDetail->id]) }})" 
                                                     class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
@@ -76,12 +76,28 @@
                                     </tr>
                                 @endif
                             @endforeach
+                            @if($isDisplay)
+                                <tr>
+                                    <td class="whitespace-no-wrap" style="width: 30%;">
+                                        <span class="text-muted"> Subscription:</span>
+                                    </td>
+                                    <td style="width: 50%">
+                                        Past due
+                                    </td>
+                                    <td width="width: 20%" class="d-flex justify-content-end">
+                                        <a href="{{ route('subscriptionPayments.show', $subscriptionPayment->id) }}" 
+                                            class="btn btn-sm btn-primary">
+                                            VIEW BILL
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endif
                             @if(auth()->user()->hasAnyRole(['Super Admin']))
                                 <tr>
-                                    <td style="width: 25%;">
+                                    <td class="whitespace-no-wrap" style="width: 30%;">
                                         <span class="text-muted"> Maintenance:</span>
                                     </td>
-                                    <td style="width: 63%">
+                                    <td style="width: 50%">
                                         @php 
                                             $type = App\Enums\CompanyDetailType::MAINTENANCE();
                                             $companyDetail = App\Models\CompanyDetail::where('type', $type)->first() 
@@ -95,7 +111,7 @@
                                             @endif
                                         @endif
                                     </td>
-                                    <td width="width: 12%" class="d-flex justify-content-end">
+                                    <td width="width: 20%" class="d-flex justify-content-end">
                                         @if(companyDetails('maintenance') == 'On')
                                             <a wire:click="off({{ $companyDetail->id }})" data-title="Turn off maintenance" data-toggle="tooltip"
                                                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
@@ -124,10 +140,10 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 25%;">
+                                    <td class="whitespace-no-wrap" style="width: 30%;">
                                         <span class="text-muted"> Alert Message:</span>
                                     </td>
-                                    <td style="width: 63%">
+                                    <td style="width: 50%">
                                         @php 
                                             $type = App\Enums\CompanyDetailType::ALERT_MESSAGE();
                                             $companyDetail = App\Models\CompanyDetail::where('type', $type)->first() 
@@ -141,7 +157,7 @@
                                             @endif
                                         @endif
                                     </td>
-                                    <td width="width: 12%" class="d-flex justify-content-end">
+                                    <td width="width: 20%" class="d-flex justify-content-end">
                                         @if($companyDetail)
                                             <a wire:click="$emit('openModal', 'company-details.form', {{ json_encode(['detailType' => 'Company', 'companyDetailType' => $type, 'companyDetailId' => $companyDetail->id]) }})" 
                                                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
@@ -176,10 +192,10 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 25%;">
+                                    <td class="whitespace-no-wrap" style="width: 30%;">
                                         <span class="text-muted"> Subscription:</span>
                                     </td>
-                                    <td style="width: 63%">
+                                    <td style="width: 50%">
                                         @php 
                                             $type = App\Enums\CompanyDetailType::SUBSCRIPTION();
                                             $companyDetail = App\Models\CompanyDetail::where('type', $type)->first() 
@@ -193,7 +209,7 @@
                                             @endif
                                         @endif
                                     </td>
-                                    <td width="width: 12%" class="d-flex justify-content-end">
+                                    <td width="width: 20%" class="d-flex justify-content-end">
                                         @if(companyDetails('subscription') == 'Deactivated')
                                             <button wire:click="activate({{ $companyDetail->id }})" class="btn btn-sm btn-primary">
                                                 <span wire:loading.remove wire:target="activate">ACTIVATE</span>

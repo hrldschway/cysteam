@@ -7,6 +7,7 @@ use App\Enums\CompanyDetailType;
 use App\Models\CompanyDetail;
 use App\Models\SubscriptionPayment;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cookie;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -58,6 +59,10 @@ class Details extends Component
             $companyDetail->content = 'Activated';
             $companyDetail->save();
 
+            Cookie::queue('successAlertDisplay', true, 60 * 24);
+
+            $this->emitSelf('refresh');
+
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,
@@ -90,6 +95,8 @@ class Details extends Component
         if ($subscriptionPayment = SubscriptionPayment::find(Arr::get($data, 'data.subscriptionPayment'))) {
             $subscriptionPayment->payment_status = ClientPaymentStatus::REJECTED;
             $subscriptionPayment->save();
+
+            $this->emitSelf('refresh');
 
             $this->alert('success', '', [
                 'position' => 'center',
