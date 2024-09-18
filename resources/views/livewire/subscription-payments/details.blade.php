@@ -49,6 +49,14 @@
                         </tr>
                         <tr>
                             <td style="width: 25%;">
+                                <span class="text-muted">Amount</span>
+                            </td>
+                            <td>
+                                @money(2500, 'PHP')
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width: 25%;">
                                 <span class="text-muted">Payment Status</span>
                             </td>
                             <td>
@@ -84,6 +92,8 @@
                                 <div class="d-flex align-items-center">
                                     <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'GCash']) }})" 
                                         src="https://ucarecdn.com/5997fffd-8243-40d7-9f78-ec70edf462a6/" alt="Gcash logo." class="h-50px mr-5 rounded-md cursor-pointer">
+                                    <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'Maya']) }})" 
+                                        src="https://ucarecdn.com/7074e000-1a64-47c1-98bb-2d767e938222/" alt="Gcash logo." class="h-50px mr-5 rounded-md cursor-pointer">
                                     <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'Chinabank']) }})" 
                                         src="https://ucarecdn.com/09cf6bbc-b1ba-4938-ab4e-ab5a3b8e65a7/" alt="Chinabank logo." class="h-50px rounded-md cursor-pointer" style="border: 1px solid #ddd">
                                 </div>
