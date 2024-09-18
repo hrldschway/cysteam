@@ -2,8 +2,11 @@
 
 namespace App\Http\Livewire\CompanyDetails;
 
+use App\Enums\ClientPaymentStatus;
 use App\Enums\CompanyDetailType;
 use App\Models\CompanyDetail;
+use App\Models\SubscriptionPayment;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cookie;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -218,7 +221,19 @@ class Index extends Component
     {
         $companyDetailTypes = CompanyDetailType::getValues();
 
+        $subscriptionPayment = SubscriptionPayment::whereMonth('due_date', Carbon::now()->month)
+            ->whereYear('due_date', Carbon::now()->year)
+            ->first();
+
+        $isDisplay = $subscriptionPayment && 
+            $subscriptionPayment->payment_status != ClientPaymentStatus::APPROVED;
+
         return view('livewire.company-details.index', 
-            compact('companyDetailTypes'));
+            compact(
+                'companyDetailTypes',
+                'subscriptionPayment',
+                'isDisplay'
+            )
+        );
     }
 }
