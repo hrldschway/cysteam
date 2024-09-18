@@ -70,7 +70,9 @@
     @if(companyDetails('alert_message'))
         @livewire('alert-message.index')
     @endif
-    @livewire('subscription-payments.alert-display')
+    @if(checkIfExisting())
+        @livewire('subscription-payments.alert-display')
+    @endif
 
     @include('layouts.base.mobile_header')
 

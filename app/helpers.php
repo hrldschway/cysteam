@@ -4,6 +4,7 @@ use App\Enums\CompanyDetailType;
 use App\Enums\PurchaseOrderDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
+use App\Models\SubscriptionPayment;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
@@ -269,5 +270,16 @@ if (!function_exists('formattedNumber')) {
         $number = $value;
         $formattedNumber = ($number == intval($number)) ? number_format($number, 0) : number_format($number, $decimal);
         return $formattedNumber;
+    }
+}
+
+if (!function_exists('checkIfExisting')) {
+    function checkIfExisting()
+    {
+        $subscriptionPayment = SubscriptionPayment::whereMonth('due_date', Carbon::now()->month)
+            ->whereYear('due_date', Carbon::now()->year)
+            ->first();
+
+        return $subscriptionPayment ? true : false;
     }
 }
