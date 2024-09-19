@@ -13,7 +13,6 @@ class AlertDisplay extends Component
 {
     public $displaySubscriptionAlert;
     public $displayRejectedAlert;
-    public $displaySuccessAlert;
 
     protected function getListeners()
     {
@@ -26,7 +25,6 @@ class AlertDisplay extends Component
     {
         $firstCookie = Cookie::get('subscriptionAlertDisplay');
         $secondCookie = Cookie::get('rejectedAlertDisplay');
-        $thirdCookie = Cookie::get('successAlertDisplay');
 
         if ($firstCookie != null) {
             $this->displaySubscriptionAlert = $firstCookie;
@@ -34,30 +32,20 @@ class AlertDisplay extends Component
         if ($secondCookie != null) {
             $this->displayRejectedAlert = $secondCookie;
         }
-        if ($thirdCookie != null) {
-            $this->displaySuccessAlert = $thirdCookie;
-        }
     }
 
     public function close()
     {
         $this->displaySubscriptionAlert = 'hide';
-        $expiration = .30;
+        $expiration = 15;
         Cookie::queue('subscriptionAlertDisplay', $this->displaySubscriptionAlert, $expiration);
     }
 
     public function closeRejectedAlert()
     {
         $this->displayRejectedAlert = 'hide';
-        $expiration = .30;
+        $expiration = 15;
         Cookie::queue('rejectedAlertDisplay', $this->displayRejectedAlert, $expiration);
-    }
-
-    public function closeSuccessPaymentAlert()
-    {
-        $this->displaySuccessAlert = false;
-        $expiration = 60 * 24 * 100;
-        Cookie::queue('successAlertDisplay', $this->displayRejectedAlert, $expiration);
     }
 
     public function render()
@@ -79,19 +67,12 @@ class AlertDisplay extends Component
             $currentRouteName != 'restricted' &&
             $subscriptionPayment->payment_status == ClientPaymentStatus::REJECTED;
 
-        $isDisplaySuccessAlert = $this->displaySuccessAlert && 
-            $currentRouteName != 'subscriptionPayments.index' && 
-            $currentRouteName != 'subscriptionPayments.show' &&
-            $currentRouteName != 'restricted' &&
-            $subscriptionPayment->payment_status == ClientPaymentStatus::APPROVED;
-
         return view('livewire.subscription-payments.alert-display', 
             compact(
                 'currentRouteName',
                 'subscriptionPayment',
                 'isDisplaySubscriptionAlert',
-                'isDisplayRejectedAlert',
-                'isDisplaySuccessAlert'
+                'isDisplayRejectedAlert'
             )
         );
     }

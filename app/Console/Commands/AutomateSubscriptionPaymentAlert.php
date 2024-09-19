@@ -41,7 +41,7 @@ class AutomateSubscriptionPaymentAlert extends Command
     public function handle()
     {
         $subscriptionPayment = new SubscriptionPayment();
-        $subscriptionPayment->due_date = Carbon::parse(now())->format('Y-m-d');
+        $subscriptionPayment->due_date = Carbon::parse(now())->format('Y-m-01');
         $subscriptionPayment->payment_status = ClientPaymentStatus::PENDING;
         $subscriptionPayment->save();
     

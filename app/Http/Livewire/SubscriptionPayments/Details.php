@@ -7,7 +7,6 @@ use App\Enums\CompanyDetailType;
 use App\Models\CompanyDetail;
 use App\Models\SubscriptionPayment;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cookie;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -58,8 +57,6 @@ class Details extends Component
             $companyDetail = CompanyDetail::where('type', CompanyDetailType::SUBSCRIPTION)->first();
             $companyDetail->content = 'Activated';
             $companyDetail->save();
-
-            Cookie::queue('successAlertDisplay', true, 60 * 24);
 
             $this->emitSelf('refresh');
 
