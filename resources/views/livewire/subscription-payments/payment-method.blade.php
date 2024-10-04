@@ -13,6 +13,9 @@
                 @case('Maya')
                     <img src="https://ucarecdn.com/7074e000-1a64-47c1-98bb-2d767e938222/" alt="Gcash logo" class="h-40px rounded-md">
                 @break
+                @case('UnionBank')
+                    <img src="https://ucarecdn.com/ba148333-2add-4536-a99f-dedf56f946c1/" alt="Gcash logo" class="h-40px rounded-md">
+                @break
                 @case('Chinabank')
                     <img src="https://ucarecdn.com/09cf6bbc-b1ba-4938-ab4e-ab5a3b8e65a7/" alt="Chinabank logo" class="h-40px rounded-md" style="border: 1px solid #ddd">
                 @break
@@ -42,7 +45,20 @@
                     </div>
                     <a href="https://ucarecdn.com/232bd249-57dd-4083-b5ba-86eb685ab86c/" target="_blank">
                         <img src="https://ucarecdn.com/232bd249-57dd-4083-b5ba-86eb685ab86c/" 
-                            alt="GCASH QR CODE" class="h-400px">
+                            alt="MAYA QR CODE" class="h-400px">
+                    </a>
+                </div>
+            @break
+            @case('UnionBank')
+                <div class="w-100 d-flex flex-col align-items-center mb-8">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="text-dark-75 font-weight-bold mr-2">Account Number:</span>
+                        <span class="font-weight-bolder" style="color: #FB620F;">1093 2931 4909</span>
+                    </div>
+                    <a href="https://ucarecdn.com/996651f8-6ad3-42f1-a037-8caa80d75d14/" target="_blank" 
+                        style="box-shadow: rgba(67, 71, 85, 0.27) 0px 0px 0.25em, rgba(90, 125, 188, 0.05) 0px 0.25em 1em;">
+                        <img src="https://ucarecdn.com/996651f8-6ad3-42f1-a037-8caa80d75d14/" 
+                            alt="UNIONBANK QR CODE" class="h-400px">
                     </a>
                 </div>
             @break
