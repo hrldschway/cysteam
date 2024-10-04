@@ -26,7 +26,7 @@
                 <div class="w-100 d-flex flex-col align-items-center mb-8">
                     <div class="d-flex align-items-center mb-2">
                         <span class="text-dark-75 font-weight-bold mr-2">GCash Number:</span>
-                        <span class="text-primary font-weight-bolder">0909 194 8536</span>
+                        <span class="font-weight-bolder" style="color: #005CE5;">0909 194 8536</span>
                     </div>
                     <a href="https://ucarecdn.com/8f4e4717-3bf2-486d-816d-774f7c8dd357/" target="_blank">
                         <img src="https://ucarecdn.com/8f4e4717-3bf2-486d-816d-774f7c8dd357/" 
@@ -38,7 +38,7 @@
                 <div class="w-100 d-flex flex-col align-items-center mb-8">
                     <div class="d-flex align-items-center mb-2">
                         <span class="text-dark-75 font-weight-bold mr-2">Maya Number:</span>
-                        <span class="text-success font-weight-bolder">0909 194 8536</span>
+                        <span class="font-weight-bolder" style="color: #00A652;">0909 194 8536</span>
                     </div>
                     <a href="https://ucarecdn.com/232bd249-57dd-4083-b5ba-86eb685ab86c/" target="_blank">
                         <img src="https://ucarecdn.com/232bd249-57dd-4083-b5ba-86eb685ab86c/" 
