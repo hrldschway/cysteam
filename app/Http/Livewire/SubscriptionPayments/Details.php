@@ -57,6 +57,11 @@ class Details extends Component
             if ($companyDetail = CompanyDetail::where('type', CompanyDetailType::SUBSCRIPTION)->first()) {
                 $companyDetail->content = 'Activated';
                 $companyDetail->save();
+            } else {
+                $companyDetail = new CompanyDetail();
+                $companyDetail->type = CompanyDetailType::SUBSCRIPTION;
+                $companyDetail->content = 'Activated';
+                $companyDetail->save();
             }
 
             $this->emitSelf('refresh');
