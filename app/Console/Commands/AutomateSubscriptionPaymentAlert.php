@@ -40,11 +40,20 @@ class AutomateSubscriptionPaymentAlert extends Command
      */
     public function handle()
     {
-        $subscriptionPayment = new SubscriptionPayment();
-        $subscriptionPayment->due_date = Carbon::parse(now())->format('Y-m-01');
-        $subscriptionPayment->payment_status = ClientPaymentStatus::PENDING;
-        $subscriptionPayment->save();
+        $subscriptionPayment = SubscriptionPayment::whereMonth('due_date', Carbon::parse(now())->format('m'))
+            ->whereYear('due_date', Carbon::parse(now())->format('Y'))->first();
+
+        if (!$subscriptionPayment) {
+            $subscriptionPayment = new SubscriptionPayment();
+            $subscriptionPayment->due_date = Carbon::parse(now())->format('Y-m-01');
+            $subscriptionPayment->payment_status = ClientPaymentStatus::PENDING;
+            $subscriptionPayment->save();
+
+            $this->info('Monthly subscription payment was successfully generated.');
+        } else {
+            $this->info('Monthly subscription payment already exists.');
+        }
+
     
-        $this->info('Monthly subscription payment was successfully generated.');
     }
 }
