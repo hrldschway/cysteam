@@ -93,7 +93,9 @@
                                     <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'GCash']) }})" 
                                         src="https://ucarecdn.com/5997fffd-8243-40d7-9f78-ec70edf462a6/" alt="Gcash logo." class="h-50px mr-5 rounded-md cursor-pointer">
                                     <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'Maya']) }})" 
-                                        src="https://ucarecdn.com/7074e000-1a64-47c1-98bb-2d767e938222/" alt="Gcash logo." class="h-50px mr-5 rounded-md cursor-pointer">
+                                        src="https://ucarecdn.com/7074e000-1a64-47c1-98bb-2d767e938222/" alt="Maya logo." class="h-50px mr-5 rounded-md cursor-pointer">
+                                    <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'UnionBank']) }})" 
+                                        src="https://ucarecdn.com/ba148333-2add-4536-a99f-dedf56f946c1/" alt="UnionBank logo." class="h-50px mr-5 rounded-md cursor-pointer">
                                     <img wire:click="$emit('openModal', 'subscription-payments.payment-method', {{ json_encode(['paymentMethod' => 'Chinabank']) }})" 
                                         src="https://ucarecdn.com/09cf6bbc-b1ba-4938-ab4e-ab5a3b8e65a7/" alt="Chinabank logo." class="h-50px rounded-md cursor-pointer" style="border: 1px solid #ddd">
                                 </div>
