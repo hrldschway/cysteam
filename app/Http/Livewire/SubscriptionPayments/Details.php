@@ -54,9 +54,10 @@ class Details extends Component
             $subscriptionPayment->payment_status = ClientPaymentStatus::APPROVED;
             $subscriptionPayment->save();
 
-            $companyDetail = CompanyDetail::where('type', CompanyDetailType::SUBSCRIPTION)->first();
-            $companyDetail->content = 'Activated';
-            $companyDetail->save();
+            if ($companyDetail = CompanyDetail::where('type', CompanyDetailType::SUBSCRIPTION)->first()) {
+                $companyDetail->content = 'Activated';
+                $companyDetail->save();
+            }
 
             $this->emitSelf('refresh');
 
