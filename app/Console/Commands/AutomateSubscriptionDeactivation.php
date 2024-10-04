@@ -46,9 +46,15 @@ class AutomateSubscriptionDeactivation extends Command
             ->whereYear('due_date', Carbon::parse(now())->format('Y'))->first();
 
         if ($subscriptionPayment->payment_status == ClientPaymentStatus::PENDING || $subscriptionPayment->payment_status == ClientPaymentStatus::REJECTED) {
-            $companyDetail = CompanyDetail::where('type', CompanyDetailType::SUBSCRIPTION)->first();
-            $companyDetail->content = 'Deactivated';
-            $companyDetail->save();
+            if ($companyDetail = CompanyDetail::where('type', CompanyDetailType::SUBSCRIPTION)->first()) {
+                $companyDetail->content = 'Deactivated';
+                $companyDetail->save();
+            } else {
+                $companyDetail = new CompanyDetail();
+                $companyDetail->type = CompanyDetailType::SUBSCRIPTION;
+                $companyDetail->content = 'Deactivated';
+                $companyDetail->save();
+            }
     
             $this->info('Monthly subscription payment was successfully deactivated.');
         } elseif ($subscriptionPayment->payment_status == ClientPaymentStatus::FOR_APPROVAL) {
