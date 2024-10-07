@@ -266,7 +266,7 @@
                     </tr>
                     <tr class="border border-dark rounded" style="height: 100px">
                         <td class="p-2">
-                            <textarea wire:model.lazy="notesAndInstruction" class="fs-lg" style="width: 100%; height: 100px; margin-bottom: 0; resize: none;"></textarea>
+                            <textarea wire:model.lazy="notesAndInstruction" class="fs-lg" style="width: 100%; height: 215px; margin-bottom: 0; resize: none; outline:none"></textarea>
                         </td>
                     </tr>
                 </table>
