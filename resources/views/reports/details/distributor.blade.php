@@ -140,7 +140,7 @@
                     <span class="col-3 text-dark text-nowrap text-lg">
                         Billing Address:
                     </span>
-                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                    <span class="col-9 text-left ml-10 text-lg line-height-sm {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         @if($cart->customer)
                             {{ object_get($cart->customer, 'street', null) }}
                             @if ($cart->customer && isset($cart->customer->barangay))
@@ -184,7 +184,7 @@
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">
-                        Salesman:
+                        Salesperson:
                     </span>
                     @if ($cart->salesperson)
                         <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
@@ -285,25 +285,35 @@
 
         <div class="d-flex justify-content-start">
             <div class="mt-4 d-flex flex-col mr-4">
-                <div class="d-flex flex-col border border-dark rounded-md p-3" style="width: 20rem; height: 23rem">
+                <div class="d-flex flex-col border border-dark rounded-md p-3" style="width: 20rem; height: 28.5rem">
                     <span class="text-center text-lg font-weight-bold">
                         AUTHORIZED SIGNATURES
                     </span>
                     <div class="d-flex flex-col">
                         @if (env('RECEIPT_AUTHORIZED_SIGNATURES'))
-                            <div class="d-flex flex-col mt-19">
+                            <div class="d-flex flex-col mt-13">
                                 <span class="text-center text-md border-top border-dark">
                                     PREPARED BY
                                 </span>
                             </div>
-                            <div class="d-flex flex-col mt-18">
+                            <div class="d-flex flex-col mt-13">
                                 <span class="text-center text-md border-top border-dark">
                                     CHECKED BY
                                 </span>
                             </div>
-                            <div class="d-flex flex-col mt-18">
+                            <div class="d-flex flex-col mt-13">
                                 <span class="text-center text-md border-top border-dark">
                                     APPROVED BY
+                                </span>
+                            </div>
+                            <div class="d-flex flex-col mt-13">
+                                <span class="text-center text-md border-top border-dark">
+                                    RELEASED BY
+                                </span>
+                            </div>
+                            <div class="d-flex flex-col mt-13">
+                                <span class="text-center text-md border-top border-dark">
+                                    CASHIER
                                 </span>
                             </div>
                         @else

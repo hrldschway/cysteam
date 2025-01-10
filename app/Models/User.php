@@ -319,4 +319,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(SystemBankTransaction::class);
     }
+
+    public function subscriptionPayments()
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
 }

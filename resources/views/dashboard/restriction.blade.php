@@ -18,9 +18,17 @@
                     ACTION NEEDED: SUBSCRIPTION
                 </span>
             </div>
-            <span class="font-weight-bold text-center">
+            <span class="font-weight-bold text-center mb-3">
                 To regain full access, please make a payment towards your outstanding balance. <br/>
                 Once your payment is confirmed, your subscription will be reactivated.
+            </span>
+            <span class="font-weight-bold text-center">
+                After creating your payment, <br/> please upload a screenshot or photo of your receipt 
+                <span class="text-primary">
+                    <a href="{{ route('subscriptionPayments.show', $subscriptionPaymentId) }}">
+                        here
+                    </a>
+                </span>.
             </span>
         @else
             <div class="w-100 d-flex flex-col align-items-center mb-2">

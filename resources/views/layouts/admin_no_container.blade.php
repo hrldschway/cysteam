@@ -65,6 +65,9 @@
     @if(companyDetails('alert_message'))
         @livewire('alert-message.index')
     @endif
+    @if(checkIfExisting())
+        @livewire('subscription-payments.alert-display')
+    @endif
     
     @include('layouts.base.mobile_header')
 

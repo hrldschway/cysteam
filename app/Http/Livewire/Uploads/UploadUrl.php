@@ -2,7 +2,9 @@
 
 namespace App\Http\Livewire\Uploads;
 
-use App\Models\Asset;
+use App\Enums\ClientPaymentStatus;
+use App\Models\SubscriptionPayment;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -12,7 +14,7 @@ class UploadUrl extends Component
 {
     use LivewireAlert;
 
-    public $asset;
+    public $model;
     public ?string $uploadCarePublicKey;
     public $fileId, $fileType;
     public $sourceId, $sourceClass;
@@ -21,8 +23,16 @@ class UploadUrl extends Component
 
     public function uploadFileInfo(array $fileInfo)
     {
-        $this->asset->url = Arr::get($fileInfo, 'cdnUrl');
-        $this->asset->save();
+        switch (get_class($this->model)) {
+            case SubscriptionPayment::class:
+                $this->model->proof_of_payment = Arr::get($fileInfo, 'cdnUrl');
+                $this->model->payment_date = Carbon::parse(now())->format('Y-m-d');
+                $this->model->payment_status = ClientPaymentStatus::FOR_APPROVAL;
+                $this->model->user_id = auth()->user()->id;
+                break;
+        }
+
+        $this->model->save();
 
         $this->alert('success', '', [
             'position' => 'center',
@@ -31,8 +41,6 @@ class UploadUrl extends Component
             'text' => 'The file was successfully uploaded.',
         ]);
 
-        $this->emitTo('assets.details', 'refresh');
-
         if ($this->parentLivewireComponent && $this->parentListener) {
             $this->emitTo($this->parentLivewireComponent, $this->parentListener);
         } else {
@@ -40,15 +48,15 @@ class UploadUrl extends Component
         }
     }
 
-    public function mount(int $assetId, ?int $sourceId = null, ?string $sourceClass = null, ?string $parentLivewireComponent = null, ?string $parentListener = null, ?string $buttonLabel = null)
+    public function mount($model, ?string $parentLivewireComponent = null, ?string $parentListener = null, ?string $buttonLabel = null)
     {
-        $this->asset = Asset::find($assetId);
+        $this->model = $model;
         $this->uploadCarePublicKey = env('UPLOAD_CARE_PUBLIC_KEY');
-        $this->sourceId = $sourceId;
-        $this->sourceClass = $sourceClass;
+        $this->sourceId = $model->id;
+        $this->sourceClass = get_class($model);
         $this->parentLivewireComponent = $parentLivewireComponent;
         $this->parentListener = $parentListener;
-        $this->headerTitle = 'Upload ' . Str::headline(class_basename(get_class($this->asset))) . ' File';
+        $this->headerTitle = 'Upload ' . Str::headline(class_basename(get_class($this->model))) . ' File';
         $this->buttonLabel = $buttonLabel ?? 'Choose a file';
     }
 
