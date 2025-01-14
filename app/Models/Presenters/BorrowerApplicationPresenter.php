@@ -7,28 +7,34 @@ use App\Models\Borrower;
 
 trait BorrowerApplicationPresenter
 {
-    public function getIsApprovedAttribute(): bool
-    {
-        return $this->state === BorrowerApplicationState::APPROVED;
-    }
+  public function hasAttribute($attribute)
+  {
+    return in_array($attribute, $this->fillable) ||
+      in_array($attribute, $this->guarded);
+  }
 
-    public function getIsInProgressAttribute(): bool
-    {
-        return $this->state === BorrowerApplicationState::IN_PROGRESS;
-    }
+  public function getIsApprovedAttribute(): bool
+  {
+    return $this->state === BorrowerApplicationState::APPROVED;
+  }
 
-    public function getIsRejectedAttribute(): bool
-    {
-        return $this->state === BorrowerApplicationState::REJECTED;
-    }
+  public function getIsInProgressAttribute(): bool
+  {
+    return $this->state === BorrowerApplicationState::IN_PROGRESS;
+  }
 
-    public function getPersonnelNameAttribute(): string
-    {
-        return $this->loan->borrower->name;
-    }
+  public function getIsRejectedAttribute(): bool
+  {
+    return $this->state === BorrowerApplicationState::REJECTED;
+  }
 
-    public function getCompanyAttribute(): string
-    {
-        return $this->loan->borrower->company ?? '';
-    }
+  public function getPersonnelNameAttribute(): string
+  {
+    return $this->loan->borrower->name;
+  }
+
+  public function getCompanyAttribute(): string
+  {
+    return $this->loan->borrower->company ?? '';
+  }
 }
