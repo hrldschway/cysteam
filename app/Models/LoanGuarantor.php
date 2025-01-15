@@ -23,4 +23,9 @@ class LoanGuarantor extends Model
         'gurantor_employer_number',
         'form_of_guarantee'
     ];
+    
+    public function loan()
+    {
+        return $this->belongsTo(Loan::class);
+    }
 }

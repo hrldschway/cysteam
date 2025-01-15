@@ -33,6 +33,11 @@
                     </button>
                 @endif
             @endif
+            @if(auth()->user()->hasAnyRole(['Super Admin']))
+                <button wire:click="delete({{ $loan->id }})" class="btn btn-sm btn-danger d-flex align-items-center ml-3">
+                    DELETE LOAN
+                </button>
+            @endif
         </div>
     </div>
 
