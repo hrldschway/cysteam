@@ -8,6 +8,8 @@ use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanSetting;
 use App\Models\Payment;
+use App\Traits\Lending\LoanDeleteTrait;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -16,6 +18,7 @@ use Livewire\Component;
 class LoanSettingForm extends Component
 {
     use LivewireAlert;
+    use LoanDeleteTrait;
 
     public $loanSettingId;
     public $loanSetting;
@@ -31,6 +34,13 @@ class LoanSettingForm extends Component
             'loanSetting.penalty_percentage' => ['bail', 'numeric', 'min:0.01'],
             'loan.vat_percentage' => ['bail', 'nullable'],
             'loan.interest_rate' => ['bail', 'nullable'],
+        ];
+    }
+
+    protected function getListeners()
+    {
+        return [
+            'deleteLoan'
         ];
     }
 
@@ -148,6 +158,31 @@ class LoanSettingForm extends Component
             ]);
 
             return redirect()->route('loans.show', $loan->id);
+        }
+    }
+
+    public function delete(Loan $loan)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Loan',
+            'text' => 'This action is irreversible. Are you absolutely sure you want to proceed?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteLoan',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Yes',
+            'reverseButtons' => true,
+            'data' => ['loan' => $loan->id]
+        ]);
+    }
+
+    public function deleteLoan($data)
+    {
+        if ($loan = Loan::find(Arr::get($data, 'data.loan'))) {
+            $this->deleteLoanAndAssociatedRecords($loan->id);
         }
     }
 

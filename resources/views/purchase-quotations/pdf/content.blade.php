@@ -1,9 +1,16 @@
 <table class="no-border" style="margin-top: 40px;">
     <tr>
-        <td class="text-center no-border" style="width: 25%; height: 5%;">
-            <img class="text-center" src="{{ $companyLogo }}" style="width: 90%; height: 5%; margin: auto;">
+        <td class="text-center no-border" style="width: 20%; height: 5%;">
+            <div style="
+                width: 150px; 
+                height: 80px; 
+                margin-right: 10px;
+                background-image: url('data:image/jpeg;base64,{{ $companyLogo }}'); 
+                background-size: cover; 
+                background-position: center; 
+                background-repeat: no-repeat;"></div>
         </td>
-        <td class="no-border text-right" style="width: 75%; height: 5%; background-color: rgb(238, 236, 236)">
+        <td class="no-border text-right" style="width: 80%; height: 5%; background-color: rgb(238, 236, 236)">
             <div style="font-size: 20px; padding-right: 80px; font-weight: 800">
                 FOR QUOTATION
             </div>
@@ -13,24 +20,27 @@
 
 <table class="no-border" style="margin-top: 10px">
     <tr>
-        <td class="no-border">
+        <td class="no-border" style="width: 70%">
             {{ $companyAddress }}
+        </td>
+        <td>
+            Control No.:
         </td>
     </tr>
     <tr>
         <td class="no-border">
             {{ $companyProvince }}
         </td>
-        <td class="text-center" style="background-color: rgb(225, 225, 225)">
-            DATE
+        <td class="text-left">
+            Date: {{ Carbon\Carbon::today()->format('F j, Y') }}
         </td>
     </tr>
     <tr>
         <td class="no-border">
             Phone: {{ $companyPhone }}
         </td>
-        <td class="text-center">
-            {{ Carbon\Carbon::today()->format('M-d-Y') }}
+        <td class="no-border">
+            &nbsp;
         </td>
     </tr>
     <tr>
@@ -45,7 +55,7 @@
 
 <table class="no-border" style="margin-top: 50px;">
     <tr>
-        <td class="no-border" style="width: 50%; background-color: rgb(225, 225, 225)">
+        <td class="no-border">
             SUPPLIER
         </td>
         <td class="no-border">
