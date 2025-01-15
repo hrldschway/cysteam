@@ -6,22 +6,27 @@ use App\Enums\BorrowerApplicationState;
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanDeductionType;
 use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
+use App\Enums\PaymentType;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Exceptions\LoanApplicationException;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
+use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanSetting;
+use App\Models\Payment;
+use App\Models\ReceiptLoanBalance;
 use App\Services\Lending\AmortizationScheduleService;
+use App\Traits\Receivable\Paymentable;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 trait CreatesLoan
 {
-  use CollectionTrait;
+  use CollectionTrait, Paymentable;
 
   public function createLoan(
     Borrower $borrower,
@@ -195,6 +200,172 @@ trait CreatesLoan
     });
   }
 
+  public function makePayment(
+    CollectionTransaction $collectionTransaction,
+    float $principalAmount,
+    float $interestAmount,
+  ) {
+    $payment = new Payment();
+    $payment->payment_type = PaymentType::CASH;
+
+    $inputAmount = $payment->amount ? $payment->amount : 0;
+    $balance = $collectionTransaction->balance;
+
+    $loan = $collectionTransaction->loan;
+    $vatAmount = $interestAmount * $loan->vat_percentage;
+    $totalPrincipalPayment = (float)CollectionTransaction::where('loan_id', $loan->id)
+      ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+    $totalInterestPayment = (float)CollectionTransaction::where('loan_id', $loan->id)
+      ->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+    $totalVatPayment = (float)CollectionTransaction::where('loan_id', $loan->id)
+      ->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+
+    $principalBalance = $loan->amount - $totalPrincipalPayment;
+    $interestBalance = $loan->total_interest - $totalInterestPayment;
+    $vatBalance = $loan->total_vat - $totalVatPayment;
+
+    $principalDifference = 0;
+    $interestDifference = 0;
+    $vatDifference = 0;
+
+    if ($nextCT = CollectionTransaction::where('loan_id', $collectionTransaction->loan_id)
+      ->where('due_date_at', '>', $collectionTransaction->due_date_at)
+      ->where('source_type', AmortizationSchedule::class)
+      ->whereNotNull('due_date_at')
+      ->orderBy('due_date_at')
+      ->first()
+    ) {
+      if ($principalAmount > $collectionTransaction->principal_balance) {
+        $principalDifference = $principalAmount - $collectionTransaction->principal_balance;
+        $nextCT->balance -= $principalDifference;
+        $nextCT->principal_balance -= $principalDifference;
+        $nextCT->save();
+      }
+
+      if ($interestAmount > $collectionTransaction->interest_balance) {
+        $interestDifference = $interestAmount - $collectionTransaction->interest_balance;
+        $nextCT->balance -= $interestDifference;
+        $nextCT->interest_balance -= $interestDifference;
+        $nextCT->save();
+      }
+
+      if ($vatAmount > $collectionTransaction->vat_balance) {
+        $vatDifference = $vatAmount - $collectionTransaction->vat_balance;
+        $nextCT->balance -= $vatDifference;
+        $nextCT->vat_balance -= $vatDifference;
+        $nextCT->save();
+      }
+    }
+
+    $payment->amount = $inputAmount;
+    if ($payment->amount >= $balance) {
+      $payment->amount = $balance;
+      $payment->is_full = true;
+    }
+
+    $transactionCode = $collectionTransaction->source_id . rand(1, 999999) . time() . auth()->user()->id;
+
+    try {
+      DB::beginTransaction();
+      $principalBalanceAfterPayment = $principalBalance - $principalAmount;
+      $interestBalanceAfterPayment = $interestBalance - $interestAmount;
+      $vatBalanceAfterPayment = $vatBalance - $vatAmount;
+
+      $amortizationDueDate = $collectionTransaction->amortizationSchedule()
+        ->select('due_date')->pluck('due_date')->first();
+
+      if ($principalAmount > 0) {
+        $this->makeRepayment(
+          $collectionTransaction,
+          $loan,
+          PaymentAmountType::LENDING_LOAN_PRINCIPAL,
+          $transactionCode,
+          [
+            'date' => $amortizationDueDate,
+            'amount' => $principalAmount,
+            'payment_type' => $payment->payment_type,
+            'user_id' => auth()->user()->id,
+            'principal_balance' => $principalBalanceAfterPayment,
+            'interest_balance' => $interestBalanceAfterPayment,
+            'vat_balance' => $vatBalanceAfterPayment
+          ]
+        );
+      }
+
+      if ($interestAmount > 0) {
+        $this->makeRepayment(
+          $collectionTransaction,
+          $loan,
+          PaymentAmountType::LENDING_LOAN_INTEREST,
+          $transactionCode,
+          [
+            'date' => $amortizationDueDate,
+            'amount' => $interestAmount,
+            'payment_type' => $payment->payment_type,
+            'user_id' => auth()->user()->id,
+            'principal_balance' => $principalBalanceAfterPayment,
+            'interest_balance' => $interestBalanceAfterPayment,
+            'vat_balance' => $vatBalanceAfterPayment
+          ]
+        );
+      }
+
+      if ($vatAmount > 0) {
+        $this->makeRepayment(
+          $collectionTransaction,
+          $loan,
+          PaymentAmountType::LENDING_LOAN_VAT,
+          $transactionCode,
+          [
+            'date' => $amortizationDueDate,
+            'amount' => $vatAmount,
+            'payment_type' => $payment->payment_type,
+            'user_id' => auth()->user()->id,
+            'principal_balance' => $principalBalanceAfterPayment,
+            'interest_balance' => $interestBalanceAfterPayment,
+            'vat_balance' => $vatBalanceAfterPayment
+          ]
+        );
+      }
+
+      $totalPrincipalPayment = CollectionTransaction::where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+        ->where('loan_id', $loan->id)
+        ->whereNull('deleted_at')
+        ->sum('amount');
+      $totalInterestPayment = CollectionTransaction::where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+        ->where('loan_id', $loan->id)
+        ->whereNull('deleted_at')
+        ->sum('amount');
+      $totalVatPayment = CollectionTransaction::where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+        ->where('loan_id', $loan->id)
+        ->whereNull('deleted_at')
+        ->sum('amount');
+
+      $totalPaymentCount = ReceiptLoanBalance::where('loan_id', $loan->id)->count();
+      $references = ($totalPaymentCount + 1) . '-' . $loan->loan_number . '-' . $loan->borrower->borrower_no;
+
+      $receiptLoanBalance = new ReceiptLoanBalance();
+      $receiptLoanBalance->collection_transaction_id = $collectionTransaction->id;
+      $receiptLoanBalance->loan_id = $loan->id;
+      $receiptLoanBalance->reference = $references;
+      $receiptLoanBalance->transaction_code = $transactionCode;
+      $receiptLoanBalance->principal_amount = $principalAmount ?? 0;
+      $receiptLoanBalance->interest_amount = $interestAmount ?? 0;
+      $receiptLoanBalance->vat_amount = $vatAmount ?? 0;
+      $receiptLoanBalance->penalty_amount = 0.00;
+      $receiptLoanBalance->principal_balance = max(0, $loan->amount - $totalPrincipalPayment);
+      $receiptLoanBalance->interest_balance = max(0, $loan->total_interest - $totalInterestPayment);
+      $receiptLoanBalance->vat_balance =  max(0, $loan->total_vat - $totalVatPayment);
+      $receiptLoanBalance->penalty_balance = 0.00;
+      $receiptLoanBalance->save();
+
+      DB::commit();
+    } catch (\Throwable $th) {
+      DB::rollBack();
+      throw ($th);
+    }
+  }
+
   public function createFullyPaidLoan(
     Borrower $borrower,
     float $amount,
@@ -247,6 +418,18 @@ trait CreatesLoan
       );
 
       $this->confirmAmortization($loan);
+
+      foreach ($loan->amortizationSchedules as $amortizationSchedule) {
+        $collectionTransaction = $amortizationSchedule->collectionTransactions()
+          ->where('source_id', $amortizationSchedule->id)
+          ->where('source_type', AmortizationSchedule::class)->first();
+
+        $this->makePayment(
+          $collectionTransaction,
+          $amortizationSchedule->principal_amount,
+          $amortizationSchedule->interest
+        );
+      }
       DB::commit();
     } catch (\Throwable $th) {
       DB::rollBack();
