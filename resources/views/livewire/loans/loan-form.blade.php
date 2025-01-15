@@ -14,7 +14,7 @@
             </label>
 
             <input wire:model.lazy="amount" type="text" placeholder="Enter amount"
-                class="form-control-solid appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                class="form-control-solid appearance-none border rounded w-full p-3 text-right text-gray-700 leading-tight focus:outline-none text-md">
 
             @error('amount')
                 <span class="text-red-500">
