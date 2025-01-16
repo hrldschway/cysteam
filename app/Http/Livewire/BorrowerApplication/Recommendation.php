@@ -75,6 +75,7 @@ class Recommendation extends ModalComponent
             }
             $borrowerApplication->save();
 
+            $this->emitTo('borrower-application.details', 'refresh');
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,

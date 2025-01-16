@@ -1,12 +1,4 @@
 <div>
-    @if (!$loanApplication || $loanApplication->is_rejected)
-        <div class="w-100 d-flex justify-content-end align-items-end px-4 mb-2">
-            <a wire:click="submitLoanApplication" class="btn btn-primary mb-2 float-right">
-                <i class="icon-xl flaticon-list"></i>
-                Submit Loan Application
-            </a>
-        </div>
-    @endif
     <div class="d-flex flex-row row mb-7">
         <!--begin::Aside-->
         <div class="flex-row-auto offcanvas-mobile col-lg-4" id="kt_profile_aside">
@@ -112,6 +104,28 @@
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
                     <div class="navi navi-bold navi-hover navi-active navi-link-rounded">
+                        @if(!$loanApplication || $loanApplication->is_rejected)
+                            <div class="navi-item mb-2">
+                                <a wire:click="submitLoanApplication"
+                                    class="navi-link py-4  @if ($loanTabDisplay == 'loan-application') active @endif bg-primary cursor-pointer scrollButton">
+                                    <span class="navi-icon mr-2">
+                                        <span class="svg-icon svg-icon-white">
+                                            <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                                viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <rect x="0" y="0" width="24" height="24"/>
+                                                    <path d="M3,13.5 L19,12 L3,10.5 L3,3.7732928 C3,3.70255344 3.01501031,3.63261921 3.04403925,3.56811047 C3.15735832,3.3162903 3.45336217,3.20401298 3.70518234,3.31733205 L21.9867539,11.5440392 C22.098181,11.5941815 22.1873901,11.6833905 22.2375323,11.7948177 C22.3508514,12.0466378 22.2385741,12.3426417 21.9867539,12.4559608 L3.70518234,20.6826679 C3.64067359,20.7116969 3.57073936,20.7267072 3.5,20.7267072 C3.22385763,20.7267072 3,20.5028496 3,20.2267072 L3,13.5 Z" fill="#000000"/>
+                                                </g>
+                                            </svg>
+                                            <!--end::Svg Icon-->
+                                        </span>
+                                    </span>
+                                    <span class="navi-text font-size-lg text-white">Submit Loan Application</span>
+                                </a>
+                            </div>
+                        @endif
                         <div class="navi-item mb-2">
                             <a wire:click="changeTabDisplay('statistics')"
                                 class="navi-link py-4  @if ($loanTabDisplay == 'statistics') active @endif cursor-pointer scrollButton">
@@ -186,6 +200,35 @@
                                 <span class="navi-text font-size-lg">Payment History</span>
                             </a>
                         </div>
+                        @if($loan->loanApplication)
+                            <div class="navi-item mb-2">
+                                <a href="{{ route('borrowers.loanApplicationDetails', [$loan->id, $loan->loanApplication->id]) }}"
+                                    class="navi-link py-4  @if ($loanTabDisplay == 'loan-application') active @endif cursor-pointer scrollButton">
+                                    <span class="navi-icon mr-2">
+                                        <span class="svg-icon">
+                                            <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                                viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <rect x="0" y="0" width="24" height="24"/>
+                                                    <path d="M8,3 L8,3.5 C8,4.32842712 8.67157288,5 9.5,5 L14.5,5 C15.3284271,5 16,4.32842712 16,3.5 L16,3 L18,3 C19.1045695,3 20,3.8954305 20,5 L20,21 C20,22.1045695 19.1045695,23 18,23 L6,23 C4.8954305,23 4,22.1045695 4,21 L4,5 C4,3.8954305 4.8954305,3 6,3 L8,3 Z" fill="#000000" opacity="0.3"/>
+                                                    <path d="M11,2 C11,1.44771525 11.4477153,1 12,1 C12.5522847,1 13,1.44771525 13,2 L14.5,2 C14.7761424,2 15,2.22385763 15,2.5 L15,3.5 C15,3.77614237 14.7761424,4 14.5,4 L9.5,4 C9.22385763,4 9,3.77614237 9,3.5 L9,2.5 C9,2.22385763 9.22385763,2 9.5,2 L11,2 Z" fill="#000000"/>
+                                                    <rect fill="#000000" opacity="0.3" x="10" y="9" width="7" height="2" rx="1"/>
+                                                    <rect fill="#000000" opacity="0.3" x="7" y="9" width="2" height="2" rx="1"/>
+                                                    <rect fill="#000000" opacity="0.3" x="7" y="13" width="2" height="2" rx="1"/>
+                                                    <rect fill="#000000" opacity="0.3" x="10" y="13" width="7" height="2" rx="1"/>
+                                                    <rect fill="#000000" opacity="0.3" x="7" y="17" width="2" height="2" rx="1"/>
+                                                    <rect fill="#000000" opacity="0.3" x="10" y="17" width="7" height="2" rx="1"/>
+                                                </g>
+                                            </svg>
+                                            <!--end::Svg Icon-->
+                                        </span>
+                                    </span>
+                                    <span class="navi-text font-size-lg">Loan Application</span>
+                                </a>
+                            </div>
+                        @endif
                         <div class="navi-item mb-2">
                             <a wire:click="changeTabDisplay('collaterals')"
                                 class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer scrollButton">
@@ -368,7 +411,7 @@
                                         <!--end::Svg Icon-->
                                     </span>
                                 </span>
-                                <span class="navi-text font-size-lg">Comments ({{ number_format($commentsCount ?? 0) }})</span>
+                                <span class="navi-text font-size-lg">Comments @if ($commentsCount > 0) ({{ number_format($commentsCount) }}) @endif</span>
                             </a>
                         </div>
 
