@@ -7,55 +7,6 @@
             </div>
         </div>
     @endif
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="dropdown dropdown-inline mb-2 float-right">
-                <a href="#" class="btn btn-white font-weight-bolder no-printme dropdown-toggle"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    Quick Actions
-                </a>
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                    <ul class="navi navi-hover">
-                        <li class="navi-header pb-1">
-                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
-                                Select Action:
-                            </span>
-                        </li>
-
-                        <li class="navi-item">
-                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowers()">
-                                <i class="icon-xl la la-file-import mr-1"></i> Import Borrowers
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
-                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowerLoans()">
-                                <i class="icon-xl la la-file-import mr-1"></i> Import Borrower Loans
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
-                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportLoanAmortizations()">
-                                <i class="icon-xl la la-file-import mr-1"></i> Import Loan Amortizations
-                            </a>
-                        </li>
-
-                        <li class="navi-item cursor-pointer">
-                            <a class="navi-link" href="{{ route('borrowers.export') }}">
-                                <i class="icon-xl la la-file-export mr-1"></i> Export Borrowers
-                            </a>
-                        </li>
-
-                        <li class="navi-item cursor-pointer">
-                            <a class="navi-link" href="{{ route('borrowers.exportBorrowerLoans') }}">
-                                <i class="icon-xl la la-file-export mr-1"></i> Export Borrower Loans
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
     <div class="card card-custom mb-10">
         <div class="card-header border-0 flex-wrap">
             <div class="card-title">
@@ -64,10 +15,57 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
-                    wire:click="$emit('openModal', 'borrowers.form')">
-                    <i class="icon-md la la-plus"></i> Create Borrower
-                </button>
+                <div class="dropdown dropdown-inline mb-2 float-right">
+                    <a href="#" class="btn btn-secondary font-weight-bolder no-printme dropdown-toggle"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Quick Actions
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                        <ul class="navi navi-hover">
+                            <li class="navi-header pb-1">
+                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                    Select Action:
+                                </span>
+                            </li>
+
+                            <li class="navi-item">
+                                <a wire:click="$emit('openModal', 'borrowers.form')" class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowers()">
+                                    <i class="icon-md la la-plus mr-2"></i> Create Borrower
+                                </a>
+                            </li>
+    
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowers()">
+                                    <i class="icon-md la la-file-import mr-2"></i> Import Borrowers
+                                </a>
+                            </li>
+    
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowerLoans()">
+                                    <i class="icon-md la la-file-import mr-2"></i> Import Borrower Loans
+                                </a>
+                            </li>
+    
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" wire:click="checkIfCanImportLoanAmortizations()">
+                                    <i class="icon-md la la-file-import mr-2"></i> Import Loan Amortizations
+                                </a>
+                            </li>
+    
+                            <li class="navi-item cursor-pointer">
+                                <a class="navi-link" href="{{ route('borrowers.export') }}">
+                                    <i class="icon-md la la-file-export mr-2"></i> Export Borrowers
+                                </a>
+                            </li>
+    
+                            <li class="navi-item cursor-pointer">
+                                <a class="navi-link" href="{{ route('borrowers.exportBorrowerLoans') }}">
+                                    <i class="icon-md la la-file-export mr-2"></i> Export Borrower Loans
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="card-body">

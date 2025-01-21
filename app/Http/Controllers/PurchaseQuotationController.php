@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CompanyDetailType;
+use App\Models\CompanyDetail;
+use App\Models\File;
 use App\Models\Item;
 use App\Models\PurchaseQuotation;
 use App\Models\Supplier;
@@ -10,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File as FacadesFile;
 use PDF;
 
 class PurchaseQuotationController extends Controller
@@ -82,7 +85,11 @@ class PurchaseQuotationController extends Controller
                 $query->orderBy('name');
             })->get();
 
-        $companyLogo = getCompanyDetail(CompanyDetailType::LOGO);
+        $imagePath = public_path('images/logo/MAJB/MAJB-Logo.jpeg');
+        $imageData = FacadesFile::get($imagePath);
+        $base64Image = base64_encode($imageData);
+        $companyLogo = $base64Image;
+
         $companyAddress = getCompanyDetail(CompanyDetailType::ADDRESS);
         $companyProvince = getCompanyDetail(CompanyDetailType::PROVINCE);
         $companyPhone = getCompanyDetail(CompanyDetailType::MOBILE_NO);

@@ -326,13 +326,6 @@ trait CollectionTrait
 					$collectionTransaction->extra_parameter = 'Generated Interest';
 					$collectionTransaction->reference_id = $transaction->id;
 
-                    $loan = Loan::find($model->loan->id);
-
-                    if ($loan->loan_number) {
-                        $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
-                        $collectionTransaction->collection_group_id = $collectionGroup->id;
-                    }
-
                     $collectionTransaction->save();
                     break;
 				case LoanPenalty::class:
@@ -346,13 +339,6 @@ trait CollectionTrait
 					if ($transaction) {
 						$collectionTransaction->amortization_schedule_id = $transaction->amortization_schedule_id;
 						$collectionTransaction->reference_id = $transaction->id;
-					}
-					
-					$loan = Loan::find($model->loan->id);
-
-					if ($loan->loan_number) {
-						$collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
-						$collectionTransaction->collection_group_id = $collectionGroup->id;
 					}
 
 					$collectionTransaction->save();

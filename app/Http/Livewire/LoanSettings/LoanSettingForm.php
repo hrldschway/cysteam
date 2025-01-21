@@ -173,7 +173,7 @@ class LoanSettingForm extends Component
             'onConfirmed' => 'deleteLoan',
             'showCancelButton' => true,
             'onDismissed' => '',
-            'confirmButtonText' => 'Delete',
+            'confirmButtonText' => 'Yes',
             'reverseButtons' => true,
             'data' => ['loan' => $loan->id]
         ]);

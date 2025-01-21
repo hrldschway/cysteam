@@ -1926,6 +1926,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
         Route::get('borrowers/customers', [BorrowerController::class, 'customers'])->name('customers');
         Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+        Route::get('borrowers/loans/{loan}/loan-applications/{borrowerApplication}', [BorrowerController::class, 'loanApplicationDetails'])->name('loanApplicationDetails');
         Route::get('borrowers/{borrower}/bank-transactions', [BorrowerController::class, 'borrowerBankTransactions'])->name('borrowerBankTransactions');
         Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
         Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
