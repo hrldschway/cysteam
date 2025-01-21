@@ -76,52 +76,54 @@
                                                 </a>
                                             </li>
                     
-                                            <li class="navi-item">
-                                                <a wire:click="checkIfCanGenerateStatementOfAccountExport" class="navi-link cursor-pointer">
-                                                    <span class="navi-icon">
-                                                        <i class="la la-download"></i>
-                                                    </span>
-                                                    <span class="navi-text">
-                                                        Export Itemized Statement of Account
-                                                    </span>
-                                                </a>
-                                            </li>
-                    
-                                            <li class="navi-item">
-                                                <a href="{{ route('documentHistories.index', ['documentType' => Str::slug(App\Enums\DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT), 'source' => $collection->customer_id]) }}"
-                                                    class="navi-link" target="_blank">
-                                                    <span class="navi-icon">
-                                                        <i class="la la-file-excel"></i>
-                                                    </span>
-                                                    <span class="navi-text">
-                                                        View Statement Of Account Excel Exports
-                                                    </span>
-                                                </a>
-                                            </li>
-                    
-                                            <li class="navi-item">
-                                                <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}"
-                                                    class="navi-link">
-                                                    <span class="navi-icon">
-                                                        <i class="la la-eye"></i>
-                                                    </span>
-                                                    <span class="navi-text">
-                                                        View Documents
-                                                    </span>
-                                                </a>
-                                            </li>
-                    
-                                            <li class="navi-item">
-                                                <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}"
-                                                    class="navi-link">
-                                                    <span class="navi-icon">
-                                                        <i class="la la-plus"></i>
-                                                    </span>
-                                                    <span class="navi-text">
-                                                        Create Debt
-                                                    </span>
-                                                </a>
-                                            </li>
+                                            @if(!env('LENDING'))
+                                                <li class="navi-item">
+                                                    <a wire:click="checkIfCanGenerateStatementOfAccountExport" class="navi-link cursor-pointer">
+                                                        <span class="navi-icon">
+                                                            <i class="la la-download"></i>
+                                                        </span>
+                                                        <span class="navi-text">
+                                                            Export Itemized Statement of Account
+                                                        </span>
+                                                    </a>
+                                                </li>
+                        
+                                                <li class="navi-item">
+                                                    <a href="{{ route('documentHistories.index', ['documentType' => Str::slug(App\Enums\DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT), 'source' => $collection->customer_id]) }}"
+                                                        class="navi-link" target="_blank">
+                                                        <span class="navi-icon">
+                                                            <i class="la la-file-excel"></i>
+                                                        </span>
+                                                        <span class="navi-text">
+                                                            View Statement Of Account Excel Exports
+                                                        </span>
+                                                    </a>
+                                                </li>
+                        
+                                                <li class="navi-item">
+                                                    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}"
+                                                        class="navi-link">
+                                                        <span class="navi-icon">
+                                                            <i class="la la-eye"></i>
+                                                        </span>
+                                                        <span class="navi-text">
+                                                            View Documents
+                                                        </span>
+                                                    </a>
+                                                </li>
+                        
+                                                <li class="navi-item">
+                                                    <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}"
+                                                        class="navi-link">
+                                                        <span class="navi-icon">
+                                                            <i class="la la-plus"></i>
+                                                        </span>
+                                                        <span class="navi-text">
+                                                            Create Debt
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            @endif
                                         </ul>
                                     </div>
                                 </div>
