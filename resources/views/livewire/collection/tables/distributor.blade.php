@@ -93,15 +93,17 @@
                                 @break
 
                                 @case(App\Models\CancelTransaction::class)
-                                    <div class="d-flex flex-col">
-                                        <span class="text-dark-75 line-height-sm mt-2">
-                                            <span class="text-sm">Processed by:</span> <br/>
-                                            <a href="{{ route('users.show', $collectionTransaction->cancelTransaction->user_id) }}" 
-                                                class="whitespace-no-wrap text-md" target="_blank">
-                                                {{ $collectionTransaction->cancelTransaction->user->name }}
-                                            </a>
-                                        </span>
-                                    </div>
+                                    @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                        <div class="d-flex flex-col">
+                                            <span class="text-dark-75 line-height-sm mt-2">
+                                                <span class="text-sm">Processed by:</span> <br/>
+                                                <a href="{{ route('users.show', $collectionTransaction->cancelTransaction->user_id) }}" 
+                                                    class="whitespace-no-wrap text-md" target="_blank">
+                                                    {{ $collectionTransaction->cancelTransaction->user->name }}
+                                                </a>
+                                            </span>
+                                        </div>
+                                    @endif
                                 @break
                             @endswitch
                         </div>
