@@ -4,7 +4,7 @@
         <thead>
             <tr>
                 <th>Transaction</th>
-                <th>Group</th>
+                <th>Group/Loan</th>
                 <th>Amount</th>
                 <th class="whitespace-no-wrap">Principal Bal.</th>
                 <th class="whitespace-no-wrap">Interest Bal.</th>
@@ -66,17 +66,19 @@
                         </div>
                     </td>
                     <td class="align-top">
-                        @if ($collectionTransaction->collection_group_name)
-                            <span
-                                class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
-                                {{ $collectionTransaction->collection_group_name }}
-                            </span>
-                        @endif
-                        @if($collectionTransaction->loan)
-                            <span class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
-                                {{ $collectionTransaction->loan->loan_number }}
-                            </span>
-                        @endif
+                        <div class="w-100 d-flex flex-col align-items-center">
+                            @if ($collectionTransaction->collection_group_name)
+                                <span
+                                    class="w-100 label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap mb-2">
+                                    {{ $collectionTransaction->collection_group_name }}
+                                </span>
+                            @endif
+                            @if($collectionTransaction->loan)
+                                <span class="w-100 label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
+                                    {{ $collectionTransaction->loan->loan_number }}
+                                </span>
+                            @endif
+                        </div>
                     </td>
                     <td class="align-top">
                         @switch($collectionTransaction->source_type)

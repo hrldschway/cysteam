@@ -308,12 +308,12 @@
                             </div>
                             <div class="d-flex flex-col mt-13">
                                 <span class="text-center text-md border-top border-dark">
-                                    RELEASED BY
+                                    CASHIER
                                 </span>
                             </div>
                             <div class="d-flex flex-col mt-13">
                                 <span class="text-center text-md border-top border-dark">
-                                    CASHIER
+                                    RELEASED BY
                                 </span>
                             </div>
                         @else

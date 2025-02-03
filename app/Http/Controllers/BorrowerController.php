@@ -17,6 +17,7 @@ use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
 use App\Exports\Borrowers\BorrowerLoanExport;
 use App\Models\BankTransaction;
+use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
 use App\Models\Comment;
 use App\Models\LoanDeduction;
@@ -78,6 +79,16 @@ class BorrowerController extends Controller
 	public function borrowerApplications()
 	{
 		return view('borrower.borrower_application.borrower_application');
+	}
+
+	public function loanApplicationDetails(Loan $loan, BorrowerApplication $borrowerApplication)
+	{
+		return view('borrower.borrower_application.borrower_application_details', 
+			compact(
+				'loan',
+				'borrowerApplication'
+			)
+		);
 	}
 
 	public function exportBorrowerApplications(Request $request)
