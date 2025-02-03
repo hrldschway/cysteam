@@ -333,7 +333,7 @@ trait AccountReceivableTrait
 			->when(env('LENDING'), function ($query) {
 				$query->where('loans.state', '!=', LoanState::CANCELLED);
 			})
-			->where('collection_transactions.type', '!=', CollectionTransactionType::CANCEL)
+			// ->where('collection_transactions.type', '!=', CollectionTransactionType::CANCEL)
 			->when($collectionGroupId != 'All', function ($query) use ($collectionGroupId) {
 				$query->where('collection_transactions.collection_group_id', $collectionGroupId);
 			})
@@ -420,6 +420,11 @@ trait AccountReceivableTrait
 					$query->whereHas('payments')
 						->where('collection_transactions.balance', '>', 0)
 							->orderBy('collection_transactions.balance', $sortOrder);
+					break;
+	
+				case 'cancel':
+					$query->where('collection_transactions.type', CollectionTransactionType::CANCEL)
+							->orderBy('collection_transactions.due_date_at', $sortOrder);
 					break;
 			}
 		}
