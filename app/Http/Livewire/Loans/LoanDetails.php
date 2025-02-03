@@ -139,7 +139,7 @@ class LoanDetails extends Component
                 'toast' => false,
                 'text' => 'Redirecting you to application details.',
             ]);
-            return redirect()->route('borrowers.borrowerApplications');
+            return redirect()->route('borrowers.loanApplicationDetails', [$loan->id, $loanApplication->id]);
         }
     }
 

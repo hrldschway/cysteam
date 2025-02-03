@@ -7,7 +7,7 @@
                 @else
                     Add
                 @endif 
-                Loan Penalty
+                Loan Charge
             </h3>
         </div>
     </div>

@@ -34,11 +34,11 @@ class LoanNumberForm extends ModalComponent
 
         $this->closeModal();
         $this->emitTo('loans.loan-details', 'refresh');
-        $this->alert('success', '', [
-            'position' => 'center',
+        $this->emitTo('borrower-application.details', 'refresh');
+        $this->alert('success', 'The loan number was successfully updated!', [
+            'position' => 'bottom-start',
             'timer' => 3000,
-            'toast' => false,
-            'text' => 'The loan number was successfully updated.',
+            'toast' => true
         ]);
     }
 

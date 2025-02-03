@@ -198,23 +198,30 @@ class LoanIndex extends Component
     $borrower = Borrower::find($this->borrowerId);
 
     $todayDueDates = $borrower->collectionTransactions()
+      ->whereHas('loan', function ($query) {
+        $query->where('state', '!=', LoanState::CANCELLED);
+      })
       ->where('due_date_at', Carbon::now()->format('Y-m-d'))
       ->whereNotNull('due_date_at')->get();
 
     $thisWeekDueDates = $borrower->collectionTransactions()
+      ->whereHas('loan', function ($query) {
+        $query->where('state', '!=', LoanState::CANCELLED);
+      })
       ->whereBetween('due_date_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
       ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
       ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
 
-    $thisMonthDueDates = CollectionTransaction::where('borrower_id', $this->borrowerId)
+    $thisMonthDueDates = $borrower->collectionTransactions()
+      ->whereHas('loan', function ($query) {
+        $query->where('state', '!=', LoanState::CANCELLED);
+      })
       ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
       ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
 
-    return view('livewire.loans.loan-index', compact(
-      'loans',
-      'todayDueDates',
-      'thisWeekDueDates',
-      'thisMonthDueDates'
-    ));
+    return view(
+      'livewire.loans.loan-index',
+      compact('loans', 'todayDueDates', 'thisWeekDueDates', 'thisMonthDueDates')
+    );
   }
 }
