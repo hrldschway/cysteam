@@ -24,7 +24,7 @@
                         <div class="d-flex justify-content-between">
                             <div class="d-flex flex-col">
                                 <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">
-                                    @money($loan->amount - $totalPrincipalAmountPaid, 'PHP')
+                                    @money($loan->amount - $loan->paid_principal_amount, 'PHP')
                                 </span>
                                 <span class="font-weight-bold text-success font-size-sm">
                                     Balance
@@ -110,12 +110,12 @@
                                     <div class="d-flex flex-col">
                                         <span
                                             class="card-title font-weight-bolder text-danger font-size-h4 mb-0 d-block">
-											@if ($loan->state == 'Fully Paid')
-												@money(0, 'PHP')
-											@else
-												@money($totalAmountPayable - $totalAmountPayment, 'PHP')
-											@endif
-                                            
+                                            @if ($loan->state == 'Fully Paid')
+                                                @money(0, 'PHP')
+                                            @else
+                                                @money($totalAmountPayable - $totalAmountPayment, 'PHP')
+                                            @endif
+
                                         </span>
                                         <span class="font-weight-bold text-danger font-size-sm">
                                             Running Balance
