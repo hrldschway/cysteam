@@ -375,6 +375,9 @@
                                 @endif
                                 <option value="payment">Payment</option>
                                 <option value='partially-paid'>Partially Paid</option>
+                                @if(auth()->user()->hasAnyRole('Super Admin'))
+                                    <option value='cancel'>Cancelled Transactions</option>
+                                @endif
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Filter
@@ -434,6 +437,9 @@
                                 @endif
                                 <option value="payment">Payment</option>
                                 <option value='partially-paid'>Partially Paid</option>
+                                @if(auth()->user()->hasAnyRole('Super Admin'))
+                                    <option value='cancel'>Cancelled Transactions</option>
+                                @endif
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Filter
