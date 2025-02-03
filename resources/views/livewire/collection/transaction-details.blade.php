@@ -252,6 +252,7 @@
                                             <th>Mode of Payment</th>
                                             <th>Amount</th>
                                             <th>Payment Date</th>
+                                            <th class="text-right">Processed by</th>
                                         </thead>
                                         <tbody>
                                             @foreach ($payments as $payment)
@@ -282,6 +283,11 @@
                                                     </td>
                                                     <td>
                                                         {{ date('F j, Y', strtotime($payment->date)) }}
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <a href="{{ route('users.show', $payment->user_id) }}" target="_blank">
+                                                            {{ $payment->user->name }}
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             @endforeach

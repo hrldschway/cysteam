@@ -104,7 +104,7 @@
             
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted">Payment At</span>
+                                                <span class="text-muted">Payment date</span>
                                             </td>
                                             <td>
                                                 @if($collectionTransaction->payment_at)
@@ -124,10 +124,25 @@
             
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted">Date Created</span>
+                                                <span class="text-muted">Date created</span>
                                             </td>
                                             <td>
                                                 {{ date('F j, Y', strtotime($collectionTransaction->created_at)) }}
+                                            </td>
+                                        </tr>
+            
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Processed by</span>
+                                            </td>
+                                            <td>
+                                                @php
+                                                    $payment = App\Models\Payment::find($collectionTransaction->source_id);
+                                                    $user = $payment->user
+                                                @endphp
+                                                <a href="{{ route('users.show', $user->id) }}" target="_blank">
+                                                    {{ $user->name }}
+                                                </a>
                                             </td>
                                         </tr>
                                     </tbody>
