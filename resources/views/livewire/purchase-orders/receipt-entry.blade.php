@@ -10,7 +10,7 @@
 
                 <div class="card-toolbar">
                     @if ($purchaseOrder->is_completed)
-                        @if($hasNoReceiptEntryInventory && $hasNoPayable)
+                        @if ($hasNoReceiptEntryInventory && $hasNoPayable)
                             <div wire:ignore>
                                 <button wire:click="revert({{ $purchaseOrder->id }})" class="btn btn-sm btn-primary mr-2">
                                     <i class="la la-undo-alt icon-md pr-0"></i>
@@ -219,24 +219,33 @@
                         Purchase Order Items
                     </h3>
                 </div>
-                @if (!$purchaseOrder->is_finalized)
-                    <div class="card-toolbar">
+                <div class="card-toolbar">
+                    @if (!$purchaseOrder->is_finalized)
                         <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}"
-                            class="btn btn-sm btn-primary">
+                            class="btn btn-sm btn-primary mr-2">
                             <i class="icon-md la la-plus" text-success mr-5></i> Add Item
                         </a>
-
-                        <a wire:click="confirm" class="btn btn-sm btn-primary ml-2">
+                        <a wire:click="confirm" class="btn btn-sm btn-primary mr-2">
                             Finalize Receipt Entries
                         </a>
-                    </div>
-                @else
-                    <div class="card-toolbar">
-                        <button class="btn btn-sm btn-secondary ml-2" disabled style="cursor: not-allowed">
+                    @else
+                        <button class="btn btn-sm btn-secondary mr-2" disabled style="cursor: not-allowed">
                             Finalize Receipt Entries
                         </button>
+                    @endif
+                    <div wire:poll="checkPendingDocumentHistory">
+                        @if ($completedDocumentHistoryDocumentLink)
+                            <a href="{{ $completedDocumentHistoryDocumentLink }}"
+                                class="btn btn-sm btn-icon btn-success">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        @else
+                            <button wire:click="checkIfCanGenerateExport" class="btn btn-sm btn-icon btn-success">
+                                <i class="fa fa-file-export"></i>
+                            </button>
+                        @endif
                     </div>
-                @endif
+                </div>
             </div>
             <!--begin::Body-->
             <div class="card-body p-0">
