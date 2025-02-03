@@ -94,14 +94,6 @@
 
                                 @case(App\Models\CancelTransaction::class)
                                     <div class="d-flex flex-col">
-                                        @if ($collectionTransaction->receipt_number)
-                                            <span class="text-dark-75 text-truncate" 
-                                            data-toggle="tooltip"
-                                            data-title="{{ $collectionTransaction->receipt_number }}" 
-                                            style="max-width: 160px">
-                                                {{ $collectionTransaction->receipt_number }}
-                                            </span>
-                                        @endif
                                         <span class="text-dark-75 line-height-sm mt-2">
                                             <span class="text-sm">Processed by:</span> <br/>
                                             <a href="{{ route('users.show', $collectionTransaction->cancelTransaction->user_id) }}" 
