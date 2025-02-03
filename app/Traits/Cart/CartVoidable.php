@@ -111,6 +111,18 @@ trait CartVoidable
 
                     $remarks = 'Cart: ' . $cart->reference_number;
 
+                    if ($cart->si_number) {
+                        $receiptNumber = 'SI #' . $cart->si_number;
+                    } elseif ($cart->dr_number) {
+                        $receiptNumber = 'DR #' . $cart->dr_number;
+                    } else {
+                        $receiptNumber = null;
+                    }
+
+                    if ($receiptNumber) {
+                        $remarks .= ' | Receipt Number: ' . $receiptNumber;
+                    }
+
                     $this->collectionTransaction($cancelTransaction, $cart->customer, CollectionTransactionType::CANCEL(), $collectionTransaction->amount, null, $remarks);
                 }
             }
