@@ -2,14 +2,14 @@
     class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
     <thead>
         <tr>
-            <th>Transaction</th>
-            <th>Group</th>
-            <th>Amount</th>
-            <th>Balance</th>
-            <th>Due Date</th>
-            <th>Payment Date</th>
-            <th>Remarks</th>
-            <th>Date Created</th>
+            <th class="whitespace-no-wrap" style="width: 20%">Transaction</th>
+            <th class="whitespace-no-wrap">Group</th>
+            <th class="whitespace-no-wrap">Amount</th>
+            <th class="whitespace-no-wrap">Balance</th>
+            <th class="whitespace-no-wrap">Due Date</th>
+            <th class="whitespace-no-wrap">Payment Date</th>
+            <th class="whitespace-no-wrap">Remarks</th>
+            <th class="whitespace-no-wrap">Date Created</th>
             <th></th>
         </tr>
     </thead>
@@ -91,6 +91,26 @@
                                         @endif
                                     </span>
                                 @break
+
+                                @case(App\Models\CancelTransaction::class)
+                                    <div class="d-flex flex-col">
+                                        @if ($collectionTransaction->receipt_number)
+                                            <span class="text-dark-75 text-truncate" 
+                                            data-toggle="tooltip"
+                                            data-title="{{ $collectionTransaction->receipt_number }}" 
+                                            style="max-width: 160px">
+                                                {{ $collectionTransaction->receipt_number }}
+                                            </span>
+                                        @endif
+                                        <span class="text-dark-75 line-height-sm mt-2">
+                                            <span class="text-sm">Processed by:</span> <br/>
+                                            <a href="{{ route('users.show', $collectionTransaction->cancelTransaction->user_id) }}" 
+                                                class="whitespace-no-wrap text-md" target="_blank">
+                                                {{ $collectionTransaction->cancelTransaction->user->name }}
+                                            </a>
+                                        </span>
+                                    </div>
+                                @break
                             @endswitch
                         </div>
                     </div>
@@ -98,12 +118,12 @@
                 <td class="align-top">
                     @if ($collectionTransaction->collection_group_name)
                         <span
-                            class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
+                            class="label label-lg label-light-primary font-weight-bold label-inline">
                             {{ $collectionTransaction->collection_group_name }}
                         </span>
                     @endif
                 </td>
-                <td class="align-top">
+                <td class="align-top whitespace-no-wrap">
                     @switch($collectionTransaction->source_type)
                         @case('App\Models\Cart')
                             @money($collectionTransaction->amount ?? 0, 'PHP')
