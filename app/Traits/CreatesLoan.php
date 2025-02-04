@@ -30,7 +30,7 @@ trait CreatesLoan
 
   public function createLoan(
     Borrower $borrower,
-    float $amount,
+    float $amount
   ) {
     return DB::transaction(function () use ($borrower, $amount) {
       $loan = new Loan([
@@ -203,7 +203,7 @@ trait CreatesLoan
   public function makePayment(
     CollectionTransaction $collectionTransaction,
     float $principalAmount,
-    float $interestAmount,
+    float $interestAmount
   ) {
     $payment = new Payment();
     $payment->payment_type = PaymentType::CASH;

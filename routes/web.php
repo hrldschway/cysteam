@@ -414,6 +414,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('collections/collection-transactions', [CollectionController::class, 'collectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('collectionTransactions');
+        Route::get('collections/cancelled-transactions', [CollectionTransactionController::class, 'getCancelledTransactions'])->name('getCancelledTransactions');
         Route::get('collections/customer-groups', [CollectionController::class, 'customerGroups'])->name('customerGroups');
         Route::get('collections/customer-groups/{customerGroup}/details', [CollectionController::class, 'customerGroupDetails'])->name('customerGroupDetails');
         Route::get('collections/customers/{customer}/transactions/loans', [CollectionController::class, 'loans'])->name('loans');
