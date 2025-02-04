@@ -748,6 +748,18 @@
                                             </a>
                                         </li>
                                     @endcan
+                                    @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                        <li class="menu-item menu-item-submenu
+                                            @route('collections.getCancelledTransactions') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('collections.getCancelledTransactions') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Cancelled Transactions</span>
+                                            </a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </div>
                         </li>
