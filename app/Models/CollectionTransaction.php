@@ -31,6 +31,7 @@ class CollectionTransaction extends Model
         'due_date_at',
         'type',
         'reference_id',
+        'cancelled_cart_id',
         'balance',
         'loan_balance',
         'extra_parameter',
@@ -150,5 +151,10 @@ class CollectionTransaction extends Model
     public function deductions()
     {
         return $this->hasMany(Deduction::class);
+    }
+
+    public function cancelledCart()
+    {
+        return $this->belongsTo(Cart::class);
     }
 }

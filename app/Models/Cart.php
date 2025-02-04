@@ -273,4 +273,9 @@ class Cart extends Model
     {
         return $this->hasMany(MerchandiserCustomerInventory::class);
     }
+
+    public function collectionTransaction()
+    {
+        return $this->hasOne(CollectionTransaction::class);
+    }
 }
