@@ -18,8 +18,14 @@ class Show extends Component
     protected function getListeners()
     {
         return [
+            'refresh' => '$refresh',
             'generateCartReceipt'
         ];
+    }
+
+    public function refresh()
+    {
+        $this->getBooking();
     }
 
     protected function getBooking(): Booking
