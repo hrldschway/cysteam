@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Bookings;
 
+use App\Enums\CheckoutStateType;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Traits\CustomWithPagination;
@@ -21,7 +22,10 @@ class BookingItemIndex extends Component
     {
         return [
             'refresh' => '$refresh',
-            'deleteBookingItem'
+            'deleteBookingItem',
+            'submitForReview',
+            'approve',
+            'reject'
         ];
     }
 
@@ -87,6 +91,62 @@ class BookingItemIndex extends Component
                 'text' => 'The booking item has been deleted.',
             ]);
         }
+    }
+
+    public function submit(Booking $booking)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Submit For Review',
+            'text' => 'You can\'t add an item anymore after you submit. Continue?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'submitForReview',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Yes',
+            'reverseButtons' => true,
+            'data' => ['booking' => $booking->id]
+        ]);
+    }
+
+    public function submitForReview($data)
+    {
+        if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
+            $booking->checkout_status = CheckoutStateType::UNDER_REVIEW;
+            $booking->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The booking has been sumitted for review.',
+            ]);
+        }
+    }
+
+    public function reject($bookingId)
+    {
+        $booking = Booking::find($bookingId);
+        $booking->checkout_status = CheckoutStateType::REJECTED;
+        $booking->save();
+        
+        $this->emitTo('bookings.show', 'refresh');
+    }
+
+    public function approve($bookingId)
+    {
+        $booking = Booking::find($bookingId);
+        $booking->checkout_status = CheckoutStateType::APPROVED;
+        $booking->save();
+
+        $this->emitTo('bookings.show', 'refresh');
+    }
+
+    public function refresh()
+    {
+        $this->getBooking();
     }
 
     public function render()
