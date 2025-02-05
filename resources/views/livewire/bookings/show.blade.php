@@ -1,4 +1,4 @@
-<div>
+<div wire:poll="refresh">
     <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -184,6 +184,35 @@
                                         {{ $totalBookingItems }}
                                     </td>
                                 </tr>
+
+                                @if(env('BOOKING_APPROVAL'))
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">
+                                                Checkout Status
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @switch($booking->checkout_status)
+                                                @case(App\Enums\CheckoutStateType::DRAFT)
+                                                    <span class="label label-light-info px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Draft</span>
+                                                    @break
+                                                @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
+                                                    <span class="label label-light-warning px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Under Review</span>
+                                                    @break
+                                                @case(App\Enums\CheckoutStateType::REJECTED)
+                                                    <span class="label label-light-danger px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Rejected</span>
+                                                    @break
+                                                @case(App\Enums\CheckoutStateType::APPROVED)
+                                                    <span class="label label-light-primary px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Approved</span>
+                                                    @break
+                                                @case(App\Enums\CheckoutStateType::COMPLETED)
+                                                    <span class="label label-light-success px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Approved</span>
+                                                    @break
+                                            @endswitch
+                                        </td>
+                                    </tr>
+                                @endif
 
                                 @if ($booking->delivery_date)
                                     <tr>
