@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10">
+<div wire:poll="refresh" class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,12 +6,39 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            @if ($booking->booking_module == 'Booking')
-                <div class="d-flex justify-content-end">
-                    <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-sm btn-primary">
-                        Show Booking Comparison
-                    </a>
-                </div>
+            @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']) && $booking->checkout_status == App\Enums\CheckoutStateType::UNDER_REVIEW)
+                <span wire:click="reject({{ $booking->id }})"
+                    class="label label-danger text-uppercase label-inline font-weight-bolder cursor-pointer mr-2">
+                    <i class="la la-close text-white text-sm mr-1"></i>
+                    REJECT
+                </span>
+                <span wire:click="approve({{ $booking->id }})"
+                    class="label label-primary text-uppercase label-inline font-weight-bolder cursor-pointer">
+                    <i class="la la-check-double text-sm text-white mr-1"></i>
+                    APPROVE
+                </span>
+            @endif
+            @if(env('BOOKING_APPROVAL'))
+                @if(($booking->checkout_status == App\Enums\CheckoutStateType::DRAFT || $booking->checkout_status == App\Enums\CheckoutStateType::REJECTED) && $bookingItems->isNotEmpty())
+                    <button wire:click="submit({{ $booking->id }})" class="btn btn-sm btn-primary mr-2">
+                        Submit for Review
+                    </button>
+                @endif
+                @if ($booking->booking_module == 'Booking' && $booking->checkout_status == App\Enums\CheckoutStateType::APPROVED)
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-sm btn-primary">
+                            Show Booking Comparison
+                        </a>
+                    </div>
+                @endif
+            @else 
+                @if ($booking->booking_module == 'Booking')
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-sm btn-primary">
+                            Show Booking Comparison
+                        </a>
+                    </div>
+                @endif
             @endif
             @if ($booking->booking_module == 'Quotation')
                 <div class="d-flex justify-content-end">
@@ -20,7 +47,7 @@
                     </a>
                 </div>
             @endif
-            @if(!$booking->cart)
+            @if(!$booking->cart && ($booking->checkout_status == App\Enums\CheckoutStateType::DRAFT || $booking->checkout_status == App\Enums\CheckoutStateType::REJECTED))
                 <button onclick="openBookingItemModalEvent('bookings.forms.booking-item-form', {{ json_encode(['bookingId' => $booking->id]) }})" wire:loading.attr="disabled" wire:target="openBookingItemModal"
                     wire:click="openBookingItemModal" class="btn btn-sm btn-primary cursor-pointer ml-2">
                     <div class="d-flex align-items-center">

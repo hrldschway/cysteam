@@ -219,9 +219,19 @@ class Checkout extends Component
         }
     }
 
+    public function getBooking()
+    {
+        return Booking::find($this->bookingId);
+    }
+
+    public function refresh()
+    {
+        $this->getBooking();
+    }
+
     public function render()
     {
-        $booking = Booking::find($this->bookingId);
+        $booking = $this->getBooking();
 
         $cartPaymentTypes = [CartPaymentType::CHEQUE(), CartPaymentType::CASH(), CartPaymentType::CREDIT()];
 

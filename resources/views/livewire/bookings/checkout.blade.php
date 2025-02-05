@@ -1,4 +1,4 @@
-<div class="row">
+<div wire:poll="refresh" class="row">
     <div class="col-4">
         <div>
             @livewire('pos.salesman-list', ['modelId' => $booking->id, 'modelName' => class_basename($booking)], key('salesman-list-' . auth()->user()->id))
@@ -15,8 +15,28 @@
 
     <div class="col-8" id="cart">
         <div class="card card-custom gutter-b">
-            <div class="card-header pt-5 pl-5">
-                <h3 class="card-title align-items-start flex-column mb-2"> Cart </h3>
+            <div class="card-header flex-wrap">
+                <div class="card-title d-flex justify-content-between">
+                    <h3 class="card-label">
+                        Cart
+                    </h3>
+                </div>
+                <div class="card-toolbar">
+                    @switch($booking->checkout_status)
+                        @case(App\Enums\CheckoutStateType::DRAFT)
+                            <span class="label label-light-info px-4 text-uppercase font-weight-bold label-pill label-inline">Draft</span>
+                            @break
+                        @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
+                            <span class="label label-light-warning px-4 text-uppercase font-weight-bold label-pill label-inline">Under Review</span>
+                            @break
+                        @case(App\Enums\CheckoutStateType::REJECTED)
+                            <span class="label label-light-danger px-4 text-uppercase font-weight-bold label-pill label-inline">Rejected</span>
+                            @break
+                        @case(App\Enums\CheckoutStateType::APPROVED)
+                            <span class="label label-light-primary px-4 text-uppercase font-weight-bold label-pill label-inline">Approved</span>
+                            @break
+                    @endswitch
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -42,9 +62,11 @@
                                                 {{ $bookingItem->item->name }}
                                             </a>
                                         </div>
-                                        <span class="label label-sm label-light-gray label-inline text-truncate">
-                                            {{ object_get($bookingItem->item->brand, 'name', null) }}
-                                        </span>
+                                        @if($bookingItem->item->brand)
+                                            <span class="label label-sm label-light-gray label-inline text-truncate">
+                                                {{ object_get($bookingItem->item->brand, 'name', null) }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="text-center align-middle">
                                         @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
@@ -393,20 +415,35 @@
                     @endif
                 </div>
             </div>
-            @if (!$booking->cart && $booking->bookingItems()->exists())
-                <div class="card-footer text-right">
-                    <button wire:click="confirmCheckout" class="btn btn-success px-8 mr-8" wire:loading.attr="disabled"
-                        @if ($isCreditLimitReached) disabled @endif>
-                        <span wire:loading wire:target="confirmCheckout">
-                            <i class="spinner-border spinner-border-sm mr-2"></i>
-                            Checking Out...
-                        </span>
-                        <span wire:loading.remove wire:target="confirmCheckout">
-                            Check Out
-                        </span>
-                    </button>
-                </div>
-            @endif
+            <div class="card-footer text-right">
+                @if (env('BOOKING_APPROVAL'))
+                    @if (!$booking->cart && $booking->bookingItems()->exists() && $booking->checkout_status == App\Enums\CheckoutStateType::APPROVED)
+                        <button wire:click="confirmCheckout" class="btn btn-success px-8 mr-8" wire:loading.attr="disabled"
+                            @if ($isCreditLimitReached) disabled @endif>
+                            <span wire:loading wire:target="confirmCheckout">
+                                <i class="spinner-border spinner-border-sm mr-2"></i>
+                                Checking Out...
+                            </span>
+                            <span wire:loading.remove wire:target="confirmCheckout">
+                                Check Out
+                            </span>
+                        </button>
+                    @endif
+                @else
+                    @if (!$booking->cart && $booking->bookingItems()->exists())
+                        <button wire:click="confirmCheckout" class="btn btn-success px-8 mr-8" wire:loading.attr="disabled"
+                            @if ($isCreditLimitReached) disabled @endif>
+                            <span wire:loading wire:target="confirmCheckout">
+                                <i class="spinner-border spinner-border-sm mr-2"></i>
+                                Checking Out...
+                            </span>
+                            <span wire:loading.remove wire:target="confirmCheckout">
+                                Check Out
+                            </span>
+                        </button>
+                    @endif
+                @endif
+            </div>
         </div>
     </div>
 </div>
