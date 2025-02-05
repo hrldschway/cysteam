@@ -20,7 +20,8 @@ class Booking extends Model
         'delivery_date',
         'shipping_method',
         'trucking_id',
-        'is_custom_price'
+        'is_custom_price',
+        'checkout_status'
     ];
 
     protected $appends = [

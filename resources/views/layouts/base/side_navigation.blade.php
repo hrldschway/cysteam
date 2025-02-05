@@ -66,8 +66,11 @@
                             <li class="menu-item menu-item-submenu
                                 @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle d-flex align-items-center">
                                     <span class="menu-text">Booking</span>
+                                    @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']) && env('BOOKING_APPROVAL'))
+                                        @livewire('bookings.red-dot-notification')
+                                    @endif
                                 </a>
                             </li>
                         @endcan

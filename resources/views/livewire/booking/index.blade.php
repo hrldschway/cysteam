@@ -1,4 +1,4 @@
-<div>
+<div wire:poll="refresh">
     <div class="row">
         <div class="col-xl-4">
             <div class="card card-custom bgi-no-repeat gutter-b"
@@ -194,21 +194,93 @@
                                                     @if($booking->customer)
                                                         @if ($booking->customer->file)
                                                             <a href="{{ $booking->customer->file->url }}" target="_blank"
-                                                                class="img-thumbnail mr-3 ml-4">
-                                                                <img src="{{ $booking->customer->file->url }}" class="rounded-sm"
+                                                                class=" mr-3 ml-4">
+                                                                <div class="rounded-sm"
                                                                     alt="image"
                                                                     style="
-                                                                    min-width: 43px;
-                                                                    max-width:43px;
-                                                                    min-height: 43px;
-                                                                    max-height:43px;
-                                                                    object-fit: cover;">
+                                                                    position: relative;
+                                                                    min-width: 50px;
+                                                                    max-width:50px;
+                                                                    min-height: 50px;
+                                                                    max-height:50px;
+                                                                    background-size: cover;
+                                                                    background-position: center;
+                                                                    background-repeat: no-repeat;
+                                                                    background-image: url('{{ $booking->customer->file->url }}')"
+                                                                    >
+                                                                    @if(env('BOOKING_APPROVAL'))
+                                                                        @switch($booking->checkout_status)
+                                                                            @case(App\Enums\CheckoutStateType::DRAFT)
+                                                                                <span class="label label-dot label-xl label-info" style="
+                                                                                    top: -3px;
+                                                                                    left: -3px;
+                                                                                    position: absolute;
+                                                                                "></span>
+                                                                                @break
+                                                                            @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
+                                                                                <span class="label label-dot label-xl label-warning" style="
+                                                                                    top: -3px;
+                                                                                    left: -3px;
+                                                                                    position: absolute;
+                                                                                "></span>
+                                                                                @break
+                                                                            @case(App\Enums\CheckoutStateType::REJECTED)
+                                                                                <span class="label label-dot label-xl label-danger" style="
+                                                                                    top: -3px;
+                                                                                    left: -3px;
+                                                                                    position: absolute;
+                                                                                "></span>
+                                                                                @break
+                                                                            @case(App\Enums\CheckoutStateType::APPROVED)
+                                                                                <span class="label label-dot label-xl label-success" style="
+                                                                                    top: -3px;
+                                                                                    left: -3px;
+                                                                                    position: absolute;
+                                                                                "></span>
+                                                                                @break
+                                                                            @default
+                                                                        @endswitch
+                                                                    @endif
+                                                                </div>
                                                             </a>
                                                         @else
-                                                            <div class="symbol symbol-50 symbol-light-success mr-3 ml-4">
+                                                            <div class="symbol symbol-50 symbol-light-primary mr-3 ml-4" style="position: relative">
                                                                 <div class="symbol-label text-md">
                                                                     {{ getNameInitials($booking->customer->name) }}
                                                                 </div>
+                                                                @if(env('BOOKING_APPROVAL'))
+                                                                    @switch($booking->checkout_status)
+                                                                        @case(App\Enums\CheckoutStateType::DRAFT)
+                                                                            <span class="label label-dot label-xl label-info" style="
+                                                                                top: -3px;
+                                                                                left: -3px;
+                                                                                position: absolute;
+                                                                            "></span>
+                                                                            @break
+                                                                        @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
+                                                                            <span class="label label-dot label-xl label-warning" style="
+                                                                                top: -3px;
+                                                                                left: -3px;
+                                                                                position: absolute;
+                                                                            "></span>
+                                                                            @break
+                                                                        @case(App\Enums\CheckoutStateType::REJECTED)
+                                                                            <span class="label label-dot label-xl label-danger" style="
+                                                                                top: -3px;
+                                                                                left: -3px;
+                                                                                position: absolute;
+                                                                            "></span>
+                                                                            @break
+                                                                        @case(App\Enums\CheckoutStateType::APPROVED)
+                                                                            <span class="label label-dot label-xl label-success" style="
+                                                                                top: -3px;
+                                                                                left: -3px;
+                                                                                position: absolute;
+                                                                            "></span>
+                                                                            @break
+                                                                        @default
+                                                                    @endswitch
+                                                                @endif
                                                             </div>
                                                         @endif
                                                     @endif
@@ -284,7 +356,7 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <div class="dropdown dropdown-inline">
+                                            <div wire:ignore class="dropdown dropdown-inline">
                                                 <a href="#"
                                                     class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
                                                     data-toggle="dropdown" aria-haspopup="true"

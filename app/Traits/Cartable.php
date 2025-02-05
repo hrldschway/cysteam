@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
+use App\Enums\CheckoutStateType;
 use App\Enums\GeneralInventoryType;
 use App\Enums\WalletTransactionType;
 use App\Models\Booking;
@@ -113,6 +114,7 @@ trait Cartable
 
         $this->convertBookingItemToCartItem($booking, $cart);
         $booking->is_done = true;
+        $booking->checkout_status = CheckoutStateType::COMPLETED;
         $booking->save();
 
         if (count($walletTransactions) > 0) {
