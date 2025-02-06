@@ -303,7 +303,7 @@
                                             @endif
                                         </li>
 
-                                        @if ($collectionTransaction->balance > 0)
+                                        @if ($collectionTransaction->balance > 0 && auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
                                             <li class="navi-item">
                                                 <a wire:click="confirmCancelTransaction({{ $collectionTransaction->source_id }})"
                                                     class="navi-link" type="submit">
