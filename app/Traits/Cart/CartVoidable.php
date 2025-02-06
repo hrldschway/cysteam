@@ -77,7 +77,6 @@ trait CartVoidable
                         'payment_type',
                         'deleted_at'
                     ]);
-                    $cancelCollectionTransactionPayment->user_id = auth()->user()->id;
                     $cancelCollectionTransactionPayment->type = CollectionTransactionType::CANCEL;
                     $cancelCollectionTransactionPayment->save();
                 }
