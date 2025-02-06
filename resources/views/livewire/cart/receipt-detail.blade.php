@@ -158,7 +158,7 @@
                             </a>
                         </li>
 
-                        @if ($cart->state != App\Enums\CartState::VOID)
+                        @if ($cart->state != App\Enums\CartState::VOID && auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
                             <li class="navi-item">
                                 @livewire('reports.void-cart', ['cartId' => $cart->id])
                             </li>
