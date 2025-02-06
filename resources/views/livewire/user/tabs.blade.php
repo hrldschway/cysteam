@@ -24,7 +24,7 @@
                 </li>
             </ul>
             <div class="d-flex align-items-center">
-                @if($userTab == 'roles')
+                @if($userTab == 'roles' && auth()->user()->hasAnyRole(['Super Admin']))
                     <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                         wire:click="$emit('openModal', 'user.roles.form', {{ json_encode(['userId' => $user->id]) }})">
                         <i class="la la-plus"></i> Attach Role
