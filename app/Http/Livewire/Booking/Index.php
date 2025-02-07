@@ -219,11 +219,6 @@ class Index extends Component
         }
     }
 
-    public function refresh()
-    {
-        $this->filteredBookings();
-    }
-
     public function render(Request $request)
     {
         $salespersons = Salesperson::all();

@@ -1,4 +1,4 @@
-<div wire:poll="refresh">
+<div wire:poll.15s="refresh">
     @if($forReviewBookingsCount > 0)
         <span class="label pulse label-md label-danger">
             <span class="position-relative">{{ formattedNumber($forReviewBookingsCount) }}</span>

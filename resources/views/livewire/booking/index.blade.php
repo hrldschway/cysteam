@@ -1,4 +1,4 @@
-<div wire:poll="refresh">
+<div>
     <div class="row">
         <div class="col-xl-4">
             <div class="card card-custom bgi-no-repeat gutter-b"
@@ -286,37 +286,23 @@
                                                                     {{ getNameInitials($booking->customer->name) }}
                                                                 </div>
                                                                 @if(env('BOOKING_APPROVAL'))
-                                                                    @switch($booking->checkout_status)
-                                                                        @case(App\Enums\CheckoutStateType::DRAFT)
-                                                                            <span class="label label-dot label-xl label-info" style="
-                                                                                top: -3px;
-                                                                                left: -3px;
-                                                                                position: absolute;
-                                                                            "></span>
-                                                                            @break
-                                                                        @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
-                                                                            <span class="label label-dot label-xl label-warning" style="
-                                                                                top: -3px;
-                                                                                left: -3px;
-                                                                                position: absolute;
-                                                                            "></span>
-                                                                            @break
-                                                                        @case(App\Enums\CheckoutStateType::REJECTED)
-                                                                            <span class="label label-dot label-xl label-danger" style="
-                                                                                top: -3px;
-                                                                                left: -3px;
-                                                                                position: absolute;
-                                                                            "></span>
-                                                                            @break
-                                                                        @case(App\Enums\CheckoutStateType::APPROVED)
-                                                                            <span class="label label-dot label-xl label-success" style="
-                                                                                top: -3px;
-                                                                                left: -3px;
-                                                                                position: absolute;
-                                                                            "></span>
-                                                                            @break
-                                                                        @default
-                                                                    @endswitch
+                                                                    <div style="top: -9px; left: -3px; position: absolute;">
+                                                                        @switch($booking->checkout_status)
+                                                                            @case(App\Enums\CheckoutStateType::DRAFT)
+                                                                                <span class="label label-dot label-xl label-info"></span>
+                                                                                @break
+                                                                            @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
+                                                                                <span class="label label-dot label-xl label-warning"></span>
+                                                                                @break
+                                                                            @case(App\Enums\CheckoutStateType::REJECTED)
+                                                                                <span class="label label-dot label-xl label-danger"></span>
+                                                                                @break
+                                                                            @case(App\Enums\CheckoutStateType::APPROVED)
+                                                                                <span class="label label-dot label-xl label-success"></span>
+                                                                                @break
+                                                                            @default
+                                                                        @endswitch
+                                                                    </div>
                                                                 @endif
                                                             </div>
                                                         @endif
@@ -393,7 +379,7 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <div wire:ignore class="dropdown dropdown-inline">
+                                            <div class="dropdown dropdown-inline">
                                                 <a href="#"
                                                     class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
                                                     data-toggle="dropdown" aria-haspopup="true"
