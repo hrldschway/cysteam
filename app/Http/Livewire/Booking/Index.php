@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Booking;
 
 use App\Enums\BookingModule;
 use App\Enums\CartState;
+use App\Enums\CheckoutStateType;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Salesperson;
@@ -23,7 +24,8 @@ class Index extends Component
     protected $queryString = [
         'search' => ['except' => ''],
         'selectedStatus' => ['except' => 'All'],
-        'selectedSalesperson' => ['except' => 'All']
+        'selectedSalesperson' => ['except' => 'All'],
+        'selectedCheckoutStatus' => ['except' => 'All']
     ];
 
     protected function getListeners()
@@ -38,6 +40,7 @@ class Index extends Component
     public $search;
     public $selectedStatus = 'All';
     public $selectedSalesperson = 'All';
+    public $selectedCheckoutStatus = 'All';
 
     public function updatedSearch()
     {
@@ -45,6 +48,11 @@ class Index extends Component
     }
 
     public function updatedSelectedStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedCheckoutStatus()
     {
         $this->resetPage();
     }
@@ -74,6 +82,8 @@ class Index extends Component
                 $query->where('bookings.salesperson_id', $this->selectedSalesperson);
             })->when($this->selectedStatus == 'isCompleted', function ($query) {
                 $query->where('bookings.is_done', 1);
+            })->when($this->selectedCheckoutStatus != 'All', function ($query) {
+                $query->where('bookings.checkout_status', $this->selectedCheckoutStatus);
             })->when($this->selectedStatus == 'isInprogress', function ($query) {
                 $query->where('bookings.is_done', 0);
             })->when($this->selectedStatus == BookingModule::QUOTATION, function ($query) {
@@ -222,6 +232,7 @@ class Index extends Component
         $totalCompleted = Booking::where('is_done', true)->count();
         $totalInprogress = Booking::where('is_done', false)->count();
         $totalQuotation = Booking::where('booking_module', BookingModule::QUOTATION)->count();
+        $checkoutStateTypes = CheckoutStateType::getValues();
 
         return view('livewire.booking.index', 
             compact(
@@ -229,7 +240,8 @@ class Index extends Component
                 'totalCompleted', 
                 'totalInprogress', 
                 'salespersons',
-                'totalQuotation'
+                'totalQuotation',
+                'checkoutStateTypes'
             )
         );
     }
