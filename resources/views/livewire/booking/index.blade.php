@@ -65,8 +65,19 @@
                 </h3>
             </div>
             <div class="card-toolbar">
+                @if(env('BOOKING_APPROVAL'))
+                    <div class="form-group mb-0">
+                        <div class="input-group">
+                            <input wire:model="search" type="search" class="form-control"
+                                placeholder="Search for..." />
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                @endif
                 <button onclick="openModalEvent('bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::QUOTATION]) }})" wire:loading.attr="disabled" wire:target="openQuotationModal" 
-                    wire:click="openQuotationModal" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    wire:click="openQuotationModal" class="btn btn-sm btn-primary cursor-pointer ml-2">
                     <div class="d-flex align-items-center">
                         <span wire:loading wire:target="openQuotationModal" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
                         <span wire:loading wire:target="openQuotationModal">Opening Modal...</span>
@@ -78,7 +89,7 @@
                 </button>
 
                 <button onclick="openModalEvent('bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::BOOKING]) }})" wire:loading.attr="disabled" wire:target="openBookingModal" 
-                    wire:click="openBookingModal" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    wire:click="openBookingModal" class="btn btn-sm btn-primary cursor-pointer ml-2">
                     <div class="d-flex align-items-center">
                         <span wire:loading wire:target="openBookingModal" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
                         <span wire:loading wire:target="openBookingModal">Opening Modal...</span>
@@ -92,17 +103,43 @@
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
-                <div class="col-md-4">
-                    <div class="form-group mb-0">
-                        <div class="input-group">
-                            <input wire:model="search" type="search" class="form-control"
-                                placeholder="Search for..." />
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
+                @if (env('BOOKING_APPROVAL'))
+                    <div class="col-md-4">
+                        <div wire:ignore>
+                            <div class="input-group w-100 d-flex flex-nowrap">
+                                <select wire:model="selectedCheckoutStatus" name="status" id="checkout-status"
+                                    class="form-control searchable-select">
+                                    <option value="All">
+                                        All
+                                    </option>
+                                    @foreach ($checkoutStateTypes as $checkoutStateType)
+                                        <option value="{{ $checkoutStateType }}">
+                                            {{ $checkoutStateType }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text" type="submit">
+                                        Checkout State
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                @else
+                    <div class="col-md-4">
+                        <div class="form-group mb-0">
+                            <div class="input-group">
+                                <input wire:model="search" type="search" class="form-control"
+                                    placeholder="Search for..." />
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
                 <div class="col-md-4">
                     <div wire:ignore>
                         <div class="input-group w-100 d-flex flex-nowrap">
@@ -473,6 +510,10 @@
             Livewire.emit('openModal', modalName, jsonData);
         }
         $(document).ready(function(e) {
+
+            $('#checkout-status').on('change', function(e) {
+                @this.set('selectedCheckoutStatus', e.target.value);
+            });
 
             $('#status').on('change', function(e) {
                 @this.set('selectedStatus', e.target.value);
