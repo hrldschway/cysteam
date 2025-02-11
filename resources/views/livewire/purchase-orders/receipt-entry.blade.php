@@ -233,7 +233,7 @@
                             Finalize Receipt Entries
                         </button>
                     @endif
-                    <div wire:poll="checkPendingDocumentHistory">
+                    <div wire:poll.10s="checkPendingDocumentHistory">
                         @if ($completedDocumentHistoryDocumentLink)
                             <a href="{{ $completedDocumentHistoryDocumentLink }}"
                                 class="btn btn-sm btn-icon btn-success">
@@ -282,7 +282,7 @@
                             <!--end::Cart Header-->
                             <tbody>
                                 @foreach ($receiptEntries as $receiptEntry)
-                                    @livewire('receipt-entries.single-receipt-entry', ['receiptEntry' => $receiptEntry->id], key(now() . '-single-receipt-entry-' . $receiptEntry->id))
+                                    @livewire('receipt-entries.single-receipt-entry', ['receiptEntry' => $receiptEntry->id], key($purchaseOrder->id . '-single-receipt-entry-' . $receiptEntry->id))
                                 @endforeach
                             </tbody>
                         </table>
