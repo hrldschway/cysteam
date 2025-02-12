@@ -212,6 +212,42 @@
                                             @endswitch
                                         </td>
                                     </tr>
+
+                                    @if($booking->rejectedBy)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Rejected by
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $booking->rejectedBy->name }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Rejection Reason
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $booking->rejection_reason }}
+                                            </td>
+                                        </tr>
+                                    @endif
+
+                                    @if($booking->approvedBy)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Approved by
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $booking->approvedBy->name }}
+                                            </td>
+                                        </tr>
+                                    @endif
                                 @endif
 
                                 @if ($booking->delivery_date)

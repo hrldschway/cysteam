@@ -12,13 +12,18 @@ class PurchaseQuotation extends Model
     use PurchaseQuotationPresenter;
 
     protected $fillable = [
-        'supplier_id'
+        'supplier_id',
+        'control_number'
     ];
 
     public function scopeSearchPurchaseQuotations($query, $search = '')
     {
-        return $query->whereHas('supplier', function ($query) use ($search) {
-            $query->where('name', 'LIKE', '%' . $search . '%');
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('supplier', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            })->orWhere(function ($query) use ($search) {
+                $query->where('control_number', 'LIKE', '%' . $search . '%');
+            });
         });
     }
 

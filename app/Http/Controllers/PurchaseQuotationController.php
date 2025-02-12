@@ -100,6 +100,7 @@ class PurchaseQuotationController extends Controller
         $approverPosition = getCompanyDetail(CompanyDetailType::PURCHASE_QUOTATION_APPROVER_POSITION);
 
         $pdf = PDF::loadView('purchase-quotations.pdf.index', compact(
+            'purchaseQuotation',
             'purchaseQuotationItems',
             'supplierName',
             'companyLogo',
