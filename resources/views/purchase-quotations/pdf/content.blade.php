@@ -24,7 +24,7 @@
             {{ $companyAddress }}
         </td>
         <td>
-            Control No.:
+            Control No.: {{ $purchaseQuotation->control_number }}
         </td>
     </tr>
     <tr>
