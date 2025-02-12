@@ -5,6 +5,7 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
+ * @method static static AP()
  * @method static static CBS()
  * @method static static COD()
  * @method static static EOM()
@@ -22,6 +23,7 @@ use BenSampo\Enum\Enum;
  */
 final class PaymentTerms extends Enum
 {
+    const AP = "Advance Payment";
     const CBS = "Cash before shipment";
     const COD = "Cash on delivery";
     const EOM = "End of month";
