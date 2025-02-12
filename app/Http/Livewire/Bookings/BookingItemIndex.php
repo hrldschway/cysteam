@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Traits\CustomWithPagination;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -24,8 +25,8 @@ class BookingItemIndex extends Component
             'refresh' => '$refresh',
             'deleteBookingItem',
             'submitForReview',
-            'approve',
-            'reject'
+            'approveBooking',
+            'rejectBooking'
         ];
     }
 
@@ -126,22 +127,77 @@ class BookingItemIndex extends Component
         }
     }
 
-    public function reject($bookingId)
+    public function reject(Booking $booking)
+	{
+        $this->alert('info', 'Rejection Reason', [
+            'showConfirmButton' => true,
+            'showCancelButton' => true,
+            'position' => 'center',
+            'toast' => false,
+            'confirmButtonText' => 'Save',
+            'onConfirmed' => 'rejectBooking',
+            'reverseButtons' => true,
+            'input' => 'text',
+            'inputPlaceholder' => 'Enter reason of rejection',
+            'allowOutsideClick' => false,
+            'timer' => null,
+            'inputValidator' => '(value) => new Promise((resolve) => { resolve(value ? undefined : "This field is required."); })',
+            'data' => ['booking' => $booking->id]
+        ]);
+	}
+
+    public function rejectBooking($data)
     {
-        $booking = Booking::find($bookingId);
-        $booking->checkout_status = CheckoutStateType::REJECTED;
-        $booking->save();
-        
-        $this->emitTo('bookings.show', 'refresh');
+        if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
+            $booking->checkout_status = CheckoutStateType::REJECTED;
+            $booking->rejection_reason = Arr::get($data, 'value');
+            $booking->rejected_by = auth()->user()->id;
+            $booking->save();
+            
+            $this->emitTo('bookings.show', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The booking was sucessfully rejected.',
+            ]);
+        }
     }
 
-    public function approve($bookingId)
+    public function approve(Booking $booking)
     {
-        $booking = Booking::find($bookingId);
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Approve Booking',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'approveBooking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Yes',
+            'reverseButtons' => true,
+            'data' => ['booking' => $booking->id]
+        ]);
+    }
+
+    public function approveBooking($data)
+    {
+        $booking = Booking::find(Arr::get($data, 'data.booking'));
         $booking->checkout_status = CheckoutStateType::APPROVED;
+        $booking->approved_by = auth()->user()->id;
+        $booking->rejected_by = null;
+        $booking->rejection_reason = null;
         $booking->save();
 
         $this->emitTo('bookings.show', 'refresh');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The booking was sucessfully approved.',
+        ]);
     }
 
     public function refresh()

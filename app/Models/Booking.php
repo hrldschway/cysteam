@@ -21,7 +21,10 @@ class Booking extends Model
         'shipping_method',
         'trucking_id',
         'is_custom_price',
-        'checkout_status'
+        'checkout_status',
+        'approved_by',
+        'rejected_by',
+        'rejection_reason'
     ];
 
     protected $appends = [
@@ -161,5 +164,15 @@ class Booking extends Model
     public function networkFlowOperation()
     {
         return $this->morphOne(NetworkFlowOperation::class, 'source');
+    }
+
+    public function rejectedBy()
+    {
+        return $this->belongsTo(User::class, 'rejected_by');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

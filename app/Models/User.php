@@ -324,4 +324,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(SubscriptionPayment::class);
     }
+
+    public function rejectedBookings()
+    {
+        return $this->hasMany(Booking::class, 'rejected_by');
+    }
+
+    public function approvedBookings()
+    {
+        return $this->hasMany(Booking::class, 'approved_by');
+    }
 }

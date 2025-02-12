@@ -10,30 +10,46 @@ class Form extends ModalComponent
 {
     use LivewireAlert;
 
-    public $supplierId;
+    public $purchaseQuotation;
+    public $supplierName;
 
     protected function rules()
     {
         return [
-            'supplierId' => ['bail', 'required', 'exists:suppliers,id'],
+            'purchaseQuotation.supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
+            'purchaseQuotation.control_number' => ['bail', 'nullable'],
         ];
     }
 
-    public function create()
+    public function mount($purchaseQuotationId = null)
+    {
+        $this->purchaseQuotation = PurchaseQuotation::findOrNew($purchaseQuotationId);
+
+        if ($this->purchaseQuotation->id) {
+            $this->supplierName = $this->purchaseQuotation->supplier->name;
+        }
+    }
+
+    public function save()
     {
         $this->validate();
+
+        $statusMessage = $this->purchaseQuotation->id ?
+        'The purchase quotation was successfully updated' :
+        'The purchase quotation was successfully created';
         
-        $purchaseQuotation = new PurchaseQuotation();
-        $purchaseQuotation->supplier_id = $this->supplierId;
-        $purchaseQuotation->save();
+        $this->purchaseQuotation->supplier_id = $this->purchaseQuotation->supplier_id;
+        $this->purchaseQuotation->control_number = $this->purchaseQuotation->control_number;
+        $this->purchaseQuotation->save();
 
         $this->closeModal();
         $this->emitTo('purchase-quotations.index', 'refresh');
+        $this->emitTo('purchase-quotations.purchase-quotation-items.index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'The purchase quotation was successfully created.',
+            'text' => $statusMessage,
         ]);
     }
 
