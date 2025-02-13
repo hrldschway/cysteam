@@ -247,6 +247,16 @@
                                                 {{ $booking->approvedBy->name }}
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Remarks
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $booking->remarks }}
+                                            </td>
+                                        </tr>
                                     @endif
                                 @endif
 
