@@ -23,6 +23,7 @@ class Booking extends Model
         'is_custom_price',
         'checkout_status',
         'approved_by',
+        'remarks',
         'rejected_by',
         'rejection_reason'
     ];
