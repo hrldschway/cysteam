@@ -74,6 +74,7 @@ trait Cartable
         $cart->sales_discount = object_get($booking->customer->pricing, 'sales_discount', 0);
         $cart->is_sales_discount_percentage = object_get($booking->customer->pricing, 'is_percentage', 0);
         $cart->salesman_id = auth()->user()->id;
+        $cart->remarks = $booking->remarks;
 
         if ($booking->description) {
             $cart->description = $booking->description;
