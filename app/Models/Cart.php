@@ -33,6 +33,7 @@ class Cart extends Model
         'receipt_date',
         'po_number',
         'description',
+        'remarks',
         'service_charge_amount',
         'sales_discount',
         'is_sales_discount_percentage',
