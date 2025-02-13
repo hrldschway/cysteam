@@ -166,18 +166,20 @@ class BookingItemIndex extends Component
 
     public function approve(Booking $booking)
     {
-        $this->alert('warning', '', [
-            'position' => 'center',
-            'timer' => null,
-            'toast' => false,
-            'title' => 'Approve Booking',
-            'text' => 'Are you sure you want to do this?',
+        $this->alert('info', 'Approve Booking', [
             'showConfirmButton' => true,
-            'onConfirmed' => 'approveBooking',
             'showCancelButton' => true,
-            'onDismissed' => '',
-            'confirmButtonText' => 'Yes',
+            'position' => 'center',
+            'text' => 'Are you sure you want to do this?',
+            'toast' => false,
+            'confirmButtonText' => 'Save',
+            'onConfirmed' => 'approveBooking',
             'reverseButtons' => true,
+            'input' => 'text',
+            'inputPlaceholder' => 'Enter remarks (OPTIONAL)',
+            'allowOutsideClick' => false,
+            'timer' => null,
+            'inputValidator' => '(value) => new Promise((resolve) => { resolve(); })', // Always resolve
             'data' => ['booking' => $booking->id]
         ]);
     }
@@ -187,6 +189,7 @@ class BookingItemIndex extends Component
         $booking = Booking::find(Arr::get($data, 'data.booking'));
         $booking->checkout_status = CheckoutStateType::APPROVED;
         $booking->approved_by = auth()->user()->id;
+        $booking->remarks = Arr::get($data, 'value');
         $booking->rejected_by = null;
         $booking->rejection_reason = null;
         $booking->save();
