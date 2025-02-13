@@ -95,7 +95,7 @@
                         Remarks:
                     </span>
                     <span class="col-8 text-left ml-10 text-lg  {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        {{ $cart->description }}
+                        {{ $cart->remarks }}
                     </span>
                 </div>
             </div>
