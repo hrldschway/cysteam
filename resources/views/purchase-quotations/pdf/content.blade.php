@@ -79,7 +79,9 @@
             &nbsp;
         </td>
         <td class="text-left no-border" style="width: 40%">
-            APPROVED BY:
+            <span style="text-transform: uppercase">
+                Approved By:&nbsp;&nbsp;{{ companyPurchaseOrderDetails('APPROVED_BY') }}
+            </span>
         </td>
     </tr>
 </table>
