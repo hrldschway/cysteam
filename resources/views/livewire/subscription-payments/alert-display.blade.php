@@ -44,7 +44,7 @@
                 <div class="d-flex flex-col ml-2 mt-1">
                     <span class="text-warning text-xl font-weight-bolder">Subscription Renewal</span>
                     <span>
-                        Please provide proof of payment within 15 days. You can do so by 
+                        Please provide proof of payment within 5 days. You can do so by 
                         uploading a screenshot or photo of your receipt
                         <a href="{{ route('subscriptionPayments.show', $subscriptionPayment->id) }}" class="click-link">
                             here<span class="text-dark-75">.</span>
