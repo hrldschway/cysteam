@@ -253,6 +253,18 @@
                             </li>
                         @endif
 
+                        <li class="navi-item">
+                            <a wire:click="$emit('openModal', 'cart.notes-and-instructions-form', {{ json_encode(['cartId' => $cart->id]) }})" 
+                                class="navi-link cursor-pointer">
+                                <span class="navi-icon">
+                                    <i class="flaticon2-writing"></i>
+                                </span>
+                                <span class="navi-text">
+                                    {{ $cart->notes_and_instructions ? 'Update' : 'Add' }} Notes & Instructions
+                                </span>
+                            </a>
+                        </li>
+
                         @if (empty($cart->salesman_id))
                             @can('carts_edit')
                                 <li class="navi-item">
