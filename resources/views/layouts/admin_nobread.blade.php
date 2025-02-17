@@ -220,7 +220,9 @@
 
     @yield('scripts')
     @yield('script1')
-
+    @livewire('livewire-ui-modal')
+    <x-livewire-alert::scripts />
+    <x-livewire-alert::flash />
     @livewireScripts
     @stack('scripts')
 </body>
