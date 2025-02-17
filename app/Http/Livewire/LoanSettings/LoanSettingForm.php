@@ -4,6 +4,7 @@ namespace App\Http\Livewire\LoanSettings;
 
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
+use App\Models\CancelTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanSetting;
@@ -112,6 +113,12 @@ class LoanSettingForm extends Component
             $loan->loan_number = $loan->loan_number . ' - CANCELLED';
             $loan->state = LoanState::CANCELLED;
             $loan->save();
+            
+            $cancelTransaction = new CancelTransaction();
+            $cancelTransaction->user_id = auth()->user()->id;
+            $cancelTransaction->source_id = $loan->id;
+            $cancelTransaction->source_type = get_class($loan);
+            $cancelTransaction->save();
 
             $this->alert('success', '', [
                 'position' => 'center',
@@ -149,12 +156,16 @@ class LoanSettingForm extends Component
             $loan->loan_number = str_replace(' - CANCELLED', '', $loan->loan_number);
             $loan->state = LoanState::OPEN;
             $loan->save();
+
+            CancelTransaction::where('source_id', $loan->id)
+                ->where('source_type', get_class($loan))
+                ->delete();
             
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => '2000',
                 'toast' => false,
-                'text' => 'The loan has been cancelled.',
+                'text' => 'The loan has been restored.',
             ]);
 
             return redirect()->route('loans.show', $loan->id);

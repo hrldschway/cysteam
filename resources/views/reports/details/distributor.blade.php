@@ -329,33 +329,15 @@
                         @endif
                     </div>
                 </div>
-                {{-- <div class="d-flex flex-col mt-4">
-                    <div class="d-flex justify-content-start">
-                        <span class="text-dark text-sm font-medium col-4 text-left">WHITE</span>
-                        <span class="text-dark text-sm font-medium col-9 text-left">- Collection Copy</span>
-                    </div>
-                    <div class="d-flex justify-content-start">
-                        <span class="text-dark text-sm font-medium col-4 text-left">PINK</span>
-                        <span class="text-dark text-sm font-medium col-9 text-left">- Customer Copy</span>
-                    </div>
-                    <div class="d-flex justify-content-start">
-                        <span class="text-dark text-sm font-medium col-4 text-left">BLUE</span>
-                        <span class="text-dark text-sm font-medium col-9 text-left">- Accounting Copy</span>
-                    </div>
-                    <div class="d-flex justify-content-start">
-                        <span class="text-dark text-sm font-medium col-4 text-left">YELLOW</span>
-                        <span class="text-dark text-sm font-medium col-9 text-left">- Distribution Copy</span>
-                    </div>
-                </div> --}}
             </div>
             <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4"
                 style="height: 28.5rem; width: 24rem">
                 <span class="text-center w-100 text-lg font-weight-bold">
-                    TERMS & CONDITIONS
+                    NOTES & INSTRUCTIONS
                 </span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
-                <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
-                    {{ companyReceiptDetails('TERMS_AND_CONDITIONS') }}
+                <p class="mt-2" style="font-size: 12px; text-align: left">
+                    {{ $cart->notes_and_instructions }}
                 </p>
             </div>
             <div class="d-flex flex-col mr-4">

@@ -47,6 +47,7 @@ class Cart extends Model
         'redeemed_reward_points',
         'redeemed_reward_point_amount',
         'reward_synced',
+        'notes_and_instructions',
         'latitude',
         'longitude'
     ];
