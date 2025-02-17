@@ -96,8 +96,6 @@ class PurchaseQuotationController extends Controller
         $companyEmail = getCompanyDetail(CompanyDetailType::EMAIL);
         $supplierName = $purchaseQuotation->supplier()->select('name')
             ->pluck('name')->first();
-        $approvedByName = getCompanyDetail(CompanyDetailType::PURCHASE_QUOTATION_APPROVED_BY);
-        $approverPosition = getCompanyDetail(CompanyDetailType::PURCHASE_QUOTATION_APPROVER_POSITION);
 
         $pdf = PDF::loadView('purchase-quotations.pdf.index', compact(
             'purchaseQuotation',
@@ -107,9 +105,7 @@ class PurchaseQuotationController extends Controller
             'companyAddress',
             'companyProvince',
             'companyPhone',
-            'companyEmail',
-            'approvedByName',
-            'approverPosition'
+            'companyEmail'
         ));
 
         return $pdf->stream('purchase_quotation_' . $purchaseQuotation->id . '_'
