@@ -71,6 +71,15 @@
             &nbsp;
         </td>
     </tr>
+
+    <tr>
+        <td class="no-border fs-sm" style="width: 50%;">
+            {{ $supplierAddress }}
+        </td>
+        <td class="no-border">
+            &nbsp;
+        </td>
+    </tr>
 </table>
 
 <table style="font-size: 10pt; margin-top: 30px;">
@@ -179,5 +188,9 @@
 
     .fs-lg {
         font-size: 14px !important;
+    }
+
+    .fs-sm {
+        font-size: 11px;
     }
 </style>
