@@ -96,11 +96,14 @@ class PurchaseQuotationController extends Controller
         $companyEmail = getCompanyDetail(CompanyDetailType::EMAIL);
         $supplierName = $purchaseQuotation->supplier()->select('name')
             ->pluck('name')->first();
+        $supplierAddress = $purchaseQuotation->supplier()->select('address')
+            ->pluck('address')->first();
 
         $pdf = PDF::loadView('purchase-quotations.pdf.index', compact(
             'purchaseQuotation',
             'purchaseQuotationItems',
             'supplierName',
+            'supplierAddress',
             'companyLogo',
             'companyAddress',
             'companyProvince',
