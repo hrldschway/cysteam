@@ -53,7 +53,7 @@
     </tr>
 </table>
 
-<table class="no-border" style="margin-top: 50px;">
+<table class="no-border" style="margin-top: 30px;">
     <tr>
         <td class="no-border">
             SUPPLIER
@@ -71,41 +71,18 @@
             &nbsp;
         </td>
     </tr>
-</table>
 
-<table class="no-border" style="margin-top: 75px;">
-    <tr class="text-right">
-        <td class="no-border" style="width: 60%">
-            &nbsp;
+    <tr>
+        <td class="no-border fs-sm" style="width: 50%;">
+            {{ $supplierAddress }}
         </td>
-        <td class="text-left no-border" style="width: 40%">
-            <span style="text-transform: uppercase">
-                Approved By:&nbsp;&nbsp;{{ companyPurchaseOrderDetails('APPROVED_BY') }}
-            </span>
+        <td class="no-border">
+            &nbsp;
         </td>
     </tr>
 </table>
 
-<table class="no-border" style="margin-top: 15px;">
-    <tr class="text-right">
-        <td class="no-border" style="width: 75%">
-            &nbsp;
-        </td>
-        <td class="text-center no-border" style="width: 25%; text-transform: uppercase">
-            {{ $approvedByName }}
-        </td>
-    </tr>
-    <tr class="text-right">
-        <td class="no-border" style="width: 75%">
-            &nbsp;
-        </td>
-        <td class="text-center no-border" style="width: 25%; text-transform: uppercase">
-            {{ $approverPosition }}
-        </td>
-    </tr>
-</table>
-
-<table style="font-size: 10pt; margin-top: 40px;">
+<table style="font-size: 10pt; margin-top: 30px;">
     <thead>
         <tr class="list-header">
             <th class="text-center">
@@ -154,3 +131,66 @@
         @endforeach
     </tbody>
 </table>
+
+<div class="mt-20" style="margin-top: 60px">
+    <table class="w-100 text-center no-border">
+        <tr class="no-border">
+            <td class="w-25 px-5 no-border">
+                <div class="d-flex flex-col">
+                    <span class="fs-lg">
+                        {{ companyPurchaseOrderDetails('REQUESTED_BY') }}
+                    </span>
+                    <div class="border-b my-5"></div>
+                    <span class="font-weight-bold fs-lg">
+                        Prepared By
+                    </span>
+                </div>
+            </td>
+            <td class="no-border w-25"></td>
+            <td class="no-border w-25"></td>
+            <td class="w-25 px-5 no-border">
+                <div class="d-flex flex-col">
+                    <span class="fs-lg">
+                        {{ companyPurchaseOrderDetails('APPROVED_BY') }}
+                    </span>
+                    <div class="border-b my-5"></div>
+                    <span class="font-weight-bold fs-lg">
+                        Approved By
+                    </span>
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<style>
+    .no-border {
+        border: 0;
+    }
+
+    .border-b {
+        border-bottom: 1px solid #000
+    }
+
+    .px-5 {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .my-5 {
+        margin-top: 4px;
+        margin-bottom: 1px;
+    }
+
+    .w-25 {
+        width: 25%;
+    }
+
+    .fs-lg {
+        font-size: 14px !important;
+    }
+
+    .fs-sm {
+        font-size: 11px;
+    }
+</style>
