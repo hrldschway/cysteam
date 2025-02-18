@@ -96,6 +96,7 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
             'Total Sales',
             'Payment Type',
             'Receipt Date',
+            'State'
         ];
     }
 
@@ -120,6 +121,7 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
             $cart->total_sales,
             $cart->payment_type,
             $cart->receipt_date ? date('m/d/Y', strtotime($cart->receipt_date )) : date('m/d/Y', strtotime($cart->created_at )),
+            $cart->state
         ];
     }
 }
