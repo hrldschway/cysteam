@@ -207,7 +207,7 @@
                                                     <span class="label label-light-primary px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Approved</span>
                                                     @break
                                                 @case(App\Enums\CheckoutStateType::COMPLETED)
-                                                    <span class="label label-light-success px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Approved</span>
+                                                    <span class="label label-light-success px-4 text-uppercase font-weight-bold label-pill label-inline mr-2">Completed</span>
                                                     @break
                                             @endswitch
                                         </td>
