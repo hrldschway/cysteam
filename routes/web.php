@@ -204,6 +204,7 @@ use App\Http\Controllers\MerchandiserController;
 use App\Http\Controllers\NetworkFlowOperationController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
@@ -1583,6 +1584,16 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->middleware('can:update,badOrderItem')->name('edit');
 
         Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->middleware('can:delete,badOrderItem')->name('destroy');
+    });
+
+    /**
+     * Routes for post
+     *
+     * @return route
+     */
+    Route::name('posts.')->group(function () {
+        Route::get('posts', [PostController::class, 'index'])->name('index');
+        Route::get('posts/{post}', [PostController::class, 'show'])->name('show');
     });
 
     /**
