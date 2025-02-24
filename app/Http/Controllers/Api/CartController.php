@@ -69,4 +69,16 @@ class CartController extends Controller
     {
         return "test test";
     }
+
+    public function checkout(Request $request)
+    {
+        $payload = $request->getContent();
+        $data = json_decode($payload, true);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+            'message' => 'The cart was successfully checkout.'
+        ]);
+    }
 }
