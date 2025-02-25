@@ -361,7 +361,7 @@ Route::name('api.')->group(function () {
 
     Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);
-        Route::post('carts-checkout', [CartController::class, 'checkout'])->name('checkout');
+        Route::post('carts/create-cart-with-item', [CartController::class, 'createCartWithItem'])->name('createCartWithItem');
         Route::post('void-cart', [CartController::class, 'void'])->name('voidCart');
     });
 
