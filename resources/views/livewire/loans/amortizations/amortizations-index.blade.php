@@ -72,6 +72,7 @@
                                     <th class="whitespace-no-wrap">Total Payment</th>
                                     <th class="text-right whitespace-no-wrap" style="padding-right: 13px !important">
                                         Running Balance</th>
+                                    <th class="text-center">Action</th>
                                 </tr>
                             </thead>
 
@@ -112,6 +113,14 @@
                                             <span class="text-dark-75 line-height-md d-block">
                                                 @money($amortizationSchedule->running_balance ?? 0, 'PHP')
                                             </span>
+                                        </td>
+                                        <td class="text-center">
+                                            @if ($collectionTransactionExists[$amortizationSchedule->id] ?? false)
+                                                <a href="{{ route('loans.repayment', $amortizationSchedule->id) }}" 
+                                                   class="btn btn-sm btn-primary">
+                                                    Pay Now
+                                                </a>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

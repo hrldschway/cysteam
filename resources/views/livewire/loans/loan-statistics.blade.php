@@ -36,7 +36,7 @@
                 </div>
             </div>
             <div class="col-md-12 px-0 d-flex pb-3">
-                <div class="col-md-5 pl-0">
+                <div class="col-md-4 pl-0">
                     <div class="bg-light-secondary py-3 px-6 rounded-md">
                         <span class="text-lg text-dark-50 font-weight-bold">
                             Interest
@@ -61,7 +61,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-5 px-0">
+                <div class="col-md-4 px-0">
                     <div class="bg-light-secondary py-3 px-6 rounded-md">
                         <span class="text-lg text-dark-50 font-weight-bold">
                             VAT
@@ -83,6 +83,19 @@
                                     Balance
                                 </span>
                             </div>
+                        </div>
+                    </div>
+                </div>
+				<div class="col-md-2 pr-0">
+                    <div
+                        class="card card-custom card-stretch w-100 d-flex justify-content-center align-items-center bg-light-warning rounded-md">
+                        <div class="d-flex flex-col align-items-center line-height-md">
+                            <span class="card-title font-weight-bolder text-warning font-size-h1 mb-0 d-block">
+                                {{ floatval($loan->interest_rate) }}%
+                            </span>
+                            <span class="font-weight-bold text-warning font-size-xs">
+                                Interest Rate
+                            </span>
                         </div>
                     </div>
                 </div>

@@ -321,11 +321,6 @@
         </div>
         <div class="col-lg-3 d-flex flex-col pr-0">
             <div class="card card-custom gutter-b">
-                {{-- <div class="card-header border-0 pt-5">
-                    <h5 class="card-title font-weight-bolder">
-                        Payment Progress
-                    </h5>
-                </div> --}}
                 <div class="card-body d-flex flex-column">
                     @include('livewire.loans.widgets.payment-progress-chart')
                 </div>
