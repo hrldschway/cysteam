@@ -17,7 +17,7 @@ class AllAmortizationSchedules extends Component
     public $sortField = 'due_date_at';
     public $sortDirection = 'asc';
     public $filters = [
-        'status' => '',
+        'status' => 'unpaid',
         'loan_number' => '',
         'borrower' => '',
     ];
@@ -48,7 +48,6 @@ class AllAmortizationSchedules extends Component
     {
         $query = CollectionTransaction::where('source_type', AmortizationSchedule::class)
             ->whereNotNull('due_date_at')
-			->where('balance', '>', 0)
             ->with(['loan', 'loan.borrower', 'collection'])
             ->whereHas('loan', function($query) {
                 if (!empty($this->filters['loan_number'])) {
