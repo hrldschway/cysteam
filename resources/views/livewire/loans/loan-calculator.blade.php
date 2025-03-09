@@ -49,7 +49,30 @@
                                     <option value="10">10%</option>
                                 </select>
                             </div>
+                            <input wire:model="interest" type="hidden" id="hidden-interest-input">
                             @error('interest')
+                                <span class="text-danger">
+                                    {{ $message }}
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="interestMethod" class="col-md-4 col-form-label text-md-right">
+                            Interest Method:
+                        </label>
+                        <div class="col-md-6">
+                            <div wire:ignore>
+                                <select class="form-control searchable-select field" id="interest-method-input"
+                                    data-placeholder="Select interest method">
+                                    <option value="">Select Interest Method</option>
+                                    <option value="Flat Interest">Flat Interest</option>
+                                    <option value="Diminishing Balance">Diminishing Balance</option>
+                                </select>
+                            </div>
+                            <input wire:model="selectInterestMethod" type="hidden" id="hidden-interest-method-input">
+                            @error('selectInterestMethod')
                                 <span class="text-danger">
                                     {{ $message }}
                                 </span>
@@ -102,9 +125,10 @@
                                     <select class="form-control searchable-select field" id="terms-input"
                                         data-placeholder="Select term">
                                         <option value=""></option>
-                                        <option value="Months">Months</option>
+                                        <option value="Months" selected>Months</option>
                                     </select>
                                 </div>
+                                <input wire:model="termsType" type="hidden" id="hidden-terms-input" value="Months">
                                 @error('termsType')
                                     <span class="text-danger">
                                         {{ $message }}
@@ -130,6 +154,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            <input wire:model="selectedRepaymentFrequency" type="hidden" id="hidden-repayment-frequency-input">
                             @error('selectedRepaymentFrequency')
                                 <span class="text-danger">
                                     {{ $message }}
@@ -137,6 +162,16 @@
                             @enderror
                         </div>
                     </div>
+
+                    {{-- @if($debugMessage)
+                    <div class="form-group row">
+                        <div class="col-md-10 offset-md-1">
+                            <div class="alert alert-info">
+                                Debug: {{ $debugMessage }}
+                            </div>
+                        </div>
+                    </div>
+                    @endif --}}
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -240,32 +275,52 @@
     <script>
         $(document).ready(function() {
             renderInterestSelect();
+            renderInterestMethodSelect();
             renderFirstDueDateDatepicker();
             renderTermsSelect();
             renderRepaymentFrequencySelect();
+            
+            // Set default values
+            $('#terms-input').val('Months').trigger('change');
+            $('#interest-method-input').val('Flat Rate').trigger('change');
         });
 
         function renderInterestSelect() {
             $('#interest-input').on('change', function(e) {
-                @this.set('interest', e.target.value);
+                let value = e.target.value;
+                $('#hidden-interest-input').val(value).trigger('input');
+                @this.set('interest', value);
+            });
+        }
+
+        function renderInterestMethodSelect() {
+            $('#interest-method-input').on('change', function(e) {
+                let value = e.target.value;
+                $('#hidden-interest-method-input').val(value).trigger('input');
+                @this.set('selectInterestMethod', value);
             });
         }
 
         function renderFirstDueDateDatepicker() {
             $('#first-due-date-input').on('change', function(e) {
-                @this.set('firstDueDate', e.target.value);
+                let value = e.target.value;
+                @this.set('firstDueDate', value);
             });
         }
 
         function renderTermsSelect() {
             $('#terms-input').on('change', function(e) {
-                @this.set('termsType', e.target.value);
+                let value = e.target.value || 'Months';
+                $('#hidden-terms-input').val(value).trigger('input');
+                @this.set('termsType', value);
             });
         }
 
         function renderRepaymentFrequencySelect() {
             $('#repayment-frequency-input').on('change', function(e) {
-                @this.set('selectedRepaymentFrequency', e.target.value);
+                let value = e.target.value;
+                $('#hidden-repayment-frequency-input').val(value).trigger('input');
+                @this.set('selectedRepaymentFrequency', value);
             });
         }
     </script>

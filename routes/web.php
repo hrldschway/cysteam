@@ -2017,6 +2017,23 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
     Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
 });
 
+// Add this route to your existing routes
+
+Route::get('/loans/repayment/{amortizationScheduleId}', function ($amortizationScheduleId) {
+    $collectionTransaction = \App\Models\CollectionTransaction::where('amortization_schedule_id', $amortizationScheduleId)
+        ->where('source_type', \App\Models\AmortizationSchedule::class)
+        ->first();
+    
+    if (!$collectionTransaction) {
+        return redirect()->back()->with('error', 'No collection transaction found for this amortization schedule.');
+    }
+    
+    return redirect()->route('payments.repayment', [
+        $collectionTransaction->collection_id, 
+        $collectionTransaction->id
+    ]);
+})->name('loans.repayment');
+
 include 'web/charts/sales.route.php';
 include 'web/dashboard/sales_summary.route.php';
 include 'web/items/items.route.php';
