@@ -181,4 +181,8 @@ class LoanController extends Controller
 
         return $this->calculatePaymentPercentage($loanPaidPrincipal, $loan->amount);
     }
+
+	public function allAmortizationSchedules(){
+		return view('loans.all_amortization_schedules');
+	}
 }
