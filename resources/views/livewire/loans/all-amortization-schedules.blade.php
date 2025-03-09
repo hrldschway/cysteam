@@ -34,7 +34,7 @@
             </div>
         </div>
         <div class="card-body">
-            <div wire:loading wire:target="search, resetFilters, sortBy" class="alert alert-info mb-3">
+            <div wire:loading wire:target="search, resetFilters, sortBy" class="alert mb-3">
                 <i class="fas fa-spinner fa-spin mr-2"></i> Loading data...
             </div>
             
