@@ -37,6 +37,8 @@ use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\RefundController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ChatController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +50,12 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
+Route::middleware('auth')->group(function () {
+	Route::get('/chat/users', 'App\Http\Controllers\ChatController@getUsers');
+    Route::get('/user', 'App\Http\Controllers\ChatController@getCurrentUser');
+	Route::get('/chat/supabase-token', 'App\Http\Controllers\ChatController@getSupabaseToken');
+});
 
 Route::name('api.auth.')->prefix('auth')->group(function () {
     Route::post('login', [AuthenticationController::class, 'login'])->name('login');

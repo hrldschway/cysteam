@@ -19341,14 +19341,20 @@ module.exports = function(module) {
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js"); // import Vue from 'vue';
+__webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
+
+// import Vue from 'vue';
+
 // import { InertiaApp } from '@inertiajs/inertia-vue';
 // import { InertiaForm } from 'laravel-jetstream';
 // import PortalVue from 'portal-vue';
+
 // Vue.use(InertiaApp);
 // Vue.use(InertiaForm);
 // Vue.use(PortalVue);
+
 // const app = document.getElementById('app');
+
 // new Vue({
 //     render: (h) =>
 //         h(InertiaApp, {
@@ -19369,6 +19375,7 @@ __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js"); // import
 /***/ (function(module, exports, __webpack_require__) {
 
 window._ = __webpack_require__(/*! lodash */ "./node_modules/lodash/lodash.js");
+
 /**
  * We'll load the axios HTTP library which allows us to easily issue requests
  * to our Laravel back-end. This library automatically handles sending the
@@ -19377,13 +19384,17 @@ window._ = __webpack_require__(/*! lodash */ "./node_modules/lodash/lodash.js");
 
 window.axios = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
 /**
  * Echo exposes an expressive API for subscribing to channels and listening
  * for events that are broadcast by Laravel. Echo and event broadcasting
  * allows your team to easily build robust real-time web applications.
  */
+
 // import Echo from 'laravel-echo';
+
 // window.Pusher = require('pusher-js');
+
 // window.Echo = new Echo({
 //     broadcaster: 'pusher',
 //     key: process.env.MIX_PUSHER_APP_KEY,
@@ -19437,8 +19448,9 @@ $(function () {
   });
   $(document).on('change', '.jquery-add-size-qty', function () {
     addToCartBySize($(this), $(this).data('item-id'), $(this).val(), $(this).find('option:selected').data('quantity'), $(this).parents('.item-wrapper').find('.item-quantity').text());
-  }); // AJAX
+  });
 
+  // AJAX
   $.ajaxSetup({
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -19446,11 +19458,9 @@ $(function () {
   });
   $(document).on('click', '.jquery-cart-qty-decrease', function () {
     var qty = $(this).parents('.qty-wrapper').find('.jquery-qty-input').val();
-
     if (qty <= 0) {
       return;
     }
-
     qty = qty - 1;
     $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
     addToCart($(this), qty, 'decrease');
@@ -19463,19 +19473,15 @@ $(function () {
   });
   $(document).on('keyup', '.jquery-qty-input', function () {
     var __this = $(this);
-
     setTimeout(function () {
       var qty = __this.val();
-
       addToCart(__this, qty, 'manual');
     }, 800);
   });
   $(document).on('keyup', '.jquery-cart-item-discount', function () {
     var __this = $(this);
-
     setTimeout(function () {
       var item_discount = __this.val();
-
       console.log(__this.val());
       addItemDiscount(__this, item_discount);
     }, 1000);
@@ -19494,7 +19500,6 @@ $(function () {
     var total_payable = parseFloat($('.jquery-payable').val());
     console.log(total_payable);
     var cash = parseFloat($('#cash').val());
-
     if (cash) {
       var change = parseFloat(cash - total_payable).toFixed(2);
       console.log('change', change);
@@ -19540,7 +19545,6 @@ $(function () {
     });
   });
 });
-
 function openChargeModal(__this) {
   $.ajax({
     url: __this.data('route'),
@@ -19559,24 +19563,20 @@ function openChargeModal(__this) {
     }
   });
 }
-
 function checkout(__this) {
   if ($('#paymentType').val() == "Credit") {
     $('#cash').val('');
-
     if ($('.jquery-select2-customer').val().length <= 0) {
       Swal.fire('Please add customer to this basket.');
       return;
     }
   }
-
   if ($('#paymentType').val() == "Cash") {
     if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length < 0) {
       Swal.fire('Cash must greater than or equal to payable.');
       return;
     }
   }
-
   setTimeout(function () {
     $.ajax({
       url: __this.data('route'),
@@ -19608,7 +19608,6 @@ function checkout(__this) {
     });
   }, 300);
 }
-
 function addToCart(__this, qty, state) {
   var isNew = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
   $.ajax({
@@ -19623,11 +19622,9 @@ function addToCart(__this, qty, state) {
     },
     success: function success(html) {
       var item = __this.parents('.item-wrapper').find('.jquery-item-name').text();
-
       if (isNew) {
         toastr.success(item + ' has been added to the basket.');
       }
-
       $('.basket-wrapper').html(html);
       $('.jquery-select2-customer').select2({
         placeholder: 'Select a customer',
@@ -19642,7 +19639,6 @@ function addToCart(__this, qty, state) {
     }
   });
 }
-
 function addItemDiscount(__this, item_discount) {
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/cartItem/' + __this.data('cartitem') + '/add-item-discount',
@@ -19664,12 +19660,10 @@ function addItemDiscount(__this, item_discount) {
     }
   });
 }
-
 function addCutomer(attach) {
   if ($('.jquery-cart-id').val().length <= 0) {
     return;
   }
-
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/customer',
     type: 'POST',
@@ -19683,7 +19677,6 @@ function addCutomer(attach) {
       } else {
         $('.jquery-add-qty').hide();
       }
-
       toastr.success(data.message);
     },
     error: function error(_error6) {
@@ -19693,7 +19686,6 @@ function addCutomer(attach) {
     }
   });
 }
-
 function cartItemRemove(__this) {
   var tempHtml = "";
   $.ajax({
@@ -19701,7 +19693,6 @@ function cartItemRemove(__this) {
     type: 'DELETE',
     beforeSend: function beforeSend() {
       tempHtml = __this.html();
-
       __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
     },
     success: function success(data) {
@@ -19716,7 +19707,6 @@ function cartItemRemove(__this) {
     }
   });
 }
-
 function basket() {
   var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
   $.ajax({
@@ -19737,12 +19727,10 @@ function basket() {
     }
   });
 }
-
 function discount() {
   if ($('.jquery-cart-id').val().length <= 0) {
     return;
   }
-
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/discount',
     type: 'POST',
@@ -19760,12 +19748,10 @@ function discount() {
     }
   });
 }
-
 function deliveryCharge() {
   if ($('.jquery-cart-id').val().length <= 0) {
     return;
   }
-
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/deliveryCharge',
     type: 'POST',
@@ -19784,7 +19770,6 @@ function deliveryCharge() {
     }
   });
 }
-
 function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity) {
   if ($('.jquery-cart-id').val().length <= 0) {
     Swal.fire("", "Something went wrong. Please try again or contact your system administrator", "error").then(function () {
@@ -19792,21 +19777,18 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
     });
     return;
   }
-
   if (parseFloat(size_quantity) > parseFloat(item_quantity)) {
     Swal.fire("", "Item's quantity is not enough.", "warning").then(function () {
       __this.prop('selectedIndex', 0);
     });
     return;
   }
-
   if ($('.jquery-select2-customer').val().length <= 0) {
     Swal.fire("", "Please select customer.", "warning").then(function () {
       __this.prop('selectedIndex', 0);
     });
     return;
   }
-
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val() + '/size/' + size_id,
     type: 'POST',
@@ -19817,7 +19799,6 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
         placeholder: 'Select a customer',
         allowClear: true
       });
-
       __this.prop('selectedIndex', 0);
     },
     error: function error(_error11) {
@@ -19858,11 +19839,11 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\business-system\resources\js\app.js */"./resources/js/app.js");
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\business-system\resources\js\cart.js */"./resources/js/cart.js");
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\business-system\resources\sass\app.scss */"./resources/sass/app.scss");
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\business-system\resources\sass\main.scss */"./resources/sass/main.scss");
-module.exports = __webpack_require__(/*! C:\Users\Hrldschway\Desktop\business-system\resources\css\app.css */"./resources/css/app.css");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/js/app.js */"./resources/js/app.js");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/js/cart.js */"./resources/js/cart.js");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/sass/main.scss */"./resources/sass/main.scss");
+module.exports = __webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/css/app.css */"./resources/css/app.css");
 
 
 /***/ })

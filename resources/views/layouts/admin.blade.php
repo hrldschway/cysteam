@@ -59,6 +59,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     @livewireStyles
+	<script src="{{ mix('js/chat.js') }}" defer></script>
 </head>
 <!--end::Head-->
 
@@ -66,6 +67,9 @@
 
 <body id="kt_body"
     class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading print-content-only position-relative">
+
+	<div id="chat-widget-container" style="position: fixed; bottom: 0; right: 0; z-index: 9999;"></div>
+
 
     @if(companyDetails('alert_message'))
         @livewire('alert-message.index')
