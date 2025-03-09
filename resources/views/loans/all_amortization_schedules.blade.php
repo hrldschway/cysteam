@@ -12,10 +12,20 @@
 
 @section('content')
     @livewire('loans.all-amortization-schedules')
-    <div class="dropdown-menu dropdown-menu-right">
-        <h6 class="dropdown-header">Status</h6>
-        <a class="dropdown-item {{ isset($filters['status']) && $filters['status'] === '' ? 'active' : '' }}" href="#" wire:click.prevent="$set('filters.status', '')">All</a>
-        <a class="dropdown-item {{ isset($filters['status']) && $filters['status'] === 'paid' ? 'active' : '' }}" href="#" wire:click.prevent="$set('filters.status', 'paid')">Paid</a>
-        <a class="dropdown-item {{ isset($filters['status']) && $filters['status'] === 'unpaid' ? 'active' : '' }}" href="#" wire:click.prevent="$set('filters.status', 'unpaid')">Unpaid</a>
-    </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // This more forcefully resets Livewire's loading state
+        Livewire.hook('message.processed', (message, component) => {
+            // Remove any hanging wire:loading elements
+            component.el.querySelectorAll('[wire\\:loading]').forEach(el => {
+                // Make sure they're visible - not using display:none which might be getting stuck
+                el.style.visibility = 'visible';
+                el.style.pointerEvents = 'none'; // Make sure it doesn't block clicks
+            });
+        });
+    });
+</script>
+@endpush

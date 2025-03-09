@@ -34,6 +34,10 @@
             </div>
         </div>
         <div class="card-body">
+            <div wire:loading wire:target="search, resetFilters, sortBy" class="alert alert-info mb-3">
+                <i class="fas fa-spinner fa-spin mr-2"></i> Loading data...
+            </div>
+            
             @if(!empty($filters['loan_number']) && $amortizationTransactions->count() > 0)
                 <div class="alert alert-info mb-4">
                     <div class="row">
@@ -145,6 +149,9 @@
         </div>
         <div class="card-footer">
             {{ $amortizationTransactions->links() }}
+            <div class="small text-muted mt-2">
+                Showing {{ $amortizationTransactions->firstItem() ?? 0 }} to {{ $amortizationTransactions->lastItem() ?? 0 }} of {{ $amortizationTransactions->total() }} entries
+            </div>
         </div>
     </div>
 </div>
