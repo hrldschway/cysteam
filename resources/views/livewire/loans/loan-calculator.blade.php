@@ -67,7 +67,7 @@
                                 <select class="form-control searchable-select field" id="interest-method-input"
                                     data-placeholder="Select interest method">
                                     <option value="">Select Interest Method</option>
-                                    <option value="Flat Rate">Flat Rate</option>
+                                    <option value="Flat Interest">Flat Interest</option>
                                     <option value="Diminishing Balance">Diminishing Balance</option>
                                 </select>
                             </div>

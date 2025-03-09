@@ -16,8 +16,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
-use PDF;
-use App\Enums\CollectionTransactionType;
+use Barryvdh\DomPDF\Facade as PDF;
 
 class LoanController extends Controller
 {
@@ -129,6 +128,24 @@ class LoanController extends Controller
         return new LoansExport($request, $borrower, $selectedState);
     }
 
+    /**
+     * Calculate payment progress percentage safely
+     *
+     * @param float $paid The amount paid
+     * @param float $total The total amount
+     * @param int $precision The number of decimal places
+     * @return float The percentage with proper rounding and limits
+     */
+    private function calculatePaymentPercentage($paid, $total, $precision = 2)
+    {
+        if ($total <= 0) {
+            return 0;
+        }
+        
+        $percentage = ($paid / $total) * 100;
+        return round(min($percentage, 100), $precision);
+    }
+
     public function borrowerPaymentProgressChart(Borrower $borrower)
     {
         $borrowerPrincipalAmount = (float) Loan::selectRaw(
@@ -143,12 +160,12 @@ class LoanController extends Controller
             'SUM(collection_transactions.amount) as paid_principal'
         )
             ->where('borrower_id', $borrower->id)
-			->where('type', 'payment')
+            ->where('type', 'payment')
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
             ->pluck('paid_principal')
             ->first();
 
-        return round(min((AttributeAccessorHelper::divnum($paidPrincipalAmount, $borrowerPrincipalAmount) * 100), 100), 2);
+        return $this->calculatePaymentPercentage($paidPrincipalAmount, $borrowerPrincipalAmount);
     }
 
     public function loanPaymentProgressChart(Loan $loan)
@@ -158,10 +175,10 @@ class LoanController extends Controller
         )
             ->where('collection_transactions.loan_id', $loan->id)
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
-			->where('type', 'payment')
+            ->where('type', 'payment')
             ->pluck('paid_principal')
             ->first();
 
-        return round(min(AttributeAccessorHelper::divnum($loanPaidPrincipal, $loan->amount) * 100, 100), 2);
+        return $this->calculatePaymentPercentage($loanPaidPrincipal, $loan->amount);
     }
 }

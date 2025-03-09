@@ -121,11 +121,12 @@ class AmortizationScheduleService
 
     private function calculateAmortizationSchedule($principalAmount, $term, $interestMethod, $interestRate, $amortizationDates, $repaymentFrequency, $vat = 0)
     {
+		
 		$amortizationSchedule = [];
 		$runningBalance = $principalAmount;
 		$vat = (float)$vat;
 
-		if ($interestMethod === 'Flat Rate') {
+		if ($interestMethod === 'Flat Rate' || $interestMethod === 'Flat Interest') {
 			$interestRateDecimal = $interestRate / 100;
 	
 			$amortizationSchedulePrincipalAmount = AttributeAccessorHelper::divnum($principalAmount, $term);
