@@ -205,7 +205,7 @@
                                                             </li>
 
                                                             <li class="navi-item">
-                                                                <a wire:click="$emit('openModal', 'borrowers.form', {{ json_encode(['borrowerId' => $borrower->id]) }})"
+                                                                <a wire:click="$emit('openModal', 'borrowers.form', {{ json_encode(['borrowerId' => $borrower->id, 'customerId' => $borrower->customer_id]) }})"
                                                                     class="navi-link cursor-pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-pencil"></i></span>
