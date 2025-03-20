@@ -39,18 +39,18 @@
                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                 <ul class="navi navi-hover">
                                     <li class="navi-item">
+                                        <a class="navi-link cursor-pointer" wire:click="createLoan">
+                                            <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                            <span class="navi-text">Create Loan</span>
+                                        </a>
+                                    </li>
+
+                                    <li class="navi-item">
                                         <a class="navi-link cursor-pointer"
                                             wire:click="$emit('openModal', 'loans.loan-form', {{ json_encode(['borrowerId' => $borrowerId]) }})"
                                             class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2 cursor-pointer">
                                             <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
                                             <span class="navi-text">Create Fully Paid Loan</span>
-                                        </a>
-                                    </li>
-
-                                    <li class="navi-item">
-                                        <a class="navi-link cursor-pointer" wire:click="createLoan">
-                                            <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
-                                            <span class="navi-text">Create Loan</span>
                                         </a>
                                     </li>
 
@@ -185,7 +185,7 @@
 
                                                         <td class="text-right">
                                                             <div class="d-flex justify-content-end align-items-center">
-                                                                <a href="{{ route('loans.show', $loan->id) }}"
+                                                                <a href="{{ route('loans.show', [$loan->id, 'isFromDashboard' => false]) }}"
                                                                     class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                                                     <span class="svg-icon svg-icon-primary svg-icon-lg">
                                                                         <!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Visible.svg--><svg

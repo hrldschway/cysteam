@@ -35,9 +35,11 @@ class LoanController extends Controller
         return view('loans.edit', compact('loan'));
     }
 
-    public function show(Loan $loan)
+    public function show(Request $request, Loan $loan)
     {
-        return view('loans.show', compact('loan'));
+        $isFromDashboard = $request->isFromDashboard;
+        
+        return view('loans.show', compact('loan', 'isFromDashboard'));
     }
 
     public function collateral(Loan $loan, Collateral $collateral)
@@ -185,4 +187,12 @@ class LoanController extends Controller
 	public function allAmortizationSchedules(){
 		return view('loans.all_amortization_schedules');
 	}
+
+    public function processingLoans(Request $request)
+    {
+        $start = $request->start;
+        $end = $request->end;
+
+        return view('loans.processing_loans', compact('start', 'end'));
+    }
 }
