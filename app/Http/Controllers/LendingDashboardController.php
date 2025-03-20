@@ -214,6 +214,8 @@ class LendingDashboardController extends Controller
             ->filterByDate($filter)
             ->groupBy('account_title_id')->get();
 
+        $totalProcessingLoans = Loan::where('state', LoanState::PROCESSING)->count();
+
         return view('lending_dashboard.portfolio', compact(
             'totalLoanReleases',
             'principalOutstandingOpenLoans',
@@ -229,7 +231,8 @@ class LendingDashboardController extends Controller
             'totalCollected',
             'totalVatOpenLoans',
             'totalReceivables',
-            'expenseDistributions'
+            'expenseDistributions',
+            'totalProcessingLoans'
         ));
     }
 
