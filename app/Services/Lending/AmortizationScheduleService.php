@@ -15,6 +15,7 @@ class AmortizationScheduleService
         $totalPayments = $term * $this->getPaymentsPerTerm($repaymentFrequency, $firstDueDate);
 
         $amortizationDates = $this->getAmortizationDates($firstDueDate, $totalPayments, $repaymentFrequency);
+		
         $vat = (float)$vatPercentage;
 
         $totalInterest = ((float)$principalAmount * (float)($interestRate / 100)) * $term;
@@ -120,11 +121,12 @@ class AmortizationScheduleService
 
     private function calculateAmortizationSchedule($principalAmount, $term, $interestMethod, $interestRate, $amortizationDates, $repaymentFrequency, $vat = 0)
     {
+		
 		$amortizationSchedule = [];
 		$runningBalance = $principalAmount;
 		$vat = (float)$vat;
 
-		if ($interestMethod === 'Flat Interest') {
+		if ($interestMethod === 'Flat Rate' || $interestMethod === 'Flat Interest') {
 			$interestRateDecimal = $interestRate / 100;
 	
 			$amortizationSchedulePrincipalAmount = AttributeAccessorHelper::divnum($principalAmount, $term);
@@ -138,8 +140,13 @@ class AmortizationScheduleService
 				$amortizationScheduleInterest = $amortizationScheduleInterest / count($amortizationDates);
 			}
 	
-			foreach ($amortizationDates as $due_date) {
+			foreach ($amortizationDates as $key => $due_date) {
 				$tempVat = $amortizationScheduleInterest * $vat;
+				
+				// Adjust final payment to exactly zero out the loan
+				if ($key === count($amortizationDates) - 1 && $runningBalance < $amortizationSchedulePrincipalAmount) {
+					$amortizationSchedulePrincipalAmount = $runningBalance;
+				}
 	
 				$totalPaymentAmount = $amortizationSchedulePrincipalAmount + $amortizationScheduleInterest + $tempVat;
 				$runningBalance -= $amortizationSchedulePrincipalAmount;
@@ -170,7 +177,12 @@ class AmortizationScheduleService
 				$amortizationSchedulePrincipalAmount = $principalAmount / count($amortizationDates);
 			}
 	
-			foreach ($amortizationDates as $due_date) {
+			foreach ($amortizationDates as $key => $due_date) {
+				// Adjust final payment to exactly zero out the loan
+				if ($key === count($amortizationDates) - 1 && $runningBalance < $amortizationSchedulePrincipalAmount) {
+					$amortizationSchedulePrincipalAmount = $runningBalance;
+				}
+
 				$amortizationScheduleInterest = $runningBalance * $interestRateDecimal;
 				$tempVat = $amortizationScheduleInterest * $vat;
 				$totalPaymentAmount = $amortizationSchedulePrincipalAmount + $amortizationScheduleInterest + $tempVat;
@@ -189,8 +201,7 @@ class AmortizationScheduleService
 					break;
 				}
 			}
-		}
-
+			}
         return $amortizationSchedule;
     }
 }

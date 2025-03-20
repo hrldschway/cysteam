@@ -111,6 +111,7 @@ class BorrowerController extends Controller
 		$repaymentFrequency = $request->repaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
 		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency, $vatPercentage);
+		
 
 		$loan->amortizationSchedules()->delete();
 		$loan->collectionTransactions()->delete();

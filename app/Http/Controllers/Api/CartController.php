@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Enums\CartState;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Customer;
+use App\Services\NewPos\CartWithItemService;
 use App\Traits\Cart\CartVoidable;
 use App\Traits\CheckoutTrait;
 use App\Traits\Customer\Pointable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class CartController extends Controller
 {
@@ -68,5 +71,15 @@ class CartController extends Controller
     public function test()
     {
         return "test test";
+    }
+
+    public function createCartWithItem(Request $request, CartWithItemService $cartWithItemService)
+    {
+        $data = $cartWithItemService->processAndStore($request->all());
+
+        return response()->json([
+            'message' => 'Cart and cart items created successfully',
+            'data' => $data
+        ], 201);
     }
 }

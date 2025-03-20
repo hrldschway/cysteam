@@ -300,6 +300,43 @@
     $(document).ready(function() {
         renderDatePicker();
 
+        // Add validation for numeric inputs
+        $("#principal_amount, #interest_amount").on('input', function() {
+            let value = $(this).val();
+            
+            // Remove non-numeric characters except decimal point
+            value = value.replace(/[^\d.]/g, '');
+            
+            // Ensure only one decimal point
+            let decimalCount = (value.match(/\./g) || []).length;
+            if (decimalCount > 1) {
+                value = value.replace(/\.(?=.*\.)/, '');
+            }
+            
+            // Limit to 2 decimal places
+            let parts = value.split('.');
+            if (parts.length > 1) {
+                parts[1] = parts[1].substring(0, 2);
+                value = parts.join('.');
+            }
+            
+            $(this).val(value);
+        });
+
+        // Highlight fields when values exceed available balances
+        $("#principal_amount").on('change', function() {
+            let principalAmount = parseFloat($(this).val() || 0);
+            let principalBalance = {{ $this->collectionTransaction->principal_balance - $totalPrincipalAmountPaid }};
+            
+            if (principalAmount > principalBalance) {
+                $(this).addClass('is-invalid');
+            } else {
+                $(this).removeClass('is-invalid');
+            }
+        });
+
+        // Similar validation for interest_amount
+        
         function renderDatePicker() {
             var arrows;
             arrows = {
