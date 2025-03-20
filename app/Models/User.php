@@ -333,5 +333,17 @@ class User extends Authenticatable
     public function approvedBookings()
     {
         return $this->hasMany(Booking::class, 'approved_by');
+    }   
+    
+    public function postedPosts()
+    {
+        return $this->hasMany(Post::class, 'posted_by');
+    }
+    
+    public function readPosts()
+    {
+        return $this->belongsToMany(Post::class, 'post_user', 'user_id', 'post_id')
+                    ->withPivot('read_at')
+                    ->withTimestamps();
     }
 }

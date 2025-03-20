@@ -28,14 +28,21 @@
                     </li>
                 @endif
 
-                @can('announcements_access')
+                <li class="menu-item  @route(['posts.*']) menu-item-active @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('posts.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Posts</span>
+                    </a>
+                </li>
+
+                {{-- @can('announcements_access')
                     <li class="menu-item  @route(['announcements.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('announcements.index') }}" class="menu-link menu-toggle">
                             <span class="menu-text">Announcement</span>
                         </a>
                     </li>
-                @endcan
+                @endcan --}}
 
                 @if (auth()->user() &&
                         auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser', 'Accountant']))
