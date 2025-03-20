@@ -21,6 +21,7 @@ class Details extends Component
     {
         return [
             'refresh' => '$refresh',
+            'deletePost',
             'deleteFile',
             'publishPost',
             'unpublishPost'
@@ -133,6 +134,40 @@ class Details extends Component
                 'toast' => false,
                 'text' => 'The post was successfully unpublished.',
             ]);
+        }
+    }
+
+    public function delete(Post $post)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Post',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deletePost',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['post' => $post->id]
+        ]);
+    }
+
+    public function deletePost($data)
+    {
+        if ($post = Post::find(Arr::get($data, 'data.post'))) {
+            $post->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The post has been deleted.',
+            ]);
+
+            return redirect()->route('posts.index');
         }
     }
 
