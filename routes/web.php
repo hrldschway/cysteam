@@ -216,6 +216,8 @@ use App\Http\Controllers\SubscriptionPaymentController;
 use App\Http\Controllers\TaskController;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
+use App\Http\Controllers\SavingsAccountTypeController;
+use App\Http\Controllers\SavingsAccountsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -2033,6 +2035,13 @@ Route::get('/loans/repayment/{amortizationScheduleId}', function ($amortizationS
         $collectionTransaction->id
     ]);
 })->name('loans.repayment');
+
+// Savings Account Types Routes
+Route::resource('savings-account-types', SavingsAccountTypeController::class);
+Route::resource('savings-accounts', SavingsAccountsController::class);
+
+// Add this route for SavingsTransactionController
+Route::get('/savings-transactions', [App\Http\Controllers\SavingsTransactionController::class, 'index'])->name('savings-transactions.index');
 
 include 'web/charts/sales.route.php';
 include 'web/dashboard/sales_summary.route.php';
