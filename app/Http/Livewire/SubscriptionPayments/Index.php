@@ -13,9 +13,16 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
     public function render()
     {
-        $subscriptionPayments = SubscriptionPayment::latest()->paginate();
+        $subscriptionPayments = SubscriptionPayment::orderByDesc('due_date')->paginate();
 
         return view('livewire.subscription-payments.index', 
             compact('subscriptionPayments'));
