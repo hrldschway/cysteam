@@ -81,7 +81,7 @@ trait CreatesLoan
   public function updateLoanApplication(
     BorrowerApplication $borrowerApplication,
     string $attributeName,
-    mixed $attributeValue
+    $attributeValue
   ) {
     return DB::transaction(function () use ($borrowerApplication, $attributeName, $attributeValue) {
       if (!$borrowerApplication->hasAttribute($attributeName)) {
