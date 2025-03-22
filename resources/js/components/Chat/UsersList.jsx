@@ -41,16 +41,6 @@ const UsersList = () => {
         </div>
     );
 
-    // Skeleton loader for users
-    const UserSkeleton = () => (
-        <div className="list-group-item border-bottom">
-            <div className="d-flex align-items-center">
-                <div className="skeleton-circle me-2"></div>
-                <div className="skeleton-text w-50"></div>
-            </div>
-        </div>
-    );
-
     // Tab Navigation Component
     const TabNavigation = () => (
         <div className="nav nav-tabs">
@@ -67,7 +57,7 @@ const UsersList = () => {
                 className={`nav-link ${activeTab === 'new' ? 'active' : ''}`}
                 onClick={() => setActiveTab('new')}
             >
-                New Chat
+                Colleagues
                 {users?.length > 0 && (
                     <span className="ms-2 badge bg-light text-dark">{users.length}</span>
                 )}
@@ -168,19 +158,44 @@ const UsersList = () => {
                     <div className="list-group list-group-flush overflow-auto h-100">
                         {conversations.length > 0 ? (
                             conversations.map(conv => {
+                                // Better participant lookup
                                 const otherParticipant = !conv.is_group && conv.participants
-                                    ? conv.participants.find(p => String(p.id) !== String(currentUser?.id))
+                                    ? conv.participants.find(p => {
+                                        // Check all possible ID combinations
+                                        const isSameUser = 
+                                            String(p.id) === String(currentUser?.id) || 
+                                            (p.globalId && currentUser?.globalId && 
+                                            String(p.globalId) === String(currentUser?.globalId));
+                                        
+                                        return !isSameUser; // Return the participant that's NOT the current user
+                                    })
                                     : null;
-                                
+                                    
+                                // Format display name with business code if needed
                                 const displayName = conv.is_group 
                                     ? conv.name 
-                                    : otherParticipant?.name || 'Unknown User';
+                                    : otherParticipant?.name || 
+                                      (otherParticipant?.globalId 
+                                        ? `User from ${otherParticipant.globalId.split('-')[0]}` 
+                                        : 'Unknown User');
                                     
+                                // Make sure we're using IDs that work
+                                const userId = otherParticipant?.globalId || otherParticipant?.id;
+                                
                                 return (
                                     <button
                                         key={conv.id}
                                         className="list-group-item list-group-item-action border-bottom d-flex align-items-center"
-                                        onClick={() => startConversation(otherParticipant?.id)}
+                                        onClick={() => {
+                                            if (userId) {
+                                                startConversation(userId);
+                                            } else {
+                                                console.error("Cannot start conversation with undefined user:", otherParticipant);
+                                                // Fallback - use conversation ID directly
+                                                setActiveConversation(conv.id);
+                                                fetchMessages(conv.id);
+                                            }
+                                        }}
                                     >
                                         <div className="position-relative me-2">
                                             {conv.is_group ? (
@@ -190,7 +205,7 @@ const UsersList = () => {
                                                     <i className="bi bi-people-fill"></i>
                                                 </div>
                                             ) : (
-                                                <div className="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center"
+                                                <div className="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center mr-2"
                                                     style={{ width: '40px', height: '40px' }}
                                                 >
                                                     {displayName.charAt(0).toUpperCase()}

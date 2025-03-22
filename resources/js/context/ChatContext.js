@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { supabase } from '../lib/supabase';
 import axios from 'axios';
 import { playNotificationSound, initializeSound } from '../lib/sound';
+import { createGlobalUserId, parseGlobalUserId, isLocalUser } from '../lib/supabase-helpers';
 
 // Create context
 const ChatContext = createContext();
@@ -24,6 +25,7 @@ export const ChatProvider = ({ children }) => {
     const [notificationsEnabled, setNotificationsEnabled] = useState(false);
     const [soundEnabled, setSoundEnabled] = useState(false);
     const [userHasInteracted, setUserHasInteracted] = useState(false);
+    const [businessCode, setBusinessCode] = useState(process.env.MIX_BUSINESS_CODE);
     
     const messageSubscriptions = useRef({});
     
@@ -53,7 +55,20 @@ export const ChatProvider = ({ children }) => {
             try {
                 // Get the current user from Laravel using auth middleware
                 const response = await axios.get('/chat-api/user');
-                setCurrentUser(response.data);
+                const userData = response.data;
+                
+                // Create a global user ID for Supabase
+                const globalUserId = createGlobalUserId(userData.id);
+                
+                // Store both IDs for reference
+                setCurrentUser({
+                    ...userData,
+                    id: userData.id, // Keep original ID
+                    globalId: globalUserId // Add global ID
+                });
+                
+                // Now use the global ID for subscriptions
+                subscribeToConversationChanges(globalUserId);
             } catch (error) {
                 console.error('Error fetching current user:', error);
                 setError('Failed to load user data');
@@ -70,7 +85,14 @@ export const ChatProvider = ({ children }) => {
                 // Fetch all users except current user
                 const response = await axios.get('/chat-api/users');
                 console.log('Fetched users:', response.data); // Debug log
-                setUsers(response.data);
+                
+                // Transform users to include global IDs
+                const usersWithGlobalIds = response.data.map(user => ({
+                    ...user,
+                    globalId: createGlobalUserId(user.id)
+                }));
+                
+                setUsers(usersWithGlobalIds);
             } catch (error) {
                 console.error('Error fetching users:', error);
                 setError('Failed to load users');
@@ -92,7 +114,7 @@ export const ChatProvider = ({ children }) => {
                 const { data: participations, error: participationsError } = await supabase
                     .from('conversation_participants')
                     .select('conversation_id')
-                    .eq('user_id', currentUser.id);
+                    .eq('user_id', currentUser.globalId);
                     
                 if (participationsError) throw participationsError;
                 
@@ -139,11 +161,11 @@ export const ChatProvider = ({ children }) => {
                         
                         // Calculate unread count
                         const myParticipation = conv.conversation_participants
-                            .find(p => p.user_id === currentUser.id);
+                            .find(p => p.user_id === currentUser.globalId);
                             
                         const unreadMessages = myParticipation
                             ? conv.messages.filter(msg => 
-                                msg.user_id !== currentUser.id && 
+                                msg.user_id !== currentUser.globalId && 
                                 new Date(msg.created_at) > new Date(myParticipation.last_read_at)
                               ).length
                             : 0;
@@ -178,7 +200,7 @@ export const ChatProvider = ({ children }) => {
                 setLoading(false);
                 
                 // Subscribe to changes in conversations
-                subscribeToConversationChanges(currentUser.id);
+                subscribeToConversationChanges(currentUser.globalId);
                 
             } catch (error) {
                 console.error('Error fetching conversations:', error);
@@ -244,33 +266,14 @@ export const ChatProvider = ({ children }) => {
             return;
         }
         
-        // Debug the IDs to find the issue
-        console.log('Message user ID:', newMessage.user_id, 'type:', typeof newMessage.user_id);
-        console.log('Current user ID:', currentUser?.id, 'type:', typeof currentUser?.id);
-        
-        // SKIP THE CONVERSATION CHECK - This is causing the issue
-        // Instead, just check if the message is from someone else and notify
-        
-        // Update messages state - we'll do this regardless of conversation check
-        setMessages(prevMessages => {
-            const conversationMessages = [...(prevMessages[newMessage.conversation_id] || [])];
+        // Parse the global user ID from the message
+        const { businessCode: msgBusinessCode, userId: originalSenderId } = 
+            parseGlobalUserId(newMessage.user_id);
             
-            // Add message if it doesn't exist
-            if (!conversationMessages.some(msg => msg.id === newMessage.id)) {
-                conversationMessages.push(newMessage);
-            }
-            
-            return {
-                ...prevMessages,
-                [newMessage.conversation_id]: conversationMessages.sort(
-                    (a, b) => new Date(a.created_at) - new Date(b.created_at)
-                )
-            };
-        });
+        console.log('Message from business:', msgBusinessCode, 'user ID:', originalSenderId);
         
-        // If the message is from someone else, show notification
-        // Convert both IDs to strings for proper comparison
-        if (String(newMessage.user_id) !== String(currentUser?.id)) {
+        // Check if this message is from current user (comparing global IDs)
+        if (newMessage.user_id !== currentUser?.globalId) {
             console.log('New message received from someone else');
             
             // Find the conversation to get sender details
@@ -354,7 +357,7 @@ export const ChatProvider = ({ children }) => {
                 }
                 
                 // If conversation doesn't exist in state, fetch it
-                refreshConversations(currentUser.id);
+                refreshConversations(currentUser.globalId);
                 return prevConversations;
             });
             
@@ -379,21 +382,15 @@ export const ChatProvider = ({ children }) => {
                 
             if (participationsError) throw participationsError;
             
-            if (participations.length === 0) {
+            if (!participations || participations.length === 0) {
                 console.log('No conversations found for user');
                 setConversations([]);
                 return;
             }
-
-			// At the top of your component, add a ref for valid conversation IDs
-			const validConversationIds = useRef(new Set());
             
-			const conversationIds = participations.map(p => p.conversation_id);
+            const conversationIds = participations.map(p => p.conversation_id);
             console.log('Found conversation IDs:', conversationIds);
-  
-			// Update our valid IDs cache
-			conversationIds.forEach(id => validConversationIds.current.add(id));
-
+            
             // Get conversations with last message and participants
             const { data: conversationsData, error: conversationsError } = await supabase
                 .from('conversations')
@@ -403,38 +400,71 @@ export const ChatProvider = ({ children }) => {
                     is_group,
                     created_at,
                     conversation_participants(user_id, last_read_at),
-                    messages(id, user_id, content, created_at)
+                    messages!messages_conversation_id_fkey(id, user_id, content, created_at)
                 `)
                 .in('id', conversationIds)
                 .order('created_at', { ascending: false });
                 
             if (conversationsError) throw conversationsError;
             
-            console.log('Fetched conversation data:', conversationsData);
+            console.log('Raw conversation data from Supabase:', conversationsData);
             
-            // Process conversations to get last message and unread count
+            // Process conversations to get participants details
             const processedConversations = await Promise.all(
                 conversationsData.map(async (conv) => {
-                    // Get conversation participants' user details from Laravel
-                    const participantIds = conv.conversation_participants.map(p => p.user_id);
-                    
-                    // Replace this with your actual API call to get user details
-                    const { data: participantsData } = await axios.post('/chat-api/users/details', {
-                        user_ids: participantIds
+                    // Get participant user IDs
+                    const participantIds = conv.conversation_participants.map(p => {
+                        console.log('Participant user_id:', p.user_id);
+                        return p.user_id;
                     });
                     
+                    // Fetch user details for all participants
+                    // Including current user for accurate display
+                    let participantsData = [];
+                    
+                    try {
+                        // Fetch user details from your Laravel backend
+                        const response = await axios.post('/chat-api/users/details', {
+                            user_ids: participantIds
+                        });
+                        
+                        if (response.data) {
+                            participantsData = response.data;
+                            console.log('Fetched participants data:', participantsData);
+                        }
+                    } catch (error) {
+                        console.error('Error fetching participants:', error);
+                        // Use placeholder data as fallback
+                        participantsData = participantIds.map(id => ({
+                            id: id.split('-')[1] || id, // Try to extract local ID from global ID
+                            globalId: id,
+                            name: 'User ' + id.substring(0, 5)
+                        }));
+                    }
+                    
+                    // Add current user to participants if needed
+                    const hasCurrentUser = participantsData.some(p => 
+                        String(p.id) === String(currentUser?.id) || 
+                        String(p.globalId) === String(currentUser?.globalId)
+                    );
+                    
+                    if (!hasCurrentUser && currentUser) {
+                        participantsData.push(currentUser);
+                    }
+                    
                     // Sort messages to get the latest one
-                    const lastMessage = conv.messages.length > 0 
-                        ? conv.messages.sort((a, b) => 
-                            new Date(b.created_at) - new Date(a.created_at))[0]
-                        : null;
+                    const sortedMessages = conv.messages.sort((a, b) => 
+                        new Date(b.created_at) - new Date(a.created_at)
+                    );
+                    
+                    const lastMessage = sortedMessages.length > 0 ? sortedMessages[0] : null;
                     
                     // Calculate unread count
                     const myParticipation = conv.conversation_participants
                         .find(p => p.user_id === userId);
                         
                     const unreadMessages = myParticipation
-                        ? conv.messages.filter(msg => 
+                        ? sortedMessages.filter(msg => 
                             msg.user_id !== userId && 
                             (!myParticipation.last_read_at || 
                              new Date(msg.created_at) > new Date(myParticipation.last_read_at))
@@ -453,22 +483,23 @@ export const ChatProvider = ({ children }) => {
                 })
             );
             
-            // Sort conversations by latest message
+            // Sort by latest message
             const sortedConversations = processedConversations.sort((a, b) => {
                 const timeA = a.last_message?.created_at || a.created_at;
                 const timeB = b.last_message?.created_at || b.created_at;
                 return new Date(timeB) - new Date(timeA);
             });
             
-            console.log('Updated conversations:', sortedConversations);
+            console.log('Processed conversations with participants:', sortedConversations);
             
             // Update state
             setConversations(sortedConversations);
             
-            // Calculate total unread count
+            // Calculate total unread
             const totalUnread = sortedConversations.reduce(
                 (sum, conv) => sum + (conv.unread_count || 0), 0
             );
+            
             setUnreadCount(totalUnread);
             
         } catch (error) {
@@ -528,20 +559,24 @@ export const ChatProvider = ({ children }) => {
                 const newMessage = payload.new;
                 
                 setMessages(prevMessages => {
-                    const conversationMessages = [...(prevMessages[conversationId] || [])];
-                    
-                    // Add message if it doesn't exist
-                    if (!conversationMessages.some(msg => msg.id === newMessage.id)) {
-                        conversationMessages.push(newMessage);
-                    }
-                    
-                    return {
-                        ...prevMessages,
-                        [conversationId]: conversationMessages.sort(
-                            (a, b) => new Date(a.created_at) - new Date(b.created_at)
-                        )
-                    };
-                });
+					const conversationMessages = [...(prevMessages[conversationId] || [])];
+					
+					// Add message if it doesn't exist
+					if (!conversationMessages.some(msg => msg.id === newMessage.id)) {
+					  // Add log to debug the message
+					  console.log('Adding message to state:', newMessage);
+					  console.log('Is from current user:', newMessage.user_id === currentUser?.globalId);
+					  
+					  conversationMessages.push(newMessage);
+					}
+					
+					return {
+					  ...prevMessages,
+					  [conversationId]: conversationMessages.sort(
+						(a, b) => new Date(a.created_at) - new Date(b.created_at)
+					  )
+					};
+				  });
                 
                 // If the user is currently viewing this conversation,
                 // mark it as read automatically
@@ -562,7 +597,7 @@ export const ChatProvider = ({ children }) => {
             
             const newMessage = {
                 conversation_id: conversationId,
-                user_id: currentUser.id,
+                user_id: currentUser.globalId, // Use global ID
                 content: content.trim(),
                 client_user_id: 'authenticated-user' // This is the SESSION_USER in Supabase
             };
@@ -589,19 +624,37 @@ export const ChatProvider = ({ children }) => {
         try {
             if (!currentUser || !userId) return;
             
+            // Convert the userId to a globalId if it's not already
+            let otherUserGlobalId = userId;
+            
+            // If userId doesn't contain a hyphen, it's likely a local ID that needs to be converted
+            if (!userId.includes('-')) {
+                // Check if this is a user from our system first
+                const userObject = users.find(u => String(u.id) === String(userId));
+                if (userObject && userObject.globalId) {
+                    // Use the pre-calculated global ID
+                    otherUserGlobalId = userObject.globalId;
+                } else {
+                    // Assume it's from our system and create a global ID
+                    otherUserGlobalId = createGlobalUserId(userId);
+                }
+            }
+            
+            console.log('Creating conversation between:', currentUser.globalId, 'and', otherUserGlobalId);
+            
             // Check if conversation already exists
             const { data: existingConversations, error: checkError } = await supabase
                 .from('conversation_participants')
                 .select('conversation_id')
-                .eq('user_id', currentUser.id);
-                
+                .eq('user_id', currentUser.globalId);
+                    
             if (checkError) throw checkError;
             
             const otherUserConversations = await supabase
                 .from('conversation_participants')
                 .select('conversation_id')
-                .eq('user_id', userId);
-                
+                .eq('user_id', otherUserGlobalId);  // Use global ID here
+                    
             if (otherUserConversations.error) throw otherUserConversations.error;
             
             // Find common conversations
@@ -632,7 +685,7 @@ export const ChatProvider = ({ children }) => {
                 .from('conversations')
                 .insert({ is_group: false })
                 .select();
-                
+                    
             if (convError) throw convError;
             
             const newConversationId = conversation[0].id;
@@ -642,22 +695,24 @@ export const ChatProvider = ({ children }) => {
                 .from('conversation_participants')
                 .insert({
                     conversation_id: newConversationId,
-                    user_id: currentUser.id
+                    user_id: currentUser.globalId
                 });
-                
-            // Add the other user as participant
+                    
+            // Add the other user as participant using global ID
             await supabase
                 .from('conversation_participants')
                 .insert({
                     conversation_id: newConversationId,
-                    user_id: userId
+                    user_id: otherUserGlobalId // Now using global ID correctly
                 });
-                
+            
+            // Rest of the function remains unchanged
+            
             // Set this as active conversation
             setActiveConversation(newConversationId);
             
             // Refresh conversations list
-            refreshConversations(currentUser.id);
+            refreshConversations(currentUser.globalId);
             
             return newConversationId;
         } catch (error) {
@@ -677,7 +732,7 @@ export const ChatProvider = ({ children }) => {
                 .from('conversation_participants')
                 .update({ last_read_at: new Date().toISOString() })
                 .eq('conversation_id', conversationId)
-                .eq('user_id', currentUser.id);
+                .eq('user_id', currentUser.globalId);
                 
             if (error) throw error;
             
@@ -712,39 +767,87 @@ export const ChatProvider = ({ children }) => {
     // Start a conversation with a user
     const startConversation = async (userId) => {
         try {
+            // Safety check - don't proceed with undefined userId
+            if (!userId) {
+                console.error('Cannot start conversation with undefined userId');
+                return;
+            }
+
+            console.log('Starting conversation with userId:', userId);
+            
+            // First, ensure we have the user's global ID
+            let targetUserId = userId;
+            let targetUser = null;
+            
+            // Find user by either local or global ID
+            const userByLocal = users.find(u => String(u.id) === String(userId));
+            const userByGlobal = users.find(u => String(u.globalId) === String(userId));
+            
+            if (userByGlobal) {
+                targetUser = userByGlobal;
+                targetUserId = userByGlobal.globalId;
+            } else if (userByLocal) {
+                targetUser = userByLocal;
+                targetUserId = userByLocal.globalId;
+            } else if (userId.includes('-')) {
+                // Assume it's already a global ID
+                targetUserId = userId;
+                // Create a placeholder user object
+                const parts = userId.split('-');
+                targetUser = {
+                    id: parts[1] || 'unknown',
+                    globalId: userId,
+                    name: `User from ${parts[0]}`,
+                    business_code: parts[0]
+                };
+            } else {
+                console.warn(`User not found with id ${userId}, creating global ID`);
+                targetUserId = createGlobalUserId(userId);
+                // Create a placeholder user object
+                targetUser = {
+                    id: userId,
+                    globalId: targetUserId,
+                    name: `User ${userId}`,
+                    business_code: process.env.MIX_BUSINESS_CODE || 'UNKNOWN' 
+                };
+            }
+            
+            console.log('Starting conversation with user:', targetUser, 'using ID:', targetUserId);
+            
             // Check if conversation already exists
             const existingConversation = conversations.find(conv => 
                 !conv.is_group && 
-                conv.participants.some(p => p.id.toString() === userId.toString())
+                conv.participants.some(p => {
+                    // Try to match by both local and global ID
+                    return String(p.id) === String(userId) || 
+                           String(p.globalId) === String(userId) ||
+                           String(p.id) === String(targetUserId) ||
+                           String(p.globalId) === String(targetUserId);
+                })
             );
             
             if (existingConversation) {
                 setActiveConversation(existingConversation.id);
                 fetchMessages(existingConversation.id);
             } else {
-                // Find user details before creating conversation
-                const user = users.find(u => u.id.toString() === userId.toString());
-                if (!user) {
-                    console.error('User not found:', userId);
-                    setError('User not found');
-                    return;
-                }
-                
-                const newConversationId = await createConversation(userId);
+                // Create new conversation with the global ID
+                const newConversationId = await createConversation(targetUserId);
                 
                 // Add this conversation to the list with proper participant info
-                setConversations(prev => {
-                    const newConv = {
-                        id: newConversationId,
-                        name: null,
-                        is_group: false,
-                        participants: [currentUser, user], // Include both participants
-                        last_message: null,
-                        unread_count: 0,
-                        created_at: new Date().toISOString()
-                    };
-                    return [newConv, ...prev];
-                });
+                if (targetUser) {
+                    setConversations(prev => {
+                        const newConv = {
+                            id: newConversationId,
+                            name: null,
+                            is_group: false,
+                            participants: [currentUser, targetUser],
+                            last_message: null,
+                            unread_count: 0,
+                            created_at: new Date().toISOString()
+                        };
+                        return [newConv, ...prev];
+                    });
+                }
                 
                 // Set active and fetch messages
                 setActiveConversation(newConversationId);
@@ -811,7 +914,7 @@ export const ChatProvider = ({ children }) => {
 			
 			// Fallback direct call using Audio API
 			try {
-				const audio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAASAAAeMwAUFBQUFCIiIiIiIjAwMDAwMD4+Pj4+PkxMTExMWlpaWlpaZ2dnZ2d1dXV1dXWIiIiIiIiWlpaWlpaioqKioqKwsLCwsLC+vr6+vr7Ly8vLy8vY2NjY2Nje3t7e3t7q6urq6ur4+Pj4+PgAAAAAAAAAAAAAAAD/+xDEAAPAAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+				const audio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAASAAAeMwAUFBQUFCIiIiIiIjAwMDAwMD4+Pj4+PkxMTExMWlpaWlpaZ2dnZ2d1dXV1dXWIiIiIiIiWlpaWlpaioqKioqKwsLCwsLC+vr6+vr7Ly8vLy8vY2NjY2Nje3t7e3t7q6urq6ur4+Pj4+Pj4+PgAAAAAAAAAAAAAAAD/+xDEAAPAAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
 				audio.play();
 				console.log('Fallback sound played');
 			} catch (audioErr) {

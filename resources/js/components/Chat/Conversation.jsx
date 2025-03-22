@@ -23,14 +23,56 @@ const Conversation = () => {
     const conversation = conversations.find(c => c.id === activeConversation);
     const conversationMessages = activeConversation ? (messages[activeConversation] || []) : [];
     
-    // Find the other participant in 1:1 chats
-    const otherParticipant = conversation && !conversation.is_group && conversation.participants
-        ? conversation.participants.find(p => p.id !== currentUser?.id)
-        : null;
+    // Debug the conversation participants and IDs
+    useEffect(() => {
+        if (conversation && conversation.participants) {
+            console.log('Conversation participants:', conversation.participants);
+            console.log('Current user:', currentUser);
+        }
+    }, [conversation, currentUser]);
     
-    const displayName = conversation?.is_group 
-        ? conversation.name 
-        : otherParticipant?.name || 'Unknown User';
+    // Improved other participant finding logic
+    const otherParticipant = conversation && !conversation.is_group && conversation.participants
+        ? conversation.participants.find(p => {
+            const currentUserIds = [
+                String(currentUser?.id),
+                String(currentUser?.globalId)
+            ].filter(Boolean);
+            
+            const participantIds = [
+                String(p.id),
+                String(p.globalId)
+            ].filter(Boolean);
+            
+            // Check if any of the participant's IDs match any of the current user's IDs
+            return !currentUserIds.some(id => participantIds.includes(id));
+        })
+        : null;
+
+    // More robust display name formatting
+    const getDisplayName = () => {
+        if (!conversation) return 'Loading...';
+        
+        if (conversation.is_group) {
+            return conversation.name || 'Group Chat';
+        }
+        
+        if (!otherParticipant) {
+            return 'Unknown User';
+        }
+        
+        // Include business code for external users
+        if (otherParticipant.globalId && otherParticipant.globalId.includes('-')) {
+            const businessCode = otherParticipant.globalId.split('-')[0];
+            if (businessCode !== process.env.MIX_BUSINESS_CODE) {
+                return `${otherParticipant.name || 'User'} (${businessCode})`;
+            }
+        }
+        
+        return otherParticipant.name || 'Unknown User';
+    };
+
+    const displayName = getDisplayName();
 
     useEffect(() => {
         if (activeConversation) {
@@ -56,25 +98,27 @@ const Conversation = () => {
 
     return (
         <>
-            <div className="border-bottom p-2 d-flex align-items-center">
-                <button 
-                    onClick={closeConversation}
-                    className="btn btn-sm btn-light me-2"
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                    </svg>
-                </button>
+            <div className="border-bottom p-2 d-flex align-items-center justify-content-between">
                 <div className="d-flex align-items-center">
-                    <div className="position-relative me-2">
-                        <div className="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center"
-                            style={{ width: '32px', height: '32px' }}
-                        >
-                            {displayName.charAt(0).toUpperCase()}
+                    <button 
+                        onClick={closeConversation}
+                        className="btn btn-sm btn-light me-2"
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <div className="d-flex align-items-center">
+                        <div className="position-relative me-2">
+                            <div className="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center mr-2"
+                                style={{ width: '32px', height: '32px' }}
+                            >
+                                {displayName.charAt(0).toUpperCase()}
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <h6 className="mb-0">{displayName}</h6>
+                        <div>
+                            <h6 className="mb-0">{displayName}</h6>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -91,14 +135,20 @@ const Conversation = () => {
                         <p>No messages yet. Start the conversation!</p>
                     </div>
                 ) : (
-                    conversationMessages.map(msg => (
-						<Message 
-							key={msg.id}
-							text={msg.content}
-							timestamp={msg.created_at}
-							isMe={String(msg.user_id) === String(currentUser?.id)}
-						/>
-					))
+                    conversationMessages.map(msg => {
+                        // Debug each message's user ID comparison
+                        const isCurrentUser = msg.user_id === currentUser?.globalId;
+                        console.log(`Message from ${msg.user_id}, current user ${currentUser?.globalId}, isMe: ${isCurrentUser}`);
+                        
+                        return (
+                            <Message 
+                                key={msg.id}
+                                text={msg.content}
+                                timestamp={msg.created_at}
+                                isMe={isCurrentUser}
+                            />
+                        );
+                    })
                 )}
                 <div ref={messagesEndRef} />
             </div>

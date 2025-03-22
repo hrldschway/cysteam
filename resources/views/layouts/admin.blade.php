@@ -104,7 +104,7 @@
 
     @include('layouts.base.mobile_header')
 
-	<div id="react-chat-widget"></div>
+	<div id="react-chat-widget"> sd</div>
 	
     <div class="d-flex flex-column flex-root">
         <!--begin::Page-->
