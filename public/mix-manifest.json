@@ -2,5 +2,7 @@
     "/js/app.js": "/js/app.js",
     "/css/app.css": "/css/app.css",
     "/css/main.css": "/css/main.css",
+    "/css/chat.css": "/css/chat.css",
+    "/js/cart.js": "/js/cart.js",
     "/js/chat.js": "/js/chat.js"
 }
