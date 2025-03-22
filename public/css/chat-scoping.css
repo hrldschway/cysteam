@@ -1,0 +1,23 @@
+/* 
+ * This CSS uses descendant selectors to scope all chat styling
+ * to the chat container only
+ */
+
+.chat-scoped {
+    /* Reset for chat container to prevent inheriting problematic styles */
+    all: initial;
+    font-family: 'Nunito', sans-serif;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    width: auto;
+    height: auto;
+}
+
+/* All chat styles are now scoped to the chat container */
+.chat-scoped * {
+    box-sizing: border-box;
+}
+
+/* The rest of this file can include any specific chat styling you need */

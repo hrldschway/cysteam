@@ -11,7 +11,7 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js(['resources/js/app.js', 'resources/js/cart.js'], 'public/js').postCss('resources/css/app.css', 'public/css', [
+ mix.js(['resources/js/app.js', 'resources/js/cart.js', 'resources/js/chat.js', ], 'public/js').postCss('resources/css/app.css', 'public/css', [
     require('postcss-import'),
     require('tailwindcss'),
 ])

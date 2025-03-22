@@ -60,6 +60,9 @@
         rel="stylesheet">
     @livewireStyles
 
+	<!-- Add this at the bottom of your main layout file -->
+
+	<script src="{{ asset('js/chat.js') }}" defer></script>
     <!-- Add this in the head section or styles section -->
     @push('styles')
     <style>
@@ -101,6 +104,8 @@
 
     @include('layouts.base.mobile_header')
 
+	<div id="react-chat-widget"> sd</div>
+	
     <div class="d-flex flex-column flex-root">
         <!--begin::Page-->
         <div class="d-flex flex-row flex-column-fluid page">

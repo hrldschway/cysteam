@@ -17,7 +17,11 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        return response()->json(new UserResourceCollection(User::all()));
+
+		return User::where('id', '!=', auth()->id())
+		->select('id', 'name', 'profile_photo_path as avatar')
+		->get();
+        // return response()->json(new UserResourceCollection(User::all()));
     }
 
     public function update(Request $request)
@@ -71,5 +75,101 @@ class UserController extends Controller
         })->get();
 
         return new UserResourceCollection($users);
+    }
+	
+	public function getUserDetails(Request $request)
+    {
+        $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'required|string'
+        ]);
+        
+        // Parse the global IDs to extract local user IDs
+        $localUserIds = [];
+        $userIdMap = []; // Track original global IDs
+        
+        foreach ($request->user_ids as $globalId) {
+            // Check if this is a compound ID (contains a hyphen)
+            if (strpos($globalId, '-') !== false) {
+                // Get the part after the last hyphen
+                $parts = explode('-', $globalId);
+                $localId = end($parts); // Get the last part
+                $businessCode = $parts[0]; // Get the business code
+                
+                // Only process IDs from our business
+                if ($businessCode === config('app.business_code', 'CYSTSD')) {
+                    $localUserIds[] = $localId;
+                    $userIdMap[$localId] = $globalId;
+                } else {
+                    // For users from other businesses, we return placeholder data
+                    // We'll handle these separately
+                }
+            } else {
+                // If no hyphen, assume it's already a local ID
+                $localUserIds[] = $globalId;
+                $userIdMap[$globalId] = config('app.business_code', 'CYSTSD') . '-' . $globalId;
+            }
+        }
+        
+        // Query users with local IDs
+        $users = User::whereIn('id', $localUserIds)
+            ->select('id', 'name', 'profile_photo_path as avatar')
+            ->get()
+            ->map(function($user) use ($userIdMap) {
+                // Add globalId to each user
+                $user->globalId = $userIdMap[$user->id] ?? (config('app.business_code', 'CYSTSD') . '-' . $user->id);
+                return $user;
+            });
+        
+        // Add placeholder data for users from other businesses
+        $externalUsers = collect();
+        foreach ($request->user_ids as $globalId) {
+            if (strpos($globalId, '-') !== false) {
+                $parts = explode('-', $globalId);
+                $businessCode = $parts[0];
+                $localId = end($parts);
+                
+                // Skip users from our business (already handled)
+                if ($businessCode === config('app.business_code', 'CYSTSD')) {
+                    continue;
+                }
+                
+                // Add a placeholder for external users
+                $externalUsers->push([
+                    'id' => $localId,
+                    'globalId' => $globalId,
+                    'name' => "User from $businessCode",
+                    'avatar' => null,
+                    'business_code' => $businessCode
+                ]);
+            }
+        }
+        
+        // Merge local and external users
+        return $users->concat($externalUsers);
+    }
+
+	    /**
+     * Get the authenticated user
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function currentUser(Request $request)
+    {
+        return $request->user();
+    }
+
+	    /**
+     * Get the authenticated user
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function allUsers()
+    {
+		return User::where('id', '!=', auth()->id())
+		->select('id', 'name', 'avatar')
+		->get();
     }
 }

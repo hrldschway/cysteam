@@ -2044,3 +2044,10 @@ include 'web/lending/dashboard.route.php';
 include 'web/lending/loans.route.php';
 include 'web/payables/payable_vouchers.route.php';
 include 'web/assets/assets.route.php';
+
+
+Route::middleware('auth')->prefix('chat-api')->group(function () {
+    Route::get('/user', [App\Http\Controllers\Api\UserController::class, 'currentUser']);
+    Route::get('/users', [App\Http\Controllers\Api\UserController::class, 'index']);
+    Route::post('/users/details', [App\Http\Controllers\Api\UserController::class, 'getUserDetails']);
+});
