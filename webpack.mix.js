@@ -17,3 +17,8 @@ mix.js(['resources/js/app.js', 'resources/js/cart.js'], 'public/js').postCss('re
 ])
 .sass('resources/sass/app.scss', 'public/css')
 .sass('resources/sass/main.scss', 'public/css');
+
+mix.js('resources/js/chat.js', 'public/js/chat.js')
+   .babelConfig({
+     presets: ['@babel/preset-env', '@babel/preset-react']
+   });

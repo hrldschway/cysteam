@@ -17,7 +17,11 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        return response()->json(new UserResourceCollection(User::all()));
+
+		return User::where('id', '!=', auth()->id())
+		->select('id', 'name', 'profile_photo_path as avatar')
+		->get();
+        // return response()->json(new UserResourceCollection(User::all()));
     }
 
     public function update(Request $request)
@@ -71,5 +75,41 @@ class UserController extends Controller
         })->get();
 
         return new UserResourceCollection($users);
+    }
+
+	public function getUserDetails(Request $request)
+    {
+        $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'required|string'
+        ]);
+        
+        return User::whereIn('id', $request->user_ids)
+            ->select('id', 'name', 'profile_photo_path as avatar')
+            ->get();
+    }
+
+	    /**
+     * Get the authenticated user
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function currentUser(Request $request)
+    {
+        return $request->user();
+    }
+
+	    /**
+     * Get the authenticated user
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function allUsers()
+    {
+		return User::where('id', '!=', auth()->id())
+		->select('id', 'name', 'avatar')
+		->get();
     }
 }
