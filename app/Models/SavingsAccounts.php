@@ -14,6 +14,7 @@ class SavingsAccounts extends Model
     
     protected $fillable = [
         'user_id',
+        'borrower_id',
         'type_id',
         'account_number',
         'opening_date',
@@ -21,13 +22,58 @@ class SavingsAccounts extends Model
         'status',
     ];
 
+    protected $casts = [
+        'opening_date' => 'datetime',
+        'current_balance' => 'decimal:2'
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+	public function borrower()
+    {
+        return $this->belongsTo(Borrower::class);
+    }
+
     public function accountType()
     {
-        return $this->belongsTo(SavingsAccountType::class);
+        return $this->belongsTo(SavingsAccountType::class, 'type_id');
+    }
+    
+    public function transactions()
+    {
+        return $this->hasMany(SavingsTransaction::class, 'savings_accounts_id');
+    }
+
+    public function hasSufficientFunds($amount)
+    {
+        return $this->current_balance >= $amount;
+    }
+
+    public function wouldGoBelowMinBalance($amount)
+    {
+        $minBalance = $this->accountType->minimum_balance ?? 0;
+        return ($this->current_balance - $amount) < $minBalance;
+    }
+
+    public function getMaxWithdrawalAmount()
+    {
+        $minBalance = $this->accountType->minimum_balance ?? 0;
+        $maxAmount = $this->current_balance - $minBalance;
+
+        if ($this->borrower) {
+            $hasActiveLoan = $this->borrower->loans()
+                ->whereIn('status', ['active', 'past_due'])
+                ->where('balance', '>', 0)
+                ->exists();
+
+            if ($hasActiveLoan) {
+                $maxAmount = min($maxAmount, $this->current_balance * 0.5);
+            }
+        }
+
+        return max(0, $maxAmount);
     }
 }

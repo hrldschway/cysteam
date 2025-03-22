@@ -11,21 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-		Schema::create('savings_transactions', function (Blueprint $table) {
-			$table->bigIncrements('id');
+        Schema::create('savings_transactions', function (Blueprint $table) {
+            $table->bigIncrements('id');
 			$table->unsignedBigInteger('user_id')->nullable();
-			$table->unsignedBigInteger('savings_accounts_id');
-			$table->enum('transaction_type', ['deposit', 'withdrawal', 'interest']);
-			$table->decimal('amount', 16, 2);
-			$table->dateTime('transaction_date')->useCurrent();
-			
+            $table->unsignedBigInteger('savings_accounts_id');
+            $table->enum('transaction_type', ['deposit', 'withdrawal', 'interest']);
+            $table->decimal('amount', 16, 2);
+            $table->dateTime('transaction_date')->useCurrent();
+            
 			$table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
 
-			$table->foreign('savings_accounts_id')
-					->references('id')
-					->on('savings_accounts')
-					->onDelete('restrict');
-		});
+            $table->foreign('savings_accounts_id')
+                  ->references('id')
+                  ->on('savings_accounts')
+                  ->onDelete('restrict');
+        });
     }
 
     /**

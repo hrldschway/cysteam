@@ -59,6 +59,31 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     @livewireStyles
+
+    <!-- Add this in the head section or styles section -->
+    @push('styles')
+    <style>
+        /* Custom SweetAlert Styles */
+        .swal2-popup-custom {
+            min-width: 32em !important;
+        }
+        
+        .swal2-title {
+            margin-bottom: 1.5rem !important;
+            font-size: 1.5rem !important;
+        }
+        
+        .swal2-actions {
+            margin-top: 1.5rem !important;
+            width: 100% !important;
+            justify-content: space-between !important;
+        }
+        
+        .swal2-confirm, .swal2-cancel {
+            flex: 0 0 45% !important;
+        }
+    </style>
+    @endpush
 </head>
 <!--end::Head-->
 

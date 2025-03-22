@@ -41,4 +41,9 @@ return [
     |
     */
     'global_route_name_prefix' => 'charts',
+
+    'register' => [
+        \App\Charts\SavingsGrowthChart::class,
+        \App\Charts\MonthlyDepositsChart::class,
+    ],
 ];

@@ -21,7 +21,7 @@ class SavingsAccountType extends Model
      *
      * @var string
      */
-    protected $primaryKey = 'type_id';
+    protected $primaryKey = 'id'; // Updated to match migration
 
     /**
      * The attributes that are mass assignable.
@@ -46,4 +46,9 @@ class SavingsAccountType extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function accounts()
+    {
+        return $this->hasMany(SavingsAccounts::class, 'type_id');
+    }
 }
