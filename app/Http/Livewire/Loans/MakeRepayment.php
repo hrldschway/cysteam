@@ -44,6 +44,11 @@ class MakeRepayment extends Component
     
     // Protected properties for validation
     protected $listeners = ['refreshLoans' => '$refresh'];
+
+    // Add these new properties to track inconsistencies
+    public $hasBalanceInconsistencies = false;
+    public $inconsistentTransactions = [];
+    public $problematicTransactionIds = [];
     
     public function mount()
     {
@@ -80,12 +85,54 @@ class MakeRepayment extends Component
         // Reset payment form
         $this->resetPaymentForm();
     }
-    
+
+    /**
+     * Load collection transactions for the selected loan and synchronize balances
+     */
     public function loadCollectionTransactions()
     {
         if (!$this->selectedLoanId) return;
         
-        // Load unpaid collection transactions for the loan - both amortization schedules and penalties
+        // First check for inconsistent balances in the database without fixing them
+        $this->inconsistentTransactions = [];
+        $this->hasBalanceInconsistencies = false;
+        $this->problematicTransactionIds = [];
+        
+        $transactions = CollectionTransaction::where('loan_id', $this->selectedLoanId)
+            ->where(function($query) {
+                $query->whereIn('source_type', [
+                    'App\Models\AmortizationSchedule', 
+                    'App\Models\LoanPenalty'
+                ]);
+            })
+            ->where('type', CollectionTransactionType::ADD)
+            ->where('balance', '>', 0)
+            ->get();
+        
+        // Detect inconsistencies but don't fix them automatically
+        foreach ($transactions as $transaction) {
+            if ($transaction->source_type === 'App\Models\AmortizationSchedule') {
+                $componentSum = (float)$transaction->principal_balance + 
+                               (float)$transaction->interest_balance + 
+                               (float)$transaction->vat_balance;
+                
+                // If there's a difference, add to inconsistent transactions list
+                if (abs($transaction->balance - $componentSum) > 0.01) {
+                    $this->problematicTransactionIds[] = $transaction->id;
+                    $this->inconsistentTransactions[] = [
+                        'id' => $transaction->id,
+                        'collection_id' => $transaction->collection_id,
+                        'due_date' => $transaction->due_date_at->format('M d, Y'),
+                        'current_balance' => $transaction->balance,
+                        'calculated_balance' => $componentSum,
+                        'difference' => $transaction->balance - $componentSum
+                    ];
+                    $this->hasBalanceInconsistencies = true;
+                }
+            }
+        }
+        
+        // Now load the updated transactions as array for the component
         $this->collectionTransactions = CollectionTransaction::where('loan_id', $this->selectedLoanId)
             ->where(function($query) {
                 $query->whereIn('source_type', [
@@ -97,10 +144,53 @@ class MakeRepayment extends Component
             ->where('balance', '>', 0)
             ->orderBy('due_date_at', 'asc')
             ->get()
-            ->toArray(); // Convert to array to avoid collection methods issues
+            ->toArray();
             
         $this->selectedTransactions = [];
         $this->paymentDistribution = [];
+        $this->amount = 0; // Reset amount on loan selection
+    }
+
+    /**
+     * Fix balance inconsistencies when the user explicitly requests it
+     */
+    public function fixBalanceInconsistencies()
+    {
+        if (!$this->hasBalanceInconsistencies || empty($this->inconsistentTransactions)) {
+            return;
+        }
+        
+        try {
+            DB::beginTransaction();
+            
+            foreach ($this->inconsistentTransactions as $inconsistency) {
+                $transaction = CollectionTransaction::find($inconsistency['id']);
+                if ($transaction) {
+                    // Calculate correct balance based on component sums
+                    $componentSum = (float)$transaction->principal_balance + 
+                                   (float)$transaction->interest_balance + 
+                                   (float)$transaction->vat_balance;
+                    
+                    // Update the transaction balance
+                    $transaction->balance = $componentSum;
+                    $transaction->save();
+                }
+            }
+            
+            DB::commit();
+            
+            // Reset inconsistency flags and reload transactions
+            $this->inconsistentTransactions = [];
+            $this->hasBalanceInconsistencies = false;
+            
+            // Reload transactions to reflect the changes
+            $this->loadCollectionTransactions();
+            
+            session()->flash('success', 'Balance inconsistencies have been fixed successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('error', 'Failed to fix balance inconsistencies: ' . $e->getMessage());
+        }
     }
     
     public function loadSavingsAccounts()
@@ -142,10 +232,23 @@ class MakeRepayment extends Component
         $this->distributePayment();
     }
     
+    /**
+     * Toggle all transactions selection (select all if none selected, deselect all if any selected)
+     */
     public function selectAllTransactions()
     {
-        // Get all transaction IDs from the array
-        $this->selectedTransactions = collect($this->collectionTransactions)->pluck('id')->toArray();
+        $allTransactionIds = collect($this->collectionTransactions)->pluck('id')->toArray();
+        
+        // If all are already selected or if the selection count equals the total count,
+        // clear selection; otherwise select all
+        if (count($this->selectedTransactions) === count($allTransactionIds) ||
+            count(array_intersect($this->selectedTransactions, $allTransactionIds)) === count($allTransactionIds)) {
+            $this->selectedTransactions = [];
+        } else {
+            $this->selectedTransactions = $allTransactionIds;
+        }
+        
+        // Always recalculate distribution after toggling
         $this->distributePayment();
     }
     
