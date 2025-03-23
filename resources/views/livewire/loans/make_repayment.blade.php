@@ -199,6 +199,62 @@
     
     <!-- Rest of the content -->
     @if($selectedLoan)
+        <!-- Improved balance inconsistency warning with finance-friendly styling -->
+        @if($hasBalanceInconsistencies)
+            <div class="alert mb-4 border-0" style="background-color: #F8F9FA; border-left: 4px solid #6C757D !important; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="alert-heading text-dark mb-2">
+                            <i class="fa fa-exclamation-circle me-2 text-secondary"></i>Balance Verification Required
+                        </h5>
+                        <p class="mb-1 text-dark" style="font-size: 0.95rem;">
+                            Some transactions have inconsistencies between their total balance and the sum of their components 
+                            (principal, interest, and VAT).
+                        </p>
+                        <p class="mb-0 text-secondary" style="font-size: 0.9rem;">
+                            <strong>Potential causes:</strong> Manual adjustments, cancelled payments, or system updates.
+                            <br>
+                            <strong>Impact:</strong> These inconsistencies may affect payment distribution calculations.
+                        </p>
+                    </div>
+                    <button class="btn btn-outline-secondary border-1 px-3" wire:click="fixBalanceInconsistencies">
+                        <i class="fa fa-wrench me-1"></i> Reconcile Balances
+                    </button>
+                </div>
+                
+                <!-- Collapsible details section with improved styling -->
+                <details class="mt-3">
+                    <summary class="text-primary cursor-pointer fw-semibold">View transaction details</summary>
+                    <div class="table-responsive mt-2 border rounded">
+                        <table class="table table-sm mb-0">
+                            <thead style="background-color: #f1f3f4;">
+                                <tr>
+                                    <th class="ps-3">Collection ID</th>
+                                    <th>Due Date</th>
+                                    <th>Current Balance</th>
+                                    <th>Calculated Balance</th>
+                                    <th class="pe-3">Difference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($inconsistentTransactions as $item)
+                                    <tr class="{{ $loop->even ? 'bg-light' : '' }}">
+                                        <td class="ps-3">{{ $item['collection_id'] }}</td>
+                                        <td>{{ $item['due_date'] }}</td>
+                                        <td>₱{{ number_format($item['current_balance'], 2) }}</td>
+                                        <td>₱{{ number_format($item['calculated_balance'], 2) }}</td>
+                                        <td class="pe-3 {{ $item['difference'] > 0 ? 'text-danger' : 'text-success' }}">
+                                            {{ $item['difference'] > 0 ? '+' : '' }}₱{{ number_format($item['difference'], 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>
+        @endif
+        
         <div class="row">
             <!-- Collection transactions list -->
             <div class="col-md-7">
@@ -206,15 +262,16 @@
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5>Collection Transactions</h5>
                         <div>
-                            <button class="btn btn-sm btn-outline-primary" wire:click="selectAllTransactions">Select All</button>
-                            <button class="btn btn-sm btn-outline-secondary" wire:click="clearSelectedTransactions">Clear</button>
+                            <button class="btn btn-sm btn-outline-primary" wire:click="selectAllTransactions">
+                                {{ count($selectedTransactions) === count($collectionTransactions) ? 'Deselect All' : 'Select All' }}
+                            </button>
                         </div>
                     </div>
                     <div class="card-body">
                         @if(count($collectionTransactions) > 0)
                             <div class="transaction-list">
                                 @foreach($collectionTransactions as $transaction)
-                                    <div class="transaction-item card mb-3 {{ in_array($transaction['id'], $selectedTransactions) ? 'border-primary' : 'border-light' }}">
+                                    <div class="transaction-item card mb-3 {{ in_array($transaction['id'], $selectedTransactions) ? 'border-primary' : 'border-light' }} {{ in_array($transaction['id'], $problematicTransactionIds) ? 'border-warning' : '' }}">
                                         <div class="card-header py-2 d-flex justify-content-between align-items-center {{ in_array($transaction['id'], $selectedTransactions) ? 'bg-light' : '' }}">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" 
@@ -225,6 +282,10 @@
                                                         {{ $transaction['source_type'] === 'App\Models\AmortizationSchedule' ? 'Amortization' : 'Penalty' }}
                                                     </span>
                                                     {{ \Carbon\Carbon::parse($transaction['due_date_at'])->format('M d, Y') }}
+                                                    <small class="text-muted ms-2">#{{ $transaction['collection_id'] }}</small>
+                                                    @if(in_array($transaction['id'], $problematicTransactionIds))
+                                                        <i class="fa fa-exclamation-triangle text-warning ms-2" data-bs-toggle="tooltip" title="This transaction has balance inconsistencies"></i>
+                                                    @endif
                                                 </label>
                                             </div>
                                             <div>
@@ -233,7 +294,7 @@
                                         </div>
                                         
                                         @if(in_array($transaction['id'], $selectedTransactions))
-                                            <div class="card-body py-2">
+                                            <div class="card-body py-2 {{ in_array($transaction['id'], $problematicTransactionIds) ? 'bg-warning bg-opacity-10' : '' }}">
                                                 <div class="mb-2">
                                                     <small class="text-muted">
                                                         {{ $transaction['source_type'] === 'App\Models\AmortizationSchedule' ? 'Loan Amortization Schedule' : ($transaction['remarks'] ?? 'Loan Penalty') }}
@@ -619,5 +680,44 @@
         .detail-value {
             font-weight: 500;
         }
+
+        summary.cursor-pointer {
+            cursor: pointer;
+        }
+        
+        /* ...existing styles... */
+        
+        summary.cursor-pointer {
+            cursor: pointer;
+            outline: none;
+        }
+        
+        summary.cursor-pointer::-webkit-details-marker {
+            color: #0d6efd;
+        }
+        
+        .table-responsive {
+            scrollbar-width: thin;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
     </style>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+    });
+</script>
