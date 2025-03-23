@@ -34,7 +34,7 @@
                                     <div wire:loading.delay wire:target="searchTerm" class="mt-2">
                                         <div class="d-flex align-items-center text-primary">
                                             <div class="spinner-border spinner-border-sm me-2" role="status">
-                                                <span class="visually-hidden">Loading...</span>
+                                                <span class="visually-hidden"></span>
                                             </div>
                                             Searching...
                                         </div>
@@ -458,25 +458,6 @@
                                 </div>
                                 @error('amount') <span class="text-danger">{{ $message }}</span> @enderror
                             </div>
-
-                            <!-- Add improved debugging info in development mode -->
-                            @if(app()->environment('local') || app()->environment('development'))
-                                <div class="card mb-3">
-                                    <div class="card-header bg-light">Debug Information</div>
-                                    <div class="card-body p-2">
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <small>Selected Transactions: {{ count($selectedTransactions) }}</small><br>
-                                                <small>Amount Value: {{ $amount }}</small>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <small>Distribution Records: {{ count($paymentDistribution) }}</small><br>
-                                                <small>Excess Amount: {{ number_format($excessAmount, 2) }}</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
 
                             <div class="form-group mb-3">
                                 <label for="payment_date" class="form-label">Payment Date</label>
