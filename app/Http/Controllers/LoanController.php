@@ -195,4 +195,9 @@ class LoanController extends Controller
 
         return view('loans.processing_loans', compact('start', 'end'));
     }
+
+	public function makeRepayment()
+	{
+		return view('loans.make_repayment');
+	}
 }
