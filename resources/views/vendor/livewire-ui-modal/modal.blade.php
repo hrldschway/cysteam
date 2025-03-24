@@ -1,4 +1,4 @@
-<div style="z-index: 100;">
+<div style="z-index: 999;">
     @isset($jsPath)
         <script>{!! file_get_contents($jsPath) !!}</script>
     @endisset
