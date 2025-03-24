@@ -80,11 +80,6 @@ trait MakeRepaymentTrait
 
             // Update loan balance and check if fully paid
             $this->updateLoanBalances($loan, $parentCollectionTransaction->collection_id);
-
-            // Recalculate future amortization schedules if needed
-            if ($loan->state != LoanState::FULLY_PAID && $loan->interest_method == 'Diminishing Balance') {
-                $this->recalculateFutureAmortizationSchedules($loan, $parentCollectionTransaction, $amount, $paymentType);
-            }
         });
 
         return $collectionTransaction;
@@ -216,47 +211,41 @@ trait MakeRepaymentTrait
      */
     protected function updateLoanBalances(Loan $loan, int $collectionId)
     {
-        // Calculate total payments for the loan
-        $totalPrincipalAmountPaid = CollectionTransaction::where('collection_id', $collectionId)
-            ->where('loan_id', $loan->id)
+        // Calculate total PRINCIPAL payments only (this is the key change)
+        $totalPrincipalAmountPaid = CollectionTransaction::where('loan_id', $loan->id)
             ->where('source_type', 'App\Models\Payment')
             ->where('type', 'payment')
             ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
             ->sum('amount');
-            
-        $totalInterestAmountPaid = CollectionTransaction::where('collection_id', $collectionId)
-            ->where('loan_id', $loan->id)
+        
+        // IMPORTANT: Update loan balance based ONLY on principal payments
+        $loan->balance = max($loan->amount - $totalPrincipalAmountPaid, 0);
+        
+        // For display purposes, calculate total payments (principal, interest, VAT)
+        $totalInterestAmountPaid = CollectionTransaction::where('loan_id', $loan->id)
             ->where('source_type', 'App\Models\Payment')
             ->where('type', 'payment')
             ->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
             ->sum('amount');
             
-        $totalVatAmountPaid = CollectionTransaction::where('collection_id', $collectionId)
-            ->where('loan_id', $loan->id)
+        $totalVatAmountPaid = CollectionTransaction::where('loan_id', $loan->id)
             ->where('source_type', 'App\Models\Payment')
             ->where('type', 'payment')
             ->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)
             ->sum('amount');
-
-        // Ensure we don't exceed the total amounts
-        if ($totalInterestAmountPaid > $loan->total_interest) {
-            $totalInterestAmountPaid = $loan->total_interest;
-        }
-        if ($totalVatAmountPaid > $loan->total_vat) {
-            $totalVatAmountPaid = $loan->total_vat;
-        }
-
-        // Update loan balance
-        $totalAmountPaid = $totalPrincipalAmountPaid + $totalInterestAmountPaid + $totalVatAmountPaid;
-        $loan->balance = max($loan->total_amount - $totalAmountPaid, 0);
         
-        // Check if loan is fully paid
+        // Check if loan is fully paid - loan is fully paid when the principal is paid off
+        // (we use <= 1 to account for small rounding errors)
         if ($loan->balance <= 1) {
             $loan->state = LoanState::FULLY_PAID;
             $this->completeAmortizationSchedules($loan);
         }
         
+        // ALWAYS save the loan to update the balance
         $loan->save();
+        
+        // Log the balance update
+        \Illuminate\Support\Facades\Log::info("Updated loan #{$loan->loan_number} principal balance to ₱{$loan->balance}");
     }
 
     /**
@@ -390,6 +379,9 @@ trait MakeRepaymentTrait
             $unpaidCollectionTransaction->type = CollectionTransactionType::CANCEL;
             $unpaidCollectionTransaction->save();
         }
+
+        // For better UX, add a message when the loan is fully paid
+        session()->flash('info', "Loan #{$loan->loan_number} has been fully paid! 🎉");
     }
 
     /**
