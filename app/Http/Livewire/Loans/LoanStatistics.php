@@ -7,6 +7,7 @@ use App\Models\LoanPenalty;
 use Livewire\Component;
 use App\Models\CollectionTransaction;
 use App\Enums\PaymentAmountType;
+use App\Models\Payment;
 
 class LoanStatistics extends Component
 {
@@ -15,6 +16,18 @@ class LoanStatistics extends Component
     public function mount($loanId)
     {
         $this->loan = Loan::find($loanId);
+    }
+
+    public function getTotalPrincipalPayment(int $loanId)
+    {
+      $loan = Loan::find($loanId);
+      $totalPrincipalPayment = $loan->collectionTransactions()
+        ->where('source_type', Payment::class)
+        ->where('type', 'payment')
+        ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+        ->sum('amount');
+    
+      return $totalPrincipalPayment ? $totalPrincipalPayment : 0;
     }
 
     public function render()

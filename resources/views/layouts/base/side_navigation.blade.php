@@ -195,7 +195,7 @@
                 @endif
                 {{-- Lending --}}
 
-                @if (ENV('LENDING'))
+                @if (ENV('SAVINGS_ACCOUNTS'))
                     <li class="menu-item menu-item-submenu
                         @route([
                                 'savings-accounts.*',
