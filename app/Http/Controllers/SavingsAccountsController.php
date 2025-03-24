@@ -15,9 +15,9 @@ class SavingsAccountsController extends Controller
      */
     public function index()
     {
-        $accounts = SavingsAccounts::with('accountType')->paginate(15);
+        $savingsAccounts = SavingsAccounts::with('accountType')->paginate(15);
         
-        return view('savings-accounts.index', compact('accounts'));
+        return view('savings-accounts.index', compact('savingsAccounts'));
     }
 
     /**
