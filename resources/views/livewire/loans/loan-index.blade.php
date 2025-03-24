@@ -122,7 +122,11 @@
 
                                                         <td>
                                                             <span class="d-block font-weight-bold">
-                                                                @money($loan->amount - $loan->paid_principal_amount ?? 0, 'PHP')
+                                                                @if ($this->getTotalPrincipalPayment($loan->id) != 0)
+                                                                    @money($loan->amortizationSchedules->sum('principal_amount') - $this->getTotalPrincipalPayment($loan->id), 'PHP')
+                                                                @else
+                                                                    @money($loan->amount - $loan->paid_principal_amount ?? 0, 'PHP')
+                                                                @endif
                                                             </span>
                                                         </td>
 
