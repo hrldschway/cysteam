@@ -24,7 +24,11 @@
                         <div class="d-flex justify-content-between">
                             <div class="d-flex flex-col">
                                 <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">
-                                    @money($loan->amount - $loan->paid_principal_amount, 'PHP')
+                                    @if ($this->getTotalPrincipalPayment($loan->id) != 0)
+                                        @money($loan->amortizationSchedules->sum('principal_amount') - $this->getTotalPrincipalPayment($loan->id), 'PHP')
+                                    @else
+                                        @money($loan->amount - $loan->paid_principal_amount, 'PHP')
+                                    @endif
                                 </span>
                                 <span class="font-weight-bold text-success font-size-sm">
                                     Balance
