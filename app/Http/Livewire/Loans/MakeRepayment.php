@@ -43,7 +43,10 @@ class MakeRepayment extends Component
     public $excessAmount = 0;
     
     // Protected properties for validation
-    protected $listeners = ['refreshLoans' => '$refresh'];
+    protected $listeners = [
+        'refreshLoans' => '$refresh',
+        'confirmPayment' => 'makeRepayment'
+    ];
 
     // Add these new properties to track inconsistencies
     public $hasBalanceInconsistencies = false;
@@ -377,7 +380,7 @@ class MakeRepayment extends Component
         // Enhanced validation rules
         $validationRules = [
             'amount' => 'required|numeric|min:0.01',
-            'payment_date' => 'required|date|before_or_equal:today',
+            'payment_date' => 'required|date', // Removed before_or_equal:today constraint
             'payment_method' => 'required|in:cash,bank_transfer,check,online',
             'selectedLoanId' => 'required|exists:loans,id',
         ];
@@ -443,6 +446,9 @@ class MakeRepayment extends Component
                 }
             }
             
+            // After all transactions are processed, check if the loan is fully paid
+            $this->checkIfLoanFullyPaid($loan);
+            
             // Handle excess amount if deposit to savings is enabled
             $totalDistributed = collect($this->paymentDistribution)->sum(function($item) {
                 return $item['total'] ?? 0;
@@ -470,7 +476,14 @@ class MakeRepayment extends Component
                         'user_id' => auth()->id()
                     ]);
                     
-                    session()->flash('savings_success', 'Excess amount of ₱' . number_format($excessAmount, 2) . ' was deposited to savings account.');
+                    // Add more helpful message with account details
+                    $accountNumber = $savingsAccount->account_number;
+                    $newBalance = number_format($savingsAccount->current_balance + $excessAmount, 2);
+                    session()->flash('savings_success', 
+                        "Excess amount of ₱" . number_format($excessAmount, 2) . 
+                        " was successfully deposited to savings account #{$accountNumber}. " . 
+                        "New balance: ₱{$newBalance}"
+                    );
                 } catch (\Exception $savingsException) {
                     // If savings deposit fails, roll back the entire transaction
                     throw new \Exception('Failed to deposit excess to savings: ' . $savingsException->getMessage());
@@ -484,6 +497,9 @@ class MakeRepayment extends Component
             // Reset form after successful payment
             $this->resetExcept(['selectedLoanId', 'selectedLoan', 'searchTerm', 'savingsAccounts']);
             $this->loadCollectionTransactions();
+            
+            // Emit event to handle UI cleanup
+            $this->emit('paymentProcessed');
             
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
@@ -508,6 +524,46 @@ class MakeRepayment extends Component
                 : 'Error processing payment: ' . $e->getMessage();
                 
             session()->flash('error', $errorMessage);
+            
+            // Emit event even on error to clean up UI
+            $this->emit('paymentProcessed');
+        }
+    }
+
+    /**
+     * Check if all loan transactions are paid and update loan state accordingly
+     *
+     * @param Loan $loan The loan to check
+     */
+    private function checkIfLoanFullyPaid(Loan $loan)
+    {
+        // Refresh the loan to get updated balances
+        $loan->refresh();
+        
+        // Check if there are any remaining unpaid principal transactions
+        $unpaidPrincipalCount = CollectionTransaction::where('loan_id', $loan->id)
+            ->where('type', CollectionTransactionType::ADD)
+            ->where('source_type', 'App\Models\AmortizationSchedule')
+            ->where('principal_balance', '>', 0)
+            ->count();
+        
+        // Check if principal balance is zero or very close to zero (allowing for rounding errors)
+        if ($loan->balance <= 1 || $unpaidPrincipalCount === 0) {
+            // Explicitly zero out the balance to prevent rounding issues
+            $loan->balance = 0;
+            
+            // Update loan state to fully paid
+            $loan->state = LoanState::FULLY_PAID;
+            $loan->save();
+            
+            // Complete all amortization schedules
+            $this->completeAmortizationSchedules($loan);
+            
+            // Log the state change
+            \Illuminate\Support\Facades\Log::info("Loan #{$loan->loan_number} marked as fully paid");
+        } else {
+            // If not fully paid, still ensure balance is up to date
+            $loan->save();
         }
     }
 
@@ -622,5 +678,32 @@ class MakeRepayment extends Component
         $this->paymentDistribution = [];
         $this->depositExcessToSavings = false;
         $this->excessAmount = 0;
+    }
+
+    // Add a new wrapper method to handle the form submission
+    public function submitPaymentForm()
+    {
+        // This is now a stub method that just opens the confirmation modal via JavaScript
+        // The actual processing happens in makeRepayment which is called via the confirmPayment event
+    }
+
+    // Add a method to get the formatted savings account info for display
+    public function getSelectedSavingsAccountInfo()
+    {
+        if (!$this->selectedSavingsAccountId || empty($this->savingsAccounts)) {
+            return null;
+        }
+        
+        foreach ($this->savingsAccounts as $account) {
+            if ($account['id'] == $this->selectedSavingsAccountId) {
+                return [
+                    'account_number' => $account['account_number'],
+                    'current_balance' => $account['current_balance'],
+                    'new_balance' => $account['current_balance'] + $this->excessAmount
+                ];
+            }
+        }
+        
+        return null;
     }
 }
