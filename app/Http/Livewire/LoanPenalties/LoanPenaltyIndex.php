@@ -119,7 +119,10 @@ class LoanPenaltyIndex extends Component
     {
         $loan = Loan::find($this->loanId);
 
-        $loanPenalties = LoanPenalty::where('loan_id', $this->loanId)->latest()->paginate();
+        $loanPenalties = LoanPenalty::where('loan_id', $this->loanId)
+            ->where('is_canceled', false)    
+            ->latest()
+            ->paginate();
 
         return view('livewire.loan-penalties.loan-penalty-index', compact('loanPenalties', 'loan'));
     }
