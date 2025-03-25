@@ -29,6 +29,11 @@
                                 <a class="dropdown-item" href="#" wire:click.prevent="resetFilters">Reset Filters</a>
                             </div>
                         </div>
+                        <div class="input-group-append ml-2">
+                            <a href="{{ route('loans.makeRepayment') }}" class="btn btn-success">
+                                <i class="fas fa-money-bill-wave mr-1"></i> Bulk Repayment
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

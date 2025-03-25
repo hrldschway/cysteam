@@ -4,7 +4,7 @@
         <div class="col-md-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="fa fa-search me-2 text-primary"></i>Find Loan</h5>
+                    <h5 class="mb-0"><i class="fa fa-search me-2 text-primary"></i> Find Loan</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -281,7 +281,7 @@
                                                     <span class="badge {{ $transaction['source_type'] === 'App\Models\AmortizationSchedule' ? 'bg-primary' : 'bg-warning' }}">
                                                         {{ $transaction['source_type'] === 'App\Models\AmortizationSchedule' ? 'Amortization' : 'Penalty' }}
                                                     </span>
-                                                    {{ \Carbon\Carbon::parse($transaction['due_date_at'])->format('M d, Y') }}
+                                                    {{ $transaction['due_date_at_formatted'] ?? \Carbon\Carbon::parse($transaction['due_date_at'])->format('M d, Y') }}
                                                     <small class="text-muted ms-2">#{{ $transaction['collection_id'] }}</small>
                                                     @if(in_array($transaction['id'], $problematicTransactionIds))
                                                         <i class="fa fa-exclamation-triangle text-warning ms-2" data-bs-toggle="tooltip" title="This transaction has balance inconsistencies"></i>

@@ -176,6 +176,23 @@
                             </ul>
                         </div>
 
+                        <div class="menu-submenu ">
+                            <i class="menu-arrow"></i>
+                            <ul class="menu-subnav">
+                                <li class="menu-item menu-item-submenu
+                                    @route('loans.pendingCharges') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('loans.pendingCharges') }}" class="menu-link menu-toggle d-flex align-items-center">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Pending Charges</span>
+                                        @livewire('loans.pending-charges.dot-notification')
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
                         {{-- Todo: Need to refine
 					 <div class="menu-submenu ">
                         <i class="menu-arrow"></i>

@@ -136,7 +136,7 @@ class MakeRepayment extends Component
         }
         
         // Now load the updated transactions as array for the component
-        $this->collectionTransactions = CollectionTransaction::where('loan_id', $this->selectedLoanId)
+        $collectionTransactions = CollectionTransaction::where('loan_id', $this->selectedLoanId)
             ->where(function($query) {
                 $query->whereIn('source_type', [
                     'App\Models\AmortizationSchedule', 
@@ -146,8 +146,15 @@ class MakeRepayment extends Component
             ->where('type', CollectionTransactionType::ADD)
             ->where('balance', '>', 0)
             ->orderBy('due_date_at', 'asc')
-            ->get()
-            ->toArray();
+            ->get();
+            
+        // Fix for the date issue: manually construct the array with proper date formatting
+        $this->collectionTransactions = $collectionTransactions->map(function ($transaction) {
+            $data = $transaction->toArray();
+            // Ensure due_date_at is properly formatted to avoid timezone issues
+            $data['due_date_at_formatted'] = $transaction->due_date_at->format('M d, Y');
+            return $data;
+        })->toArray();
             
         $this->selectedTransactions = [];
         $this->paymentDistribution = [];
