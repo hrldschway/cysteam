@@ -70,7 +70,6 @@ class SavingsAccountSummary extends Component
     $this->totalInterestEarned = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
       ->where('transaction_type', 'interest')
       ->sum('amount');
-<<<<<<< HEAD
 
     // Transaction counts
     $this->depositCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
@@ -87,63 +86,6 @@ class SavingsAccountSummary extends Component
     }
   }
 
-=======
-
-    // Transaction counts
-    $this->depositCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-      ->where('transaction_type', 'deposit')
-      ->count();
-
-    $this->withdrawalCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-      ->where('transaction_type', 'withdrawal')
-      ->count();
-
-    // Average balance
-    if ($this->accountCount > 0) {
-      $this->avgBalance = $this->totalSavings / $this->accountCount;
-    }
-    
-    private function calculateStatistics($accountIds)
-    {
-        // Total interest earned
-        $this->totalInterestEarned = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-            ->where('transaction_type', 'interest')
-            ->sum('amount');
-        
-        // Transaction counts
-        $this->depositCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-            ->where('transaction_type', 'deposit')
-            ->count();
-        
-        $this->withdrawalCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-            ->where('transaction_type', 'withdrawal')
-            ->count();
-        
-        // Average balance
-        if ($this->accountCount > 0) {
-            $this->avgBalance = $this->totalSavings / $this->accountCount;
-        }
-    }
-    
-    public function setChartPeriod($period)
-    {
-        $this->isLoading = true;
-        $this->chartPeriod = $period;
-        
-        $accountIds = [];
-        
-        if ($this->customerId) {
-            // Get all accounts for this customer
-            $accountIds = SavingsAccounts::where('customer_id', $this->customerId)
-                ->pluck('id')
-                ->toArray();
-        }
-        
-        if (count($accountIds) > 0) {
-            $this->loadChartData($accountIds);
-        }
-
->>>>>>> 0e4325ca171f2b1dbe6ea58e60ab52a4ced97d0b
   public function setChartPeriod($period)
   {
     // $this->isLoading = true;
@@ -289,7 +231,6 @@ class SavingsAccountSummary extends Component
       }
     }
 
-<<<<<<< HEAD
     // Format data for charts
     $this->savingsGrowth = [
       'months' => array_keys($monthlyBalances),
@@ -323,168 +264,6 @@ class SavingsAccountSummary extends Component
       default:
         return 6; // Default to 6 months
     }
-=======
-    // $this->isLoading = false;
-    // dump('set chart completed');
-  }
-
-  public function refreshCharts()
-  {
-    $this->isLoading = true;
-
-    $accountIds = [];
-
-    if ($this->customerId) {
-      // Get all accounts for this customer
-      $accountIds = SavingsAccounts::where('customer_id', $this->customerId)
-        ->pluck('id')
-        ->toArray();
-    }
-
-    if (count($accountIds) > 0) {
-      $this->loadChartData($accountIds);
-    }
-
-    $this->isLoading = false;
-  }
-
-  private function loadChartData($accountIds)
-  {
-    // Determine date range based on selected period
-    $months = $this->getMonthsCount();
-    $startDate = Carbon::now()->subMonths($months)->startOfMonth();
-
-    // Initialize with all months in the period
-    $monthlyBalances = [];
-    $monthlyDeposits = [];
-
-    for ($i = $months; $i >= 0; $i--) {
-      $month = Carbon::now()->subMonths($i)->format('M Y');
-      $monthlyBalances[$month] = 0;
-      $monthlyDeposits[$month] = 0;
-    }
-
-    // Get starting balance (balance before our date range)
-    $startingBalance = 0;
-    foreach ($accountIds as $accountId) {
-      $lastTransactionBeforeRange = SavingsTransaction::where('savings_accounts_id', $accountId)
-        ->where('transaction_date', '<', $startDate)
-        ->orderBy('transaction_date', 'desc')
-        ->first();
-
-      if ($lastTransactionBeforeRange) {
-        $startingBalance += $lastTransactionBeforeRange->new_balance;
-      }
-    }
-
-    // First month starts with the starting balance
-    $firstMonth = Carbon::now()->subMonths($months)->format('M Y');
-    $monthlyBalances[$firstMonth] = $startingBalance;
-
-    // Get all transactions in the date range
-    $transactions = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-      ->where('transaction_date', '>=', $startDate)
-      ->orderBy('transaction_date')
-      ->get();
-
-    // Debug: Check if we have transactions
-    if ($transactions->isEmpty()) {
-      // Add a placeholder value so chart isn't completely empty
-      $currentMonth = Carbon::now()->format('M Y');
-      foreach ($accountIds as $accountId) {
-        $account = SavingsAccounts::find($accountId);
-        if ($account) {
-          $monthlyBalances[$currentMonth] += $account->current_balance;
-        }
-      }
-    } else {
-      // Calculate running balance and monthly deposits
-      $runningBalanceByAccount = [];
-
-      // Initialize running balances with starting balances for each account
-      foreach ($accountIds as $accountId) {
-        $runningBalanceByAccount[$accountId] = 0;
-
-        // Get the most recent balance before our start date
-        $lastTransactionBeforeRange = SavingsTransaction::where('savings_accounts_id', $accountId)
-          ->where('transaction_date', '<', $startDate)
-          ->orderBy('transaction_date', 'desc')
-          ->first();
-
-        if ($lastTransactionBeforeRange) {
-          $runningBalanceByAccount[$accountId] = $lastTransactionBeforeRange->new_balance;
-        }
-      }
-
-      // Group transactions by month
-      $transactionsByMonth = [];
-      foreach ($transactions as $transaction) {
-        $month = Carbon::parse($transaction->transaction_date)->format('M Y');
-        if (!isset($transactionsByMonth[$month])) {
-          $transactionsByMonth[$month] = [];
-        }
-        $transactionsByMonth[$month][] = $transaction;
-
-        // Sum up deposits by month
-        if ($transaction->transaction_type == 'deposit') {
-          $monthlyDeposits[$month] += $transaction->amount;
-        }
-
-        // Update running balance for this account
-        $runningBalanceByAccount[$transaction->savings_accounts_id] = $transaction->new_balance;
-      }
-
-      // Calculate total balance for each month
-      foreach ($monthlyBalances as $month => $balance) {
-        // For months with transactions, sum up the latest balance of each account
-        if (isset($transactionsByMonth[$month])) {
-          $monthlyBalances[$month] = array_sum($runningBalanceByAccount);
-        } else {
-          // For months without transactions, use the running balance from the previous month
-          $previousMonth = Carbon::createFromFormat('M Y', $month)->subMonth()->format('M Y');
-          if (isset($monthlyBalances[$previousMonth])) {
-            $monthlyBalances[$month] = $monthlyBalances[$previousMonth];
-          } else {
-            $monthlyBalances[$month] = array_sum($runningBalanceByAccount);
-          }
-        }
-      }
-    }
-
-    // Format data for charts
-    $this->savingsGrowth = [
-      'months' => array_keys($monthlyBalances),
-      'balances' => array_values($monthlyBalances)
-    ];
-
-    $this->monthlyDeposits = [
-      'months' => array_keys($monthlyDeposits),
-      'deposits' => array_values($monthlyDeposits)
-    ];
-
-    // dump($this->savingsGrowth);
-    // dump($this->monthlyDeposits);
-    $this->dispatchBrowserEvent('refreshCharts', [
-      'savingsGrowth' => $this->savingsGrowth,
-      'monthlyDeposits' => $this->monthlyDeposits
-    ]);
-  }
-
-  private function getMonthsCount()
-  {
-    switch ($this->chartPeriod) {
-      case '3months':
-        return 3;
-      case '6months':
-        return 6;
-      case '12months':
-        return 12;
-      case 'ytd':
-        return Carbon::now()->month - 1; // YTD (months elapsed in current year)
-      default:
-        return 6; // Default to 6 months
-    }
->>>>>>> 0e4325ca171f2b1dbe6ea58e60ab52a4ced97d0b
   }
 
   public function render()
