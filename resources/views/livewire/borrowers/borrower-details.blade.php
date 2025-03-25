@@ -216,7 +216,7 @@
                     @livewire('savings-accounts.savings-account-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
                 </div>
 				<div class="tab-pane fade" id="savings_dashboard_tab" role="tabpanel">
-                    @livewire('savings-accounts.savings-account-summary', ['borrowerId' => $borrower->id])
+                    @livewire('savings-accounts.savings-account-summary', ['customerId' => $borrower->customer->id])
                 </div>
             </div>
         </div>
