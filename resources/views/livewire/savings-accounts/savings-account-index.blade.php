@@ -128,9 +128,9 @@
                         <div class="d-flex flex-column align-items-center">
                             <i class="flaticon-questions-circular-button icon-6x text-muted"></i>
                             <span class="text-dark-75 font-weight-bold mt-5 font-size-lg">No savings accounts found</span>
-                            <button type="button" class="btn btn-light-primary font-weight-bold mt-3" wire:click="openModal">
+                            <a href="/savings-accounts" type="button" class="btn btn-light-primary font-weight-bold mt-3">
                                 <i class="flaticon-add"></i> Create a Savings Account
-                            </button>
+                            </a>
                         </div>
                     </td>
                 </tr>
