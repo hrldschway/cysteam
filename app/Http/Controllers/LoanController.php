@@ -200,4 +200,9 @@ class LoanController extends Controller
 	{
 		return view('loans.make_repayment');
 	}
+
+    public function pendingCharges()
+    {
+        return view('loans.pending_charges');
+    }
 }

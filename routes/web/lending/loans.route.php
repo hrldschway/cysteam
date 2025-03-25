@@ -14,6 +14,7 @@ use App\Http\Controllers\LoanController;
 		Route::get('loans/{loan}/make-repayment', [LoanController::class, 'makeRepayment'])->name('loans.makeRepayment');
 		Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
         Route::get('loans/processing-loans', [LoanController::class, 'processingLoans'])->name('processingLoans');
+        Route::get('loans/pending-charges', [LoanController::class, 'pendingCharges'])->name('pendingCharges');
 		Route::get('loans/all-amortization-schedules', [LoanController::class, 'allAmortizationSchedules'])->name('allAmortizationSchedules');
         Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
         Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
