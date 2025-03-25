@@ -1,12 +1,12 @@
 <div>
     <div class="card card-custom gutter-b">
-		<div class="card-header flex-wrap">
-			<div class="card-title">
-				<p class="card-label">
-					Payment History (Monthly View)
-				</p>
-			</div>
-		</div>
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <p class="card-label">
+                    Payment History (Monthly View)
+                </p>
+            </div>
+        </div>
 
         <div class="card-body">
             @if ($payments['payments']->isNotEmpty())
@@ -24,6 +24,7 @@
                                         <th>VAT</th>
                                         <th>Penalty</th>
                                         <th>Total Amount</th>
+                                        <th>&nbsp;</th>
                                     </thead>
                                     <tbody>
                                         @foreach ($payments['payments'] as $payment)
@@ -67,6 +68,14 @@
                                                     <span class="d-block font-weight-bold">
                                                         @money($payment->total_principal + $payment->total_interest + $payment->total_vat + $payment->total_penalty ?? 0, 'PHP')
                                                     </span>
+                                                </td>
+
+                                                <td>
+                                                    <a wire:click="$emit('openModal', 'payments.edit-payment-date', {{ json_encode(['amortizationId' => $payment->amortization_id]) }})"
+                                                        class="btn btn-sm btn-icon-primary" data-toggle="tooltip"
+                                                        data-title="Edit Payment Date">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
                                                 </td>
                                             </tr>
                                         @endforeach
