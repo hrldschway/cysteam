@@ -195,4 +195,201 @@
         </div>
     </div>
 
+<<<<<<< HEAD
+=======
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if ECharts is available
+            if (typeof echarts === 'undefined') {
+                console.error('ECharts library not found');
+                return;
+            }
+            
+            // Initialize growth chart with data
+            let growthChart = null;
+            let depositsChart = null;
+            
+            function initializeCharts() {
+                if (document.getElementById('savings_growth_chart')) {
+                    if (growthChart === null) {
+                        growthChart = echarts.init(document.getElementById('savings_growth_chart'));
+                    }
+                    renderGrowthChart();
+                }
+                
+                if (document.getElementById('monthly_deposits_chart')) {
+                    if (depositsChart === null) {
+                        depositsChart = echarts.init(document.getElementById('monthly_deposits_chart'));
+                    }
+                    renderDepositsChart();
+                }
+            }
+            
+            function renderGrowthChart() {
+                if (!growthChart) return;
+                
+                const months = @json($savingsGrowth['months'] ?? []);
+                const balances = @json($savingsGrowth['balances'] ?? []);
+                
+                console.log('Growth Chart Data:', { months, balances });
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            return params[0].name + '<br/>' +
+                                params[0].seriesName + ': ₱' + params[0].value.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: months,
+                        axisLabel: {
+                            rotate: 45,
+                            interval: 0
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: function(value) {
+                                return '₱' + value.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+                            }
+                        }
+                    },
+                    series: [{
+                        name: 'Balance',
+                        data: balances,
+                        type: 'line',
+                        smooth: true,
+                        symbol: 'circle',
+                        symbolSize: 8,
+                        itemStyle: {
+                            color: '#1BC5BD'
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                borderWidth: 3,
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(27, 197, 189, 0.7)' },
+                                { offset: 1, color: 'rgba(27, 197, 189, 0.1)' }
+                            ])
+                        },
+                    }]
+                };
+                
+                growthChart.setOption(option);
+            }
+            
+            function renderDepositsChart() {
+                if (!depositsChart) return;
+                
+                const months = @json($monthlyDeposits['months'] ?? []);
+                const deposits = @json($monthlyDeposits['deposits'] ?? []);
+                
+                console.log('Deposit Chart Data:', { months, deposits });
+                
+                // ...existing code for deposits chart options...
+                const option = {
+                    // ...existing chart options...
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            return params[0].name + '<br/>' +
+                                params[0].seriesName + ': ₱' + params[0].value.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: months,
+                        axisLabel: {
+                            rotate: 45,
+                            interval: 0
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: function(value) {
+                                return '₱' + value.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+                            }
+                        }
+                    },
+                    series: [{
+                        name: 'Deposits',
+                        data: deposits,
+                        type: 'bar',
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: '#3699FF' },
+                                { offset: 1, color: '#2780E3' }
+                            ])
+                        },
+                    }]
+                };
+                
+                depositsChart.setOption(option);
+            }
+            
+            // Initialize charts on page load with delay to ensure DOM is ready
+            setTimeout(initializeCharts, 300);
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (growthChart) growthChart.resize();
+                if (depositsChart) depositsChart.resize();
+            });
+            
+            // Listen for Livewire updates
+            window.addEventListener('livewire:load', function() {
+                setTimeout(initializeCharts, 300);
+            });
+            
+            // Special direct listener for chart updates
+            Livewire.hook('message.processed', (message, component) => {
+                if (component.fingerprint.name === 'savings-accounts.savings-account-summary') {
+                    console.log('Livewire message processed, updating charts');
+                    setTimeout(initializeCharts, 300);
+                }
+            });
+        });
+        
+        // Function to open new account modal
+        function openNewAccountModal(accountTypeId) {
+            // ...existing code...
+        }
+    </script>
+    @endpush
+>>>>>>> 0e4325ca171f2b1dbe6ea58e60ab52a4ced97d0b
 </div>
