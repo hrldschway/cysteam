@@ -21,6 +21,7 @@ class SavingsAccountIndex extends Component
     protected $pageName = 'savingsAccountPage';
     
     public $borrowerId = null;
+    public $customerId = null; // Customer ID property for filtering
     public $search = '';
     public $selectedStatus = 'All';
     
@@ -32,7 +33,6 @@ class SavingsAccountIndex extends Component
     
     // Customer form properties
     public $useExistingCustomer = false;
-    public $customerId;
     public $firstName;
     public $middleName;
     public $lastName;
@@ -53,9 +53,18 @@ class SavingsAccountIndex extends Component
         'customerSelected' => 'selectCustomer'
     ];
     
-    public function mount($borrowerId = null)
+    public function mount($borrowerId = null, $customerId = null)
     {
-        $this->borrowerId = $borrowerId;
+        // Always get customer_id if borrower_id is provided
+        if ($borrowerId) {
+            $borrower = Borrower::find($borrowerId);
+            if ($borrower) {
+                $this->customerId = $borrower->customer_id;
+                $this->borrowerId = $borrowerId; // Keep for backward compatibility
+            }
+        } elseif ($customerId) {
+            $this->customerId = $customerId;
+        }
     }
     
     public function openModal()
@@ -202,11 +211,23 @@ class SavingsAccountIndex extends Component
     {
         $query = SavingsAccounts::query();
         
-        // Only filter by borrower ID if it's provided
-        if ($this->borrowerId) {
+        // Primary filter - always use customer_id when available
+        if ($this->customerId) {
+            // Use a direct customer relationship OR borrower->customer relationship
+            $query->where(function($q) {
+                $q->where('customer_id', $this->customerId)
+                  // Get accounts linked to borrowers who have this customer_id
+                  ->orWhereHas('borrower', function($subQuery) {
+                      $subQuery->where('customer_id', $this->customerId);
+                  });
+            });
+        }
+        // Fallback to borrower_id filter if customer_id is not available
+        elseif ($this->borrowerId) {
             $query->where('borrower_id', $this->borrowerId);
         }
         
+        // Apply search filters if provided
         if ($this->search) {
             $query->where(function($q) {
                 $q->where('account_number', 'like', '%' . $this->search . '%')
@@ -226,49 +247,18 @@ class SavingsAccountIndex extends Component
             });
         }
         
+        // Filter by status if not "All"
         if ($this->selectedStatus !== 'All') {
             $query->where('status', $this->selectedStatus);
         }
         
-        return $query->with('accountType')->latest()->paginate(10);
+        // Execute query with eager loading
+        return $query->with(['accountType', 'user', 'borrower', 'customer'])->latest()->paginate(10);
     }
     
     public function render()
     {
-        $query = SavingsAccounts::query()
-            ->with(['accountType', 'user', 'borrower', 'customer']);
-
-        // If a specific borrower ID is provided, filter by it
-        if ($this->borrowerId) {
-            $query->where('borrower_id', $this->borrowerId);
-        }
-
-        // Apply status filter if not "All"
-        if ($this->selectedStatus !== 'All') {
-            $query->where('status', $this->selectedStatus);
-        }
-
-        // Apply search if provided
-        if (!empty($this->search)) {
-            $query->where(function($q) {
-                $q->where('account_number', 'like', '%' . $this->search . '%')
-                  ->orWhereHas('user', function($q) {
-                      $q->where('name', 'like', '%' . $this->search . '%');
-                  })
-                  ->orWhereHas('borrower.customer', function($q) {
-                      $q->where('name', 'like', '%' . $this->search . '%')
-                        ->orWhere('first_name', 'like', '%' . $this->search . '%')
-                        ->orWhere('last_name', 'like', '%' . $this->search . '%');
-                  })
-                  ->orWhereHas('customer', function($q) {
-                      $q->where('name', 'like', '%' . $this->search . '%')
-                        ->orWhere('first_name', 'like', '%' . $this->search . '%')
-                        ->orWhere('last_name', 'like', '%' . $this->search . '%');
-                  });
-            });
-        }
-
-        $savingsAccounts = $query->latest()->paginate(10);
+        $savingsAccounts = $this->getSavingsAccounts();
         $accountTypes = SavingsAccountType::all();
 
         return view('livewire.savings-accounts.savings-account-index', [
