@@ -80,6 +80,7 @@ class AutomateLoanPenalty extends Command
 
                 // Calculate penalty as 2% of the loan amount
                 $penaltyAmount = $loan->amount * ($loan->interest_rate / 100);
+				$penaltyAmountWithVat = $penaltyAmount + ($penaltyAmount * $loan->vat_percentage);
 
                 // Create a new loan penalty
                 LoanPenalty::create([
@@ -88,7 +89,7 @@ class AutomateLoanPenalty extends Command
                     'user_id' => null, // Assuming automated process, no user
                     'charge_type' => ChargeType::PENALTY,
                     'description' => 'Automated penalty for missed payment',
-                    'amount' => $penaltyAmount,
+                    'amount' => $penaltyAmountWithVat,
                     'is_submitted' => false,
                     'is_automated' => true,
                 ]);
