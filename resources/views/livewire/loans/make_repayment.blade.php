@@ -281,7 +281,7 @@
                                                     <span class="badge {{ $transaction['source_type'] === 'App\Models\AmortizationSchedule' ? 'bg-primary' : 'bg-warning' }}">
                                                         {{ $transaction['source_type'] === 'App\Models\AmortizationSchedule' ? 'Amortization' : 'Penalty' }}
                                                     </span>
-                                                    {{ \Carbon\Carbon::parse($transaction['due_date_at'])->format('M d, Y') }}
+                                                    {{ $transaction['due_date_at_formatted'] ?? \Carbon\Carbon::parse($transaction['due_date_at'])->format('M d, Y') }}
                                                     <small class="text-muted ms-2">#{{ $transaction['collection_id'] }}</small>
                                                     @if(in_array($transaction['id'], $problematicTransactionIds))
                                                         <i class="fa fa-exclamation-triangle text-warning ms-2" data-bs-toggle="tooltip" title="This transaction has balance inconsistencies"></i>
