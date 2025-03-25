@@ -5,13 +5,12 @@ namespace App\Http\Livewire\SavingsAccounts;
 use App\Models\SavingsAccounts;
 use App\Models\SavingsTransaction;
 use App\Models\SavingsAccountType;
-use App\Models\Borrower;
 use Carbon\Carbon;
 use Livewire\Component;
 
 class SavingsAccountSummary extends Component
 {
-    public $borrowerId = null;
+    public $customerId = null;
     public $totalSavings = 0;
     public $totalInterestEarned = 0;
     public $accountCount = 0;
@@ -27,9 +26,9 @@ class SavingsAccountSummary extends Component
     
     protected $listeners = ['refreshCharts'];
 
-    public function mount($borrowerId = null, $period = null)
+    public function mount($customerId = null, $period = null)
     {
-        $this->borrowerId = $borrowerId;
+        $this->customerId = $customerId;
         if ($period) {
             $this->chartPeriod = $period;
         }
@@ -38,39 +37,23 @@ class SavingsAccountSummary extends Component
 
     public function loadSummaryData()
     {
-        // Check if borrower has savings accounts
-        if ($this->borrowerId) {
-            $accounts = SavingsAccounts::where('borrower_id', $this->borrowerId)
-                ->where('status', 'active')
+        // Check if we have a customer ID
+        if ($this->customerId) {
+            // Get all savings accounts for this customer
+            $accounts = SavingsAccounts::where('customer_id', $this->customerId)
                 ->get();
-            
+                
             $this->hasSavingsAccount = $accounts->count() > 0;
             
             if ($this->hasSavingsAccount) {
                 $this->totalSavings = $accounts->sum('current_balance');
                 $this->accountCount = $accounts->count();
                 
-                // Get transactions for this borrower's accounts
+                // Get transactions for these accounts
                 $accountIds = $accounts->pluck('id')->toArray();
                 
-                // Total interest earned
-                $this->totalInterestEarned = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-                    ->where('transaction_type', 'interest')
-                    ->sum('amount');
-                
-                // Transaction counts
-                $this->depositCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-                    ->where('transaction_type', 'deposit')
-                    ->count();
-                
-                $this->withdrawalCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
-                    ->where('transaction_type', 'withdrawal')
-                    ->count();
-                
-                // Average balance
-                if ($this->accountCount > 0) {
-                    $this->avgBalance = $this->totalSavings / $this->accountCount;
-                }
+                // Calculate statistics based on all accounts for this customer
+                $this->calculateStatistics($accountIds);
                 
                 // Get monthly savings data for chart
                 $this->loadChartData($accountIds);
@@ -81,17 +64,43 @@ class SavingsAccountSummary extends Component
         $this->accountTypes = SavingsAccountType::orderBy('interest_rate', 'desc')->take(3)->get();
     }
     
+    private function calculateStatistics($accountIds)
+    {
+        // Total interest earned
+        $this->totalInterestEarned = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
+            ->where('transaction_type', 'interest')
+            ->sum('amount');
+        
+        // Transaction counts
+        $this->depositCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
+            ->where('transaction_type', 'deposit')
+            ->count();
+        
+        $this->withdrawalCount = SavingsTransaction::whereIn('savings_accounts_id', $accountIds)
+            ->where('transaction_type', 'withdrawal')
+            ->count();
+        
+        // Average balance
+        if ($this->accountCount > 0) {
+            $this->avgBalance = $this->totalSavings / $this->accountCount;
+        }
+    }
+    
     public function setChartPeriod($period)
     {
         $this->isLoading = true;
         $this->chartPeriod = $period;
         
-        if ($this->hasSavingsAccount) {
-            $accountIds = SavingsAccounts::where('borrower_id', $this->borrowerId)
-                ->where('status', 'active')
+        $accountIds = [];
+        
+        if ($this->customerId) {
+            // Get all accounts for this customer
+            $accountIds = SavingsAccounts::where('customer_id', $this->customerId)
                 ->pluck('id')
                 ->toArray();
-            
+        }
+        
+        if (count($accountIds) > 0) {
             $this->loadChartData($accountIds);
         }
 
@@ -102,12 +111,16 @@ class SavingsAccountSummary extends Component
     {
         $this->isLoading = true;
         
-        if ($this->hasSavingsAccount) {
-            $accountIds = SavingsAccounts::where('borrower_id', $this->borrowerId)
-                ->where('status', 'active')
+        $accountIds = [];
+        
+        if ($this->customerId) {
+            // Get all accounts for this customer
+            $accountIds = SavingsAccounts::where('customer_id', $this->customerId)
                 ->pluck('id')
                 ->toArray();
-            
+        }
+        
+        if (count($accountIds) > 0) {
             $this->loadChartData($accountIds);
         }
         
@@ -152,22 +165,68 @@ class SavingsAccountSummary extends Component
             ->where('transaction_date', '>=', $startDate)
             ->orderBy('transaction_date')
             ->get();
-            
-        // Calculate running balance and monthly deposits
-        foreach ($transactions as $transaction) {
-            $month = Carbon::parse($transaction->transaction_date)->format('M Y');
-            
-            // For each account, use its current balance
-            if ($transaction->savings_accounts_id) {
-                $account = SavingsAccounts::find($transaction->savings_accounts_id);
+        
+        // Debug: Check if we have transactions
+        if ($transactions->isEmpty()) {
+            // Add a placeholder value so chart isn't completely empty
+            $currentMonth = Carbon::now()->format('M Y');
+            foreach ($accountIds as $accountId) {
+                $account = SavingsAccounts::find($accountId);
                 if ($account) {
-                    $monthlyBalances[$month] = $account->current_balance;
+                    $monthlyBalances[$currentMonth] += $account->current_balance;
+                }
+            }
+        } else {
+            // Calculate running balance and monthly deposits
+            $runningBalanceByAccount = [];
+            
+            // Initialize running balances with starting balances for each account
+            foreach ($accountIds as $accountId) {
+                $runningBalanceByAccount[$accountId] = 0;
+                
+                // Get the most recent balance before our start date
+                $lastTransactionBeforeRange = SavingsTransaction::where('savings_accounts_id', $accountId)
+                    ->where('transaction_date', '<', $startDate)
+                    ->orderBy('transaction_date', 'desc')
+                    ->first();
+                    
+                if ($lastTransactionBeforeRange) {
+                    $runningBalanceByAccount[$accountId] = $lastTransactionBeforeRange->new_balance;
                 }
             }
             
-            // Sum up deposits by month
-            if ($transaction->transaction_type == 'deposit') {
-                $monthlyDeposits[$month] += $transaction->amount;
+            // Group transactions by month
+            $transactionsByMonth = [];
+            foreach ($transactions as $transaction) {
+                $month = Carbon::parse($transaction->transaction_date)->format('M Y');
+                if (!isset($transactionsByMonth[$month])) {
+                    $transactionsByMonth[$month] = [];
+                }
+                $transactionsByMonth[$month][] = $transaction;
+                
+                // Sum up deposits by month
+                if ($transaction->transaction_type == 'deposit') {
+                    $monthlyDeposits[$month] += $transaction->amount;
+                }
+                
+                // Update running balance for this account
+                $runningBalanceByAccount[$transaction->savings_accounts_id] = $transaction->new_balance;
+            }
+            
+            // Calculate total balance for each month
+            foreach ($monthlyBalances as $month => $balance) {
+                // For months with transactions, sum up the latest balance of each account
+                if (isset($transactionsByMonth[$month])) {
+                    $monthlyBalances[$month] = array_sum($runningBalanceByAccount);
+                } else {
+                    // For months without transactions, use the running balance from the previous month
+                    $previousMonth = Carbon::createFromFormat('M Y', $month)->subMonth()->format('M Y');
+                    if (isset($monthlyBalances[$previousMonth])) {
+                        $monthlyBalances[$month] = $monthlyBalances[$previousMonth];
+                    } else {
+                        $monthlyBalances[$month] = array_sum($runningBalanceByAccount);
+                    }
+                }
             }
         }
         

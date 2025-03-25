@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
@@ -15,6 +16,7 @@ use App\Models\LoanGuarantor;
 use App\Models\LoanPenalty;
 use App\Models\LoanPromissoryNote;
 use App\Models\LoanSetting;
+use App\Models\Payment;
 use App\Models\ReceiptLoanBalance;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
@@ -101,6 +103,18 @@ class LoanIndex extends Component
       'timer' => null,
       'data' => ['loanId' => $loanId],
     ]);
+  }
+
+  public function getTotalPrincipalPayment(int $loanId)
+  {
+    $loan = Loan::find($loanId);
+    $totalPrincipalPayment = $loan->collectionTransactions()
+      ->where('source_type', Payment::class)
+      ->where('type', 'payment')
+      ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+      ->sum('amount');
+  
+    return $totalPrincipalPayment ? $totalPrincipalPayment : 0;
   }
 
   public function saveLoan($data)

@@ -7,9 +7,15 @@
             </h3>
             <div class="card-toolbar">
                 @if($hasSavingsAccount)
-                    <a href="{{ route('savings-accounts.show', $borrowerId) }}" class="btn btn-sm btn-light-primary font-weight-bolder">
-                        <i class="la la-eye"></i> View Accounts
-                    </a>
+                    {{-- @if($customerId)
+                        <a href="{{ route('savings-accounts.customer', $customerId) }}" class="btn btn-sm btn-light-primary font-weight-bolder">
+                            <i class="la la-eye"></i> View All Accounts
+                        </a>
+                    @elseif($borrowerId)
+                        <a href="{{ route('savings-accounts.borrower', $borrowerId) }}" class="btn btn-sm btn-light-primary font-weight-bolder">
+                            <i class="la la-eye"></i> View Accounts
+                        </a>
+                    @endif --}}
                 @endif
             </div>
         </div>
@@ -216,12 +222,32 @@
             }
             
             // Initialize growth chart with data
-            let growthChart = echarts.init(document.getElementById('savings_growth_chart'));
-            let depositsChart = echarts.init(document.getElementById('monthly_deposits_chart'));
+            let growthChart = null;
+            let depositsChart = null;
+            
+            function initializeCharts() {
+                if (document.getElementById('savings_growth_chart')) {
+                    if (growthChart === null) {
+                        growthChart = echarts.init(document.getElementById('savings_growth_chart'));
+                    }
+                    renderGrowthChart();
+                }
+                
+                if (document.getElementById('monthly_deposits_chart')) {
+                    if (depositsChart === null) {
+                        depositsChart = echarts.init(document.getElementById('monthly_deposits_chart'));
+                    }
+                    renderDepositsChart();
+                }
+            }
             
             function renderGrowthChart() {
+                if (!growthChart) return;
+                
                 const months = @json($savingsGrowth['months'] ?? []);
                 const balances = @json($savingsGrowth['balances'] ?? []);
+                
+                console.log('Growth Chart Data:', { months, balances });
                 
                 const option = {
                     tooltip: {
@@ -290,10 +316,16 @@
             }
             
             function renderDepositsChart() {
+                if (!depositsChart) return;
+                
                 const months = @json($monthlyDeposits['months'] ?? []);
                 const deposits = @json($monthlyDeposits['deposits'] ?? []);
                 
+                console.log('Deposit Chart Data:', { months, deposits });
+                
+                // ...existing code for deposits chart options...
                 const option = {
+                    // ...existing chart options...
                     tooltip: {
                         trigger: 'axis',
                         formatter: function(params) {
@@ -345,14 +377,8 @@
                 depositsChart.setOption(option);
             }
             
-            // Render initial charts
-            if (document.getElementById('savings_growth_chart')) {
-                renderGrowthChart();
-            }
-            
-            if (document.getElementById('monthly_deposits_chart')) {
-                renderDepositsChart();
-            }
+            // Initialize charts on page load with delay to ensure DOM is ready
+            setTimeout(initializeCharts, 300);
             
             // Handle window resize
             window.addEventListener('resize', function() {
@@ -361,18 +387,15 @@
             });
             
             // Listen for Livewire updates
-            window.addEventListener('livewire:update', function() {
-                if (growthChart) renderGrowthChart();
-                if (depositsChart) renderDepositsChart();
+            window.addEventListener('livewire:load', function() {
+                setTimeout(initializeCharts, 300);
             });
             
             // Special direct listener for chart updates
             Livewire.hook('message.processed', (message, component) => {
                 if (component.fingerprint.name === 'savings-accounts.savings-account-summary') {
-                    setTimeout(function() {
-                        if (growthChart) renderGrowthChart();
-                        if (depositsChart) renderDepositsChart();
-                    }, 100);
+                    console.log('Livewire message processed, updating charts');
+                    setTimeout(initializeCharts, 300);
                 }
             });
         });
