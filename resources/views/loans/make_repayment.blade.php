@@ -12,7 +12,7 @@
     </li>
     <li class="breadcrumb-item">
         <span class="text-muted">
-            Make Repayment
+            Bulk Repayment
         </span>
     </li>
 @endsection

@@ -4,7 +4,7 @@
         <div class="col-md-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="fa fa-search me-2 text-primary"></i>Find Loan</h5>
+                    <h5 class="mb-0"><i class="fa fa-search me-2 text-primary"></i> Find Loan</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">

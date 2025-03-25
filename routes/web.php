@@ -2051,3 +2051,4 @@ Route::middleware('auth')->prefix('chat-api')->group(function () {
     Route::get('/users', [App\Http\Controllers\Api\UserController::class, 'index']);
     Route::post('/users/details', [App\Http\Controllers\Api\UserController::class, 'getUserDetails']);
 });
+
