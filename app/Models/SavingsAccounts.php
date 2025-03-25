@@ -15,6 +15,7 @@ class SavingsAccounts extends Model
     protected $fillable = [
         'user_id',
         'borrower_id',
+        'customer_id',
         'type_id',
         'account_number',
         'opening_date',
@@ -35,6 +36,11 @@ class SavingsAccounts extends Model
 	public function borrower()
     {
         return $this->belongsTo(Borrower::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
 
     public function accountType()
@@ -75,5 +81,28 @@ class SavingsAccounts extends Model
         }
 
         return max(0, $maxAmount);
+    }
+
+    // Get the owner's name (either from customer or borrower)
+    public function getOwnerNameAttribute()
+    {
+        if ($this->customer) {
+            return $this->customer->name;
+        } elseif ($this->borrower && $this->borrower->customer) {
+            return $this->borrower->customer->name;
+        }
+        
+        return 'No Owner';
+    }
+
+    /**
+     * Get the associated customer, whether direct or via borrower
+     *
+     * @return \App\Models\Customer|null
+     */
+    public function getCustomerAttribute()
+    {
+        return $this->customer()->first() ?? 
+               ($this->borrower && $this->borrower->customer ? $this->borrower->customer : null);
     }
 }

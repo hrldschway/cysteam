@@ -28,8 +28,8 @@ class SavingsAccountsService
                     throw new Exception('User ID is required');
                 }
 
-                if (empty($data['borrower_id'])) {
-                    throw new Exception('Borrower id is required');
+                if (empty($data['customer_id'])) {
+                    throw new Exception('Customer id is required');
                 }
 
                 if (empty($data['type_id'])) {
@@ -55,34 +55,44 @@ class SavingsAccountsService
                 
                 // Set default values
                 $data['opening_date'] = $data['opening_date'] ?? now()->format('Y-m-d');
-                $data['current_balance'] = $data['initial_balance'] ?? 0;
+                
+                // Use the consistent field name for initial balance
+                $initialBalance = $data['initial_balance'] ?? 0;
+                $data['current_balance'] = $initialBalance;
                 $data['status'] = $data['status'] ?? 'active';
                 
                 // Check if initial deposit meets minimum balance requirement
-                if ($accountType->minimum_balance && $data['current_balance'] < $accountType->minimum_balance) {
+                if ($accountType->minimum_balance && $initialBalance < $accountType->minimum_balance) {
                     throw new Exception("Initial deposit must be at least {$accountType->minimum_balance}");
                 }
                 
                 // Create account
                 $account = SavingsAccounts::create([
                     'user_id' => $data['user_id'],
+                    'customer_id' => $data['customer_id'],
                     'borrower_id' => $data['borrower_id'] ?? null,
                     'type_id' => $data['type_id'],
                     'account_number' => $data['account_number'],
                     'opening_date' => $data['opening_date'],
-                    'current_balance' => $data['current_balance'],
+                    'current_balance' => $initialBalance,
                     'status' => $data['status'],
                 ]);
                 
                 // Create initial deposit transaction if balance > 0
-                if ($data['current_balance'] > 0) {
-                    $transaction = new SavingsTransaction();
-                    $transaction->user_id = $data['user_id'];
-                    $transaction->savings_accounts_id = $account->id;
-                    $transaction->transaction_type = 'deposit';
-                    $transaction->amount = $data['current_balance'];
-                    $transaction->transaction_date = now();
-                    $transaction->save();
+                if ($initialBalance > 0) {
+                    // Use createTransaction for consistency
+                    $this->createTransaction([
+                        'savings_accounts_id' => $account->id,
+                        'transaction_type' => 'deposit',
+                        'amount' => $initialBalance,
+                        'description' => 'Initial deposit',
+                        'reference_number' => 'INIT-' . $account->account_number,
+                        'transaction_date' => now(),
+                        'previous_balance' => 0, // Initial deposit starts from 0
+                        'new_balance' => $initialBalance,
+                        'user_id' => $data['user_id'],
+                        'status' => 'completed'
+                    ]);
                 }
                 
                 return $account;

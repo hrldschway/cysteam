@@ -1,53 +1,82 @@
 @extends('layouts.admin')
 
+@section('title', 'Savings Accounts')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('dashboard') }}" class="text-muted">Dashboard</a>
+    </li>
+    <li class="breadcrumb-item active">
+        <a href="#" class="text-dark">Savings Accounts</a>
+    </li>
+@endsection
+
 @section('content')
-<div class="container">
-    <h1>Savings Accounts</h1>
-    
-    <div class="card">
-        <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
-                <h5>All Savings Accounts</h5>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Account Number</th>
-                            <th>User</th>
-                            <th>Type</th>
-                            <th>Balance</th>
-                            <th>Status</th>
-                            <th>Opening Date</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($savingsAccounts as $account)
-                            <tr>
-                                <td>{{ $account->id }}</td>
-                                <td>{{ $account->account_number }}</td>
-                                <td>{{ $account->user->name ?? 'N/A' }}</td>
-                                <td>{{ $account->accountType->name ?? 'N/A' }}</td>
-                                <td>{{ number_format($account->current_balance, 2) }}</td>
-                                <td>
-                                    <span class="badge {{ $account->status === 'active' ? 'bg-success' : 'bg-danger' }}">
-                                        {{ ucfirst($account->status) }}
-                                    </span>
-                                </td>
-                                <td>{{ $account->opening_date }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="text-center">No savings accounts found</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            <span class="d-block text-dark font-weight-bolder">Savings Accounts Management</span>
+                            <span class="d-block text-muted mt-2 font-size-sm">View and manage customer savings accounts</span>
+                        </h3>
+                    </div>
+                    <div class="card-toolbar">
+                        <button type="button" class="btn btn-primary font-weight-bold" onclick="Livewire.emit('openSavingsAccountModal')">
+                            <i class="la la-plus"></i>
+                            New Savings Account
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Pass null as borrowerId to view all accounts -->
+                    @livewire('savings-accounts.savings-account-index', ['borrowerId' => null])
+                </div>
             </div>
         </div>
     </div>
-</div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Show confirmation for sensitive operations
+        document.addEventListener('show-confirmation', event => {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: event.detail.message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, proceed!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Livewire.emit(event.detail.callback, event.detail.id);
+                }
+            });
+        });
+        
+        // Format currency values
+        function formatCurrency() {
+            document.querySelectorAll('.currency-format').forEach(el => {
+                const value = parseFloat(el.textContent.replace(/[^\d.-]/g, ''));
+                if (!isNaN(value)) {
+                    el.textContent = new Intl.NumberFormat('en-PH', {
+                        style: 'currency',
+                        currency: 'PHP'
+                    }).format(value);
+                }
+            });
+        }
+        
+        // Initial formatting
+        formatCurrency();
+        
+        // Set up observer for Livewire updates
+        const observer = new MutationObserver(formatCurrency);
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
+</script>
+@endpush
