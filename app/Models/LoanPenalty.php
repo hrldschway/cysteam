@@ -19,7 +19,9 @@ class LoanPenalty extends Model
         'description',
         'amount',
         'is_submitted',
-        'is_automated'
+        'is_automated',
+        'is_canceled',
+        'cancellation_reason',
     ];
 
     public function loan()
