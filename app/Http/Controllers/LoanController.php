@@ -8,13 +8,11 @@ use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Exports\AmortizationExport;
 use App\Exports\LoansExport;
-use App\Helpers\AttributeAccessorHelper;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\ReceiptLoanBalance;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
-use App\Models\LoanPromissoryNote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Barryvdh\DomPDF\Facade as PDF;
@@ -84,13 +82,6 @@ class LoanController extends Controller
     public function printNonNegotiablePromisoryNote(Loan $loan)
     {
         $pdf = PDF::loadView('pdf.non-negotiable-promisory-note', compact('loan'))->setPaper('letter');
-
-        return $pdf->stream('promissory-note.pdf');
-    }
-
-    public function printPromissoryNote(Loan $loan, LoanPromissoryNote $loanPromissoryNote)
-    {
-        $pdf = PDF::loadView('pdf.promissory-note', compact('loan', 'loanPromissoryNote'))->setPaper('letter');
 
         return $pdf->stream('promissory-note.pdf');
     }
