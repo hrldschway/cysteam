@@ -194,14 +194,6 @@
                         </a>
                     </li>
 					<li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#savings_dashboard_tab">
-                            <span class="nav-icon">
-                                <i class="flaticon-piggy-bank"></i>
-                            </span>
-                            <span class="nav-text">Savings Accounts Dashboard</span>
-                        </a>
-                    </li>
-					<li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#comments_tab">
                             <span class="nav-icon">
                                 <i class="flaticon-comment"></i>
@@ -218,10 +210,7 @@
                     @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
                 </div>
                 <div class="tab-pane fade" id="savings_tab" role="tabpanel">
-                    @livewire('savings-accounts.savings-account-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
-                </div>
-				<div class="tab-pane fade" id="savings_dashboard_tab" role="tabpanel">
-                    @livewire('savings-accounts.savings-account-summary', ['customerId' => $borrower->customer->id])
+                    @livewire('borrowers.borrower-savings-accounts', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
                 </div>
 				<div class="tab-pane fade" id="comments_tab" role="tabpanel">
                     @livewire('comments.index', ['modelId' => $borrower->id, 'modelType' => get_class($borrower)], key('borrower-' . $borrower->id . '-comments'))
