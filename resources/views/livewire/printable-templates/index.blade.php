@@ -126,4 +126,5 @@
             </div>
         </div>
     </div>
+    @livewire('printable-templates.variables-modal')
 </div>
