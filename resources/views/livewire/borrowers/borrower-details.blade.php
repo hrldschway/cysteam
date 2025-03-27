@@ -166,15 +166,6 @@
                     </div>
                 </div>
                 <!--end::Item-->
-                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
-                    <span class="mr-4">
-                        <i class="flaticon-chat-1 display-4 text-muted font-weight-bold"></i>
-                    </span>
-                    <div class="d-flex flex-column">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ number_format($borrowerComments ?? 0) }} Comments</span>
-                        <a href="{{ route('borrowers.borrowerComments', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
-                    </div>
-                </div>
             </div>
             <!--begin::Items-->
         </div>
@@ -188,20 +179,26 @@
                 <ul class="nav nav-tabs nav-bold nav-tabs-line">
                     <li class="nav-item">
                         <a class="nav-link active" data-toggle="tab" href="#loans_tab">
-                            <span class="nav-icon"><i class="flaticon2-layers-1"></i></span>
+                            <span class="nav-icon">
+                                <i class="flaticon2-layers-1"></i>
+                            </span>
                             <span class="nav-text">Loans</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#savings_tab">
-                            <span class="nav-icon"><i class="flaticon2-piggy-bank"></i></span>
+                            <span class="nav-icon">
+                                <i class="flaticon-piggy-bank"></i>
+                            </span>
                             <span class="nav-text">Savings Accounts</span>
                         </a>
                     </li>
 					<li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#savings_dashboard_tab">
-                            <span class="nav-icon"><i class="flaticon2-piggy-bank"></i></span>
-                            <span class="nav-text">Savings Accounts Dashboard</span>
+                        <a class="nav-link" data-toggle="tab" href="#comments_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-comment"></i>
+                            </span>
+                            <span class="nav-text">Comments</span>
                         </a>
                     </li>
                 </ul>
@@ -213,10 +210,10 @@
                     @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
                 </div>
                 <div class="tab-pane fade" id="savings_tab" role="tabpanel">
-                    @livewire('savings-accounts.savings-account-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
+                    @livewire('borrowers.borrower-savings-accounts', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
                 </div>
-				<div class="tab-pane fade" id="savings_dashboard_tab" role="tabpanel">
-                    @livewire('savings-accounts.savings-account-summary', ['customerId' => $borrower->customer->id])
+				<div class="tab-pane fade" id="comments_tab" role="tabpanel">
+                    @livewire('comments.index', ['modelId' => $borrower->id, 'modelType' => get_class($borrower)], key('borrower-' . $borrower->id . '-comments'))
                 </div>
             </div>
         </div>

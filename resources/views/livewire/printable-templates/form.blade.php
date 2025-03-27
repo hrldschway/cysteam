@@ -64,9 +64,15 @@
             </div>
             <div class="col-md-12">
                 <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2">
-                        Terms & Conditions:
-                    </label>
+                    <div class="d-flex align-items-end justify-content-between">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Terms & Conditions:
+                        </label>
+                        <button wire:click="$emit('openVariableModal')" type="button"
+                            class="btn btn-sm btn-clean mb-2">
+                            View Variables
+                        </button>
+                    </div>
     
                     <div wire:ignore>
                         <div class="summernote" id="promissory-note-terms-textarea-summernote"></div>
@@ -145,7 +151,7 @@
 
         function renderRecommendationMessageTextarea() {
             $('#promissory-note-terms-textarea-summernote').summernote({
-                height: 200,
+                height: 250,
                 callbacks: {
                     onChange: function(event) {
                         @this.set('printableTemplate.content', $(
