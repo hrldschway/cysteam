@@ -2,8 +2,10 @@
 
 namespace App\Http\Livewire\LoanPromissoryNote;
 
+use App\Models\AmortizationSchedule;
 use App\Models\Loan;
 use App\Models\LoanPromissoryNote;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -13,13 +15,10 @@ class Index extends Component
     use LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
-
     protected $pageName = 'promissoryNotePage';
 
     public $loan;
-
     public LoanPromissoryNote $loanPromissoryNote;
-
     public $loanPromissoryNoteTerms;
 
     protected function rules()

@@ -8,7 +8,6 @@ use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Exports\AmortizationExport;
 use App\Exports\LoansExport;
-use App\Helpers\AttributeAccessorHelper;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\ReceiptLoanBalance;
@@ -84,7 +83,7 @@ class LoanController extends Controller
     {
         $pdf = PDF::loadView('pdf.non-negotiable-promisory-note', compact('loan'))->setPaper('letter');
 
-        return $pdf->stream('amortization-schedule.pdf');
+        return $pdf->stream('promissory-note.pdf');
     }
 
     public function printCashReceipt(CollectionTransaction $collectionTransaction, Loan $loan)
