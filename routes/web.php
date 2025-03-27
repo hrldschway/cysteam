@@ -204,6 +204,7 @@ use App\Http\Controllers\MerchandiserController;
 use App\Http\Controllers\NetworkFlowOperationController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
+use App\Http\Controllers\PrintableTemplateController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
@@ -2003,6 +2004,9 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}', [InventoryWithdrawalGroupController::class, 'show'])->name('show');
     });
 
+    Route::name('printableTemplates.')->group(function () {
+        Route::get('printable-templates/{printableTemplate}/loans/{loan}/print', [PrintableTemplateController::class, 'print'])->name('print');
+    });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
     Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
