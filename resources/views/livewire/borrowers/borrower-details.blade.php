@@ -191,20 +191,20 @@
                             <span class="nav-text">Bank Transactions</span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#files_tab">
-                            <span class="nav-icon">
-                                <i class="flaticon-file-2"></i>
-                            </span>
-                            <span class="nav-text">Files</span>
-                        </a>
-                    </li>
 					<li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#comments_tab">
                             <span class="nav-icon">
                                 <i class="flaticon-comment"></i>
                             </span>
                             <span class="nav-text">Comments</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#files_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-file-2"></i>
+                            </span>
+                            <span class="nav-text">Files</span>
                         </a>
                     </li>
                 </ul>
@@ -221,11 +221,11 @@
 				<div class="tab-pane fade" id="transactions_tab" role="tabpanel">
                     @livewire('borrowers.borrower-bank-transactions', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-comments'))
                 </div>
+				<div class="tab-pane fade" id="comments_tab" role="tabpanel">
+                    @livewire('comments.borrower-comments', ['modelId' => $borrower->id, 'modelType' => get_class($borrower)], key('borrower-' . $borrower->id . '-comments'))
+                </div>
 				<div class="tab-pane fade" id="files_tab" role="tabpanel">
                     @livewire('borrowers.loanfiles-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-comments'))
-                </div>
-				<div class="tab-pane fade" id="comments_tab" role="tabpanel">
-                    @livewire('comments.index', ['modelId' => $borrower->id, 'modelType' => get_class($borrower)], key('borrower-' . $borrower->id . '-comments'))
                 </div>
             </div>
         </div>

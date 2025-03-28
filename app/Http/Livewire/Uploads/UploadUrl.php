@@ -3,6 +3,8 @@
 namespace App\Http\Livewire\Uploads;
 
 use App\Enums\ClientPaymentStatus;
+use App\Models\Borrower;
+use App\Models\Comment;
 use App\Models\SubscriptionPayment;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -29,6 +31,14 @@ class UploadUrl extends Component
                 $this->model->payment_date = Carbon::parse(now())->format('Y-m-d');
                 $this->model->payment_status = ClientPaymentStatus::FOR_APPROVAL;
                 $this->model->user_id = auth()->user()->id;
+                break;
+            case Borrower::class:
+                $comment = new Comment();
+                $comment->comment = Arr::get($fileInfo, 'cdnUrl');
+                $comment->commentable_type = get_class($this->model);
+                $comment->commentable_id = $this->model->id;
+                $comment->user_id = auth()->user()->id;
+                $comment->save();
                 break;
         }
 
