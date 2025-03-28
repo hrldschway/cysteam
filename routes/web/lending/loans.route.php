@@ -1,6 +1,7 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\LoanFundController;
 
 /**
      * Routes for loans
@@ -31,4 +32,9 @@ use App\Http\Controllers\LoanController;
 
         Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
         Route::post('loans/chart/loan-payment-progress-chart/{loan}', [LoanController::class, 'loanPaymentProgressChart'])->name('loanPaymentProgressChart');
+    });
+
+    Route::name('loanFunds.')->group(function () {
+        Route::get('loan-funds', [LoanFundController::class, 'index'])->name('index');
+        Route::get('loan-funds/{loanFund}', [LoanFundController::class, 'show'])->name('show');
     });
