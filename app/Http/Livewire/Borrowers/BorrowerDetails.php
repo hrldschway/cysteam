@@ -8,6 +8,7 @@ use App\Models\Borrower;
 use App\Models\CollectionTransaction;
 use App\Models\Comment;
 use App\Models\LoanPenalty;
+use App\Models\SavingsAccounts;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -50,13 +51,17 @@ class BorrowerDetails extends Component
         $borrowerComments = Comment::where('commentable_type', Borrower::class)
             ->where('commentable_id', $this->borrower->id)->count();
 
+        $totalSavings = SavingsAccounts::where('customer_id', $this->borrower->customer->id)
+            ->sum('current_balance');
+
         return view('livewire.borrowers.borrower-details', 
             compact(
                 'totalPrincipalAmount',
                 'totalInterestAmount',
                 'totalLoanPenaltiesAmount',
                 'borrowerBankTransactionsCount',
-                'borrowerComments'
+                'borrowerComments',
+                'totalSavings'
             ));
     }
 }
