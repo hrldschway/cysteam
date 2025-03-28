@@ -43,6 +43,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('reward:sync')->everyMinute();
         $schedule->command('subscription-payment:generate')->monthly();
         $schedule->command('subscription:deactivate')->monthlyOn(6);
+        $schedule->command('loan-penalty:automate')->dailyAt('00:00');
 		$schedule->command('loan:generate-interest')
 					->everyMinute()
 					->between('1:00', '3:00');
