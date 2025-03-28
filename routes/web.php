@@ -27,7 +27,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\EndingInventoryController;
 use App\Http\Controllers\ExpenseController;
-use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LotController;
@@ -66,7 +65,6 @@ use App\Http\Controllers\BatchDeliveryController;
 use App\Http\Controllers\CustomerCategoryController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierDiscountController;
-use App\Http\Controllers\SupplierItemDiscountController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
@@ -146,7 +144,6 @@ use App\Models\EmployeeShift;
 use App\Models\EndingInventory;
 use App\Models\ExpiredInventory;
 use App\Models\FloatingInventory;
-use App\Models\GeneralInventory;
 use App\Models\InventoryAdjustment;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\InventoryWithdrawal;
@@ -174,11 +171,9 @@ use App\Models\Section;
 use App\Models\Size;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
-use App\Models\SupplierItemDiscount;
 use App\Models\Table;
 use App\Models\Team;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
 use App\Models\Variant;
 use App\Models\Warehouse;
 use App\Models\ServiceCharge;
@@ -196,6 +191,8 @@ use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeCommissionController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\GeneralInventoryController;
+use App\Http\Controllers\InventoryTransactionController;
 use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\ManualJournalController;
@@ -214,7 +211,9 @@ use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\SubscriptionPaymentController;
 use App\Http\Controllers\TaskController;
-use App\Models\PurchaseQuotation;
+use App\Models\Collection;
+use App\Models\GeneralInventory;
+use App\Models\InventoryTransaction;
 use App\Models\PurchaseQuotationItem;
 
 /*
@@ -334,8 +333,16 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::delete('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'destroy'])->middleware('can:forceDelete,endingInventory')->name('destroy');
     });
 
-    Route::name('generalInventories.')->group(function () {
-        Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->middleware('can:viewAny,' . GeneralInventory::class)->name('index');
+    Route::name('generalInventories.')->group(function() {
+      Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->middleware('can:viewAny,' . GeneralInventory::class)->name('index');
+    });
+
+    Route::name('inventoryTransactions.')->group(function () {
+        Route::get('inventory-transactions', [InventoryTransactionController::class, 'index'])->middleware('can:viewAny,' . InventoryTransaction::class)->name('index');
+        Route::get('inventory-transactions/items', [InventoryTransactionController::class, 'items'])->middleware('can:viewAny,' . InventoryTransaction::class)->name('items');
+        Route::get('inventory-transactions/users', [InventoryTransactionController::class, 'users'])->middleware('can:viewAny,' . InventoryTransaction::class)->name('users');
+        Route::get('inventory-transactions/sources', [InventoryTransactionController::class, 'sources'])->middleware('can:viewAny,' . InventoryTransaction::class)->name('sources');
+        Route::get('inventory-transactions/brands', [InventoryTransactionController::class, 'brands'])->middleware('can:viewAny,' . InventoryTransaction::class)->name('brands');
     });
 
     /**
