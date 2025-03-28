@@ -93,6 +93,16 @@ class Loan extends Model
         return $this->hasMany(CollectionTransaction::class);
     }
 
+    public function salaryLoanDetail()
+    {
+        return $this->hasOne(SalaryLoanDetail::class);
+    }
+
+    public function smeLoanDetail()
+    {
+        return $this->hasOne(SmeLoanDetail::class);
+    }
+
     public function scopeFilterByDate($query, $filter = null)
     {
         switch ($filter) {
