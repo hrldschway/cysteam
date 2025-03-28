@@ -7,9 +7,10 @@ use Illuminate\Http\Request;
 
 class GeneralInventoryController extends Controller
 {
-    public function index() {
-        $generalInventories = GeneralInventory::all();
-        
-        return $generalInventories->isEmpty() ? view('generalInventory.empty') : view('generalInventory.index');
-    }
+  public function index(Request $request)
+  {
+    $hasGeneralInventory = GeneralInventory::exists();
+
+    return view('generalInventory.index', compact('hasGeneralInventory'));
+  }
 }
