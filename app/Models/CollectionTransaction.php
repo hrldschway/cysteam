@@ -157,4 +157,9 @@ class CollectionTransaction extends Model
     {
         return $this->belongsTo(Cart::class);
     }
+
+    public function loanFundTransaction()
+    {
+        return $this->belongsTo(LoanFundTransaction::class);
+    }
 }
