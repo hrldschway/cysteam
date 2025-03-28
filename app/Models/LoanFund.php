@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class LoanFund extends Model
 {
@@ -30,6 +31,17 @@ class LoanFund extends Model
         'total_amount' => 'decimal:2',
         'available_amount' => 'decimal:2',
     ];
+
+    public function scopeSearchLoanFunds($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+                $query->whereNull('name') // Include records where name is NULL
+                    ->orWhere('name', 'like', '%' . $search . '%'); // Search in loan_funds.name
+            })
+            ->orWhereHas('user', function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%'); // Search in users.name
+            });
+    }
 
     /**
      * Get the user that manages the loan fund.

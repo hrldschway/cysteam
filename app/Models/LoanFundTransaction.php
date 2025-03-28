@@ -58,6 +58,16 @@ class LoanFundTransaction extends Model
         return $query->where('type', 'credit');
     }
 
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
+    }
+
+    public function collectionTransactions()
+    {
+        return $this->hasMany(CollectionTransaction::class);
+    }
+
     /**
      * Scope a query to only include debit transactions.
      *
