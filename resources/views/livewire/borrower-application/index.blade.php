@@ -212,6 +212,9 @@
                                             <th class="text-left whitespace-no-wrap">
                                                 Requested Amount
                                             </th>
+											<th class="text-left whitespace-no-wrap">
+                                                Income-to-Payment Ratio
+                                            </th>
                                             <th class="text-left whitespace-no-wrap">
                                                 RQMT Submitted
                                             </th>
@@ -285,6 +288,33 @@
                                                     @endif
                                                 </td>
 
+												                    
+                                                <td class="text-left whitespace-no-wrap">
+                                                    @php
+                                                        $ratioAssessment = $borrowerApplication->getIncomeToPaymentRatioAssessment();
+                                                    @endphp
+                                                    
+                                                    @if($ratioAssessment['description'] !== 'N/A')
+                                                        <div class="d-flex align-items-center">
+                                                            <span class="badge badge-{{ $ratioAssessment['class'] }} d-inline-block p-2" 
+                                                                  data-toggle="tooltip" 
+                                                                  data-placement="top" 
+                                                                  title="{{ $ratioAssessment['tooltip'] }}">
+                                                                {{ $ratioAssessment['description'] }}
+                                                                @if($ratioAssessment['icon'])
+                                                                    <i class="la {{ $ratioAssessment['icon'] }} ml-1"></i>
+                                                                @endif
+                                                            </span>
+                                                            <button class="btn btn-sm btn-icon ml-2" 
+                                                                wire:click="$emit('openModal', 'borrower-application.income-ratio-details', {{ json_encode(['borrowerApplicationId' => $borrowerApplication->id]) }})">
+                                                                <i class="la la-info-circle text-info"></i>
+                                                            </button>
+                                                        </div>
+                                                    @else
+                                                        <span class="text-muted">{{ $ratioAssessment['description'] }}</span>
+                                                    @endif
+                                                </td>
+                                                
                                                 <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         @if ($borrowerApplication->is_requirement_submitted)
