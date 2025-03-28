@@ -24,7 +24,7 @@ class IncomeRatioDetails extends ModalComponent
     
     public static function modalMaxWidth(): string
     {
-        return '3xl'; // Changed from 'md' to '3xl' for a much wider modal
+        return '4xl'; // Changed from 'md' to '3xl' for a much wider modal
     }
 
     public function render()
