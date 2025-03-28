@@ -55,6 +55,7 @@ class LoanFundService
 
                 // Log the transaction with the loan_id
                 $transaction = LoanFundTransaction::create([
+					'user_id' => auth()->user()->id,
                     'loan_fund_id' => $fund->id,
                     'loan_id'      => $loan->id,
                     'type'         => 'debit',
@@ -113,6 +114,7 @@ class LoanFundService
 
                 // Record the credit transaction
                 $creditTransaction = LoanFundTransaction::create([
+					'user_id' => auth()->user()->id,
                     'loan_fund_id' => $fund->id,
                     'loan_id'      => $loan->id,
 					'collection_transaction_id'      => $collectionTransaction->id,

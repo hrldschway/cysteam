@@ -16,6 +16,8 @@ class LoanFundTransaction extends Model
      */
     protected $fillable = [
         'loan_fund_id',
+		'collection_transaction_id',
+		'loan_id',
         'user_id',
         'type',
         'amount',

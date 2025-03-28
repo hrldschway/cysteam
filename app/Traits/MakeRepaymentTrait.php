@@ -11,6 +11,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Loan;
 use App\Models\Payment;
+use App\Services\Lending\LoanFundService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -80,6 +81,31 @@ trait MakeRepaymentTrait
 
             // Update loan balance and check if fully paid
             $this->updateLoanBalances($loan, $parentCollectionTransaction->collection_id);
+            
+            // For principal payments, record in loan fund transactions
+            if (($paymentType === PaymentAmountType::LENDING_LOAN_PRINCIPAL || 
+				$paymentType === PaymentAmountType::LENDING_LOAN_INTEREST ||
+				$paymentType === PaymentAmountType::LENDING_LOAN_VAT) && $amount > 0) {
+                try {
+                    // Get LoanFundService from the service container
+                    $loanFundService = app(LoanFundService::class);
+                    
+                    // Record the repayment in loan fund transactions
+                    $loanFundService->collectRepayment(
+                        $loan,
+                        $collectionTransaction,
+                        $amount,
+                        "$paymentType repayment for Loan #{$loan->loan_number}"
+                    );
+                } catch (\Exception $e) {
+                    // Log error but don't fail the transaction
+                    Log::error("Failed to record loan fund transaction: {$e->getMessage()}", [
+                        'loan_id' => $loan->id,
+                        'amount' => $amount,
+                        'exception' => $e
+                    ]);
+                }
+            }
         });
 
         return $collectionTransaction;
@@ -160,7 +186,7 @@ trait MakeRepaymentTrait
                 } else {
                     $parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
                     $parentCollectionTransaction->principal_balance = max($parentCollectionTransaction->principal_balance - $amount, 0);
-                }
+                 }
                 break;
             case PaymentAmountType::LENDING_LOAN_INTEREST:
                 $parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
@@ -441,6 +467,34 @@ trait MakeRepaymentTrait
             $collection->last_payment = $amount;
             $collection->last_payment_at = now();
             $collection->save();
+            
+            // Record penalty payment in loan fund transactions
+            if ($amount > 0) {
+                try {
+                    // Get loan for this transaction
+                    $loan = Loan::find($parentTransaction->loan_id);
+                    
+                    if ($loan) {
+                        // Get LoanFundService from the service container
+                        $loanFundService = app(LoanFundService::class);
+                        
+                        // Record the penalty payment in loan fund transactions
+                        $loanFundService->collectRepayment(
+                            $loan,
+                            $collectionTransaction,
+                            $amount,
+                            "Penalty payment for Loan #{$loan->loan_number}"
+                        );
+                    }
+                } catch (\Exception $e) {
+                    // Log error but don't fail the transaction
+                    Log::error("Failed to record penalty loan fund transaction: {$e->getMessage()}", [
+                        'loan_id' => $parentTransaction->loan_id,
+                        'amount' => $amount,
+                        'exception' => $e
+                    ]);
+                }
+            }
         });
         
         return $collectionTransaction;
