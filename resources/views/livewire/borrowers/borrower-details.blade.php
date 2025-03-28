@@ -111,7 +111,7 @@
                 <!--begin::Item-->
                 <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
                     <span class="mr-4">
-                        <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                        <i class="flaticon2-layers-2 display-4 text-muted font-weight-bold"></i>
                     </span>
                     <div class="d-flex flex-column text-dark-75">
                         <span class="font-weight-bolder font-size-sm">Total Loan</span>
@@ -147,22 +147,12 @@
                 <!--begin::Item-->
                 <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
                     <span class="mr-4">
-                        <i class="flaticon-file-2 display-4 text-muted font-weight-bold"></i>
+                        <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
                     </span>
-                    <div class="d-flex flex-column flex-lg-fill">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrower->loan_files_count }} Files</span>
-                        <a href="{{ route('borrowers.borrowerLoanFiles', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
-                    </div>
-                </div>
-                <!--end::Item-->
-                <!--begin::Item-->
-                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
-                    <span class="mr-4">
-                        <i class="flaticon-interface-4 display-4 text-muted font-weight-bold"></i>
-                    </span>
-                    <div class="d-flex flex-column">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrowerBankTransactionsCount }} Bank Transactions</span>
-                        <a href="{{ route('borrowers.borrowerBankTransactions', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
+                    <div class="d-flex flex-column text-dark-75">
+                        <span class="font-weight-bolder font-size-sm">Total Savings</span>
+                        <span class="font-weight-bolder font-size-h5">
+                        <span class="text-dark-50 font-weight-bold">@money($totalSavings, 'PHP')
                     </div>
                 </div>
                 <!--end::Item-->
@@ -180,7 +170,7 @@
                     <li class="nav-item">
                         <a class="nav-link active" data-toggle="tab" href="#loans_tab">
                             <span class="nav-icon">
-                                <i class="flaticon2-layers-1"></i>
+                                <i class="flaticon2-layers-2"></i>
                             </span>
                             <span class="nav-text">Loans</span>
                         </a>
@@ -191,6 +181,22 @@
                                 <i class="flaticon-piggy-bank"></i>
                             </span>
                             <span class="nav-text">Savings Accounts</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#transactions_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-interface-4"></i>
+                            </span>
+                            <span class="nav-text">Bank Transactions</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#files_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-file-2"></i>
+                            </span>
+                            <span class="nav-text">Files</span>
                         </a>
                     </li>
 					<li class="nav-item">
@@ -211,6 +217,12 @@
                 </div>
                 <div class="tab-pane fade" id="savings_tab" role="tabpanel">
                     @livewire('borrowers.borrower-savings-accounts', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
+                </div>
+				<div class="tab-pane fade" id="transactions_tab" role="tabpanel">
+                    @livewire('borrowers.borrower-bank-transactions', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-comments'))
+                </div>
+				<div class="tab-pane fade" id="files_tab" role="tabpanel">
+                    @livewire('borrowers.loanfiles-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-comments'))
                 </div>
 				<div class="tab-pane fade" id="comments_tab" role="tabpanel">
                     @livewire('comments.index', ['modelId' => $borrower->id, 'modelType' => get_class($borrower)], key('borrower-' . $borrower->id . '-comments'))
