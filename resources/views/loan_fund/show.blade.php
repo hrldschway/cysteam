@@ -19,9 +19,6 @@
         <div class="col-xl-4">
             <div class="card card-custom bg-primary gutter-b">
                 <div class="card-body">
-                    <span class="svg-icon svg-icon-white svg-icon-3x">
-                        <i class="fas fa-dollar-sign text-white"></i>
-                    </span>
                     <div class="text-white font-weight-bolder font-size-h2 mt-2">@money($loanFund->total_amount, 'PHP')</div>
                     <div class="text-white font-weight-bold mt-1">Total Fund Amount</div>
                 </div>
@@ -30,9 +27,6 @@
         <div class="col-xl-4">
             <div class="card card-custom bg-success gutter-b">
                 <div class="card-body">
-                    <span class="svg-icon svg-icon-white svg-icon-3x">
-                        <i class="fas fa-hand-holding-usd text-white"></i>
-                    </span>
                     <div class="text-white font-weight-bolder font-size-h2 mt-2">@money($loanFund->available_amount, 'PHP')</div>
                     <div class="text-white font-weight-bold mt-1">Available Amount</div>
                 </div>
@@ -41,9 +35,6 @@
         <div class="col-xl-4">
             <div class="card card-custom bg-warning gutter-b">
                 <div class="card-body">
-                    <span class="svg-icon svg-icon-white svg-icon-3x">
-                        <i class="fas fa-chart-pie text-white"></i>
-                    </span>
                     <div class="text-white font-weight-bolder font-size-h2 mt-2">{{ number_format(($loanFund->available_amount / max($loanFund->total_amount, 1)) * 100, 1) }}%</div>
                     <div class="text-white font-weight-bold mt-1">Fund Utilization</div>
                 </div>

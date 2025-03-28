@@ -33,9 +33,6 @@
                         </ul>
                     </div>
                 </div>
-                <button type="button" class="btn btn-primary font-weight-bolder" data-toggle="modal" data-target="#newTransactionModal">
-                    <i class="fas fa-plus"></i> New Transaction
-                </button>
             </div>
         </div>
   
@@ -56,8 +53,8 @@
                                     <label class="mr-3 mb-0 d-none d-md-block">Type:</label>
                                     <select class="form-control" wire:model="typeFilter">
                                         <option value="">All</option>
-                                        <option value="deposit">Deposits</option>
-                                        <option value="withdrawal">Withdrawals</option>
+                                        <option value="credit">Credit</option>
+                                        <option value="debit">Debit</option>
                                     </select>
                                 </div>
                             </div>
@@ -69,6 +66,8 @@
                                         <option value="today">Today</option>
                                         <option value="week">This Week</option>
                                         <option value="month">This Month</option>
+                                        <option value="last_2_months">Last 2 Months</option>
+                                        <option value="last_3_months">Last 3 Months</option>
                                     </select>
                                 </div>
                             </div>
@@ -78,41 +77,41 @@
             </div>
             
             <!-- Transaction Summary Cards -->
-            <div class="row mb-8">
+            <div class="row mb-5">
                 <div class="col-lg-4">
                     <div class="card card-custom bg-light-success card-stretch gutter-b">
-                        <div class="card-body">
+                        <div class="card-body py-3">
                             <span class="svg-icon svg-icon-success svg-icon-2x">
-                                <i class="fas fa-arrow-down fa-2x text-success"></i>
+                                <i class="fas fa-arrow-down text-success"></i>
                             </span>
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                                @money($transactions->where('type', 'deposit')->sum('amount') ?? 0, 'PHP')
+                            <span class="card-title font-weight-bolder text-dark-75 font-size-h4 mb-0 mt-2 d-block">
+                                @money($totalCredits ?? 0, 'PHP')
                             </span>
-                            <span class="font-weight-bold text-muted font-size-sm">Total Deposits</span>
+                            <span class="font-weight-bold text-muted font-size-sm">Total Credits</span>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-4">
                     <div class="card card-custom bg-light-danger card-stretch gutter-b">
-                        <div class="card-body">
+                        <div class="card-body py-3">
                             <span class="svg-icon svg-icon-danger svg-icon-2x">
-                                <i class="fas fa-arrow-up fa-2x text-danger"></i>
+                                <i class="fas fa-arrow-up text-danger"></i>
                             </span>
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                                @money($transactions->where('type', 'withdrawal')->sum('amount') ?? 0, 'PHP')
+                            <span class="card-title font-weight-bolder text-dark-75 font-size-h4 mb-0 mt-2 d-block">
+                                @money($totalDebits ?? 0, 'PHP')
                             </span>
-                            <span class="font-weight-bold text-muted font-size-sm">Total Withdrawals</span>
+                            <span class="font-weight-bold text-muted font-size-sm">Total Debits</span>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-4">
                     <div class="card card-custom bg-light-primary card-stretch gutter-b">
-                        <div class="card-body">
+                        <div class="card-body py-3">
                             <span class="svg-icon svg-icon-primary svg-icon-2x">
-                                <i class="fas fa-chart-line fa-2x text-primary"></i>
+                                <i class="fas fa-chart-line text-primary"></i>
                             </span>
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                                {{ $transactions->count() }}
+                            <span class="card-title font-weight-bolder text-dark-75 font-size-h4 mb-0 mt-2 d-block">
+                                {{ $transactionCount ?? 0 }}
                             </span>
                             <span class="font-weight-bold text-muted font-size-sm">Total Transactions</span>
                         </div>
@@ -162,13 +161,13 @@
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    @if(strtolower($transaction->type) == 'deposit')
+                                                    @if($transaction->type == 'credit')
                                                         <span class="label label-lg label-light-success label-inline font-weight-bold py-4">
-                                                            <i class="fas fa-arrow-down mr-1"></i> Deposit
+                                                            <i class="fas fa-arrow-down mr-1"></i> Credit
                                                         </span>
-                                                    @elseif(strtolower($transaction->type) == 'withdrawal')
+                                                    @elseif($transaction->type == 'debit')
                                                         <span class="label label-lg label-light-danger label-inline font-weight-bold py-4">
-                                                            <i class="fas fa-arrow-up mr-1"></i> Withdrawal
+                                                            <i class="fas fa-arrow-up mr-1"></i> Debit
                                                         </span>
                                                     @else
                                                         <span class="label label-lg label-light-info label-inline font-weight-bold py-4">
@@ -177,9 +176,9 @@
                                                     @endif
                                                 </td>
                                                 <td class="text-right">
-                                                    @if(strtolower($transaction->type) == 'deposit')
+                                                    @if($transaction->type == 'credit')
                                                         <span class="font-weight-bolder font-size-lg text-success">+@money($transaction->amount, 'PHP')</span>
-                                                    @elseif(strtolower($transaction->type) == 'withdrawal')
+                                                    @elseif($transaction->type == 'debit')
                                                         <span class="font-weight-bolder font-size-lg text-danger">-@money($transaction->amount, 'PHP')</span>
                                                     @else
                                                         <span class="font-weight-bolder font-size-lg">@money($transaction->amount, 'PHP')</span>
@@ -205,12 +204,6 @@
                                                                     <a href="#" class="navi-link">
                                                                         <span class="navi-icon"><i class="fas fa-eye"></i></span>
                                                                         <span class="navi-text">View Details</span>
-                                                                    </a>
-                                                                </li>
-                                                                <li class="navi-item">
-                                                                    <a href="#" class="navi-link">
-                                                                        <span class="navi-icon"><i class="fas fa-file-invoice"></i></span>
-                                                                        <span class="navi-text">Print Receipt</span>
                                                                     </a>
                                                                 </li>
                                                             </ul>
@@ -242,9 +235,6 @@
                                         </span>
                                         <div class="font-weight-bold font-size-h4 mb-3">No Transactions Found</div>
                                         <p class="text-dark-75 font-size-lg">There are currently no transactions for this loan fund.</p>
-                                        <button type="button" class="btn btn-primary mt-3" data-toggle="modal" data-target="#newTransactionModal">
-                                            <i class="fas fa-plus"></i> Add First Transaction
-                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -254,46 +244,5 @@
             </div>
         </div>
     </div>
-    
-    <!-- Modal for new transaction (for demonstration, you would need to implement the actual form) -->
-    <div class="modal fade" id="newTransactionModal" tabindex="-1" role="dialog" aria-labelledby="newTransactionModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="newTransactionModalLabel">New Transaction</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <i aria-hidden="true" class="ki ki-close"></i>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="form-group">
-                            <label>Transaction Type</label>
-                            <select class="form-control">
-                                <option value="deposit">Deposit</option>
-                                <option value="withdrawal">Withdrawal</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Amount</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">PHP</span>
-                                </div>
-                                <input type="text" class="form-control" placeholder="Enter amount">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Description</label>
-                            <textarea class="form-control" rows="3" placeholder="Enter transaction details"></textarea>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary font-weight-bold">Submit Transaction</button>
-                </div>
-            </div>
-        </div>
-    </div>
+
 </div>
