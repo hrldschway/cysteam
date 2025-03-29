@@ -207,7 +207,7 @@
                                                 <i class="la la-user text-primary mr-1"></i> Borrower
                                             </th>
                                             <th class="text-left whitespace-no-wrap font-weight-bolder text-uppercase text-dark-75 fs-7">
-                                                <i class="la la-dollar-sign text-primary mr-1"></i> Requested Amount
+                                                Requested Amount
                                             </th>
                                             <th class="text-left whitespace-no-wrap font-weight-bolder text-uppercase text-dark-75 fs-7">
                                                 <i class="la la-chart-pie text-primary mr-1"></i> Income Ratio
@@ -276,10 +276,10 @@
                                                     @if ($borrowerApplication->requested_amount)
                                                         <div class="d-flex align-items-center">
                                                             <div class="bg-light-primary rounded p-2 mr-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                                                <i class="la la-dollar-sign text-primary font-weight-boldest"></i>
+                                                                ₱
                                                             </div>
                                                             <span class="text-dark-75 line-height-sm font-weight-bolder font-size-lg">
-                                                                ₱ {{ number_format($borrowerApplication->requested_amount ?? 0, 2) }}
+                                                                {{ number_format($borrowerApplication->requested_amount ?? 0, 2) }}
                                                             </span>
                                                         </div>
                                                     @else
