@@ -106,6 +106,10 @@ class CreateLoanModal extends Component
         $this->validate();
 
         try {
+            // Get borrower name safely for PHP 7.x compatibility
+            $borrower = Borrower::find($this->borrowerId);
+            $borrowerName = $borrower ? $borrower->name : 'Borrower';
+            
             // Create basic loan
             $loan = Loan::create([
                 'borrower_id' => $this->borrowerId,
@@ -116,7 +120,7 @@ class CreateLoanModal extends Component
                 'repayment_frequency' => $this->repayment_frequency,
                 'loan_type' => $this->loan_type,
                 'state' => 'Processing', // Initial state
-                'disclosure_received_by' => Borrower::find($this->borrowerId)?->name ?? 'Borrower',
+                'disclosure_received_by' => $borrowerName,
             ]);
 
             // Create loan settings
