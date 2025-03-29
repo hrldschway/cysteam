@@ -6,6 +6,7 @@ use App\Models\Loan;
 use App\Models\LoanSetting;
 use App\Models\SalaryLoanDetail;
 use App\Models\SmeLoanDetail;
+use App\Models\Borrower;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Illuminate\Support\Facades\Log;
@@ -115,7 +116,7 @@ class CreateLoanModal extends Component
                 'repayment_frequency' => $this->repayment_frequency,
                 'loan_type' => $this->loan_type,
                 'state' => 'Processing', // Initial state
-                'disclosure_received_by' => Loan::find($this->borrowerId)?->borrower->name ?? 'Borrower',
+                'disclosure_received_by' => Borrower::find($this->borrowerId)?->name ?? 'Borrower',
             ]);
 
             // Create loan settings
