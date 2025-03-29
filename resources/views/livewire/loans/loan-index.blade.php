@@ -1,4 +1,10 @@
-<div class="col-md-12">
+<div class="col-md-12" id="loan-index-container" wire:init="loadLoans">
+    <!-- Include the create loan modal component without unnecessary keys -->
+    <livewire:loans.create-loan-modal />
+    
+    <!-- Debug indicator -->
+    <div id="loan-index-debug" style="display:none;">Modal event received: {{ $modalDebug ? 'Yes' : 'No' }}</div>
+    
     <div class="row">
         <div class="col-lg-9 pl-0">
             <div class="card card-custom shadow-none gutter-b">
@@ -422,6 +428,17 @@
     <script>
         $('#state').on('change', function(e) {
             @this.set('selectedState', e.target.value);
+        });
+        
+        // Simplified pause-updates handler
+        window.addEventListener('pause-updates', event => {
+            console.log('Updates paused');
+        });
+        
+        // Simple direct handler - remove multiple attempts that cause loops
+        window.addEventListener('trigger-loan-modal', event => {
+            console.log('Opening loan modal for borrower:', event.detail.borrowerId);
+            Livewire.emit('openCreateLoanModal', event.detail.borrowerId);
         });
     </script>
 @endpush
