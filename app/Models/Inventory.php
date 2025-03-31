@@ -164,9 +164,9 @@ class Inventory extends Model
     return $this->morphOne(GeneralInventory::class, 'source');
   }
 
-  public function inventoryTransaction()
+  public function inventoryTransactions()
   {
-    return $this->morphOne(InventoryTransaction::class, 'source');
+    return $this->morphMany(InventoryTransaction::class, 'source');
   }
 
   public function history()
