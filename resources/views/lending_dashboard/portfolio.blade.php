@@ -15,33 +15,57 @@
 @section('content')
 <div class="mb-5">
     <div class="row">
-        <div class="col-md-6">
-            <div class="card card-custom gutter-b">
-                <div class="card-body px-8 py-5 d-flex align-items-center rounded-md justify-content-between flex-wrap" style="background-color: #0170BF">
-                    <div class="mr-2">
+        <div class="col-md-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }}); background-color: #0170BF">
+                <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
+                    <div class="d-flex flex-col line-height-md mb-3">
                         <span class="font-weight-bolder font-size-h2 mb-0 text-white">@money($totalLoanReleases ?? 0, 'PHP')</span>
                         <div class="text-white font-size-md font-weight-bold">Total Loan Release</div>
                     </div>
-                    <a href="{{ route('lendingDashboards.loanReleases', 
-                        ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                        class="btn btn-sm font-weight-bold text-white" style="background-color: #F3B35C">
-                        View Released Loans
-                    </a>
+                    <div>
+                        <a href="{{ route('lendingDashboards.loanReleases', 
+                            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
+                            class="btn btn-sm font-weight-bold" style="background-color: #FFF">
+                            View Released Loans
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card card-custom gutter-b">
-                <div class="card-body px-8 py-5 d-flex align-items-center rounded-md justify-content-between flex-wrap">
-                    <div class="mr-2">
-                        <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">{{ formattedNumber($totalProcessingLoans) }}</span>
-                        <div class="text-dark-75 font-size-md font-weight-bold">Total <span class="text-warning">Processing</span> Loans</div>
+        <div class="col-md-4">
+            <div class="card card-custom bg-success bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+                <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
+                    <div class="d-flex flex-col line-height-md mb-3">
+                        <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">@money($totalLoanFunds, 'PHP')</span>
+                        <span class="text-dark-75 font-size-md font-weight-bold">Total Loan Funds</span>
                     </div>
-                    <a href="{{ route('loans.processingLoans', 
-                        ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                        class="btn btn-sm font-weight-bold btn-primary">
-                        View Processing Loans
-                    </a>
+                    <div>
+                        <a href="{{ route('loanFunds.index', 
+                            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
+                            class="btn btn-sm font-weight-bold btn-white">
+                            View Loan Funds
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom bg-warning bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+                <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
+                    <div class="d-flex flex-col line-height-md mb-3">
+                        <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">@money($totalSavingsAccountCurrentBalance, 'PHP')</span>
+                        <span class="text-dark-75 font-size-md font-weight-bold">Total Savings Accounts Balance</span>
+                    </div>
+                    <div>
+                        <a href="{{ route('savings-accounts.index', 
+                            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
+                            class="btn btn-sm font-weight-bold btn-white">
+                            View Savings Accounts
+                        </a>
+                    </div>
                 </div>
             </div>
         </div> 
@@ -380,10 +404,28 @@
     </div>
 </div>
 
+<div class="row gutter-b">
+    <div class="col-md-12">
+        <div class="card card-custom">
+            <div class="card-body px-8 py-5 d-flex align-items-center rounded-md justify-content-between flex-wrap">
+                <div class="mr-2">
+                    <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">{{ formattedNumber($totalProcessingLoans) }}</span>
+                    <div class="text-dark-75 font-size-md font-weight-bold">Total <span class="text-warning">Processing</span> Loans</div>
+                </div>
+                <a href="{{ route('loans.processingLoans', 
+                    ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
+                    class="btn btn-sm font-weight-bold btn-primary">
+                    View Processing Loans
+                </a>
+            </div>
+        </div>
+    </div> 
+</div>
+
 <div class="row">
     <div class="col-xl-12">
         <div class="card card-stretch gutter-b">
-            <div class="card-header align-items-center border-0 mt-4">
+            <div class="card-header align-items-center border-0">
                 <h3 class="align-items-start flex-column">
                     <span class="font-weight-bolder text-dark">Loans Released</span>
                 </h3>
