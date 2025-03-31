@@ -70,30 +70,51 @@ class AmortizationScheduleService
       $currentDate = $start->copy();
       $isFirstHalf = $day <= 15;
       
-      for ($i = 0; $i < $totalPayments; $i++) {
-        if ($i > 0) {
-          // If we started in first half (1-15), then even counts go to 15th, odd counts go to month end
-          // If we started in second half (16-31), then even counts go to month end, odd counts go to 15th
-          if ($isFirstHalf) {
-            if ($i % 2 === 0) {
-              // Even count - go to 15th of current month
-              $currentDate->day = 15;
+      // First payment is always the start date
+      $dates[] = $currentDate->format($dateFormat);
+      
+      // Special handling if start date is exactly on the 15th
+      $isExactly15th = $day === 15;
+      
+      // Calculate remaining payments
+      for ($i = 1; $i < $totalPayments; $i++) {
+        $currentDate = $start->copy();
+        
+        // Determine which point in the cycle we're at
+        $cyclePosition = $i % 2;  // 1 = first position after start, 0 = second position after start
+        $monthOffset = floor($i / 2);  // How many full months to advance
+        
+        if ($isFirstHalf) {
+          if ($isExactly15th) {
+            // If we started on the 15th:
+            // Next is end of same month, then 15th of next month, then end of next month, etc.
+            if ($cyclePosition === 1) {
+              // First position: end of the start month + monthOffset
+              $currentDate->addMonths($monthOffset)->endOfMonth();
             } else {
-              // Odd count - go to end of current month
-              $currentDate->endOfMonth();
-              // Then move to the next month for the next iteration
-              if ($i < $totalPayments - 1) {
-                $currentDate->addMonth()->startOfMonth();
-              }
+              // Second position: 15th of the next month + monthOffset
+              $currentDate->addMonths($monthOffset + 1)->day(15);
             }
           } else {
-            if ($i % 2 === 0) {
-              // Even count - go to end of current month
-              $currentDate->endOfMonth();
+            // If we started between 1st-14th:
+            // Next is 15th of same month, then end of month, then 15th of next month, etc.
+            if ($cyclePosition === 1) {
+              // First position: 15th of the start month + monthOffset
+              $currentDate->addMonths($monthOffset)->day(15);
             } else {
-              // Odd count - go to 15th of next month
-              $currentDate->addMonth()->day = 15;
+              // Second position: end of the start month + monthOffset
+              $currentDate->addMonths($monthOffset)->endOfMonth();
             }
+          }
+        } else {
+          // If we started in second half (16-31):
+          // Next is end of same month, then 15th of next month, etc.
+          if ($cyclePosition === 1) {
+            // First position: end of the start month + monthOffset
+            $currentDate->addMonths($monthOffset)->endOfMonth();
+          } else {
+            // Second position: 15th of the next month + monthOffset
+            $currentDate->addMonths($monthOffset + 1)->day(15);
           }
         }
         
