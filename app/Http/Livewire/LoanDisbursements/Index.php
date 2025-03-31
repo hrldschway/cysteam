@@ -22,10 +22,12 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'search' => ['except' => '']
+        'search' => ['except' => ''],
+        'filter' => ['except' => '']
     ];
 
     public $search;
+    public $filter = ''; // Track the current filter: '', 'highest', or 'recent'
 
     protected function getListeners()
     {
@@ -37,6 +39,17 @@ class Index extends Component
 
     public function updatedSearch()
     {
+        $this->resetPage();
+    }
+
+    public function updatedFilter()
+    {
+        $this->resetPage();
+    }
+
+    public function setFilter($filterValue)
+    {
+        $this->filter = $filterValue;
         $this->resetPage();
     }
 
@@ -146,6 +159,22 @@ class Index extends Component
                     $borrowerQuery->where('borrower_no', 'like', '%' . $this->search . '%');
                 });
             });
+        }
+        
+        // Apply sorting based on filter
+        switch ($this->filter) {
+            case 'highest':
+                $query->orderBy('approved_amount', 'desc');
+                break;
+                
+            case 'recent':
+                $query->orderBy('created_at', 'desc');
+                break;
+                
+            default:
+                // Default sort by application date (newest first)
+                $query->orderBy('created_at', 'desc');
+                break;
         }
         
         $borrowerApplications = $query->paginate(10);

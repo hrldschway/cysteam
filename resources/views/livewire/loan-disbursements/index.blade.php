@@ -15,22 +15,32 @@
                     </div>
                     <div class="dropdown dropdown-inline">
                         <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="la la-filter"></i>Filter
+                            <i class="la la-filter"></i>
+                            @if($filter == '')
+                                Filter
+                            @elseif($filter == 'highest')
+                                Highest Amount
+                            @elseif($filter == 'recent')
+                                Most Recent
+                            @endif
                         </button>
                         <div class="dropdown-menu dropdown-menu-md dropdown-menu-right">
                             <ul class="py-2 navi">
                                 <li class="navi-item">
-                                    <a href="#" class="navi-link">
+                                    <a href="#" wire:click.prevent="setFilter('')" class="navi-link {{ $filter == '' ? 'active' : '' }}">
+                                        <span class="navi-icon"><i class="la la-list"></i></span>
                                         <span class="navi-text">All Applications</span>
                                     </a>
                                 </li>
                                 <li class="navi-item">
-                                    <a href="#" class="navi-link">
+                                    <a href="#" wire:click.prevent="setFilter('highest')" class="navi-link {{ $filter == 'highest' ? 'active' : '' }}">
+                                        <span class="navi-icon"><i class="la la-sort-amount-down"></i></span>
                                         <span class="navi-text">Highest Amount</span>
                                     </a>
                                 </li>
                                 <li class="navi-item">
-                                    <a href="#" class="navi-link">
+                                    <a href="#" wire:click.prevent="setFilter('recent')" class="navi-link {{ $filter == 'recent' ? 'active' : '' }}">
+                                        <span class="navi-icon"><i class="la la-calendar-check"></i></span>
                                         <span class="navi-text">Most Recent</span>
                                     </a>
                                 </li>
@@ -238,6 +248,16 @@
     /* Remove problematic loading styles */
     [wire\:loading], [wire\:loading\.flex] {
         display: none !important; /* Force hide any default Livewire loaders */
+    }
+
+    /* Active filter styling */
+    .navi .navi-link.active {
+        background-color: #F3F6F9;
+        font-weight: bold;
+    }
+    
+    .navi .navi-link.active .navi-text {
+        color: #3699FF;
     }
 </style>
 @endpush
