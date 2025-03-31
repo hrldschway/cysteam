@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'assets.form')">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add"></i>
                     Create Asset
                 </button>
             </div>

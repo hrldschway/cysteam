@@ -13,7 +13,7 @@
                 @if (!$inventoryWithdrawal->is_submitted)
                     <button class="btn btn-sm btn-primary ml-2"
                         wire:click="$emit('openModal', 'inventory-withdrawals.inventory-withdrawal-items.form', {{ json_encode(['inventoryWithdrawalId' => $inventoryWithdrawal->id]) }})">
-                        <i class="la la-plus"></i>
+                        <i class="flaticon-add"></i>
                         Add Item
                     </button>
                 @endif

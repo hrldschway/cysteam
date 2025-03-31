@@ -45,7 +45,7 @@
                 @if($customerTab == 'discounts')
                     <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                         wire:click="$emit('openModal', 'customer.discounts.form', {{ json_encode(['customerId' => $customer->id]) }})">
-                        <i class="la la-plus"></i> Add Customer Discount
+                        <i class="flaticon-add"></i> Add Customer Discount
                     </button>
                 @endif
             </div>

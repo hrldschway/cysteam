@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'accounting.cash-flow.advance-projections.form', {{ json_encode(['type' => $type, 'cashflowTemplateId' => $cashflowTemplateId]) }})">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add"></i>
                     Create Projection
                 </button>
             </div>

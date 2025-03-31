@@ -13,7 +13,7 @@
                 </button>
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'salespersons.items.form', {{ json_encode(['salespersonId' => $salespersonId]) }})">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add"></i>
                     Attach item
                 </button>
             </div>

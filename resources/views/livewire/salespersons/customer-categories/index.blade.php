@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                     wire:click="$emit('openModal', 'salespersons.customer-categories.form')">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add"></i>
                     Add Customer Categories
                 </button>
             </div>

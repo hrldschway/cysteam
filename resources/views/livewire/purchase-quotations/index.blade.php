@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'purchase-quotations.form')" class="btn btn-sm btn-primary">
-                    <i class="la la-plus icon-md"></i>
+                    <i class="flaticon-add"></i>
                     Create Purchase Quotation
                 </button>
             </div>

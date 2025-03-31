@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 @if(auth()->user()->hasAnyRole(['Super Admin']))
                     <button wire:click="$emit('openModal', 'subscription-payments.advance-payment-form')" class="btn btn-sm btn-primary">
-                        <i class="la la-plus"></i>
+                        <i class="flaticon-add"></i>
                         Create Advance Payment(s)
                     </button>
                 @endif
