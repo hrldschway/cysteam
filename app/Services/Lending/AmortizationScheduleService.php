@@ -65,6 +65,45 @@ class AmortizationScheduleService
     $day = $start->day;
     $is30th = $day === 30;
 
+    // Handle bi-monthly payments (twice a month) differently
+    if ($frequency === RepaymentFrequencyEnum::BIMONTHLY) {
+      $currentDate = $start->copy();
+      $isFirstHalf = $day <= 15;
+      
+      for ($i = 0; $i < $totalPayments; $i++) {
+        if ($i > 0) {
+          // If we started in first half (1-15), then even counts go to 15th, odd counts go to month end
+          // If we started in second half (16-31), then even counts go to month end, odd counts go to 15th
+          if ($isFirstHalf) {
+            if ($i % 2 === 0) {
+              // Even count - go to 15th of current month
+              $currentDate->day = 15;
+            } else {
+              // Odd count - go to end of current month
+              $currentDate->endOfMonth();
+              // Then move to the next month for the next iteration
+              if ($i < $totalPayments - 1) {
+                $currentDate->addMonth()->startOfMonth();
+              }
+            }
+          } else {
+            if ($i % 2 === 0) {
+              // Even count - go to end of current month
+              $currentDate->endOfMonth();
+            } else {
+              // Odd count - go to 15th of next month
+              $currentDate->addMonth()->day = 15;
+            }
+          }
+        }
+        
+        $dates[] = $currentDate->format($dateFormat);
+      }
+      
+      return $dates;
+    }
+
+    // Original implementation for other frequencies
     for ($i = 0; $i < $totalPayments; $i++) {
       $date = $start->copy();
 
@@ -75,10 +114,6 @@ class AmortizationScheduleService
 
         case RepaymentFrequencyEnum::WEEKLY:
           $date->addWeeks($i);
-          break;
-
-        case RepaymentFrequencyEnum::BIMONTHLY:
-          $date->addMonthsNoOverflow($i * 2);
           break;
 
         case RepaymentFrequencyEnum::MONTHLY:
