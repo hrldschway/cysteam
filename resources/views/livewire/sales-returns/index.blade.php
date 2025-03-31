@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'sales-returns.form')">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add"></i>
                     Create Sales Return
                 </button>
             </div>

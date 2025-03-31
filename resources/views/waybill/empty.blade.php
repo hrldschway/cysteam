@@ -29,8 +29,8 @@
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
-                    <a class="btn btn-primary" href="{{ route('waybills.create') }}">
-                        <i class="icon-xl la la-plus"></i> Create Waybill
+                    <a class="btn btn-sm btn-primary" href="{{ route('waybills.create') }}">
+                        <i class="flaticon-add"></i> Create Waybill
                     </a>
                 </div>
             </div>

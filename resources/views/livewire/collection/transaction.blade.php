@@ -116,7 +116,7 @@
                                                     <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}"
                                                         class="navi-link">
                                                         <span class="navi-icon">
-                                                            <i class="la la-plus"></i>
+                                                            <i class="flaticon-add"></i>
                                                         </span>
                                                         <span class="navi-text">
                                                             Create Debt

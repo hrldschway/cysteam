@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <a href="{{ route('payableVouchers.create') }}" class="btn btn-sm btn-primary">
-                    <i class="la la-plus icon-md"></i>
+                    <i class="flaticon-add"></i>
                     Create Payable Voucher
                 </a>
             </div>

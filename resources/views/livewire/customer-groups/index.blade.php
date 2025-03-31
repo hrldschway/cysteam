@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'customer-groups.form')">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add"></i>
                     Create Customer Group
                 </button>
             </div>

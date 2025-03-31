@@ -115,7 +115,7 @@
                                                 <a href="{{ route('inventories.attachWarehouseForm', $inventory->id) }}"
                                                     class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
                                                     data-title="Attach Warehouse">
-                                                    <i class="la la-plus"></i>
+                                                    <i class="flaticon-add"></i>
                                                 </a>
                                             </div>
                                         @endif
