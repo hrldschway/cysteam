@@ -26,8 +26,9 @@
                     <div>
                         <a href="{{ route('lendingDashboards.loanReleases', 
                             ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                            class="btn btn-sm font-weight-bold" style="background-color: #FFF">
-                            View Released Loans
+                            class="btn btn-sm text-dark-75 btn-white">
+                            VIEW
+                            <i class="la la-arrow-right text-dark-75"></i>
                         </a>
                     </div>
                 </div>
@@ -44,8 +45,9 @@
                     <div>
                         <a href="{{ route('loanFunds.index', 
                             ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                            class="btn btn-sm font-weight-bold btn-white">
-                            View Loan Funds
+                            class="btn btn-sm text-dark-75 btn-white">
+                            VIEW
+                            <i class="la la-arrow-right text-dark-75"></i>
                         </a>
                     </div>
                 </div>
@@ -62,8 +64,9 @@
                     <div>
                         <a href="{{ route('savings-accounts.index', 
                             ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                            class="btn btn-sm font-weight-bold btn-white">
-                            View Savings Accounts
+                            class="btn btn-sm text-dark-75 btn-white">
+                            VIEW 
+                            <i class="la la-arrow-right text-dark-75"></i>
                         </a>
                     </div>
                 </div>
