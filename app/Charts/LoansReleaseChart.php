@@ -20,7 +20,7 @@ class LoansReleaseChart extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
-        $loans = Loan::query();
+        $loans = Loan::where('confirmed_amortization', true);
 
         $startDate = Carbon::today();
         $endDate = Carbon::today();
