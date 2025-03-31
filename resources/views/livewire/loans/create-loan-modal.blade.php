@@ -34,10 +34,10 @@
                                 <label>Repayment Frequency <span class="text-danger">*</span></label>
                                 <select wire:model="repayment_frequency" class="form-control @error('repayment_frequency') is-invalid @enderror">
                                     <option value="">Select frequency</option>
-                                    <option value="daily">Daily</option>
-                                    <option value="weekly">Weekly</option>
-                                    <option value="monthly">Monthly</option>
-                                    <option value="quarterly">Quarterly</option>
+                                    <option value="Daily">Daily</option>
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Bi-Monthly">Bi-Monthly</option>
+                                    <option value="Monthly">Monthly</option>
                                 </select>
                                 @error('repayment_frequency') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                             </div>

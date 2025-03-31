@@ -131,11 +131,11 @@ class BorrowerApplication extends Model
         }
         
         // Simple calculation based on loan amount and number of repayments
-        if ($loan->number_of_repayments > 0) {
+        if ($loan->terms > 0) {
             // Factor in the interest rate if available
             if ($loan->interest_rate > 0) {
                 $monthlyRate = $loan->interest_rate / 100 / 12;
-                $term = $loan->number_of_repayments;
+                $term = $loan->terms;
                 
                 // Use amortization formula: P * r * (1+r)^n / ((1+r)^n - 1)
                 $numerator = $loanAmount * $monthlyRate * pow(1 + $monthlyRate, $term);
@@ -147,7 +147,7 @@ class BorrowerApplication extends Model
             }
             
             // Fallback to simple division for equal payments without interest
-            return $loanAmount / $loan->number_of_repayments;
+            return $loanAmount / $loan->terms;
         }
         
         return null;

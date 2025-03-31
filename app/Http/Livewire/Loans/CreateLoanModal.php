@@ -117,10 +117,10 @@ class CreateLoanModal extends Component
                 'amount' => $this->amount,
                 'balance' => $this->amount,
                 'terms' => $this->terms,
+				'terms_type' => 'Monthly',
                 'repayment_frequency' => $this->repayment_frequency,
                 'loan_type' => $this->loan_type,
                 'state' => 'Processing', // Initial state
-                'disclosure_received_by' => $borrowerName,
             ]);
 
             // Create loan settings
