@@ -189,16 +189,6 @@ class BorrowerController extends Controller
 			foreach ($loan->amortizationSchedules as $amortizationSchedule) {
 				$this->collectionTransaction($amortizationSchedule, $amortizationSchedule->loan->borrower->customer, CollectionTransactionType::ADD(), (float) $amortizationSchedule->total_payment);
 			}
-
-			try {
-				// Get LoanFundService from the service container
-				$loanFundService = app(LoanFundService::class);
-				
-				// Record the repayment in loan fund transactions
-				$loanFundService->disburseLoan($loan, "Disbursement of Loan {$loan->loan_number}");
-			} catch (\Exception $e) {
-				// Log the error=
-			}
 		}); // End transaction
 	}
 
