@@ -12,6 +12,7 @@ use App\Http\Controllers\LoanFundController;
         Route::get('loans', [LoanController::class, 'index'])->name('index');
         Route::get('loans/create', [LoanController::class, 'create'])->name('create');
         Route::get('loans/make-repayment', [LoanController::class, 'makeRepayment'])->name('makeRepayment');
+        Route::get('loans/loan-disbursements', [LoanController::class, 'loanDisbursements'])->name('loanDisbursements');
 		Route::get('loans/{loan}/make-repayment', [LoanController::class, 'makeRepayment'])->name('loans.makeRepayment');
 		Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
         Route::get('loans/processing-loans', [LoanController::class, 'processingLoans'])->name('processingLoans');
