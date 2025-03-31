@@ -156,7 +156,15 @@ class LoanDetails extends Component
         $loanApplication = $this->getLoanApplication();
         $commentsCount = Comment::where('commentable_type', Loan::class)
             ->where('commentable_id', $loan->id)->count();
+            
+        // Check if we need to show amortization warning
+        $showAmortizationWarning = false;
+        if ($loanApplication && 
+            $loanApplication->state == BorrowerApplicationState::APPROVED && 
+            !$loan->confirmed_amortization) {
+            $showAmortizationWarning = true;
+        }
 
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'commentsCount'));
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'commentsCount', 'showAmortizationWarning'));
     }
 }

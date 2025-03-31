@@ -1,4 +1,33 @@
 <div>
+	<div class="d-flex flex-row row">
+		<div class="flex-row-fluid col-lg-12">
+			@if(isset($showAmortizationWarning) && $showAmortizationWarning)
+				<div class="card card-custom gutter-b" style="border-left: 4px solid #3699FF;">
+					<div class="card-body p-4">
+						<div class="d-flex align-items-center">
+							<div class="symbol symbol-40 symbol-light-primary mr-5">
+								<span class="symbol-label">
+									<span class="svg-icon svg-icon-lg svg-icon-primary">
+										<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+											<g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+												<rect x="0" y="0" width="24" height="24"/>
+												<path d="M12,21 C7.02943725,21 3,16.9705627 3,12 C3,7.02943725 7.02943725,3 12,3 C16.9705627,3 21,7.02943725 21,12 C21,16.9705627 16.9705627,21 12,21 Z M12,16 C12.5522847,16 13,15.5522847 13,15 C13,14.4477153 12.5522847,14 12,14 C11.4477153,14 11,14.4477153 11,15 C11,15.5522847 11.4477153,16 12,16 Z M12,9 C11.4477153,9 11,9.44771525 11,10 L11,12 C11,12.5522847 11.4477153,13 12,13 C12.5522847,13 13,12.5522847 13,12 L13,10 C13,9.44771525 12.5522847,9 12,9 Z" fill="#000000"/>
+											</g>
+										</svg>
+									</span>
+								</span>
+							</div>
+							<div class="d-flex flex-column flex-grow-1">
+								<span class="font-weight-bold text-dark-75 font-size-lg mb-1">Action Required</span>
+								<span class="text-muted font-weight-medium">This loan has been approved but no amortization schedule has been generated yet.</span>
+							</div>
+							<button wire:click="changeTabDisplay('amortizations')" class="btn btn-primary font-weight-bold py-2 px-6">Generate Schedule</button>
+						</div>
+					</div>
+				</div>
+			@endif
+		</div>
+	</div>
     <div class="d-flex flex-row row mb-7">
         <!--begin::Aside-->
         <div class="flex-row-auto offcanvas-mobile col-lg-4" id="kt_profile_aside">
