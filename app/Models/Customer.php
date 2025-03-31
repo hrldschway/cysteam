@@ -438,4 +438,9 @@ class Customer extends Model
     {
         return $this->belongsTo(CustomerGroup::class);
     }
+
+	public function savingsAccounts()
+    {
+        return $this->hasMany(SavingsAccounts::class);
+    }
 }

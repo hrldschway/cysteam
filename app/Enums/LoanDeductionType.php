@@ -20,6 +20,6 @@ final class LoanDeductionType extends Enum
     const INSURANCE =         'Insurance';
     const NOTARY_FEE =        'Notary Fee';
     const LAWYERS_FEE =       'Lawyers Fee';
-    const SAVINGS =           'Savings';
+    const SAVINGS_ACCOUNT =           'Savings Account';
     const OTHERS =            'Others';
 }
