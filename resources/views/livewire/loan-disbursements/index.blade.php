@@ -1,168 +1,243 @@
 <div>
-    <div class="card card-custom gutter-b">
-        <div class="card-header flex-wrap">
-            <div class="card-title d-flex justify-content-between">
-                <h3 class="card-label">
-                    Loan Disbursements
-                </h3>
-            </div>
-        </div>
-  
-        <div class="card-body pt-5">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="w-100 d-flex align-items-center">
-                        <div class="form-group mb-0" style="width: 100%">
-                            <div class="input-group">
-                                <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div> 
-                        </div>
+    <!-- Main Content Card -->
+    <div class="card card-custom shadow-sm">
+        <!-- Search and Filter Section -->
+        <div class="card-header py-5">
+            <h3 class="card-title align-items-start flex-column">
+                <span class="card-label font-weight-bolder font-size-h4 text-dark-75">Loan Disbursements</span>
+                <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage and process approved loans pending disbursement</span>
+            </h3>
+            <div class="card-toolbar">
+                <div class="d-flex align-items-center">
+                    <div class="input-icon mr-2">
+                        <input wire:model.debounce.500ms="search" type="text" class="form-control form-control-solid" placeholder="Search borrower name or number..."/>
+                        <span><i class="flaticon2-search-1 text-muted"></i></span>
                     </div>
-                    <div wire:loading class="col-md-12 mt-8">
-                        <div class="w-100 d-flex justify-content-center align-items-center">
-                            <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
-                            <span class="text-dark-75 text-xl">Loading...</span>
+                    <div class="dropdown dropdown-inline">
+                        <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="la la-filter"></i>Filter
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-md dropdown-menu-right">
+                            <ul class="py-2 navi">
+                                <li class="navi-item">
+                                    <a href="#" class="navi-link">
+                                        <span class="navi-text">All Applications</span>
+                                    </a>
+                                </li>
+                                <li class="navi-item">
+                                    <a href="#" class="navi-link">
+                                        <span class="navi-text">Highest Amount</span>
+                                    </a>
+                                </li>
+                                <li class="navi-item">
+                                    <a href="#" class="navi-link">
+                                        <span class="navi-text">Most Recent</span>
+                                    </a>
+                                </li>
+                            </ul>
                         </div>
-                    </div>
-                    <div wire:loading.remove class="col-md-12">
-                        @if ($borrowerApplications->isNotEmpty())
-                            <table
-                                class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                                <thead>
-                                    <th>Borrower</th>
-                                    <th>Loan Amount</th>
-                                    <th>Net Proceeds</th>
-                                    <th></th>
-                                </thead>
-                                <tbody>
-                                    @foreach ($borrowerApplications as $borrowerApplication)
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="symbol symbol-45 symbol-light-primary">
-                                                            <div class="symbol-label text-md">
-                                                                {{ getNameInitials($borrowerApplication->loan->borrower->name) }}
-                                                            </div>
-                                                        </div>
-                                                        <div class="ml-3 d-flex flex-col line-height-md">
-                                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-1">
-                                                                {{ $borrowerApplication->loan->borrower->name }}
-                                                            </span>
-                                                            <span class="text-md">
-                                                                <span class="text-dark-75 font-weight-bold">
-                                                                    <span class="text-muted">#</span>{{ $borrowerApplication->loan->borrower->borrower_no }}</span>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                @money($borrowerApplication->approved_amount, 'PHP')
-                                            </td>
-                                            <td>
-                                                @money($borrowerApplication->loan->net_proceeds, 'PHP')
-                                            </td>
-                                            <td>
-                                                <div class="d-flex justify-content-end align-items-center">
-                                                    <button wire:click="openReleaseDate({{ $borrowerApplication->id }})" class="btn btn-sm btn-primary">
-                                                        Release Disbursement
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                            @if(method_exists($borrowerApplications, 'links'))
-                                <div class="d-flex justify-content-center">
-                                    {{ $borrowerApplications->links() }}
-                                </div>
-                            @endif
-                        @else
-                            <div class="w-100 d-flex justify-content-center">
-                                <div class="d-flex flex-col align-items-center">
-                                    <span class="svg-icon svg-icon-primary svg-icon-8x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                            <rect x="0" y="0" width="24" height="24"/>
-                                            <path d="M3.5,21 L20.5,21 C21.3284271,21 22,20.3284271 22,19.5 L22,8.5 C22,7.67157288 21.3284271,7 20.5,7 L10,7 L7.43933983,4.43933983 C7.15803526,4.15803526 6.77650439,4 6.37867966,4 L3.5,4 C2.67157288,4 2,4.67157288 2,5.5 L2,19.5 C2,20.3284271 2.67157288,21 3.5,21 Z" fill="#000000" opacity="0.3"/>
-                                            <path d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z" fill="#000000"/>
-                                        </g>
-                                    </svg><!--end::Svg Icon--></span>
-                                    @if ($search)
-                                        <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
-                                    @else
-                                        <span class="text-lg text-dark mt-5">There are currently no loan disbursements.</span>
-                                    @endif
-                                </div>
-                            </div>
-                        @endif
                     </div>
                 </div>
             </div>
         </div>
+
+        <div class="card-body">
+            <!-- Data Display (always visible when loaded) -->
+            @if($borrowerApplications->isEmpty() && $search)
+                <!-- Empty search results display -->
+                <div class="d-flex flex-column align-items-center py-10">
+                    <span class="svg-icon svg-icon-6x svg-icon-primary opacity-25 mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                            <path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm0-9l-4 4-4-4V4h8v3.5z" fill="currentColor"></path>
+                        </svg>
+                    </span>
+                    <div class="d-flex flex-column align-items-center text-center">
+                        <h4 class="font-weight-bolder text-dark mb-2">No Results Found</h4>
+                        <p class="text-muted font-size-lg mb-4">No loan applications match your search <strong>"{{ $search }}"</strong></p>
+                        <button wire:click="$set('search', '')" class="btn btn-light-primary font-weight-bolder">
+                            <i class="la la-times"></i> Clear Search
+                        </button>
+                    </div>
+                </div>
+            @elseif($borrowerApplications->isEmpty())
+                <!-- No disbursements display -->
+                <div class="d-flex flex-column align-items-center py-10">
+                    <span class="svg-icon svg-icon-6x svg-icon-primary opacity-25 mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                            <path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm0-9l-4 4-4-4V4h8v3.5z" fill="currentColor"></path>
+                        </svg>
+                    </span>
+                    <div class="d-flex flex-column align-items-center text-center">
+                        <h4 class="font-weight-bolder text-dark mb-2">No Pending Disbursements</h4>
+                        <p class="text-muted font-size-lg mb-4">There are currently no approved loans awaiting disbursement</p>
+                        <a href="/borrowers/borrower-applications" class="btn btn-light-primary font-weight-bolder">
+                            <i class="la la-arrow-left"></i> Return to Loan Applications
+                        </a>
+                    </div>
+                </div>
+            @else
+                <!-- Results Table -->
+                <div class="table-responsive">
+                    <table class="table table-vertical-center">
+                        <thead>
+                            <tr class="text-uppercase">
+                                <th style="min-width: 250px">Borrower</th>
+                                <th>Application Date</th>
+                                <th>Loan Amount</th>
+                                <th>Deductions</th>
+                                <th>Net Proceeds</th>
+                                <th class="text-center" style="width: 200px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($borrowerApplications as $borrowerApplication)
+                                <tr class="font-weight-bold">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-50 symbol-light-primary mr-4">
+                                                <span class="symbol-label font-size-h5">
+                                                    {{ getNameInitials($borrowerApplication->loan->borrower->name) }}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <a href="{{ route('loans.show', $borrowerApplication->loan->id) }}" class="text-dark-75 font-size-h6 font-weight-bolder text-hover-primary">
+                                                    {{ $borrowerApplication->loan->borrower->name }}
+                                                </a>
+                                                <div class="d-flex align-items-center mt-1">
+                                                    <span class="label label-inline label-light-success font-weight-bolder">
+                                                        #{{ $borrowerApplication->loan->borrower->borrower_no }}
+                                                    </span>
+                                                    <span class="ml-2 text-muted">{{ $borrowerApplication->loan->borrower->mobile_number ?? 'No phone' }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted">
+                                        <span class="text-dark-75">{{ \Carbon\Carbon::parse($borrowerApplication->created_at)->format('M d, Y') }}</span><br>
+                                        <small>{{ \Carbon\Carbon::parse($borrowerApplication->created_at)->diffForHumans() }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="text-dark-75 font-size-h6 font-weight-boldest">
+                                            @money($borrowerApplication->approved_amount ?? 0, 'PHP')
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @php
+                                            $deductions = $borrowerApplication->approved_amount - ($borrowerApplication->loan->net_proceeds ?? 0);
+                                        @endphp
+                                        <span class="text-dark-75 font-size-h6 font-weight-boldest text-danger">
+                                            -@money($deductions, 'PHP')
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="text-dark-75 font-size-h6 font-weight-boldest text-success">
+                                            @money($borrowerApplication->loan->net_proceeds ?? 0, 'PHP')
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{{ route('loans.show', $borrowerApplication->loan->id) }}" 
+                                           class="btn btn-icon btn-light-primary btn-sm mr-2" 
+                                           data-toggle="tooltip" 
+                                           data-placement="top" 
+                                           title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button" 
+                                            class="btn btn-primary btn-sm font-weight-bolder px-4"
+                                            wire:click="$emit('openDisbursementModal', {{ $borrowerApplication->id }})">
+                                            <i class="far fa-money-bill-alt mr-1"></i> Disburse
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                
+                @if(method_exists($borrowerApplications, 'links'))
+                    <div class="d-flex justify-content-center mt-5">
+                        {{ $borrowerApplications->links() }}
+                    </div>
+                @endif
+            @endif
+
+            <!-- Fixed Loading Overlay -->
+            <div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.7); z-index: 9999; justify-content: center; align-items: center;">
+                <div style="background: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,0.1); text-align: center;">
+                    <div class="spinner spinner-primary spinner-lg"></div>
+                    <div class="mt-3">Loading data...</div>
+                </div>
+            </div>
+        </div>
     </div>
+    
+    @livewire('loan-disbursements.disbursement-modal')
 </div>
 
 @push('scripts')
 <script>
     $(document).ready(function() {
-        window.addEventListener('release-date-input-field', function(event) {
-            Swal.fire({
-                title: 'Release Date',
-                icon: 'question',
-                type: 'question',
-                html: '<input id="release-datepicker" placeholder="Enter release date." readonly class="swal2-input">',
-                customClass: 'swal2-overflow',
-                confirmButtonText: 'Save',
-                cancelButtonText: 'Cancel',
-                showCancelButton: true,
-                showCloseButton: true,
-                reverseButtons: true,
-                onOpen: function() {
-                    const arrows = {
-                        leftArrow: '<i class="la la-angle-left"></i>',
-                        rightArrow: '<i class="la la-angle-right"></i>'
-                    }
-                    $('#release-datepicker').datepicker({
-                        autoclose: true,
-                        clearBtn: true,
-                        endDate: event.detail.borrowerApplication?.received_date,
-                        orientation: "top left",
-                        templates: arrows,
-                        format: {
-                            toDisplay: function(date, format, language) {
-                                const d = new Date(date);
-                                return d.toLocaleString('en-US', {
-                                    month: 'long',
-                                    day: 'numeric',
-                                    year: 'numeric'
-                                });
-                            },
-                            toValue: function(date, format, language) {
-                                const d = new Date(date);
-                                return new Date(d);
-                            }
-                        }
-                    });
-                    if (event.detail.borrowerApplication?.released_date) {
-                        $('#release-datepicker').datepicker('setUTCDate',
-                            new Date(event.detail.borrowerApplication.released_date));
-                    }
-                }
-            }).then(function(result) {
-                if (result.value) {
-                    @this.saveBorrowerApplicationReleaseDate(
-                        event.detail.borrowerApplication.id,
-                        $('#release-datepicker').val()
-                    );
-                }
-            });
+        $('[data-toggle="tooltip"]').tooltip();
+        
+        // Custom loading indicator handling
+        Livewire.hook('message.sent', () => {
+            document.getElementById('loadingOverlay').style.display = 'flex';
         });
+        
+        Livewire.hook('message.processed', () => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        });
+        
+        // Fallback to hide loader if something goes wrong
+        setTimeout(() => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }, 3000);
     });
 </script>
+
+<style>
+    .min-h-150px {
+        min-height: 150px;
+    }
+    
+    .table th, .table td {
+        vertical-align: middle;
+        padding: 1.25rem;
+    }
+    
+    .table th {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #B5B5C3;
+        background-color: #F3F6F9;
+        border-top: 0;
+    }
+    
+    .table tr {
+        border-bottom: 1px solid #EBEDF3;
+    }
+    
+    .table tr:last-child {
+        border-bottom: none;
+    }
+    
+    .symbol-light-primary .symbol-label {
+        background-color: rgba(54, 153, 255, 0.1);
+        color: #3699FF;
+    }
+
+    .card-body {
+        position: relative;
+        min-height: 200px;
+    }
+
+    .bg-opacity-75 {
+        opacity: 0.75;
+    }
+
+    /* Remove problematic loading styles */
+    [wire\:loading], [wire\:loading\.flex] {
+        display: none !important; /* Force hide any default Livewire loaders */
+    }
+</style>
 @endpush
-  
