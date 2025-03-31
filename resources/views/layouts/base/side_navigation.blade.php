@@ -172,6 +172,22 @@
                             <i class="menu-arrow"></i>
                             <ul class="menu-subnav">
                                 <li class="menu-item menu-item-submenu
+                                    @route('loans.loanDisbursements') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('loans.loanDisbursements') }}" class="menu-link menu-toggle">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Loan Disbursements</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="menu-submenu ">
+                            <i class="menu-arrow"></i>
+                            <ul class="menu-subnav">
+                                <li class="menu-item menu-item-submenu
                                     @route('loans.loanCalculator') menu-item-active @endroute"
                                     aria-haspopup="true" data-menu-toggle="hover">
                                     <a href="{{ route('loans.loanCalculator') }}" class="menu-link menu-toggle">
