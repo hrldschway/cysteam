@@ -162,7 +162,7 @@ class LendingDashboardController extends Controller
 
         $totalLoanReleases = BorrowerApplication::when($start && $end, function ($query) use ($start, $end) {
                 $query->whereBetween('released_date', [$start, $end]);
-            })->where('state', '!=', BorrowerApplicationState::REJECTED)->sum('approved_amount');
+            })->where('state', '==', BorrowerApplicationState::APPROVED)->sum('approved_amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
@@ -217,7 +217,7 @@ class LendingDashboardController extends Controller
             ->groupBy('account_title_id')->get();
 
         $totalProcessingLoans = Loan::where('state', LoanState::PROCESSING)->count();
-        $totalSavingsAccountCurrentBalance = SavingsAccounts::whereHas('borrower')->sum('current_balance');
+        $totalSavingsAccountCurrentBalance = SavingsAccounts::whereHas('customer')->sum('current_balance');
         $totalLoanFunds = LoanFund::sum('available_amount');
 
         return view('lending_dashboard.portfolio', compact(
