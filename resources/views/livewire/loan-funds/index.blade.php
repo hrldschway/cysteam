@@ -7,6 +7,11 @@
                 </h3>
             </div>
             <div class="card-toolbar">
+                <button class="btn btn-sm btn-success mr-2"
+                wire:click="$emit('openModal', 'loan-funds.transaction-form')">
+                    <i class="flaticon2-exchange"></i>
+                    Transaction
+                </button>
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'loan-funds.form')">
                     <i class="flaticon-add"></i>
@@ -129,4 +134,3 @@
         </div>
     </div>
 </div>
-  
