@@ -36,6 +36,8 @@ class CreateLoanModal extends Component
     public $annual_income;
     public $net_profit;
 
+	public $borrower;
+
     protected $listeners = ['openCreateLoanModal' => 'openModal'];
 
     protected $rules = [
@@ -76,7 +78,7 @@ class CreateLoanModal extends Component
         $this->borrowerId = $borrowerId;
         $this->resetForm();
         $this->showModal = true;
-        
+        $this->borrower = Borrower::find($this->borrowerId);
         // Just dispatch the single event needed
         $this->dispatchBrowserEvent('modal-opened');
     }
@@ -106,10 +108,6 @@ class CreateLoanModal extends Component
         $this->validate();
 
         try {
-            // Get borrower name safely for PHP 7.x compatibility
-            $borrower = Borrower::find($this->borrowerId);
-            $borrowerName = $borrower ? $borrower->name : 'Borrower';
-            
             // Create basic loan
             $loan = Loan::create([
                 'borrower_id' => $this->borrowerId,
@@ -170,6 +168,8 @@ class CreateLoanModal extends Component
 
     public function render()
     {
+
+		$this->employer_name = $this->borrower->customer->company ?? '';
         return view('livewire.loans.create-loan-modal');
     }
 }
