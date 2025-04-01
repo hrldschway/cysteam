@@ -85,26 +85,32 @@ trait MakeRepaymentTrait
             // For principal payments, record in loan fund transactions
             if (($paymentType === PaymentAmountType::LENDING_LOAN_PRINCIPAL || 
 				$paymentType === PaymentAmountType::LENDING_LOAN_INTEREST ||
-				$paymentType === PaymentAmountType::LENDING_LOAN_VAT) && $amount > 0) {
-                try {
-                    // Get LoanFundService from the service container
-                    $loanFundService = app(LoanFundService::class);
-                    
-                    // Record the repayment in loan fund transactions
-                    $loanFundService->collectRepayment(
-                        $loan,
-                        $collectionTransaction,
-                        $amount,
-                        "$paymentType repayment for Loan #{$loan->loan_number}"
-                    );
-                } catch (\Exception $e) {
-                    // Log error but don't fail the transaction
-                    Log::error("Failed to record loan fund transaction: {$e->getMessage()}", [
-                        'loan_id' => $loan->id,
-                        'amount' => $amount,
-                        'exception' => $e
-                    ]);
-                }
+				$paymentType === PaymentAmountType::LENDING_LOAN_VAT ||
+				$paymentType === PaymentAmountType::PENALTY ||
+				$paymentType === PaymentAmountType::PENALTY_VAT ||
+				$paymentType === PaymentAmountType::LENDING_PROCESSING_FEE) && $amount > 0) {
+
+					if(ENV('LOAN_FUND') == 1){
+						try {
+							// Get LoanFundService from the service container
+							$loanFundService = app(LoanFundService::class);
+							
+							// Record the repayment in loan fund transactions
+							$loanFundService->collectRepayment(
+								$loan,
+								$collectionTransaction,
+								$amount,
+								"$paymentType repayment for Loan #{$loan->loan_number}"
+							);
+						} catch (\Exception $e) {
+							// Log error but don't fail the transaction
+							Log::error("Failed to record loan fund transaction: {$e->getMessage()}", [
+								'loan_id' => $loan->id,
+								'amount' => $amount,
+								'exception' => $e
+							]);
+                		}
+					}
             }
         });
 

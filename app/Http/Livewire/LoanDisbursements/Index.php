@@ -56,6 +56,7 @@ class Index extends Component
     public function saveBorrowerApplicationReleaseDate(int $borrowerApplicationId, $releasedDate, $selectedSavingsAccounts = [])
     {
         if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
+            
             $editMode = $borrowerApplication->released_date ? true : false;
             $borrowerApplication->released_date = Carbon::parse($releasedDate)->format('Y-m-d');
             $borrowerApplication->save();
@@ -69,6 +70,9 @@ class Index extends Component
                 $loan->state = LoanState::OPEN;
                 $loan->save();
             }
+
+			$loanFundService = app(LoanFundService::class);
+            $loanFundService->disburseLoan($loan, "Disbursement of Loan {$borrowerApplication->approved_amount}");
 
             // Get the SavingsAccountsService instance
             $savingsAccountsService = app(SavingsAccountsService::class);
@@ -125,11 +129,17 @@ class Index extends Component
                     $collectionTransaction->payment_type = $loanDeduction->loan_deduction_type;
                     $collectionTransaction->due_date_at = $borrowerApplication->released_date;
                     $collectionTransaction->save();
+
+		
+					 // Record the repayment in loan fund transactions
+					 $loanFundService->collectRepayment(
+						 $loan,
+						 $collectionTransaction,
+						 $loanDeduction->amount,
+						 "Deduction collection from Loan #{$loan->loan_number}"
+					 );
                 }
             }
-            
-            $loanFundService = app(LoanFundService::class);
-            $loanFundService->disburseLoan($loan, "Disbursement of Loan {$borrowerApplication->approved_amount}");
 
             $this->alert('success', '', [
                 'position' => 'center',

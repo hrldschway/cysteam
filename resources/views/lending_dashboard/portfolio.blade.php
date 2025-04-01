@@ -34,6 +34,7 @@
                 </div>
             </div>
         </div>
+		@if (ENV('LOAN_FUND'))
         <div class="col-md-4">
             <div class="card card-custom bg-success bgi-no-repeat gutter-b"
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
@@ -53,6 +54,7 @@
                 </div>
             </div>
         </div>
+		@endif
         <div class="col-md-4">
             <div class="card card-custom bg-warning bgi-no-repeat gutter-b"
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
