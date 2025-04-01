@@ -162,7 +162,7 @@ class LendingDashboardController extends Controller
 
         $totalLoanReleases = BorrowerApplication::when($start && $end, function ($query) use ($start, $end) {
                 $query->whereBetween('released_date', [$start, $end]);
-            })->where('state', '==', BorrowerApplicationState::APPROVED)->sum('approved_amount');
+            })->where('state', '=', BorrowerApplicationState::APPROVED)->sum('approved_amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
