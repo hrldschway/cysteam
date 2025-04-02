@@ -1,61 +1,182 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Business System Documentation
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+## Overview
 
-## About Laravel
+This business system is built using the **Laravel framework** and **PHP 7.4.33**, designed to streamline core business processes. The system features modules for managing **Inventory**, **Purchases**, **Collections**, and **Payables**, providing a centralized platform to optimize business operations.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Core Functionalities
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. **Inventory Management**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The **Inventory Management** module enables businesses to track and manage their stock levels in real time. Key features include:
 
-## Learning Laravel
+- **Real-time Inventory Tracking**: Monitor stock levels, view current quantities, and receive alerts for low stock levels.
+- **Stock Adjustments**: Admin users can manually adjust stock levels for discrepancies or corrections.
+- **Product Details Management**: Store detailed information about each product, such as SKU, price, description, and vendor.
+- **Inventory Reporting**: Generate inventory reports showing stock movements, sales trends, and low-stock alerts.
+- **Barcode Scanning**: Support for barcode scanning to quickly update inventory records.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 2. **Purchase Management**
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+The **Purchase Management** module allows businesses to record and manage their purchases efficiently. Features include:
 
-## Laravel Sponsors
+- **Vendor Management**: Maintain a list of vendors, including contact details, terms, and purchase history.
+- **Purchase Orders**: Create and manage purchase orders, track the status of orders, and receive notifications when items are delivered.
+- **Order Processing**: Record purchases and update inventory levels automatically upon receiving items.
+- **Invoice Tracking**: Link purchase orders to invoices and track payments due or made.
+- **Purchase Reporting**: Generate reports on purchase activity, supplier performance, and spending trends.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+### 3. **Collection Management**
 
-### Premium Partners
+The **Collection Management** module helps businesses manage customer collections, monitor outstanding payments, and automate reminders. Key functionalities include:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[OP.GG](https://op.gg)**
+- **Customer Management**: Manage customer information, including contact details, credit limits, and past transactions.
+- **Outstanding Balances**: Track customer balances and payments due for specific invoices.
+- **Automated Notifications**: Send automated reminders for upcoming or overdue payments via email or SMS.
+- **Payment History**: Record customer payments and update outstanding balances in real time.
+- **Reporting**: Generate collection reports to analyze outstanding balances, payment trends, and collection performance.
 
-## Contributing
+### 4. **Payable Management**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The **Payable Management** module helps businesses manage their liabilities and track payments due to vendors and service providers. Features include:
 
-## Code of Conduct
+- **Vendor Payables**: Manage payments due to vendors, track amounts owed, and record payments.
+- **Payment Reminders**: Set up payment reminders to ensure timely payments and avoid late fees.
+- **Invoice Reconciliation**: Match invoices to payments and update payable records automatically.
+- **Payment History**: Record and track all payments made to vendors.
+- **Payable Reporting**: Generate reports on liabilities, overdue payments, and payment history.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Installation & Setup
 
-## Security Vulnerabilities
+### Prerequisites
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **PHP**: 7.4.33
+- **Composer**: Latest version
+- **Database**: MySQL 5.7+ or MariaDB
+- **Web Server**: Apache or NGINX
+
+### Steps to Set Up
+
+1. **Clone the Repository**
+
+   ```bash
+   git clone https://github.com/your-repo/business-system.git
+   cd business-system
+
+   ```
+
+2. **Install Dependencies**
+
+   ```bash
+   composer install
+
+   ```
+
+3. **Create and Configure the .env File Copy the example environment file and update the database settings.**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Modify the .env file with your database credentials, email settings, and other environment-specific configurations.
+
+4. **Generate Application Key Laravel requires an application key to secure user sessions and other encrypted data.**
+
+   ```bash
+   php artisan key:generate
+   ```
+
+5. **Run Database Migrations Apply the database migrations to create necessary tables.**
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+6. **Serve the Application Start the Laravel development server:**
+
+   ```bash
+   php artisan serve
+   ```
+
+7. **Access the System Open your browser and navigate to http://localhost:8000 to access the application.**
+
+# Admin Panel Usage Guide
+
+## Accessing the Admin Panel
+
+- **Login**: Use the default admin credentials (as defined during seeding or registration) to access the admin panel.
+
+## Dashboard Overview
+
+- The dashboard provides a comprehensive overview of:
+  - Inventory levels
+  - Outstanding payables
+  - Recent purchases
+
+## Inventory Management
+
+- **Navigation**: Access the Inventory menu to:
+  - Add new inventory records
+  - Update existing records
+  - View inventory levels
+- **Barcode Scanner Feature**: Utilize the barcode scanner to quickly update product stock levels.
+
+## Purchase Management
+
+- **Navigation**: Go to Purchases to:
+  - Create new purchase orders
+  - Manage vendors
+  - Track incoming stock
+- **Purchase Recording**: Record purchases and link them to invoices for streamlined payable tracking.
+
+## Collection Management
+
+- **Access**: Navigate to Collections to:
+  - View customer balances
+  - Send reminders
+  - Track payments
+- **Automated Notifications**: Set up notifications for overdue payments to ensure timely collections.
+
+## Payable Management
+
+- **Navigation**: Head to Payables to:
+  - Manage vendor payments
+  - Track liabilities
+  - Generate payment reports
+
+## Troubleshooting Guide
+
+### Common Issues and Solutions
+
+#### Database Connection Failed
+
+- **Solution**: Verify that the database settings in `.env` are correct and the database server is running.
+
+#### Class 'App\Models\...' not found
+
+- **Solution**: Run `composer dump-autoload` to regenerate the autoloader.
+
+#### Asset Compilation Errors
+
+- **Solution**: Run `npm install` and `npm run dev` to compile assets.
+
+#### Permission Denied
+
+- **Solution**: Ensure the `storage` and `bootstrap/cache` directories have appropriate write permissions:
+  ```bash
+  chmod -R 775 storage bootstrap/cache
+  ```
+
+## Dependencies
+
+- **Laravel**: 7.x (the system is built on Laravel 7.x)
+- **PHP**: 7.4.33
+- **Composer**: Latest version for dependency management
+- **MySQL**: 5.7+ (or MariaDB)
+- **Redis**: Optional, for caching purposes
+- **Node.js**: Required for asset management (if applicable)
+- **NPM**: For compiling front-end assets (Vue.js or other libraries)
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- This project is licensed under the MIT License.
