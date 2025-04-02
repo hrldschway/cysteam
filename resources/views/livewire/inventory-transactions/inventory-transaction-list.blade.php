@@ -159,7 +159,7 @@
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    {{ $inventoryTransaction->id }}
+                                                    {{ $inventoryTransaction->transaction_code }}
                                                 </div>
                                             </td>
 
@@ -170,53 +170,9 @@
                                             </td>
 
                                             <td>
-                                                @if ($inventoryTransaction->source)
-                                                    <div class="pb-2">
-                                                        @if ($inventoryTransaction->source_type == App\Models\CartItem::class)
-                                                            <a
-                                                                href="{{ route('cart.details', $inventoryTransaction->source->cart->id) }}">
-                                                                POS
-                                                            </a>
-                                                        @elseif($inventoryTransaction->source_type == App\Models\ReceiptEntry::class)
-                                                            <a
-                                                                href="{{ route('purchaseOrders.show', $inventoryTransaction->source->purchaseOrderItem->purchaseOrder->id) }}">
-                                                                Receipt Entry
-                                                            </a>
-                                                        @elseif($inventoryTransaction->source_type == App\Models\InventoryCountDiscrepancy::class)
-                                                            <a
-                                                                href="{{ route('inventoryCountDiscrepancies.index', ['id' => $inventoryTransaction->source_id]) }}">
-                                                                Inventory Count Discrepancy
-                                                            </a>
-                                                        @elseif($inventoryTransaction->source_type == App\Models\TruckingItem::class)
-                                                            <a
-                                                                href="{{ route('truckings.endingInventory', $inventoryTransaction->source->trucking->id) }}">
-                                                                Trucking
-                                                            </a>
-                                                        @elseif($inventoryTransaction->source_type == App\Models\Refund::class)
-                                                            <a
-                                                                href="{{ route('reports.refunds', ['id' => $inventoryTransaction->source->id]) }}">
-                                                                Refunds
-                                                            </a>
-                                                        @elseif($inventoryTransaction->source_type == App\Models\AdjustmentRequestItem::class)
-                                                            <a
-                                                                href="{{ route('adjustments.show', $inventoryTransaction->source->adjustmentRequest->adjustment->id) }}">
-                                                                Adjustments
-                                                            </a>
-                                                        @elseif($inventoryTransaction->source_type == App\Models\InventoryWithdrawalItem::class)
-                                                            <a
-                                                                href="{{ route('inventoryWithdrawals.show', $inventoryTransaction->source->inventoryWithdrawal->id) }}">
-                                                                Inventory Withdrawal Item
-                                                            </a>
-                                                        @elseif(Route::has(lcfirst(Str::plural(class_basename($inventoryTransaction->source))) . '.show'))
-                                                            <a
-                                                                href="{{ route(lcfirst(Str::plural(class_basename($inventoryTransaction->source))) . '.show', $inventoryTransaction->source->id) }}">
-                                                                {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($inventoryTransaction->source_type)) }}
-                                                            </a>
-                                                        @else
-                                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($inventoryTransaction->source_type)) }}
-                                                        @endif
-                                                    </div>
-                                                @endif
+                                                <a href={{ $inventoryTransaction->source_url }}>
+                                                    {{ $inventoryTransaction->source_label }}
+                                                </a>
                                             </td>
 
                                             <td>
