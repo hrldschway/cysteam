@@ -27,7 +27,7 @@
                 @if($userTab == 'roles' && auth()->user()->hasAnyRole(['Super Admin']))
                     <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                         wire:click="$emit('openModal', 'user.roles.form', {{ json_encode(['userId' => $user->id]) }})">
-                        <i class="flaticon-add"></i> Attach Role
+                        <i class="flaticon-add icon-md"></i> Attach Role
                     </button>
                 @endif
             </div>

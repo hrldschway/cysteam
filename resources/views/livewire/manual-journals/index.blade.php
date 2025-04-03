@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <a href="{{ route('manualJournals.create') }}" class="btn btn-sm btn-primary">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Manual Journal
                 </a>
             </div>

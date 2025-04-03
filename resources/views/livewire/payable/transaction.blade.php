@@ -87,7 +87,7 @@
                                                 <a href="{{ route('expenses.create', ['payable' => $payable->id]) }}"
                                                     class="navi-link">
                                                     <span class="navi-icon">
-                                                        <i class="la la-plus"></i>
+                                                        <i class="flaticon-add icon-md"></i>
                                                     </span>
                                                     <span class="navi-text">Create Expenses</span>
                                                 </a>

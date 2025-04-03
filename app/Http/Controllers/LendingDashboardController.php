@@ -219,6 +219,7 @@ class LendingDashboardController extends Controller
         $totalProcessingLoans = Loan::where('state', LoanState::PROCESSING)->count();
         $totalSavingsAccountCurrentBalance = SavingsAccounts::whereHas('customer')->sum('current_balance');
         $totalLoanFunds = LoanFund::sum('available_amount');
+        $columnWidth = $this->getColumnWidthOfStatistics();
 
         return view('lending_dashboard.portfolio', compact(
             'totalLoanReleases',
@@ -238,8 +239,26 @@ class LendingDashboardController extends Controller
             'expenseDistributions',
             'totalProcessingLoans',
             'totalSavingsAccountCurrentBalance',
-            'totalLoanFunds'
+            'totalLoanFunds',
+            'columnWidth'
         ));
+    }
+
+    public function getColumnWidthOfStatistics()
+    {
+        $columnWidth = 'col-md-4';
+
+        if (env('SAVINGS_ACCOUNTS') && env('LOAN_FUND')) {
+            $columnWidth = 'col-md-4';
+        } elseif (!env('SAVINGS_ACCOUNTS') && env('LOAN_FUND')) {
+            $columnWidth = 'col-md-6';
+        } elseif (env('SAVINGS_ACCOUNTS') && !env('LOAN_FUND')) {
+            $columnWidth = 'col-md-6';
+        } elseif (!env('SAVINGS_ACCOUNTS') && !env('LOAN_FUND')) {
+            $columnWidth = 'col-md-12';
+        }
+
+        return $columnWidth;
     }
 
     public function accountsOverview(Request $request, $selectedFilter = 'All')

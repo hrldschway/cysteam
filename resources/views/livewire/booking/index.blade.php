@@ -83,7 +83,7 @@
                         <span wire:loading wire:target="openQuotationModal">Opening Modal...</span>
                     </div>
                     <div wire:loading.remove wire:target="openQuotationModal">
-                        <i class="icon-md la la-plus"></i>
+                        <i class="flaticon-add icon-md"></i>
                         Create Quotation
                     </div>
                 </button>
@@ -95,7 +95,7 @@
                         <span wire:loading wire:target="openBookingModal">Opening Modal...</span>
                     </div>
                     <div wire:loading.remove wire:target="openBookingModal">
-                        <i class="icon-md la la-plus"></i>
+                        <i class="flaticon-add icon-md"></i>
                         Create Booking
                     </div>
                 </button>

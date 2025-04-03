@@ -175,14 +175,16 @@
                             <span class="nav-text">Loans</span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#savings_tab">
-                            <span class="nav-icon">
-                                <i class="flaticon-piggy-bank"></i>
-                            </span>
-                            <span class="nav-text">Savings Accounts</span>
-                        </a>
-                    </li>
+                    @if(env('SAVINGS_ACCOUNTS'))
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#savings_tab">
+                                <span class="nav-icon">
+                                    <i class="flaticon-piggy-bank"></i>
+                                </span>
+                                <span class="nav-text">Savings Accounts</span>
+                            </a>
+                        </li>
+                    @endif
                     <li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#transactions_tab">
                             <span class="nav-icon">

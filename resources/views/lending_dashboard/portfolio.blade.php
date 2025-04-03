@@ -15,7 +15,7 @@
 @section('content')
 <div class="mb-5">
     <div class="row">
-        <div class="col-md-4">
+        <div class="{{ $columnWidth }}">
             <div class="card card-custom bgi-no-repeat gutter-b"
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }}); background-color: #0170BF">
                 <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
@@ -34,46 +34,48 @@
                 </div>
             </div>
         </div>
-		@if (ENV('LOAN_FUND'))
-        <div class="col-md-4">
-            <div class="card card-custom bg-success bgi-no-repeat gutter-b"
-                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-                <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
-                    <div class="d-flex flex-col line-height-md mb-3">
-                        <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">@money($totalLoanFunds, 'PHP')</span>
-                        <span class="text-dark-75 font-size-md font-weight-bold">Total Loan Funds</span>
-                    </div>
-                    <div>
-                        <a href="{{ route('loanFunds.index', 
-                            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                            class="btn btn-sm text-dark-75 btn-white">
-                            VIEW
-                            <i class="la la-arrow-right text-dark-75"></i>
-                        </a>
+		@if (env('LOAN_FUND'))
+            <div class="{{ $columnWidth }}">
+                <div class="card card-custom bg-success bgi-no-repeat gutter-b"
+                    style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+                    <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
+                        <div class="d-flex flex-col line-height-md mb-3">
+                            <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">@money($totalLoanFunds, 'PHP')</span>
+                            <span class="text-dark-75 font-size-md font-weight-bold">Total Loan Funds</span>
+                        </div>
+                        <div>
+                            <a href="{{ route('loanFunds.index', 
+                                ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
+                                class="btn btn-sm text-dark-75 btn-white">
+                                VIEW
+                                <i class="la la-arrow-right text-dark-75"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 		@endif
-        <div class="col-md-4">
-            <div class="card card-custom bg-warning bgi-no-repeat gutter-b"
-                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-                <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
-                    <div class="d-flex flex-col line-height-md mb-3">
-                        <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">@money($totalSavingsAccountCurrentBalance, 'PHP')</span>
-                        <span class="text-dark-75 font-size-md font-weight-bold">Total Savings Accounts Balance</span>
-                    </div>
-                    <div>
-                        <a href="{{ route('savings-accounts.index', 
-                            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
-                            class="btn btn-sm text-dark-75 btn-white">
-                            VIEW 
-                            <i class="la la-arrow-right text-dark-75"></i>
-                        </a>
+        @if(env('SAVINGS_ACCOUNTS'))
+            <div class="{{ $columnWidth }}">
+                <div class="card card-custom bg-warning bgi-no-repeat gutter-b"
+                    style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+                    <div class="card-body px-8 py-5 d-flex flex-col rounded-md justify-content-between flex-wrap">
+                        <div class="d-flex flex-col line-height-md mb-3">
+                            <span class="font-weight-bolder font-size-h2 mb-0 text-dark-75">@money($totalSavingsAccountCurrentBalance, 'PHP')</span>
+                            <span class="text-dark-75 font-size-md font-weight-bold">Total Savings Accounts Balance</span>
+                        </div>
+                        <div>
+                            <a href="{{ route('savings-accounts.index', 
+                                ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" 
+                                class="btn btn-sm text-dark-75 btn-white">
+                                VIEW 
+                                <i class="la la-arrow-right text-dark-75"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div> 
+            </div> 
+        @endif
     </div>
 
     <div class="row gutter-b">

@@ -20,7 +20,7 @@
                 @endif
 
                 <button wire:click="$emit('openModal', 'inventories.form')" class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Inventory
                 </button>
             </div>

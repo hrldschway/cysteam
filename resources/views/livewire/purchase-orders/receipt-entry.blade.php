@@ -223,7 +223,7 @@
                     @if (!$purchaseOrder->is_finalized)
                         <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}"
                             class="btn btn-sm btn-primary mr-2">
-                            <i class="icon-md la la-plus" text-success mr-5></i> Add Item
+                            <i class="flaticon-add icon-md" text-success mr-5></i> Add Item
                         </a>
                         <a wire:click="confirm" class="btn btn-sm btn-primary mr-2">
                             Finalize Receipt Entries
