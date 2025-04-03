@@ -158,7 +158,7 @@
                                                     <a href="{{ route('employees.attachUserForm', $employee->id) }}"
                                                         class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
                                                         data-title="Attach User">
-                                                        <i class="la la-plus"></i>
+                                                        <i class="flaticon-add icon-md"></i>
                                                     </a>
                                                 </div>
                                             @endif
