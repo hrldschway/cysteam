@@ -200,7 +200,7 @@
                                 <span class="navi-text font-size-lg">Payment History</span>
                             </a>
                         </div>
-                        @if($loan->loanApplication)
+                        @if($loan->loanApplication && $loan->state != App\Enums\LoanState::CANCELLED)
                         <div class="navi-item mb-2">
                             <a href="{{ route('borrowers.loanApplicationDetails', [$loan->id, $loan->loanApplication->id]) }}" class="navi-link py-4  @if ($loanTabDisplay == 'loan-application') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
