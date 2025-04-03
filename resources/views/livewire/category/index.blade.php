@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'category.form')">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Category
                 </button>
             </div>

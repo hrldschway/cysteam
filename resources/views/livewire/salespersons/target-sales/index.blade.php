@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'salespersons.target-sales.form')">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Add Target Sales
                 </button>
             </div>

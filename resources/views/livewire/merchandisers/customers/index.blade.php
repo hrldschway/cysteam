@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'merchandisers.customers.form', {{ json_encode(['merchandiserId' => $merchandiser->id]) }})" class="btn btn-sm btn-primary">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Add Customer
                 </button>
             </div>

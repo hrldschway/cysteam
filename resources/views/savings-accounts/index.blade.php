@@ -24,7 +24,7 @@
                     </div>
                     <div class="card-toolbar">
                         <button type="button" class="btn btn-primary font-weight-bold" onclick="Livewire.emit('openSavingsAccountModal')">
-                            <i class="flaticon-add"></i>
+                            <i class="flaticon-add icon-md"></i>
                             New Savings Account
                         </button>
                     </div>

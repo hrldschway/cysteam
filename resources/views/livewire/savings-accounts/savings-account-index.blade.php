@@ -129,7 +129,7 @@
                             <i class="flaticon-questions-circular-button icon-6x text-muted"></i>
                             <span class="text-dark-75 font-weight-bold mt-5 font-size-lg">No savings accounts found</span>
                             <a href="/savings-accounts" type="button" class="btn btn-light-primary font-weight-bold mt-3">
-                                <i class="flaticon-add"></i> Create a Savings Account
+                                <i class="flaticon-add icon-md"></i> Create a Savings Account
                             </a>
                         </div>
                     </td>
@@ -310,7 +310,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Cancel</button>
                     <button type="submit" form="savingsAccountForm" class="btn btn-primary font-weight-bold">
-                        <i class="flaticon-add"></i> Create Account
+                        <i class="flaticon-add icon-md"></i> Create Account
                     </button>
                 </div>
             </div>

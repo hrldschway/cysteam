@@ -51,7 +51,7 @@
         </div>
         <div class="card-toolbar">
             <a href="{{ route('admin.permissions.add-role', $permission->id) }}" class="btn btn-sm btn-primary">
-                <i class="flaticon-add" text-success mr-5></i>Add Role
+                <i class="flaticon-add icon-md" text-success mr-5></i>Add Role
             </a>
         </div>
     </div>

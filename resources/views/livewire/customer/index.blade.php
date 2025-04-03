@@ -29,7 +29,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                     wire:click="$emit('openModal', 'customer.form')">
-                    <i class="flaticon-add"></i> Create Customer
+                    <i class="flaticon-add icon-md"></i> Create Customer
                 </button>
             </div>
         </div>
