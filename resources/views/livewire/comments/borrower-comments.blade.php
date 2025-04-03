@@ -156,7 +156,7 @@
                             <button wire:click.prevent="saveComment" class="btn btn-sm btn-primary" wire:loading.attr="disabled" wire:target="saveComment">
                                 <span wire:loading wire:target="saveComment" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                                 <span wire:loading.remove wire:target="saveComment">
-                                    <i class="flaticon-comment"></i>
+                                    <i class="flaticon-comment icon-md"></i>
                                     COMMENT
                                 </span>
                             </button>

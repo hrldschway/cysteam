@@ -4,36 +4,29 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('dashboard') }}" class="text-muted">Dashboard</a>
-    </li>
-    <li class="breadcrumb-item active">
-        <a href="#" class="text-dark">Savings Accounts</a>
+        <span class="text-muted">Overview</span>
     </li>
 @endsection
 
 @section('content')
-    <div class="d-flex flex-column-fluid">
-        <div class="container-fluid">
-            <div class="card card-custom">
-                <div class="card-header">
-                    <div class="card-title">
-                        <h3 class="card-label">
-                            <span class="d-block text-dark font-weight-bolder">Savings Accounts Management</span>
-                            <span class="d-block text-muted mt-2 font-size-sm">View and manage customer savings accounts</span>
-                        </h3>
-                    </div>
-                    <div class="card-toolbar">
-                        <button type="button" class="btn btn-primary font-weight-bold" onclick="Livewire.emit('openSavingsAccountModal')">
-                            <i class="flaticon-add icon-md"></i>
-                            New Savings Account
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <!-- Pass null as borrowerId to view all accounts -->
-                    @livewire('savings-accounts.savings-account-index', ['borrowerId' => null])
-                </div>
+    <div class="card card-custom">
+        <div class="card-header">
+            <div class="card-title">
+                <h3 class="card-label">
+                    <span class="d-block text-dark font-weight-bolder">Savings Accounts Management</span>
+                    <span class="d-block text-muted mt-2 font-size-sm">View and manage customer savings accounts</span>
+                </h3>
             </div>
+            <div class="card-toolbar">
+                <button type="button" class="btn btn-primary font-weight-bold" onclick="Livewire.emit('openSavingsAccountModal')">
+                    <i class="flaticon-add icon-md"></i>
+                    New Savings Account
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Pass null as borrowerId to view all accounts -->
+            @livewire('savings-accounts.savings-account-index', ['borrowerId' => null])
         </div>
     </div>
 @endsection

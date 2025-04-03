@@ -142,7 +142,7 @@
 
                                                     <div class="d-flex flex-col">
                                                         <a href="{{ route('customers.show', $borrower->customer->id) }}"
-                                                            class="text-primary font-weight-bolder font-size-lg text-hover-primary">
+                                                            class="text-primary font-weight-bolder font-size-lg text-hover-primary line-height-sm">
                                                             {{ $borrower->name }}
                                                         </a>
                                                         <span class="text-muted">
