@@ -35,7 +35,7 @@
         <div class="col-xl-4">
             <div class="card card-custom bg-warning gutter-b">
                 <div class="card-body">
-                    <div class="text-white font-weight-bolder font-size-h2 mt-2">{{ number_format(($loanFund->available_amount / max($loanFund->total_amount, 1)) * 100, 1) }}%</div>
+                    <div class="text-white font-weight-bolder font-size-h2 mt-2">{{ formattedNumber($loanFund->available_amount / max($loanFund->total_amount, 1) * 100)  }}%</div>
                     <div class="text-white font-weight-bold mt-1">Fund Utilization</div>
                 </div>
             </div>
