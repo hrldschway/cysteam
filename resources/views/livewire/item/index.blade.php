@@ -96,7 +96,7 @@
                     </div>
                 </div>
                 <a wire:click="$emit('openModal', 'item.forms.create')" class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus" text-success mr-5></i>
+                    <i class="flaticon-add icon-md" text-success mr-5></i>
                     Create Item
                 </a>
             </div>
@@ -456,7 +456,7 @@
                                         </a>
                                         <button wire:click="$emit('openModal', 'item.forms.create')"
                                             class="btn btn-sm btn-primary">
-                                            <i class="flaticon-add"></i>
+                                            <i class="flaticon-add icon-md"></i>
                                             Create Item
                                         </button>
                                     </div>

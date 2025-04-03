@@ -10,7 +10,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                     wire:click="$emit('openModal', 'borrower-groups.borrower-group-form')">
-                    <i class="icon-md la la-plus"></i> Add Borrower Group
+                    <i class="flaticon-add icon-md"></i> Add Borrower Group
                 </button>
             </div>
         </div>
