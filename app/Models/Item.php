@@ -422,7 +422,9 @@ class Item extends Model
 
   public function getTotalInventoryAttribute()
   {
-    $totalInventory = $this->inventories()->sum('quantity');
+    $totalInventory = $this->inventories()
+      ->selectRaw('SUM(quantity) as total')
+      ->pluck('total')->first() ?? 0;
 
     return trimTrailingZeroes($totalInventory);
   }
