@@ -1,16 +1,9 @@
 <div>
-    <div class="card card-custom mb-10">
-        <div class="card-header border-0 flex-wrap">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Borrower Loan Files
-                </h3>
-            </div>
-        </div>
+    <div class="card card-custom shadow-none mb-10">
         <div class="card-body pt-0">
             <div class="row justify-content-end">
                 <div class="w-100">
-                    <div class="form-group">
+                    <div class="form-group mb-0">
                         <div class="input-group">
                             <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
                             <div class="input-group-append">
@@ -28,12 +21,19 @@
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                                 <thead>
-                                    <th class="whitespace-no-wrap" style="padding-left: 13px !important;">Name</th>
-                                    <th class="whitespace-no-wrap" style="padding-left: 13px !important;">Link</th>
+                                    <th class="whitespace-no-wrap" style="padding-left: 13px !important">Loan Number</th>
+                                    <th class="whitespace-no-wrap" style="padding-left: 13px !important">Name</th>
+                                    <th class="whitespace-no-wrap" style="padding-left: 13px !important">Link</th>
                                 </thead>
                                 <tbody>
                                     @foreach ($loanFiles as $loanFile)
+                                        @php
+                                            $loan = App\Models\Loan::find($loanFile->file_id);
+                                        @endphp
                                         <tr>
+                                            <td style="padding-left: 13px !important">
+                                                {{ $loan->loan_number }}
+                                            </td>
                                             <td style="padding-left: 13px !important">
                                                 <span class="text-dark-75 line-height-sm d-block font-weight-bold">
                                                     {{ $loanFile->name }}

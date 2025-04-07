@@ -9,7 +9,7 @@
           <div class="card-toolbar">
               <button class="btn btn-sm btn-primary"
               wire:click="$emit('openModal', 'municipality.form')">
-                  <i class="la la-plus"></i>
+                  <i class="flaticon-add icon-md"icon-md"></i>
                   Create Municipality
               </button>
           </div>

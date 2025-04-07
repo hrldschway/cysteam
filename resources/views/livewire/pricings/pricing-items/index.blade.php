@@ -12,7 +12,7 @@
                 </a>
 				<button class="btn btn-sm btn-primary"
 				wire:click="$emit('openModal', 'pricings.pricing-items.form', {{ json_encode(['pricingId' => $pricing->id]) }})">
-					<i class="la la-plus"></i>
+					<i class="flaticon-add icon-md"></i>
 					Create Pricing Item
 				</button>
 			</div>

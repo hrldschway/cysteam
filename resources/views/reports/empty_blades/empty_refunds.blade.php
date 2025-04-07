@@ -32,8 +32,8 @@
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
-                    <a class="btn btn-primary" href="{{ route('receipts.index') }}">
-                        <i class="icon-xl la la-plus"></i> Create Refund/Bad Order
+                    <a class="btn btn-sm btn-primary" href="{{ route('receipts.index') }}">
+                        <i class="flaticon-add icon-md"></i> Create Refund/Bad Order
                     </a>
                 </div>
             </div>

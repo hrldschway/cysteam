@@ -30,8 +30,8 @@
             @endforeach
         </select>
 
-        <a href="{{ route('customers.index') }}" class="btn-sm btn-light ">
-            <i class="icon-xl la la-plus"></i>
+        <a href="{{ route('customers.index') }}" class="btn btn-sm btn-light ">
+            <i class="flaticon-add icon-md"></i>
         </a>
     </div>
 </div>

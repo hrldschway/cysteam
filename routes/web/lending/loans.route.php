@@ -1,6 +1,7 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\LoanFundController;
 
 /**
      * Routes for loans
@@ -10,8 +11,12 @@ use App\Http\Controllers\LoanController;
     Route::name('loans.')->group(function () {
         Route::get('loans', [LoanController::class, 'index'])->name('index');
         Route::get('loans/create', [LoanController::class, 'create'])->name('create');
-        Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
+        Route::get('loans/make-repayment', [LoanController::class, 'makeRepayment'])->name('makeRepayment');
+        Route::get('loans/loan-disbursements', [LoanController::class, 'loanDisbursements'])->name('loanDisbursements');
+		Route::get('loans/{loan}/make-repayment', [LoanController::class, 'makeRepayment'])->name('loans.makeRepayment');
+		Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
         Route::get('loans/processing-loans', [LoanController::class, 'processingLoans'])->name('processingLoans');
+        Route::get('loans/pending-charges', [LoanController::class, 'pendingCharges'])->name('pendingCharges');
 		Route::get('loans/all-amortization-schedules', [LoanController::class, 'allAmortizationSchedules'])->name('allAmortizationSchedules');
         Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
         Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
@@ -28,4 +33,9 @@ use App\Http\Controllers\LoanController;
 
         Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
         Route::post('loans/chart/loan-payment-progress-chart/{loan}', [LoanController::class, 'loanPaymentProgressChart'])->name('loanPaymentProgressChart');
+    });
+
+    Route::name('loanFunds.')->group(function () {
+        Route::get('loan-funds', [LoanFundController::class, 'index'])->name('index');
+        Route::get('loan-funds/{loanFund}', [LoanFundController::class, 'show'])->name('show');
     });

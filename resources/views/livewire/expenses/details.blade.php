@@ -242,7 +242,7 @@
                         <tr>
                             <td class="border-0">
                                 <button type="button" id="add-row" class="btn btn-secondary btn-sm">
-                                    <i class="la la-plus"></i>
+                                    <i class="flaticon-add icon-md"icon-md"></i>
                                     Add Row
                                 </button>
                             </td>

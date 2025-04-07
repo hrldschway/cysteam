@@ -40,13 +40,15 @@
                         </div>
                         @if($borrower->collectionTransactions->isNotEmpty())
                             <a href="{{ route('collections.transactions', $borrower->customer->id) }}" class="btn btn-sm btn-clean btn-clean d-flex" target="_blank">
-                                <span class="svg-icon svg-icon-light-primary svg-icon-nm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Attachment1.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                        <rect x="0" y="0" width="24" height="24"/>
-                                        <path d="M12.4644661,14.5355339 L9.46446609,14.5355339 C8.91218134,14.5355339 8.46446609,14.9832492 8.46446609,15.5355339 C8.46446609,16.0878187 8.91218134,16.5355339 9.46446609,16.5355339 L12.4644661,16.5355339 L12.4644661,17.5355339 C12.4644661,18.6401034 11.5690356,19.5355339 10.4644661,19.5355339 L6.46446609,19.5355339 C5.35989659,19.5355339 4.46446609,18.6401034 4.46446609,17.5355339 L4.46446609,13.5355339 C4.46446609,12.4309644 5.35989659,11.5355339 6.46446609,11.5355339 L10.4644661,11.5355339 C11.5690356,11.5355339 12.4644661,12.4309644 12.4644661,13.5355339 L12.4644661,14.5355339 Z" fill="#000000" opacity="0.3" transform="translate(8.464466, 15.535534) rotate(-45.000000) translate(-8.464466, -15.535534) "/>
-                                        <path d="M11.5355339,9.46446609 L14.5355339,9.46446609 C15.0878187,9.46446609 15.5355339,9.01675084 15.5355339,8.46446609 C15.5355339,7.91218134 15.0878187,7.46446609 14.5355339,7.46446609 L11.5355339,7.46446609 L11.5355339,6.46446609 C11.5355339,5.35989659 12.4309644,4.46446609 13.5355339,4.46446609 L17.5355339,4.46446609 C18.6401034,4.46446609 19.5355339,5.35989659 19.5355339,6.46446609 L19.5355339,10.4644661 C19.5355339,11.5690356 18.6401034,12.4644661 17.5355339,12.4644661 L13.5355339,12.4644661 C12.4309644,12.4644661 11.5355339,11.5690356 11.5355339,10.4644661 L11.5355339,9.46446609 Z" fill="#000000" transform="translate(15.535534, 8.464466) rotate(-45.000000) translate(-15.535534, -8.464466) "/>
-                                    </g>
-                                </svg><!--end::Svg Icon--></span>
+                                <span class="svg-icon svg-icon-light-primary svg-icon-nm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                            <rect x="0" y="0" width="24" height="24"/>
+                                            <path d="M12.4644661,14.5355339 L9.46446609,14.5355339 C8.91218134,14.5355339 8.46446609,14.9832492 8.46446609,15.5355339 C8.46446609,16.0878187 8.91218134,16.5355339 9.46446609,16.5355339 L12.4644661,16.5355339 L12.4644661,17.5355339 C12.4644661,18.6401034 11.5690356,19.5355339 10.4644661,19.5355339 L6.46446609,19.5355339 C5.35989659,19.5355339 4.46446609,18.6401034 4.46446609,17.5355339 L4.46446609,13.5355339 C4.46446609,12.4309644 5.35989659,11.5355339 6.46446609,11.5355339 L10.4644661,11.5355339 C11.5690356,11.5355339 12.4644661,12.4309644 12.4644661,13.5355339 L12.4644661,14.5355339 Z" fill="#000000" opacity="0.3" transform="translate(8.464466, 15.535534) rotate(-45.000000) translate(-8.464466, -15.535534) "/>
+                                            <path d="M11.5355339,9.46446609 L14.5355339,9.46446609 C15.0878187,9.46446609 15.5355339,9.01675084 15.5355339,8.46446609 C15.5355339,7.91218134 15.0878187,7.46446609 14.5355339,7.46446609 L11.5355339,7.46446609 L11.5355339,6.46446609 C11.5355339,5.35989659 12.4309644,4.46446609 13.5355339,4.46446609 L17.5355339,4.46446609 C18.6401034,4.46446609 19.5355339,5.35989659 19.5355339,6.46446609 L19.5355339,10.4644661 C19.5355339,11.5690356 18.6401034,12.4644661 17.5355339,12.4644661 L13.5355339,12.4644661 C12.4309644,12.4644661 11.5355339,11.5690356 11.5355339,10.4644661 L11.5355339,9.46446609 Z" fill="#000000" transform="translate(15.535534, 8.464466) rotate(-45.000000) translate(-15.535534, -8.464466) "/>
+                                        </g>
+                                    </svg>
+                                </span>
                                 STATEMENT OF ACCOUNT
                             </a>
                         @endif
@@ -109,7 +111,7 @@
                 <!--begin::Item-->
                 <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
                     <span class="mr-4">
-                        <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                        <i class="flaticon2-layers-2 display-4 text-muted font-weight-bold"></i>
                     </span>
                     <div class="d-flex flex-column text-dark-75">
                         <span class="font-weight-bolder font-size-sm">Total Loan</span>
@@ -143,40 +145,93 @@
                 </div>
                 <!--end::Item-->
                 <!--begin::Item-->
-                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
-                    <span class="mr-4">
-                        <i class="flaticon-file-2 display-4 text-muted font-weight-bold"></i>
-                    </span>
-                    <div class="d-flex flex-column flex-lg-fill">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrower->loan_files_count }} Files</span>
-                        <a href="{{ route('borrowers.borrowerLoanFiles', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
+                @if(env('SAVINGS_ACCOUNTS'))
+                    <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                        <span class="mr-4">
+                            <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                        </span>
+                        <div class="d-flex flex-column text-dark-75">
+                            <span class="font-weight-bolder font-size-sm">Total Savings</span>
+                            <span class="font-weight-bolder font-size-h5">
+                            <span class="text-dark-50 font-weight-bold">@money($totalSavings, 'PHP')
+                        </div>
                     </div>
-                </div>
+                @endif
                 <!--end::Item-->
-                <!--begin::Item-->
-                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
-                    <span class="mr-4">
-                        <i class="flaticon-interface-4 display-4 text-muted font-weight-bold"></i>
-                    </span>
-                    <div class="d-flex flex-column">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrowerBankTransactionsCount }} Bank Transactions</span>
-                        <a href="{{ route('borrowers.borrowerBankTransactions', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
-                    </div>
-                </div>
-                <!--end::Item-->
-                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
-                    <span class="mr-4">
-                        <i class="flaticon-chat-1 display-4 text-muted font-weight-bold"></i>
-                    </span>
-                    <div class="d-flex flex-column">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ number_format($borrowerComments ?? 0) }} Comments</span>
-                        <a href="{{ route('borrowers.borrowerComments', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
-                    </div>
-                </div>
             </div>
             <!--begin::Items-->
         </div>
     </div>
     <!--end::Card-->
-    @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
+    
+    <!-- Add tabs for Loans and Savings Accounts -->
+    <div class="card card-custom">
+        <div class="card-header card-header-tabs-line">
+            <div class="card-toolbar">
+                <ul class="nav nav-tabs nav-bold nav-tabs-line">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#loans_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon2-layers-2"></i>
+                            </span>
+                            <span class="nav-text">Loans</span>
+                        </a>
+                    </li>
+                    @if(env('SAVINGS_ACCOUNTS'))
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#savings_tab">
+                                <span class="nav-icon">
+                                    <i class="flaticon-piggy-bank"></i>
+                                </span>
+                                <span class="nav-text">Savings Accounts</span>
+                            </a>
+                        </li>
+                    @endif
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#transactions_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-interface-4"></i>
+                            </span>
+                            <span class="nav-text">Bank Transactions</span>
+                        </a>
+                    </li>
+					<li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#comments_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-comment"></i>
+                            </span>
+                            <span class="nav-text">Comments</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#files_tab">
+                            <span class="nav-icon">
+                                <i class="flaticon-file-2"></i>
+                            </span>
+                            <span class="nav-text">Files</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="loans_tab" role="tabpanel">
+                    @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
+                </div>
+                <div class="tab-pane fade" id="savings_tab" role="tabpanel">
+                    @livewire('borrowers.borrower-savings-accounts', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-savings'))
+                </div>
+				<div class="tab-pane fade" id="transactions_tab" role="tabpanel">
+                    @livewire('borrowers.borrower-bank-transactions', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-comments'))
+                </div>
+				<div class="tab-pane fade" id="comments_tab" role="tabpanel">
+                    @livewire('comments.borrower-comments', ['modelId' => $borrower->id, 'modelType' => get_class($borrower)], key('borrower-' . $borrower->id . '-comments'))
+                </div>
+				<div class="tab-pane fade" id="files_tab" role="tabpanel">
+                    @livewire('borrowers.loanfiles-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-comments'))
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

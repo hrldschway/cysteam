@@ -61,7 +61,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'inventory-count-discrepancies.form')" class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus" text-success mr-5></i> Create Inventory Count Discrepancy
+                    <i class="flaticon-add icon-md" text-success mr-5></i> Create Inventory Count Discrepancy
                 </button>
                 <a class="btn btn-sm btn-primary ml-2" href="
                 {{ route('inventoryCountDiscrepancies.export', 

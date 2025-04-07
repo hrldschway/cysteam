@@ -1,73 +1,73 @@
-<div class="col-md-12">
+<div class="col-md-12" id="loan-index-container" wire:init="loadLoans">
+    <!-- Include the create loan modal component without unnecessary keys -->
+    <livewire:loans.create-loan-modal />
+    
+    <!-- Debug indicator -->
+    <div id="loan-index-debug" style="display:none;">Modal event received: {{ $modalDebug ? 'Yes' : 'No' }}</div>
+    
     <div class="row">
         <div class="col-lg-9 pl-0">
-            <div class="card card-custom  gutter-b">
-                <div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
-                    <h3 class="card-title align-items-start flex-column">
-                        <span class="card-label font-weight-bolder text-dark">
-                            Loans
-                        </span>
-                    </h3>
-                    <div class="d-flex align-items-center">
-                        <div wire:ignore>
-                            <div class="input-group mr-5">
-                                <select wire:model="selectedState" name="state" id="state"
-                                    class="form-control searchable-select" style="width: 200px">
-                                    <option value="All">
-                                        All
-                                    </option>
-                                    <option value="Processing">Processing</option>
-                                    <option value="Open">Open</option>
-                                    <option value="Fully Paid">Fully Paid</option>
-                                    <option value="Default">Default</option>
-                                    <option value="Not Taken Up">Not Taken Up</option>
-                                    <option value="Approved">Approved</option>
-                                </select>
-                                <div class="input-group-append">
-                                    <span class="input-group-text" type="submit">
-                                        Status
-                                    </span>
+            <div class="card card-custom shadow-none gutter-b">
+                <div class="card-body pt-0">
+                    <div class="row mb-5">
+                        <div class="w-100 col-md-12 d-flex align-items-center">
+                            <div class="w-100" wire:ignore>
+                                <div class="input-group d-flex flex-nowrap" style="width: 98% !important;">
+                                    <select wire:model="selectedState" name="state" id="state"
+                                        class="form-control searchable-select" style="width: 100% !important;">
+                                        <option value="All">
+                                            All
+                                        </option>
+                                        <option value="Processing">Processing</option>
+                                        <option value="Open">Open</option>
+                                        <option value="Fully Paid">Fully Paid</option>
+                                        <option value="Default">Default</option>
+                                        <option value="Not Taken Up">Not Taken Up</option>
+                                        <option value="Approved">Approved</option>
+                                    </select>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" type="submit">
+                                            Status
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+    
+                            <div class="dropdown dropdown-inline">
+                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                    <i class="ki ki-bold-more-ver"></i>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                    <ul class="navi navi-hover">
+                                        <li class="navi-item">
+                                            <a class="navi-link cursor-pointer" wire:click="createLoan">
+                                                <span class="navi-icon mr-1"><i class="flaticon-add icon-md"></i></span>
+                                                <span class="navi-text">Create Loan</span>
+                                            </a>
+                                        </li>
+    
+                                        <li class="navi-item">
+                                            <a class="navi-link cursor-pointer"
+                                                wire:click="$emit('openModal', 'loans.loan-form', {{ json_encode(['borrowerId' => $borrowerId]) }})"
+                                                class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2 cursor-pointer">
+                                                <span class="navi-icon mr-1"><i class="flaticon-add icon-md"></i></span>
+                                                <span class="navi-text">Create Fully Paid Loan</span>
+                                            </a>
+                                        </li>
+    
+                                        <li class="navi-item">
+                                            <a href="{{ route('loans.loansExport', [$borrowerId, 'selectedState' => $selectedState]) }}"
+                                                target="_blank" class="navi-link cursor-pointer" title="Export">
+                                                <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
+                                                <span class="navi-text">Export File</span>
+                                            </a>
+                                        </li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="dropdown dropdown-inline">
-                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                <i class="ki ki-bold-more-ver"></i>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                <ul class="navi navi-hover">
-                                    <li class="navi-item">
-                                        <a class="navi-link cursor-pointer" wire:click="createLoan">
-                                            <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
-                                            <span class="navi-text">Create Loan</span>
-                                        </a>
-                                    </li>
-
-                                    <li class="navi-item">
-                                        <a class="navi-link cursor-pointer"
-                                            wire:click="$emit('openModal', 'loans.loan-form', {{ json_encode(['borrowerId' => $borrowerId]) }})"
-                                            class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2 cursor-pointer">
-                                            <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
-                                            <span class="navi-text">Create Fully Paid Loan</span>
-                                        </a>
-                                    </li>
-
-                                    <li class="navi-item">
-                                        <a href="{{ route('loans.loansExport', [$borrowerId, 'selectedState' => $selectedState]) }}"
-                                            target="_blank" class="navi-link cursor-pointer" title="Export">
-                                            <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
-                                            <span class="navi-text">Export File</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
                     </div>
-                </div>
-
-                <div class="card-body">
                     @if ($loans->isNotEmpty())
                         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                             <div class="row">
@@ -122,7 +122,11 @@
 
                                                         <td>
                                                             <span class="d-block font-weight-bold">
-                                                                @money($loan->amount - $loan->paid_principal_amount ?? 0, 'PHP')
+                                                                @if ($this->getTotalPrincipalPayment($loan->id) != 0)
+                                                                    @money($loan->amortizationSchedules->sum('principal_amount') - $this->getTotalPrincipalPayment($loan->id), 'PHP')
+                                                                @else
+                                                                    @money($loan->amount - $loan->paid_principal_amount ?? 0, 'PHP')
+                                                                @endif
                                                             </span>
                                                         </td>
 
@@ -320,8 +324,8 @@
             </div>
         </div>
         <div class="col-lg-3 d-flex flex-col pr-0">
-            <div class="card card-custom gutter-b">
-                <div class="card-body d-flex flex-column">
+            <div class="card card-custom shadow-none gutter-b">
+                <div class="card-body p-0 d-flex flex-column">
                     @include('livewire.loans.widgets.payment-progress-chart')
                 </div>
             </div>
@@ -424,6 +428,17 @@
     <script>
         $('#state').on('change', function(e) {
             @this.set('selectedState', e.target.value);
+        });
+        
+        // Simplified pause-updates handler
+        window.addEventListener('pause-updates', event => {
+            console.log('Updates paused');
+        });
+        
+        // Simple direct handler - remove multiple attempts that cause loops
+        window.addEventListener('trigger-loan-modal', event => {
+            console.log('Opening loan modal for borrower:', event.detail.borrowerId);
+            Livewire.emit('openCreateLoanModal', event.detail.borrowerId);
         });
     </script>
 @endpush

@@ -19,6 +19,8 @@ use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\CollectionTransaction;
+use App\Models\LoanFund;
+use App\Models\SavingsAccounts;
 
 class LendingDashboardController extends Controller
 {
@@ -160,7 +162,7 @@ class LendingDashboardController extends Controller
 
         $totalLoanReleases = BorrowerApplication::when($start && $end, function ($query) use ($start, $end) {
                 $query->whereBetween('released_date', [$start, $end]);
-            })->where('state', '!=', BorrowerApplicationState::REJECTED)->sum('approved_amount');
+            })->where('state', '=', BorrowerApplicationState::APPROVED)->sum('approved_amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
@@ -215,6 +217,9 @@ class LendingDashboardController extends Controller
             ->groupBy('account_title_id')->get();
 
         $totalProcessingLoans = Loan::where('state', LoanState::PROCESSING)->count();
+        $totalSavingsAccountCurrentBalance = SavingsAccounts::whereHas('customer')->sum('current_balance');
+        $totalLoanFunds = LoanFund::sum('available_amount');
+        $columnWidth = $this->getColumnWidthOfStatistics();
 
         return view('lending_dashboard.portfolio', compact(
             'totalLoanReleases',
@@ -232,8 +237,28 @@ class LendingDashboardController extends Controller
             'totalVatOpenLoans',
             'totalReceivables',
             'expenseDistributions',
-            'totalProcessingLoans'
+            'totalProcessingLoans',
+            'totalSavingsAccountCurrentBalance',
+            'totalLoanFunds',
+            'columnWidth'
         ));
+    }
+
+    public function getColumnWidthOfStatistics()
+    {
+        $columnWidth = 'col-md-4';
+
+        if (env('SAVINGS_ACCOUNTS') && env('LOAN_FUND')) {
+            $columnWidth = 'col-md-4';
+        } elseif (!env('SAVINGS_ACCOUNTS') && env('LOAN_FUND')) {
+            $columnWidth = 'col-md-6';
+        } elseif (env('SAVINGS_ACCOUNTS') && !env('LOAN_FUND')) {
+            $columnWidth = 'col-md-6';
+        } elseif (!env('SAVINGS_ACCOUNTS') && !env('LOAN_FUND')) {
+            $columnWidth = 'col-md-12';
+        }
+
+        return $columnWidth;
     }
 
     public function accountsOverview(Request $request, $selectedFilter = 'All')
@@ -341,7 +366,7 @@ class LendingDashboardController extends Controller
 
     public function uploadDatabase()
     {
-        abort_unless(auth()->user() && auth()->user()->hasRole(UserRole::SUPER_ADMIN), 401, 'You are not allowed to access this page.');
+        abort_unless(auth()->user() && auth()->user->hasAnyRole(['Super Admin']), 401, 'You are not allowed to access this page.');
         return view('lending.database-uploader');
     }
 }

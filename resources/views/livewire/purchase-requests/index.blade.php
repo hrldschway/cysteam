@@ -17,7 +17,7 @@
         </div>
         <div>
             <button wire:click="$emit('openModal', 'purchase-requests.form')" class="btn btn-sm btn-primary">
-                <i class="la la-plus"></i>
+                <i class="flaticon-add icon-md"icon-md"></i>
                 Create Purchase Request
             </button>
             <div class="dropdown dropdown-inline ml-1">

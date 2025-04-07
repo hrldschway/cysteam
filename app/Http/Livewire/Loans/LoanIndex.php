@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
@@ -15,10 +16,12 @@ use App\Models\LoanGuarantor;
 use App\Models\LoanPenalty;
 use App\Models\LoanPromissoryNote;
 use App\Models\LoanSetting;
+use App\Models\Payment;
 use App\Models\ReceiptLoanBalance;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -31,9 +34,17 @@ class LoanIndex extends Component
   protected $paginationTheme = 'bootstrap';
   protected $pageName = 'loanPage';
 
+  protected $disableBackButtonCache = true;
+
   public $borrowerId;
   public $search;
   public $selectedState = 'All';
+
+  // Add a flag to control initial loading
+  public $readyToLoad = false;
+
+  // Additional property to confirm our events are working
+  public $modalDebug = false;
 
   protected function getLoans()
   {
@@ -56,28 +67,17 @@ class LoanIndex extends Component
     ];
   }
 
+  public function loadLoans()
+  {
+    $this->readyToLoad = true;
+  }
+
   public function createLoan()
   {
-    $this->alert('warning', 'Enter Loan Amount', [
-      'icon' => false,
-      'showConfirmButton' => true,
-      'showCancelButton' => true,
-      'position' => 'center',
-      'toast' => false,
-      'confirmButtonText' => 'Submit',
-      'onConfirmed' => 'saveLoan',
-      'input' => 'text',
-      'reverseButtons' => true,
-      'inputLabel' => 'Amount',
-      'inputValidator' => '(value) => new Promise((resolve) => ' .
-        '  resolve(' .
-        '    /^[+]?([.]\d+|\d+[.]?\d*)$/.test(value) ?' .
-        '    undefined : "Enter a valid amount."' .
-        '  )' .
-        ')',
-      'allowOutsideClick' => false,
-      'timer' => null
-    ]);
+    Log::info('LoanIndex::createLoan called with borrowerId: ' . $this->borrowerId);
+    
+    // Emit event to the modal component
+    $this->emit('openCreateLoanModal', $this->borrowerId);
   }
 
   public function editLoan($loanId)
@@ -101,6 +101,18 @@ class LoanIndex extends Component
       'timer' => null,
       'data' => ['loanId' => $loanId],
     ]);
+  }
+
+  public function getTotalPrincipalPayment(int $loanId)
+  {
+    $loan = Loan::find($loanId);
+    $totalPrincipalPayment = $loan->collectionTransactions()
+      ->where('source_type', Payment::class)
+      ->where('type', 'payment')
+      ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+      ->sum('amount');
+  
+    return $totalPrincipalPayment ? $totalPrincipalPayment : 0;
   }
 
   public function saveLoan($data)
@@ -193,31 +205,37 @@ class LoanIndex extends Component
 
   public function render()
   {
-    $loans = $this->getLoans();
+    // Only load data when ready to avoid excessive loading
+    $loans = $this->readyToLoad ? $this->getLoans() : collect();
+    $todayDueDates = collect();
+    $thisWeekDueDates = collect();
+    $thisMonthDueDates = collect();
+    
+    if ($this->readyToLoad) {
+      $borrower = Borrower::find($this->borrowerId);
+      
+      $todayDueDates = $borrower->collectionTransactions()
+        ->whereHas('loan', function ($query) {
+          $query->where('state', '!=', LoanState::CANCELLED);
+        })
+        ->where('due_date_at', Carbon::now()->format('Y-m-d'))
+        ->whereNotNull('due_date_at')->get();
 
-    $borrower = Borrower::find($this->borrowerId);
+      $thisWeekDueDates = $borrower->collectionTransactions()
+        ->whereHas('loan', function ($query) {
+          $query->where('state', '!=', LoanState::CANCELLED);
+        })
+        ->whereBetween('due_date_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
+        ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
+        ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
 
-    $todayDueDates = $borrower->collectionTransactions()
-      ->whereHas('loan', function ($query) {
-        $query->where('state', '!=', LoanState::CANCELLED);
-      })
-      ->where('due_date_at', Carbon::now()->format('Y-m-d'))
-      ->whereNotNull('due_date_at')->get();
-
-    $thisWeekDueDates = $borrower->collectionTransactions()
-      ->whereHas('loan', function ($query) {
-        $query->where('state', '!=', LoanState::CANCELLED);
-      })
-      ->whereBetween('due_date_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-      ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
-      ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
-
-    $thisMonthDueDates = $borrower->collectionTransactions()
-      ->whereHas('loan', function ($query) {
-        $query->where('state', '!=', LoanState::CANCELLED);
-      })
-      ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
-      ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
+      $thisMonthDueDates = $borrower->collectionTransactions()
+        ->whereHas('loan', function ($query) {
+          $query->where('state', '!=', LoanState::CANCELLED);
+        })
+        ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
+        ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
+    }
 
     return view('livewire.loans.loan-index', compact(
       'loans',

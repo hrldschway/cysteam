@@ -25,6 +25,7 @@ use App\Models\LoanPenalty;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Lending\AmortizationScheduleService;
+use App\Services\Lending\LoanFundService;
 
 class BorrowerController extends Controller
 {

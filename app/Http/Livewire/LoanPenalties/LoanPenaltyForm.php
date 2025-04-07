@@ -74,6 +74,7 @@ class LoanPenaltyForm extends ModalComponent
 		
         $this->closeModal();
         $this->emitTo('loan-penalties.loan-penalty-index', 'refresh');
+        $this->emitTo('loans.pending-charges.index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,

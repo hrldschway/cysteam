@@ -31,8 +31,8 @@
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
-                    <a class="btn btn-primary" href="{{ route('expenses.create') }}">
-                        <i class="icon-xl la la-plus"></i> Create Expenses
+                    <a class="btn btn-sm btn-primary" href="{{ route('expenses.create') }}">
+                        <i class="flaticon-add icon-md"></i> Create Expenses
                     </a>
                 </div>
             </div>

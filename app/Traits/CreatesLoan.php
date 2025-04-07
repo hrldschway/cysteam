@@ -81,7 +81,7 @@ trait CreatesLoan
   public function updateLoanApplication(
     BorrowerApplication $borrowerApplication,
     string $attributeName,
-    mixed $attributeValue
+    $attributeValue
   ) {
     return DB::transaction(function () use ($borrowerApplication, $attributeName, $attributeValue) {
       if (!$borrowerApplication->hasAttribute($attributeName)) {
@@ -138,15 +138,15 @@ trait CreatesLoan
       $amortizationSchedule->latest_interest = (float) $schedule['interest'];
       $amortizationSchedule->latest_vat = (float) $schedule['vat'];
       $amortizationSchedule->total_payment = (float) $schedule['total_due'];
-      $amortizationSchedule->running_balance = (float) $schedule['running_balance'];;
+      $amortizationSchedule->running_balance = (float) $schedule['running_balance'];
       $amortizationSchedule->save();
 
       $totalInterest = $totalInterest + (float) $schedule['interest'];
       $totalVat = $totalVat + (float) $schedule['vat'];
     }
 
-    $loan->total_interest = $totalInterest;
-    $loan->total_vat = $totalVat;
+    $loan->total_interest = round($totalInterest, 2);
+    $loan->total_vat = round($totalVat, 2);
     $loan->total_amount = (float) $amortizations['totalPayments'];
     $loan->terms_type = $termsType;
     $loan->terms = $terms;

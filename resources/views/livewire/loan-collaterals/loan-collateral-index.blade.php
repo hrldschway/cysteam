@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'loan-collaterals.loan-collateral-form', {{ json_encode(['loanId' => $loanId]) }})">
-                <i class="icon-md la la-plus"></i> Add Collateral
+                <i class="flaticon-add icon-md"></i> Add Collateral
             </button>
         </div>
     </div>

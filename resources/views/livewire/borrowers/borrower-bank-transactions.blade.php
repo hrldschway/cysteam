@@ -1,17 +1,21 @@
 <div>
-    <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap d-flex justify-content-between align-items-center">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Borrower Bank Transactions
-                </h3>
-            </div>
-            <div class="card-toolbar">
-                <div class="col-md-12 d-flex">
+    <div class="card card-custom shadow-none mb-10">
+        <div class="card-body pt-0">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" name="search"
+                            placeholder="Search for..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
                     <div class="w-100" wire:ignore>
                         <div class="input-group w-100 d-flex flex-nowrap">
                             <select wire:model="selectedBankType" name="selectedBankType"
-                                id="bank-type" class="form-control searchable-select">
+                                id="bank-type" class="form-control searchable-select" style="width: 100% !important;">
                                 <option value="All">All</option>
                                 @foreach ($bankTypes as $bankType)
                                     <option value="{{ $bankType }}">{{ $bankType }}</option>
@@ -22,19 +26,6 @@
                                     Bank <i class="la la-filter"></i>
                                 </span>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="card-body pt-5">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <div class="input-group">
-                        <input wire:model="search" type="search" class="form-control" name="search"
-                            placeholder="Search for..." />
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
                     </div>
                 </div>

@@ -8,20 +8,23 @@
             </div>
         </div>
         <div class="card-body">
-            <!--begin::Container-->
             <div class="d-flex flex-col">
-                <!--begin::Body-->
                 @foreach ($comments as $comment)
                     @php
                         $user = App\Models\User::find($comment->user_id);
                     @endphp
-                    <!--begin::Item-->
                     <div class="d-flex mb-7">
-                        <!--begin::Symbol-->
                         @if($user->file)
                             <div class="symbol symbol-circle symbol-50 mr-3" 
-                                style="min-height: 50px; max-height: 50px; min-width: 50px; max-width: 50px; background-size: cover; background-position: center;">
-                                <img alt="Pic" src="{{ $user->file->url }}">
+                                style="
+                                    min-width: 50px; 
+                                    max-width: 50px; 
+                                    min-height: 50px; 
+                                    max-height: 50px; 
+                                    background-size: cover; 
+                                    background-position: center; 
+                                    background-repeat: no-repeat;
+                                    background-image: url('{{ $user->file->url }}')">
                             </div>
                         @else
                             <div class="symbol symbol-circle mr-3 symbol-50 symbol-light-success">
@@ -30,10 +33,7 @@
                                 </div>
                             </div>
                         @endif
-                        <!--end::Symbol-->
-                        <!--begin::Info-->
                         <div class="d-flex flex-column flex-row-fluid">
-                            <!--begin::Info-->
                             <div class="d-flex align-items-center flex-wrap">
                                 <a href="{{ route('users.show', $user->id) }}" class="text-dark-75 text-hover-primary font-size-lg font-weight-bolder">
                                     {{ $user->name }}
@@ -50,18 +50,11 @@
                             <span class="text-dark-75 font-size-sm font-weight-normal">
                                 {!! nl2br($comment->comment) !!}
                             </span>
-                            <!--end::Info-->
                         </div>
-                        <!--end::Info-->
                     </div>
-                    <!--end::Item-->
                 @endforeach
-                <!--end::Body-->
             </div>
-            <!--end::Container-->
-            <!--begin::Footer-->
             <div class="card-footer align-items-center">
-                <!--begin::Compose-->
                 <textarea wire:model="commentMessage" class="form-control border-0 p-0" rows="2" placeholder="Write a comment..."></textarea>
                 <div class="d-flex align-items-center justify-content-end mt-5">
                     <div>
@@ -73,9 +66,7 @@
                         @endif
                     </div>
                 </div>
-                <!--begin::Compose-->
             </div>
-            <!--end::Footer-->
         </div>
     </div>
 </div>

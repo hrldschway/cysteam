@@ -10,7 +10,7 @@
             <div class="card-toolbar">
                 <a wire:click="$emit('openModal', 'suppliers.supplier-user-form', {{ json_encode([$supplierId]) }})"
                     class="btn btn-sm btn-primary" data-toggle="tooltip" data-title="Attach Supplier User">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add icon-md"icon-md"icon-md"icon-md"></i>
                     Attach Supplier User
                 </a>
             </div>

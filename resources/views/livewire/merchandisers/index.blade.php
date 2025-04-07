@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'merchandisers.form')" class="btn btn-sm btn-primary">
-                    <i class="la la-plus icon-md"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Merchandiser
                 </button>
             </div>

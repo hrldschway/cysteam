@@ -7,7 +7,7 @@
         </div>
         <div class="card-toolbar">
             <a href="{{ route('sizes.attachItemForm', $size->id) }}" class="btn btn-sm btn-primary">
-                <i class="icon-md la la-plus" text-success mr-5></i> Attach Item
+                <i class="flaticon-add icon-md" text-success mr-5></i> Attach Item
             </a>
         </div>
     </div>

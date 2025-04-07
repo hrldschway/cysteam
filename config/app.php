@@ -180,6 +180,9 @@ return [
         App\Providers\RouteServiceProvider::class,
         App\Providers\FortifyServiceProvider::class,
         App\Providers\JetstreamServiceProvider::class,
+        
+        // Add the Chart Service Provider
+        App\Providers\ChartServiceProvider::class,
     ],
 
     /*

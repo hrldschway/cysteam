@@ -59,6 +59,34 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     @livewireStyles
+
+	<!-- Add this at the bottom of your main layout file -->
+
+	<script src="{{ asset('js/chat.js') }}" defer></script>
+    <!-- Add this in the head section or styles section -->
+    @push('styles')
+    <style>
+        /* Custom SweetAlert Styles */
+        .swal2-popup-custom {
+            min-width: 32em !important;
+        }
+        
+        .swal2-title {
+            margin-bottom: 1.5rem !important;
+            font-size: 1.5rem !important;
+        }
+        
+        .swal2-actions {
+            margin-top: 1.5rem !important;
+            width: 100% !important;
+            justify-content: space-between !important;
+        }
+        
+        .swal2-confirm, .swal2-cancel {
+            flex: 0 0 45% !important;
+        }
+    </style>
+    @endpush
 </head>
 <!--end::Head-->
 
@@ -76,6 +104,8 @@
 
     @include('layouts.base.mobile_header')
 
+	<div id="react-chat-widget"> sd</div>
+	
     <div class="d-flex flex-column flex-root">
         <!--begin::Page-->
         <div class="d-flex flex-row flex-column-fluid page">

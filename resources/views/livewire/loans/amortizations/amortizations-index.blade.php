@@ -17,7 +17,7 @@
                                 <a href="{{ route('loans.createAmortization', [$loan->borrower->id, $loan->id]) }}"
                                     class="navi-link cursor-pointer" title="Edit claim">
                                     <span class="navi-icon mr-1">
-                                        <i class="la la-plus"></i>
+                                        <i class="flaticon-add icon-md"></i>
                                     </span>
                                     <span class="navi-text">
                                         Create Amortization

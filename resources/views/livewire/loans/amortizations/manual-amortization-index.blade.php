@@ -18,7 +18,7 @@
                                     wire:click="$emit('openModal', 'loans.amortizations.manual-amortization-form', {{ json_encode(['loanId' => $loan->id]) }})"
                                     class="navi-link cursor-pointer" title="Create Manual Amortization">
                                     <span class="navi-icon mr-1">
-                                        <i class="la la-plus"></i>
+                                        <i class="flaticon-add icon-md"></i>
                                     </span>
                                     <span class="navi-text">
                                         Create Manual Amortization

@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'item.counterparts.form', {{ json_encode(['itemId' => $item->id]) }})">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add icon-md"icon-md"></i>
                     Attach Item Counterpart
                 </button>
             </div>

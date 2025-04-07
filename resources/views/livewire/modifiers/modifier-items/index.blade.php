@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'modifiers.modifier-items.form', {{ json_encode(['modifierId' => $modifier->id]) }})">
-                    <i class="la la-plus"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Modifier Item
                 </button>
             </div>

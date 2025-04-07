@@ -16,7 +16,7 @@
                                 <li class="navi-item">
                                     <a href="{{ route('loans.createDisclosureReceipt', $loan->id) }}"
                                         class="navi-link cursor-pointer" title="Edit claim">
-                                        <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                        <span class="navi-icon mr-1"><i class="flaticon-add icon-md"></i></span>
                                         <span class="navi-text">Manage Disclosure Statement</span>
                                     </a>
                                 </li>

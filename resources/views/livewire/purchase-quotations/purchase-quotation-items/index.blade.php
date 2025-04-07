@@ -119,7 +119,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'purchase-quotations.purchase-quotation-items.form', {{ json_encode(['purchaseQuotationId' => $purchaseQuotation->id]) }})" class="btn btn-sm btn-primary">
-                    <i class="la la-plus icon-md"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Purchase Quotation Item
                 </button>
             </div>

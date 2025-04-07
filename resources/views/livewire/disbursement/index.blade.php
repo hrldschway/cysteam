@@ -16,7 +16,7 @@
             </div>
             <div class="card-toolbar">
                 <a href="{{ route('disbursements.create') }}" class="btn btn-sm btn-primary mr-2">
-                    <i class="la la-plus icon-md"></i>
+                    <i class="flaticon-add icon-md"icon-md"icon-md"icon-md"></i>
                     Create Disbursement
                 </a>
                 <a href="{{ route('disbursements.export', ['start' => $startDateRange, 'end' => $endDateRange]) }}" class="btn btn-sm btn-primary">

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Enums\CollectionTransactionType;
 use App\Models\CollectionTransaction;
-use App\Models\Payment;
 use App\Traits\Receivable\Paymentable;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -12,12 +11,14 @@ use Illuminate\Support\Facades\DB;
 use App\Models\LoanPenalty;
 use App\Traits\CollectionTrait;
 use App\Enums\ChargeType;
+use App\Enums\PaymentAmountType;
+use App\Models\Loan;
+use App\Models\Payment;
 
-// Todo: to remove
 class AutomateLoanPenalty extends Command
 {
     use Paymentable;
-	use CollectionTrait;
+    use CollectionTrait;
 
     /**
      * The name and signature of the console command.
@@ -50,62 +51,51 @@ class AutomateLoanPenalty extends Command
      */
     public function handle()
     {
-        // $this->info('Searching for overdue amortizations...');
-        // $collectionTransactions = CollectionTransaction::with(['loan', 'loan.loanSetting', 'loan.amortizationSchedules'])
-		// 	->whereHas('loan', function ($query) {
-		// 		$query->whereHas('loanSetting', function ($subQuery) {
-		// 			$subQuery->where('is_automated_penalty', 1);
-		// 		})
-		// 		->has('amortizationSchedules');  // Ensures there's a related record in the amortization_schedules table
-		// 	})
-		// 	->where('source_type', 'App\\Models\\AmortizationSchedule')
-		// 	->where('type', 'add')
-		// 	->where('balance', '>', 0)
-		// 	->where('principal_balance', '>', 0)
-		// 	->whereNull('reference_id')
-		// 	->whereNull('extra_parameter')
-		// 	->whereDate('due_date_at', '<', now())
-		// 	->orderByDesc('id')
-		// 	->limit(150)
-		// 	->get();
-	
-		// DB::beginTransaction();
-		// try {
-		// 	$progressBar = $this->output->createProgressBar($collectionTransactions->count());
-		// 	foreach($collectionTransactions as $collectionTransaction) {
-		// 			$customer = $collectionTransaction->borrower->customer;
-		// 			$penalty = $collectionTransaction->amount * ($collectionTransaction->loan->loanSetting->penalty_percentage / 100);
-		
-		// 			$loanPenalty = new LoanPenalty([
-		// 											'amortization_schedule_id' => $collectionTransaction->amortization_schedule_id,
-		// 											'loan_id' => $collectionTransaction->loan_id,
-		// 											'charge_type' => ChargeType::PENALTY,
-		// 											'description' => 'Automated Loan Penalty for date of ' . (string)$collectionTransaction->due_date_at->format('Y-m-d'),
-		// 											'amount' => $penalty,
-		// 											'is_submitted' => true,
-		// 											'is_automated' => true
-		// 										]);
-		// 			$loanPenalty->save();
-		
-		// 			$this->loanAddcollectionTransaction(
-		// 										$loanPenalty,
-		// 										$customer,
-		// 										CollectionTransactionType::ADD(),
-		// 										$penalty,
-		// 										$collectionTransaction->due_date_at->format('Y-m-d'),
-		// 										'Automated Loan Penalty for date of ' . $collectionTransaction->due_date_at->format('Y-m-d'),
-		// 										$collectionTransaction
-		// 									);
-		// 		$progressBar->advance();
-		// 	}
-		// 	$progressBar->finish();
-		// 	DB::commit();
-		// } catch (\Exception $e) {
-		// 	DB::rollBack();
-		// 	dd($e);
-		// } catch (\Throwable $th) {
-		// 	DB::rollBack();
-		// 	dd($th);
-		// }
+        // Retrieve collection transactions due yesterday
+        $yesterday = Carbon::yesterday()->toDateString();
+        $transactions = CollectionTransaction::whereDate('due_date_at', $yesterday)
+            ->where('balance', '>', 0)
+            ->get();
+
+        foreach ($transactions as $transaction) {
+            $loan = $transaction->loan;
+
+            // Check if the loan has auto-penalty enabled
+            if ($loan && $loan->loanSetting && $loan->loanSetting->is_automated_penalty) {
+                // Check if full payment for VAT or Interest is missing
+                $totalVatPaid = Payment::where('collection_transaction_id', $transaction->id)
+                    ->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT)
+                    ->sum('amount');
+                $totalInterestPaid = Payment::where('collection_transaction_id', $transaction->id)
+                    ->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+                    ->sum('amount');
+
+                $amortizationSchedule = $transaction->amortizationSchedule;
+
+                if ($totalVatPaid >= $amortizationSchedule->vat || $totalInterestPaid >= $amortizationSchedule->interest) {
+                    // Cancel penalty generation if either VAT or Interest is fully paid
+                    $this->info('No penalty generated for loan ID: ' . $loan->id);
+                    continue;
+                }
+
+                // Calculate penalty as 2% of the loan amount
+                $penaltyAmount = $loan->amount * ($loan->interest_rate / 100);
+				$penaltyAmountWithVat = $penaltyAmount + ($penaltyAmount * $loan->vat_percentage);
+
+                // Create a new loan penalty
+                LoanPenalty::create([
+                    'amortization_schedule_id' => $transaction->amortization_schedule_id,
+                    'loan_id' => $loan->id,
+                    'user_id' => null, // Assuming automated process, no user
+                    'charge_type' => ChargeType::PENALTY,
+                    'description' => 'Automated penalty for missed payment',
+                    'amount' => $penaltyAmountWithVat,
+                    'is_submitted' => false,
+                    'is_automated' => true,
+                ]);
+            }
+        }
+
+        return 0;
     }
 }

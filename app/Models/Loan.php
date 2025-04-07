@@ -29,8 +29,9 @@ class Loan extends Model
         'net_proceeds',
         'disclosure_received_by',
         'state',
-		'interest_rate',
-		'interest_method'
+        'interest_rate',
+        'interest_method',
+        'loan_type'
     ];
 
     public function borrower()
@@ -93,6 +94,16 @@ class Loan extends Model
         return $this->hasMany(CollectionTransaction::class);
     }
 
+    public function salaryLoanDetail()
+    {
+        return $this->hasOne(SalaryLoanDetail::class);
+    }
+
+    public function smeLoanDetail()
+    {
+        return $this->hasOne(SmeLoanDetail::class);
+    }
+
     public function scopeFilterByDate($query, $filter = null)
     {
         switch ($filter) {
@@ -115,8 +126,13 @@ class Loan extends Model
         }
     }
 
-	public function receiptLoanBalances()
+    public function receiptLoanBalances()
     {
         return $this->hasMany(ReceiptLoanBalance::class, 'loan_id');
+    }
+
+    public function loanFundTransaction()
+    {
+        return $this->belongsTo(LoanFundTransaction::class);
     }
 }

@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'merchandisers.purchase-orders.form', {{ json_encode(['merchandiserId' => $merchandiser->id]) }})" class="btn btn-sm btn-primary">
-                    <i class="la la-plus icon-md"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Merchandiser Purchase Order
                 </button>
             </div>

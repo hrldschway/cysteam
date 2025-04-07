@@ -54,7 +54,7 @@
                         </select>
 
                         <a href="{{ route('customers.index') }}" class="ml-4 btn-sm btn-light">
-                            <i class="icon-xl la la-plus float-right"></i>
+                            <i class="flaticon-add icon-md"></i>
                         </a>
                     </div>
                 </div>
