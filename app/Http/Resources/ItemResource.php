@@ -38,6 +38,7 @@ class ItemResource extends JsonResource
             'suppliers' => new SupplierItemCollection($this->supplierItems),
             'item_counterparts' => new ItemCounterpartCollection($this->itemCounterparts),
             'itemMedias' => $this->itemMedias,
+            'itemSizes' => $this->sizes
         ];
     }
 }
