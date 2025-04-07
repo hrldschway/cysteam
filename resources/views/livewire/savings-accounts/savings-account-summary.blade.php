@@ -1,9 +1,9 @@
 <div class="savings-account-summary">
-    <div class="card card-custom gutter-b">
-        <div class="card-header border-0 pt-5">
+    <div class="card card-custom gutter-b shadow-none">
+        <div class="card-header border-0 p-0">
             <h3 class="card-title align-items-start flex-column">
                 <span class="card-label font-weight-bolder text-dark">Savings Account Summary</span>
-                <span class="text-muted mt-3 font-weight-bold font-size-sm">Financial health overview and savings
+                <span class="text-muted mt-1 font-weight-bold font-size-sm">Financial health overview and savings
                     statistics</span>
             </h3>
             <div class="card-toolbar">
@@ -20,7 +20,7 @@
                 @endif
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             @if ($hasSavingsAccount)
                 <!-- Account Stats for users with savings accounts -->
                 <div class="row mb-7">

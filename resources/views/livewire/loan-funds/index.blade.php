@@ -14,7 +14,7 @@
                 </button>
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'loan-funds.form')">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Loan Fund
                 </button>
             </div>

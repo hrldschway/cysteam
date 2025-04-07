@@ -81,45 +81,45 @@
                     @endif
 
                     <!-- Savings Section -->
-                    @if(count($savingsDeductions) > 0)
-                    <div class="mb-4">
-                        <h5 class="font-weight-bold mb-3">Savings Account:</h5>
-                        @if(count($availableSavingsAccounts) > 0)
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-striped">
-                                    <thead class="thead-light">
-                                        <tr>
-                                            <th>Type</th>
-                                            <th>Amount</th>
-                                            <th>Destination Account</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($savingsDeductions as $index => $saving)
-                                        <tr>
-                                            <td>{{ $saving['type'] }}</td>
-                                            <td class="text-right">@money($saving['amount'], 'PHP')</td>
-                                            <td>
-                                                <select class="form-control" 
-                                                    wire:model="selectedSavingsAccounts.{{ $saving['id'] }}">
-                                                    <option value="">-- Select Account --</option>
-                                                    @foreach($availableSavingsAccounts as $account)
-                                                    <option value="{{ $account['id'] }}">{{ $account['label'] }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                            @error('savings_account') <span class="text-danger">{{ $message }}</span> @enderror
-                        @else
-                            <div class="alert alert-warning">
-                                No active savings accounts found for this borrower. Please create a savings account first.
-                            </div>
-                        @endif
-                    </div>
+                    @if(count($savingsDeductions) > 0 && env('SAVINGS_ACCOUNTS'))
+                        <div class="mb-4">
+                            <h5 class="font-weight-bold mb-3">Savings Account:</h5>
+                            @if(count($availableSavingsAccounts) > 0)
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>Type</th>
+                                                <th>Amount</th>
+                                                <th>Destination Account</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($savingsDeductions as $index => $saving)
+                                            <tr>
+                                                <td>{{ $saving['type'] }}</td>
+                                                <td class="text-right">@money($saving['amount'], 'PHP')</td>
+                                                <td>
+                                                    <select class="form-control" 
+                                                        wire:model="selectedSavingsAccounts.{{ $saving['id'] }}">
+                                                        <option value="">-- Select Account --</option>
+                                                        @foreach($availableSavingsAccounts as $account)
+                                                        <option value="{{ $account['id'] }}">{{ $account['label'] }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                                @error('savings_account') <span class="text-danger">{{ $message }}</span> @enderror
+                            @else
+                                <div class="alert alert-warning">
+                                    No active savings accounts found for this borrower. Please create a savings account first.
+                                </div>
+                            @endif
+                        </div>
                     @endif
 
                     <!-- Release Date Section -->

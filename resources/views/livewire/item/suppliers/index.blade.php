@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'item.suppliers.form', {{ json_encode(['itemId' => $item->id]) }})">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"icon-md"></i>
                     Attach Item Supplier
                 </button>
             </div>

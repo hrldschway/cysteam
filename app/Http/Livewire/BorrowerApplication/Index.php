@@ -190,7 +190,20 @@ class Index extends Component
 
 	public function openApprovedAmount(int $borrowerApplicationId)
 	{
+		// Retrieve the application in a single query
+		$application = BorrowerApplication::select('recommended_amount', 'approved_amount')
+			->find($borrowerApplicationId);
+
+		if (!$application) {
+			$this->alert('error', 'Error', ['text' => 'Application not found.']);
+			return;
+		}
+
+		$recommendedAmount = $application->recommended_amount;
+		$approvedAmount = $application->approved_amount;
+
 		$this->alert('info', 'Approved Amount', [
+			'text' => 'Recommended Amount: ' . money($recommendedAmount, 'PHP'),
 			'showConfirmButton' => true,
 			'showCancelButton' => true,
 			'position' => 'center',
@@ -199,14 +212,18 @@ class Index extends Component
 			'onConfirmed' => 'saveBorrowerApplicationApprovedAmount',
 			'reverseButtons' => true,
 			'input' => 'text',
-			'inputValue' => $approvedAmount = BorrowerApplication::select('approved_amount')
-				->where('id', $borrowerApplicationId)->pluck('approved_amount')->first(),
-			'inputValidator' => '(value) => new Promise((resolve) => ' .
-				'  resolve(' .
-				'    (/^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) && value >= 0) ?' .
-				'    undefined : "Please enter a valid amount."' .
-				'  )' .
-				')',
+			'inputValue' => $recommendedAmount,
+			'inputValidator' => <<<JS
+			(value) => new Promise((resolve) => {
+				const validFormat = /^[1-9]\d*(\.\d{0,2})?$/.test(value);
+				const numericValue = parseFloat(value.replace(/,/g, ''));
+				if (!validFormat || isNaN(numericValue) || numericValue < 0 || numericValue > $recommendedAmount) {
+					resolve("Please enter a valid amount that does not exceed the recommended amount.");
+				} else {
+					resolve();
+				}
+			})
+			JS,
 			'inputPlaceholder' => 'Enter amount.',
 			'allowOutsideClick' => false,
 			'timer' => null,
@@ -306,6 +323,9 @@ class Index extends Component
 	public function filteredBorrowerApplications()
 	{
 		$borrowerApplications = BorrowerApplication::searchBorrowerApplications($this->search)
+			->whereHas('loan', function ($query) {
+				$query->where('state', '!=', LoanState::CANCELLED);
+			})
 			->when($this->filterByState != 'All', function ($query) {
 				$query->where('state', $this->filterByState);
 			})->when($this->filterByRequirementSubmitted != 'All', function ($query) {

@@ -128,7 +128,7 @@
                 <div class="card-toolbar">
                     <button wire:click="$emit('openModal', 'sales-returns.sales-return-item.form', {{ json_encode(['salesReturnId' => $salesReturn->id]) }})"
                         class="btn btn-sm btn-primary d-flex">
-                        <i class="flaticon-add"></i>
+                        <i class="flaticon-add icon-md"></i>
                         Add Item
                     </button>
                 </div>

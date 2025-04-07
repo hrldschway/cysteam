@@ -25,7 +25,7 @@
                     <div class="card-toolbar">
                         <!-- Change to use Livewire's openModal method -->
                         <button type="button" class="btn btn-primary font-weight-bold" onclick="Livewire.emit('openCreateAccountTypeModal')">
-                            <i class="flaticon-add"></i>
+                            <i class="flaticon-add icon-md"></i>
                             New Account Type
                         </button>
                     </div>

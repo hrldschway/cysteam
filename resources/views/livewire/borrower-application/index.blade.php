@@ -425,7 +425,7 @@
                                                 <td class="text-left whitespace-no-wrap">
                                                     @if ($borrowerApplication->approved_amount)
                                                         <div class="d-flex align-items-center">
-                                                            <div class="d-flex flex-column">
+                                                            <div class="d-flex align-items-center flex-nowrap">
                                                                 <div class="d-flex align-items-center">
                                                                     <div class="bg-light-success rounded-circle p-1 mr-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
                                                                         <i class="la la-check text-success"></i>
@@ -437,7 +437,7 @@
                                                                 @if (!$borrowerApplication->released_date)
                                                                     <button
                                                                         wire:click="openApprovedAmount({{ $borrowerApplication->id }})"
-                                                                        class="btn btn-sm btn-icon btn-light-primary mt-2 shadow-sm" style="border-radius: 6px;">
+                                                                        class="btn btn-xs btn-icon btn-light-primary shadow-sm ml-2" style="border-radius: 6px;">
                                                                         <i class="la la-pencil-alt"></i>
                                                                     </button>
                                                                 @endif

@@ -27,7 +27,7 @@
             </div>
             <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                 wire:click="$emit('openModal', 'employee-commissions.form')">
-                <i class="flaticon-add"></i> Add Employee Commission
+                <i class="flaticon-add icon-md"></i> Add Employee Commission
             </button>
         </div>
     </div>

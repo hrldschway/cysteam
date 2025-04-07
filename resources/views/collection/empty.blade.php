@@ -13,7 +13,7 @@
             </div>
             <div class="d-flex justify-content-end mt-5">
                 <a class="btn btn-sm btn-primary" href="{{ route('bookings.create') }}">
-                    <i class="flaticon-add"></i> Create Booking
+                    <i class="flaticon-add icon-md"></i> Create Booking
                 </a>
             </div>
         </div>

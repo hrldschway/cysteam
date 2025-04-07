@@ -7,7 +7,7 @@
         </div>
         <div class="card-toolbar">
             <button wire:click="$emit('openModal', 'trucking.form')" class="btn btn-sm btn-primary">
-                <i class="flaticon-add"></i>
+                <i class="flaticon-add icon-md"icon-md"icon-md"></i>
                 Create Trucking
             </button>
         </div>

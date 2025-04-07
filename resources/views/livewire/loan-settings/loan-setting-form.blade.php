@@ -7,7 +7,7 @@
         </div>
         <div class="card-toolbar">
             @if ($loan->state != App\Enums\LoanState::CANCELLED)
-                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']) && !$hasPayment)
+                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']) && !$hasPayment && $loan->loanApplication->state != App\Enums\LoanState::APPROVED)
                     <button wire:click="cancel({{ $loan->id }})" class="btn btn-sm btn-danger d-flex align-items-center">
                         <span class="svg-icon svg-icon-light svg-icon-md"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Navigation\Close.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
