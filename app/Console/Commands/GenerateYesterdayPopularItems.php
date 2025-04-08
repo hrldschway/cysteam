@@ -47,7 +47,9 @@ class GenerateYesterdayPopularItems extends Command
 
         foreach ($newItems as $item) {
             DB::table('popular_items')->insert([
-                'item_id' => $item->id
+                'item_id' => $item->id,
+                'created_at' => $item->created_at,
+                'updated_at' => $item->updated_at
             ]);
         }
         
