@@ -20,6 +20,7 @@ use App\Models\GeneralInventory;
 use App\Models\ItemCounterpart;
 use App\Models\ItemMedia;
 use App\Models\ItemVariant;
+use App\Models\PopularItem;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -85,14 +86,16 @@ class ItemController extends Controller
     public function index(Request $request)
     {
         try {
-            $items = Item::query();
+            $items = PopularItem::query();
             if ($request->search) {
-                $items = $items->where('name', 'LIKE', '%' . $request->search . '%')
+                $items = $items->whereHas('item', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
                     ->orWhereHas('brand', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->search . '%');
                     });
+                });
             }
-            $items = $items->orderBy('name')->paginate();
+            $items = $items->orderByDesc('last_day_sold_quantity')->paginate();
 
             return response()->json(['results' => new ItemCollection($items)]);
         } catch (\Throwable $th) {
