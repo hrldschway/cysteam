@@ -49,14 +49,14 @@ class PurchaseOrderService
     foreach ($items as $item) {
       $purchaseRequestItem = PurchaseRequestItem::create([
         'purchase_request_id' => $purchaseRequest->id,
+        'item_id' => Arr::get($item, 'id'),
+        'supplier_id' => Arr::get($item, 'supplier_id'),
+        'supplier_item_id' => Arr::get($item, 'supplier_item_id'),
         'quantity' => Arr::get($item, 'quantity', 0),
         'price' => Arr::get($item, 'price', 0),
         'discount' => Arr::get($item, 'discount', 0),
         'discount_rate' => Arr::get($item, 'discount_rate', 0),
         'discounted_price' => Arr::get($item, 'discounted_price', 0),
-        'item_id' => Arr::get($item, 'id'),
-        'supplier_id' => Arr::get($item, 'supplier_id'),
-        'supplier_item_id' => Arr::get($item, 'supplier_item_id')
       ]);
 
       $this->attachSizes($purchaseRequestItem, Arr::get($item, 'sizes', []));
@@ -116,23 +116,23 @@ class PurchaseOrderService
   {
     foreach ($purchaseRequestItems as $purchaseRequestItem) {
       $purchaseOrderItem = PurchaseOrderItem::create([
+        'item_id' => $purchaseRequestItem->item_id,
         'purchase_order_id' => $purchaseOrder->id,
+        'supplier_item_id' => $purchaseRequestItem->supplier_item_id,
+        'original_quantity' => $purchaseRequestItem->quantity,
         'quantity' => $purchaseRequestItem->quantity,
         'price' => $purchaseRequestItem->price,
         'selling_price' => $purchaseRequestItem->item->price_with_tax,
         'discount' => $purchaseRequestItem->discount,
         'discount_rate' => $purchaseRequestItem->discount_rate,
         'discounted_price' => $purchaseRequestItem->discounted_price,
-        'item_id' => $purchaseRequestItem->item_id,
-        'supplier_id' => $purchaseRequestItem->supplier_id,
-        'supplier_item_id' => $purchaseRequestItem->supplier_item_id,
         'state' => PurchaseOrderItemState::COMPLETED()
       ]);
 
       $this->attachSizes(
         $purchaseOrderItem,
         json_decode(json_encode(
-          DB::table('purchase_order_item_size')
+          DB::table('purchase_request_item_size')
             ->select('size_id as id', 'total')->get()
         ), true)
       );
