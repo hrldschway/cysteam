@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\api\V2;
 
 use App\Enums\CartPaymentType;
-use App\Enums\CartState;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\v2\CartResource;
 use App\Rules\CartReferenceNumber;
 use App\Services\Checkout\CartProcessingService;
 use BenSampo\Enum\Rules\EnumValue;
@@ -16,7 +16,7 @@ class CartController extends Controller
   private function cartValidator(Request $request)
   {
     return Validator::make($request->all(), [
-      'state' => ['bail', 'required', new EnumValue(CartState::class)],
+      'customer_id' => ['bail', 'nullable', 'exists:customers,id'],
       'reference_number' => ['bail', 'required', 'string', new CartReferenceNumber($request->user()->id)],
       'payment' => ['bail', 'required', 'array'],
       'payment.amount' => ['bail', 'required', 'numeric', 'min:0'],
@@ -25,7 +25,6 @@ class CartController extends Controller
       'sales' => ['bail', 'required', 'array'],
       'sales.gross_amount' => ['bail', 'required', 'numeric', 'min:0'],
       'sales.total_sales' => ['bail', 'required', 'numeric', 'min:0'],
-      'created_at' => ['bail', 'required', 'date'],
       'items' => ['bail', 'required', 'array'],
       'items.*.id' => ['bail', 'required', 'exists:items,id'],
       'items.*.name' => ['bail', 'required', 'string'],
@@ -37,7 +36,6 @@ class CartController extends Controller
       'items.*.sizes.*.unit_of_measurement' => ['bail', 'required', 'string'],
       'items.*.sizes.*.size_quantity' => ['bail', 'required', 'numeric', 'min:1'],
       'items.*.sizes.*.quantity' => ['bail', 'required', 'numeric', 'min:1'],
-      'url' => ['bail', 'required', 'url'],
       'receipt_date' => ['bail', 'required', 'date_format:Y-m-d'],
     ]);
   }
@@ -50,9 +48,14 @@ class CartController extends Controller
       return response()->json($validator->errors(), 422);
     }
 
-    $cartProcessingService->process(array_merge($validator->validated(), [
+    $cart = $cartProcessingService->process(array_merge($validator->validated(), [
       'user_id' => $request->user()->id,
       'business_code' => $request->user()->business_code,
     ]));
+
+    return response()->json([
+      'message' => 'The cart has been created.',
+      'cart' => new CartResource($cart)
+    ], 201);
   }
 }

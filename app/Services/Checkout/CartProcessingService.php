@@ -39,9 +39,9 @@ class CartProcessingService
    * Process the cart data and create a new cart or update an existing one.
    *
    * @param array $cart
-   * @return array
+   * @return \App\Models\Cart
    */
-  public function process(array $cart): array
+  public function process(array $cart): Cart
   {
     return DB::transaction(function () use ($cart) {
       $newCart = new Cart();
@@ -59,6 +59,7 @@ class CartProcessingService
       }
 
       $this->mapCartDetails($newCart, $cart);
+
       $newCart->save();
 
       $this->customerService->updateCustomerPoints($newCart);
@@ -73,7 +74,7 @@ class CartProcessingService
 
       app(AccountingTransactionService::class)->create($newCart, 'create', $newCart->receipt_date);
 
-      return ["cartId" => $newCart->id, "items" => $items];
+      return $newCart;
     });
   }
 

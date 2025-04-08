@@ -31,7 +31,18 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        return response()->json(new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->get()));
+        try {
+            $customers = Customer::query();
+            if ($request->search) {
+                $customers = $customers->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('id', 'LIKE', '%' . $request->search . '%');
+            }
+            $customers = $customers->orderBy('name')->paginate();
+
+            return response()->json(['results' => new CustomerResourceCollection($customers)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
     }
 
     /**
@@ -57,7 +68,7 @@ class CustomerController extends Controller
             }],
             'contact_number' => ['bail', 'required', 'unique:customers,contact_number'],
             'email' => ['bail', 'nullable'],
-            'address' => ['bail', 'nullable'],
+            'street' => ['bail', 'nullable'],
             'vatable' => ['bail', 'nullable'],
             'gender' => ['bail', 'nullable'],
             'date_of_birth' => ['bail', 'nullable', 'date']
@@ -70,10 +81,13 @@ class CustomerController extends Controller
         try {
             DB::beginTransaction();
             $customer = new Customer($validator->validated());
+            $customer->name = $request->name;
             $customer->company = $request->name;
             $customer->credit_limit = 0;
             $customer->payment_terms = PaymentTerms::COD;
             $customer->mode_of_payment = ModeOfPayment::CASH;
+            $customer->street = $request->address;
+            $customer->contact_number = $request->contact_number;
             $customer->save();
             DB::commit();
         } catch (\Throwable $th) {
