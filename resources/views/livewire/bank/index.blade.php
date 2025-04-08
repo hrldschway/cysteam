@@ -10,7 +10,7 @@
             </div>
             <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                 wire:click="$emit('openModal', 'bank.form')">
-                <i class="icon-md la la-plus"></i> Add Bank
+                <i class="flaticon-add icon-md"></i> Add Bank
             </button>
         </div>
     </div>

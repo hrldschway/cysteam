@@ -22,7 +22,7 @@
             </div>
             <div class="card-toolbar">
                 <a href="{{ route('supplierDiscounts.create', $supplier->id) }}" class="btn btn-sm btn-primary">
-                    <i class="flaticon-add" text-success mr-5></i> Create Supplier Discounts
+                    <i class="flaticon-add icon-md" text-success mr-5></i> Create Supplier Discounts
                 </a>
             </div>
         </div>

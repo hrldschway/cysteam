@@ -38,6 +38,10 @@ class ItemResource extends JsonResource
             'suppliers' => new SupplierItemCollection($this->supplierItems),
             'item_counterparts' => new ItemCounterpartCollection($this->itemCounterparts),
             'itemMedias' => $this->itemMedias,
+            'itemSizes' => $this->sizes()
+                ->select('sizes.id', 'sizes.name', 'sizes.unit_of_measurement', 'sizes.quantity')
+                ->get()
+                ->makeHidden(['total_quantity', 'pivot'])
         ];
     }
 }

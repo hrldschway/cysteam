@@ -8,7 +8,7 @@
 
         <div class="card-toolbar">
             <x-jet-button wire:click="openAttachModal">
-                <i class="icon-md la la-plus text-white mr-2"></i>Attach Borrower
+                <i class="flaticon-add icon-md text-white mr-2"></i>Attach Borrower
             </x-jet-button>
 
             <x-jet-dialog-modal wire:model="isModal">

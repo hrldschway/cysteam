@@ -12,7 +12,7 @@
         @else
             <div class="card-toolbar">
                 <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary btn-sm">
-                    <i class="flaticon-add"></i>Add Adjustment Request
+                    <i class="flaticon-add icon-md"></i>Add Adjustment Request
                 </a>
             </div>
         @endif

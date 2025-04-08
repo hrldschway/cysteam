@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'deduction.payment-deductions.form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="btn btn-sm btn-primary">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"icon-md"></i>
                     Add Deduction
                 </button>
             </div>

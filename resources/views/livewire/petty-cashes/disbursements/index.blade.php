@@ -10,7 +10,7 @@
                 @if ($pettyCash->remaining_amount > 0)
                     <button wire:click="$emit('openModal', 'petty-cashes.disbursements.create', {{ json_encode(['pettyCashId' => $pettyCash->id]) }})" 
                         class="btn btn-sm btn-primary">
-                        <i class="flaticon-add"></i>
+                        <i class="flaticon-add icon-md"></i>
                         Create Disbursement
                     </button>
                 @endif

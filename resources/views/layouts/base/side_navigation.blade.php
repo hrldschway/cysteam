@@ -92,7 +92,7 @@
                             <i class="menu-arrow"></i>
                             <ul class="menu-subnav">
                                 <li class="menu-item menu-item-submenu
-                                    @route(['borrowers.*', 'loans.*']) menu-item-active @endroute"
+                                    @route(['loans.allAmortizationSchedules']) menu-item-active @endroute"
                                     aria-haspopup="true" data-menu-toggle="hover">
                                     <a href="{{ route('loans.allAmortizationSchedules') }}" class="menu-link menu-toggle">
                                         <i class="menu-bullet menu-bullet-line">
@@ -107,7 +107,7 @@
                             <i class="menu-arrow"></i>
                             <ul class="menu-subnav">
                                 <li class="menu-item menu-item-submenu
-                                    @route(['borrowers.*', 'loans.*']) menu-item-active @endroute"
+                                    @route(['borrowers.index', 'borrowers.show', 'loans.show']) menu-item-active @endroute"
                                     aria-haspopup="true" data-menu-toggle="hover">
                                     <a href="{{ route('borrowers.index') }}" class="menu-link menu-toggle">
                                         <i class="menu-bullet menu-bullet-line">

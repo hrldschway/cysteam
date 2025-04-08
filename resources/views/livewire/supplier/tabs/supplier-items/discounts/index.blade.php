@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'supplier.tabs.supplier-items.discounts.form', {{ json_encode(['supplierItemId' => $supplierItem->id]) }})" class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Supplier Item Discount
                 </button>
             </div>

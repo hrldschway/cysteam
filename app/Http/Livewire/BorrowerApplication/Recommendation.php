@@ -94,7 +94,11 @@ class Recommendation extends ModalComponent
         $this->viewMode = $viewMode;
         $this->isRecommended = true;
         if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
-            $this->recommendationAmount = $borrowerApplication->recommended_amount;
+            if ($borrowerApplication->recommended_amount != null) {
+                $this->recommendationAmount = $borrowerApplication->recommended_amount;
+            } else {
+                $this->recommendationAmount = $borrowerApplication->requested_amount;
+            }
             $this->recommendationMessage = $borrowerApplication->recommendation_message;
             $this->suggestedAmount = $borrowerApplication->requested_amount;
         }

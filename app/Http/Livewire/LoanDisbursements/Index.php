@@ -156,6 +156,9 @@ class Index extends Component
     public function render()
     {
         $query = BorrowerApplication::where('state', LoanState::APPROVED)
+            ->whereHas('loan', function ($query) {
+                $query->where('state', '!=', LoanState::CANCELLED);
+            })
             ->whereNotNull('approved_amount')
             ->whereNull('released_date');
             

@@ -174,7 +174,7 @@
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
                         <a href="{{ route('municipalities.index') }}" class="btn-sm btn-light ml-2" target="_blank">
-                            <i class="icon-md la la-plus"></i>
+                            <i class="flaticon-add icon-md"></i>
                         </a>
                     </div>
                     @error('customer.municipality_id')
@@ -193,7 +193,7 @@
                     <select wire:model.lazy="customer.barangay_id" id="barangay-select" class="form-control">
                     </select>
                     <a href="{{ route('barangays.index') }}" class="btn-sm btn-light ml-2" target="_blank">
-                        <i class="icon-md la la-plus"></i>
+                        <i class="flaticon-add icon-md"></i>
                     </a>
                 </div>
                 @error('customer.barangay_id')

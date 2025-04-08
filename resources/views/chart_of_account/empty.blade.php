@@ -30,7 +30,7 @@
                 </div>
                 <div class="d-flex justify-content-end mt-5">
                     <a class="btn btn-sm btn-primary" href="{{ route('chartOfAccounts.create') }}">
-                        <i class="flaticon-add"></i> Create Chart of Account
+                        <i class="flaticon-add icon-md"></i> Create Chart of Account
                     </a>
                 </div>
             </div>

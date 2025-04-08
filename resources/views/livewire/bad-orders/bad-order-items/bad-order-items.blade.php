@@ -150,7 +150,7 @@
             @if (!$badOrder->is_submitted)
                 <div class="card-toolbar">
                     <button wire:click="$emit('openModal', 'bad-orders.bad-order-items.form', {{ json_encode(['badOrderId' => $badOrder->id]) }})" class="btn btn-sm btn-primary mr-2">
-                        <i class="flaticon-add"></i>
+                        <i class="flaticon-add icon-md"></i>
                         Add Item
                     </button>
                 </div>

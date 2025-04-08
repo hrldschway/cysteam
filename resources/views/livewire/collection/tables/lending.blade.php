@@ -326,7 +326,7 @@
                                                         <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                             class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i
-                                                                    class="la la-plus"></i></span>
+                                                                    class="flaticon-add icon-md"></i></span>
                                                             <span class="navi-text">Add Receipt</span>
                                                         </a>
                                                     </li>
@@ -469,7 +469,7 @@
                                                         <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                             class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i
-                                                                    class="la la-plus"></i></span>
+                                                                    class="flaticon-add icon-md"></i></span>
                                                             <span class="navi-text">Add Receipt</span>
                                                         </a>
                                                     </li>

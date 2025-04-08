@@ -1,16 +1,18 @@
 @extends('layouts.admin')
 
-@section('content')
-<div class="d-flex flex-column-fluid">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                @livewire('savings-accounts.savings-account-details', ['accountId' => $savingsAccount->id])
-            </div>
-        </div>
-    </div>
-</div>
+@section('title', 'Savings Account Details')
 
-@livewire('savings-accounts.savings-account-deposit')
-@livewire('savings-accounts.savings-account-withdrawal')
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('savings-accounts.index') }}" class="text-muted">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">Savings Account Details</span>
+    </li>
+@endsection
+
+@section('content')
+    @livewire('savings-accounts.savings-account-details', ['accountId' => $savingsAccount->id])
+    @livewire('savings-accounts.savings-account-deposit')
+    @livewire('savings-accounts.savings-account-withdrawal')
 @endsection

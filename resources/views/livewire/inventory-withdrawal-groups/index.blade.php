@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'inventory-withdrawal-groups.form')">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"icon-md"></i>
                     Create Inventory Withdrawal Group
                 </button>
             </div>

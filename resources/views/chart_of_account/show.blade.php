@@ -112,7 +112,7 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('chartOfAccounts.accountTitleCreate', $chartOfAccount->id) }}" class="btn btn-primary">
-                <i class="flaticon-add" text-success mr-5></i>Create Account Title
+                <i class="flaticon-add flaticon-add icon-md" text-success mr-5></i>Create Account Title
             </a>
             <!--end::Button-->
         </div>

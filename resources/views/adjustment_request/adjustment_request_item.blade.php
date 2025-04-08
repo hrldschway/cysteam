@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             @if ($adjustmentRequest->is_done != 1)
                 <a href="{{ route('adjustmentRequestItems.create', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-primary">
-                    <i class="flaticon-add"></i> Add Item
+                    <i class="flaticon-add icon-md"></i> Add Item
                 </a>
             @endif
         </div>

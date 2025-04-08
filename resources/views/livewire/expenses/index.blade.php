@@ -52,7 +52,7 @@
 
                 <button class="btn btn-sm btn-primary mr-2"
                     wire:click="$emit('openModal', 'expenses.form')">
-                    <i class="flaticon-add"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Expense
                 </button>
 

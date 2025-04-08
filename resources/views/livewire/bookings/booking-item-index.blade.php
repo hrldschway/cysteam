@@ -55,7 +55,7 @@
                         <span wire:loading wire:target="openBookingItemModal">Opening Modal...</span>
                     </div>
                     <div wire:loading.remove wire:target="openBookingItemModal">
-                        <i class="icon-md la la-plus"></i>
+                        <i class="flaticon-add icon-md"></i>
                         Add Item
                     </div>
                 </button>
