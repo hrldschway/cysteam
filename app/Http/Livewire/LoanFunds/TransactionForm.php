@@ -17,11 +17,12 @@ class TransactionForm extends ModalComponent
     public $loan_id;
     public $loanSearch = '';
     public $type = 'credit';
-    public $amount;
+    public $amount = 0;
     public $description;
     public $loanFunds = [];
     public $loans = [];
     public $selectedLoan = null;
+    public $isUpdateTotalAmount = false;
 
     protected $queryString = [
         'loanSearch' => ['except' => ''],
@@ -87,7 +88,7 @@ class TransactionForm extends ModalComponent
             'loan_fund_id' => 'required|exists:loan_funds,id',
             'loan_id' => 'nullable|exists:loans,id',
             'type' => 'required|in:credit,debit',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|gt:0',
             'description' => 'required|string|max:255',
         ];
     }
@@ -108,9 +109,14 @@ class TransactionForm extends ModalComponent
                 // Update loan fund balance
                 if ($validatedData['type'] == 'credit') {
                     $loanFund->available_amount += $validatedData['amount'];
-                    $loanFund->total_amount += $validatedData['amount'];
+                    if ($this->isUpdateTotalAmount) {
+                        $loanFund->total_amount += $validatedData['amount'];
+                    }
                 } else {
                     $loanFund->available_amount -= $validatedData['amount'];
+                    if ($this->isUpdateTotalAmount) {
+                        $loanFund->total_amount -= $validatedData['amount'];
+                    }
                 }
                 
                 $loanFund->save();
