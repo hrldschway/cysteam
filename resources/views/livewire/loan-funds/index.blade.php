@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button class="btn btn-sm btn-success mr-2"
                 wire:click="$emit('openModal', 'loan-funds.transaction-form')">
-                    <i class="flaticon2-exchange"></i>
+                    <i class="flaticon-add icon-md"></i>
                     Transaction
                 </button>
                 <button class="btn btn-sm btn-primary"

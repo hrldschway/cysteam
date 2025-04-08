@@ -494,4 +494,9 @@ class Item extends Model
   {
     return $this->hasOne(MerchandiserCustomerItem::class);
   }
+
+  public function popularItem()
+  {
+    return $this->hasOne(Item::class);
+  }
 }
