@@ -81,11 +81,13 @@ class CustomerController extends Controller
         try {
             DB::beginTransaction();
             $customer = new Customer($validator->validated());
+            $customer->name = $request->name;
             $customer->company = $request->name;
             $customer->credit_limit = 0;
             $customer->payment_terms = PaymentTerms::COD;
             $customer->mode_of_payment = ModeOfPayment::CASH;
             $customer->street = $request->address;
+            $customer->contact_number = $request->contact_number;
             $customer->save();
             DB::commit();
         } catch (\Throwable $th) {
