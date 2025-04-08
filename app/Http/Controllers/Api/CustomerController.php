@@ -68,7 +68,7 @@ class CustomerController extends Controller
             }],
             'contact_number' => ['bail', 'required', 'unique:customers,contact_number'],
             'email' => ['bail', 'nullable'],
-            'address' => ['bail', 'nullable'],
+            'street' => ['bail', 'nullable'],
             'vatable' => ['bail', 'nullable'],
             'gender' => ['bail', 'nullable'],
             'date_of_birth' => ['bail', 'nullable', 'date']
@@ -85,6 +85,7 @@ class CustomerController extends Controller
             $customer->credit_limit = 0;
             $customer->payment_terms = PaymentTerms::COD;
             $customer->mode_of_payment = ModeOfPayment::CASH;
+            $customer->street = $request->address;
             $customer->save();
             DB::commit();
         } catch (\Throwable $th) {
