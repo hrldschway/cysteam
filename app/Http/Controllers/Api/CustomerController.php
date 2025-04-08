@@ -31,7 +31,18 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        return response()->json(new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->get()));
+        try {
+            $customers = Customer::query();
+            if ($request->search) {
+                $customers = $customers->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('id', 'LIKE', '%' . $request->search . '%');
+            }
+            $customers = $customers->orderBy('name')->paginate();
+
+            return response()->json(['results' => new CustomerResourceCollection($customers)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
     }
 
     /**
