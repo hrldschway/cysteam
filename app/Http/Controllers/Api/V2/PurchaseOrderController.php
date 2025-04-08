@@ -16,6 +16,7 @@ class PurchaseOrderController
   private function puchaseOrderValidator(Request $request)
   {
     return Validator::make($request->all(), [
+      'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
       'name' => ['bail', 'required'],
       'description' => ['bail', 'nullable'],
       'state' => ['bail', 'required', new EnumValue(PurchaseOrderState::class)],
@@ -37,6 +38,7 @@ class PurchaseOrderController
       'items.*.discounted_price' => ['bail', 'required', 'numeric'],
       'items.*.sizes' => ['bail', 'required', 'array'],
     ], [
+      'supplier_id' => 'Provide the supplier.',
       'items.required' => 'Provide the purchase order items.',
       'items.*.quantity.*' => 'Provide the item quantity.',
       'items.*.price.*' => 'Provide the item price.',
@@ -58,6 +60,6 @@ class PurchaseOrderController
     return response()->json([
       'data' => new PurchaseOrderResource($purchaseOrder),
       'message' => 'The purchase order has been created.'
-    ]);
+    ], 201);
   }
 }
