@@ -36,7 +36,7 @@ class CartController extends Controller
       'items.*.sizes.*.unit_of_measurement' => ['bail', 'required', 'string'],
       'items.*.sizes.*.size_quantity' => ['bail', 'required', 'numeric', 'min:1'],
       'items.*.sizes.*.quantity' => ['bail', 'required', 'numeric', 'min:1'],
-      'receipt_date' => ['bail', 'required', 'date_format:Y-m-d'],
+      'receipt_date' => ['bail', 'required', 'date_format:Y-m-d H:i:s'],
     ]);
   }
 
