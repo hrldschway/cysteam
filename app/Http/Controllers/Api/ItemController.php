@@ -90,9 +90,10 @@ class ItemController extends Controller
             if ($request->search) {
                 $items = $items->whereHas('item', function ($query) use ($request) {
                     $query->where('name', 'LIKE', '%' . $request->search . '%')
-                    ->orWhereHas('brand', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->search . '%');
-                    });
+                        ->orWhere('item_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhereHas('brand', function ($query) use ($request) {
+                            $query->where('name', 'LIKE', '%' . $request->search . '%');
+                        });
                 });
             }
             $items = $items->orderByDesc('last_day_sold_quantity')->paginate();
