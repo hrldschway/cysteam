@@ -12,27 +12,28 @@ use App\Services\Cart\CustomerService;
 use App\Services\Cart\CartItemService;
 use App\Services\Payments\PaymentService;
 use App\Services\Accounting\AccountingTransactionService;
-use App\Traits\CompletePosCart;
+use App\Services\Cart\ReceiptService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class CartProcessingService
 {
-  use CompletePosCart;
-
   protected CustomerService $customerService;
   protected CartItemService $cartItemService;
   protected PaymentService $paymentService;
+  protected ReceiptService $receiptService;
 
   public function __construct(
     CustomerService $customerService,
     CartItemService $cartItemService,
-    PaymentService $paymentService
+    PaymentService $paymentService,
+    ReceiptService $receiptService
   ) {
     $this->customerService = $customerService;
     $this->cartItemService = $cartItemService;
     $this->paymentService = $paymentService;
+    $this->receiptService = $receiptService;
   }
 
   /**
@@ -139,9 +140,12 @@ class CartProcessingService
     $cart->cost_of_sales = collect($items)->sum('cost_of_sales');
     $cart->total_item_discount = collect($items)->sum('discount');
     $cart->gross_profit = $cart->total_sales - $cart->cost_of_sales;
+    $cart->pos_state = PosState::COMPLETED;
+    $cart->state = CartState::COMPLETED;
+    $cart->reward_synced = false;
     $cart->save();
 
-    $this->completeCart($cart);
+    $this->receiptService->generateReceipt($cart, true);
   }
 
   protected function getCartReferenceSequenceNumber($referenceNumber): string
