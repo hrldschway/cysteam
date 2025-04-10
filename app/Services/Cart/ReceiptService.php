@@ -3,21 +3,34 @@
 namespace App\Services\Cart;
 
 use App\Enums\UnitOfMeasurement;
-use App\Models\AdjustmentRequest;
-use App\Models\Cart;
-use App\Models\CartItem;
-use App\Models\Receipt;
-use App\Models\ReceiptItem;
-use App\Models\Size;
+use App\Models\{
+  AdjustmentRequest,
+  Cart,
+  CartItem,
+  Receipt,
+  Size
+};
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use App\Services\Accounting\AccountingTransactionService;
+use Illuminate\Http\JsonResponse;
 
 class ReceiptService
 {
-  protected function generateReceiptFromCart(Cart $cart, $recentlyCreated)
+  protected AccountingTransactionService $accountingTransactionService;
+
+  public function __construct(AccountingTransactionService $accountingTransactionService)
   {
-    $attributes = array_merge(['cart_id' => $cart->id], collect($cart->getAttributes())->except('id')->toArray());
+    $this->accountingTransactionService = $accountingTransactionService;
+  }
+
+  protected function generateReceiptFromCart(Cart $cart, bool $recentlyCreated): Receipt
+  {
+    $attributes = array_merge(
+      ['cart_id' => $cart->id],
+      collect($cart->getAttributes())->except('id')->toArray()
+    );
+
     $receipt = new Receipt($attributes);
     $receipt->sales_discount = $attributes['sales_discount'] ?? 0;
     $receipt->is_sales_discount_percentage = $attributes['is_sales_discount_percentage'] ?? 0;
@@ -29,19 +42,16 @@ class ReceiptService
     $receipt->total_sales = $attributes['total_sales'] ?? 0;
     $receipt->gross_profit = $attributes['gross_profit'] ?? 0;
     $receipt->cost_of_sales = $attributes['cost_of_sales'] ?? 0;
-
-    if ($recentlyCreated) {
-      $receipt->is_first_receipt = true;
-    }
+    $receipt->is_first_receipt = $recentlyCreated;
 
     $receipt->save();
 
     return $receipt;
   }
 
-  protected function generateReceiptItem(CartItem $cartItem, Receipt $receipt, Size $size = null)
+  protected function generateReceiptItem(CartItem $cartItem, Receipt $receipt, ?Size $size = null): void
   {
-    if ($cartItem->quantity == 0) {
+    if ($cartItem->quantity === 0) {
       $attributes = array_merge(
         $cartItem->getAttributes(),
         [
@@ -53,75 +63,63 @@ class ReceiptService
           'cost_of_sales' => 0,
           'quantity' => 0,
           'total_amount' => 0,
-          'receipt_date' => $cartItem->receipt_date
+          'receipt_date' => $cartItem->receipt_date,
         ]
       );
 
-      $receiptItem = new ReceiptItem($attributes);
-      $receiptItem->save();
-
+      $receipt->items()->create($attributes);
       return;
     }
 
-    if ($size) {
-      $sizeCost = $size->quantity * $cartItem->cost;
-      $grossProfit = $size->total_quantity * $cartItem->unit_gross_profit;
-      $discount = $size->total_quantity * $cartItem->unit_discount;
-      $costOfSales = $size->total_quantity * $cartItem->cost;
-      $totalAmount =  $size->total_quantity * $cartItem->unit_price_with_discount;
-
-      $attributes = array_merge(
+    if ($size !== null) {
+      $receipt->items()->create(array_merge(
         $cartItem->getAttributes(),
         [
           'receipt_id' => $receipt->id,
           'size_quantity' => $size->quantity,
-          'cost' => $sizeCost,
+          'cost' => $size->quantity * $cartItem->cost,
           'unit_of_measurement' => $size->unit_of_measurement,
-          'gross_profit' => $grossProfit,
-          'discount' => $discount,
+          'gross_profit' => $size->total_quantity * $cartItem->unit_gross_profit,
+          'discount' => $size->total_quantity * $cartItem->unit_discount,
           'quantity' => $size->pivot->total,
-          'cost_of_sales' => $costOfSales,
-          'total_amount' => $totalAmount,
-          'receipt_date' => $cartItem->receipt_date
+          'cost_of_sales' => $size->total_quantity * $cartItem->cost,
+          'total_amount' => $size->total_quantity * $cartItem->unit_price_with_discount,
+          'receipt_date' => $cartItem->receipt_date,
         ]
-      );
+      ));
+      return;
+    }
 
-      $receiptItem = new ReceiptItem($attributes);
-      $receiptItem->save();
-    } else {
-      $grossProfit = $cartItem->quantity_by_piece * $cartItem->unit_gross_profit;
-      $discount = $cartItem->quantity_by_piece * $cartItem->unit_discount;
-      $costOfSales = $cartItem->quantity_by_piece * $cartItem->cost;
-      $totalAmount =  $cartItem->quantity_by_piece * $cartItem->unit_price_with_discount;
-
-      if ($cartItem->quantity_by_piece) {
-        $attributes = array_merge(
-          $cartItem->getAttributes(),
-          [
-            'receipt_id' => $receipt->id,
-            'size_quantity' => 1,
-            'unit_of_measurement' => UnitOfMeasurement::PIECE,
-            'gross_profit' => $grossProfit,
-            'discount' => $discount,
-            'cost_of_sales' => $costOfSales,
-            'quantity' => $cartItem->quantity_by_piece,
-            'total_amount' => $totalAmount,
-            'cost' => $cartItem->cost ?? 0,
-            'receipt_date' => $cartItem->receipt_date
-          ]
-        );
-
-        $receiptItem = new ReceiptItem($attributes);
-        $receiptItem->save();
-      }
+    if ($cartItem->quantity_by_piece > 0) {
+      $receipt->items()->create(array_merge(
+        $cartItem->getAttributes(),
+        [
+          'receipt_id' => $receipt->id,
+          'size_quantity' => 1,
+          'unit_of_measurement' => UnitOfMeasurement::PIECE,
+          'gross_profit' => $cartItem->quantity_by_piece * $cartItem->unit_gross_profit,
+          'discount' => $cartItem->quantity_by_piece * $cartItem->unit_discount,
+          'cost_of_sales' => $cartItem->quantity_by_piece * $cartItem->cost,
+          'quantity' => $cartItem->quantity_by_piece,
+          'total_amount' => $cartItem->quantity_by_piece * $cartItem->unit_price_with_discount,
+          'cost' => $cartItem->cost ?? 0,
+          'receipt_date' => $cartItem->receipt_date,
+        ]
+      ));
     }
   }
 
-  public function generateReceipt(Cart $cart, $recentlyCreated = false, $receiptableModel = null)
-  {
+  public function generateReceipt(
+    Cart $cart,
+    bool $recentlyCreated = false,
+    ?Model $receiptableModel = null
+  ): ?JsonResponse {
     if (
-      !$cart->is_updated && !$recentlyCreated && !app()->runningInConsole()
-      && $receiptableModel && get_class($receiptableModel) != AdjustmentRequest::class
+      !$cart->is_updated &&
+      !$recentlyCreated &&
+      !app()->runningInConsole() &&
+      $receiptableModel &&
+      get_class($receiptableModel) !== AdjustmentRequest::class
     ) {
       return response()->json([
         'type' => 'status',
@@ -129,11 +127,12 @@ class ReceiptService
       ]);
     }
 
+    DB::beginTransaction();
+
     try {
-      DB::beginTransaction();
       $receipt = $this->generateReceiptFromCart($cart, $recentlyCreated);
 
-      if ($receiptableModel && $receiptableModel instanceof Model) {
+      if ($receiptableModel instanceof Model) {
         $receiptableModel->receipt()->save($receipt);
       }
 
@@ -147,26 +146,34 @@ class ReceiptService
         }
       }
 
-      $cart->is_updated = false;
-      $cart->save();
+      $cart->update(['is_updated' => false]);
 
-      $accountingTransactionService = new AccountingTransactionService;
-      $accountingTransactionService->create($cart, 'create', $cart->receipt_date);
+      $this->accountingTransactionService->create(
+        $cart,
+        'create',
+        $cart->receipt_date
+      );
 
       DB::commit();
+
       if (!$recentlyCreated && !app()->runningInConsole()) {
         return response()->json([
           'type' => 'status',
-          'message' => 'The receipt was generated.'
+          'message' => 'The receipt was generated.',
         ]);
       }
+
+      return null;
     } catch (\Throwable $th) {
+      DB::rollBack();
+
       if (!$recentlyCreated && !app()->runningInConsole()) {
         return response()->json([
           'type' => 'status',
-          'message' => 'Something went wrong when generating receipt.'
+          'message' => 'Something went wrong when generating receipt.',
         ]);
       }
+
       throw $th;
     }
   }
