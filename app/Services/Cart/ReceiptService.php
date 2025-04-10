@@ -67,12 +67,12 @@ class ReceiptService
         ]
       );
 
-      $receipt->items()->create($attributes);
+      $receipt->receiptItems()->create($attributes);
       return;
     }
 
     if ($size !== null) {
-      $receipt->items()->create(array_merge(
+      $receipt->receiptItems()->create(array_merge(
         $cartItem->getAttributes(),
         [
           'receipt_id' => $receipt->id,
@@ -91,7 +91,7 @@ class ReceiptService
     }
 
     if ($cartItem->quantity_by_piece > 0) {
-      $receipt->items()->create(array_merge(
+      $receipt->receiptItems()->create(array_merge(
         $cartItem->getAttributes(),
         [
           'receipt_id' => $receipt->id,
