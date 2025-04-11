@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\V2;
 use App\Enums\CartPaymentType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\v2\CartResource;
+use App\Models\Cart;
 use App\Rules\CartReferenceNumber;
 use App\Services\Checkout\CartProcessingService;
 use BenSampo\Enum\Rules\EnumValue;
@@ -57,5 +58,13 @@ class CartController extends Controller
       'message' => 'The cart has been created.',
       'cart' => new CartResource($cart)
     ], 201);
+  }
+
+  public function show(Cart $cart)
+  {
+    return response()->json([
+      'message' => 'The cart has been retrieved.',
+      'cart' => new CartResource($cart)
+    ], 200);
   }
 }
