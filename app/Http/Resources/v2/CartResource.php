@@ -15,6 +15,8 @@ class CartResource extends JsonResource
    */
   public function toArray($request)
   {
+    $receipt = $this->receipts()->latest()->first();
+
     return [
       'id' => $this->id,
       'customer' => DB::table('customers')
@@ -51,7 +53,9 @@ class CartResource extends JsonResource
       'si_number' => $this->when($this->si_number, $this->si_number),
       'dr_number' => $this->when($this->dr_number, $this->dr_number),
       'po_number' => $this->when($this->po_number, $this->po_number),
-      'receipt_date' => $this->receipt_date
+      'receipt_date' => $this->receipt_date,
+      'cart_items' => CartItemResource::collection($this->cartItems),
+      'receipt_items' => $receipt ? ReceiptItemResource::collection($receipt->receiptItems) : null,
     ];
   }
 }
