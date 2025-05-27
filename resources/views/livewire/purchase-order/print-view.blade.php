@@ -144,7 +144,7 @@
                                 <th class="fs-md whitespace-no-wrap">Unit Price</th>
                                 <th class="fs-md whitespace-no-wrap">Discount Rate</th>
                                 <th class="fs-md">Discount</th>
-                                <th class="fs-md whitespace-no-wrap">Discounted Price</th>
+                                {{-- <th class="fs-md whitespace-no-wrap">Discounted Price</th> --}}
                                 <th class="text-right fs-md">Amount</th>
                             </tr>
                         </thead>
@@ -223,11 +223,11 @@
                                         </span>
                                     </td>
 
-                                    <td>
+                                    {{-- <td>
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                             @money($purchaseOrderItem->discounted_price ?? 0, 'PHP')
                                         </span>
-                                    </td>
+                                    </td> --}}
 
                                     <td class="text-right">
                                         @foreach ($purchaseOrderItem->sizes as $size)
