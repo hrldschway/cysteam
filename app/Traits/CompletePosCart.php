@@ -8,14 +8,15 @@ use App\Models\Cart;
 
 trait CompletePosCart
 {
-    use Receiptable;
+  use Receiptable;
 
-    public function completeCart(Cart $cart)
-    {
-        $this->generateReceipt($cart, true);
-        $cart->pos_state = PosState::COMPLETED;
-        $cart->state = CartState::COMPLETED;
-        $cart->reward_synced = false;
-        $cart->save();
-    }
+  public function completeCart(Cart $cart)
+  {
+    $cart->pos_state = PosState::COMPLETED;
+    $cart->state = CartState::COMPLETED;
+    $cart->reward_synced = false;
+    $cart->save();
+
+    $this->generateReceipt($cart, true);
+  }
 }

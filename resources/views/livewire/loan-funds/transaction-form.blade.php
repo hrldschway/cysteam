@@ -81,6 +81,12 @@
                 @enderror
             </div>
 
+            <div class="d-flex form-group">
+                <label class="checkbox checkbox-square">
+                    <input wire:model="isUpdateTotalAmount" type="checkbox" name="Checkboxes13_1">
+                    <span class="mr-2"></span>Update total amount</label>
+            </div>
+
             <div class="form-group">
                 <label class="font-weight-bolder">Transaction Type</label>
                 <div class="radio-inline">
@@ -104,7 +110,7 @@
                     <div class="input-group-prepend">
                         <span class="input-group-text">PHP</span>
                     </div>
-                    <input wire:model="amount" type="number" id="amount" class="form-control @error('amount') is-invalid @enderror" step="0.01" min="0.01">
+                    <input wire:model="amount" type="text" id="amount" class="form-control @error('amount') is-invalid @enderror text-right" step="0.01" min="0.01">
                 </div>
                 @error('amount')
                     <div class="text-danger">{{ $message }}</div>
