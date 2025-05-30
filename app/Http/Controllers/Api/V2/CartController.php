@@ -8,6 +8,7 @@ use App\Http\Resources\v2\CartResource;
 use App\Models\Cart;
 use App\Rules\CartReferenceNumber;
 use App\Services\Checkout\CartProcessingService;
+use App\Services\Database\QueryReplayService;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -58,6 +59,29 @@ class CartController extends Controller
       'message' => 'The cart has been created.',
       'cart' => new CartResource($cart)
     ], 201);
+  }
+
+  public function syncCart(Request $request, QueryReplayService $queryReplayService)
+  {
+    $validator = Validator::make($request->all(), [
+      'queries' => ['bail', 'required', 'array'],
+    ]);
+
+    if ($validator->fails()) {
+      return response()->json($validator->errors(), 422);
+    }
+
+    try {
+      $queryReplayService->replay($validator->validated()['queries']);
+      return response()->json([
+        'message' => 'The cart has been synced.'
+      ], 200);
+    } catch (\Exception $e) {
+      return response()->json([
+        'message' => 'Failed to sync cart.',
+        'error' => $e->getMessage()
+      ], 500);
+    }
   }
 
   public function show(Cart $cart)
