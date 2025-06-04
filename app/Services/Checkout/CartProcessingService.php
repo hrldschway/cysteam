@@ -82,7 +82,7 @@ class CartProcessingService
   protected function mapCartDetails(Cart $newCart, array $cart): void
   {
     $newCart->trucking_id = $cart['trucking_id'] ?? null;
-    $newCart->reference_number = $this->getCartReferenceSequenceNumber($cart['reference_number']);
+    $newCart->reference_number = $cart['reference_number'] ?? $this->getCartReferenceSequenceNumber($cart['reference_number']);
     $newCart->receipt_date = Carbon::parse($cart['receipt_date'])->format('Y-m-d H:i:s');
     $newCart->payment_type = $cart['payment']['payment_type'] ?? $cart['payment']['type'];
     $newCart->latitude = $cart['latitude'] ?? null;
