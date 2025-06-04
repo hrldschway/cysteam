@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\v2\ItemResource;
 use App\Models\Item;
 use Illuminate\Http\Request;
 
@@ -27,7 +28,7 @@ class ItemController extends Controller
     $items = $query->orderBy('updated_at', 'asc')->paginate(100);
 
     return response()->json([
-      'data' => $items->items(),
+      'data' => ItemResource::collection($items),
       'meta' => [
         'current_page' => $items->currentPage(),
         'last_page' => $items->lastPage(),
