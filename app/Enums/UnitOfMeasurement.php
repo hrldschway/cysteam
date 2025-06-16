@@ -90,4 +90,5 @@ final class UnitOfMeasurement extends Enum
     const TRAY = 'TRAY';
     const TRIP = 'TRIP';
     const TANK = 'TANK';
+    const BUNDLE = 'BDL';
 }
