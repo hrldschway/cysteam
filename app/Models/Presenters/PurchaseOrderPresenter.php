@@ -67,7 +67,9 @@ trait PurchaseOrderPresenter
             }
 
             if ($purchaseOrderItem->piece_quantity) {
-                $updatedTotalGrossSales += $purchaseOrderItem->item->price_with_tax * $purchaseOrderItem->piece_quantity;
+                if ($purchaseOrderItem->item) {
+                    $updatedTotalGrossSales += $purchaseOrderItem->item->price_with_tax * $purchaseOrderItem->piece_quantity;
+                } 
             }
         }
 
