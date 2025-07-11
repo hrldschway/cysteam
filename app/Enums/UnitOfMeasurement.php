@@ -91,4 +91,5 @@ final class UnitOfMeasurement extends Enum
     const TRIP = 'TRIP';
     const TANK = 'TANK';
     const BUNDLE = 'BDL';
+    const CONTAINER = 'CNT';
 }
