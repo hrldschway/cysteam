@@ -16,7 +16,7 @@
         
         @php
             $collectionTransaction = App\Models\CollectionTransaction::where('cancelled_cart_id', $cart->id)->first();
-            $user = $collectionTransaction->cancelTransaction->user;
+            $user = $collectionTransaction->cancelTransaction->user ?? null;
         @endphp
         @if($user)
             <span class="mt-3">
