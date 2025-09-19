@@ -1,5 +1,30 @@
 <!--begin::Card-->
-<div class="card card-custom">
+<div class="card card-custom" style="position: relative;">
+    @if ($cart->state == App\Enums\CartState::VOID)
+    <div class="d-flex flex-column" style="position: absolute; top: 100px; right: 20px; z-index: 1000; 
+                    transform: rotate(-15deg);">
+        <div>
+            <div style="
+                        background-color: transparent; color: #dc3545; 
+                        border: 3px solid #dc3545; border-radius: 8px;
+                        padding: 5px 15px; font-weight: bold; font-size: 18px;
+                        text-align: center; letter-spacing: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+                        font-family: 'Arial Black', Arial, sans-serif;">
+                CANCELLED
+            </div>
+        </div>
+        
+        @php
+            $collectionTransaction = App\Models\CollectionTransaction::where('cancelled_cart_id', $cart->id)->first();
+            $user = $collectionTransaction->cancelTransaction->user;
+        @endphp
+        @if($user)
+            <span class="mt-3">
+                <a href="{{ route('users.show', $user->id) }}" style="color: #ee1a30;">Cancelled by: {{ $user->name }}</a>
+            </span>
+        @endif
+    </div>
+    @endif
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">

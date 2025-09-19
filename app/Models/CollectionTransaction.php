@@ -155,7 +155,7 @@ class CollectionTransaction extends Model
 
     public function cancelledCart()
     {
-        return $this->belongsTo(Cart::class);
+        return $this->belongsTo(Cart::class, 'cancelled_cart_id');
     }
 
     public function loanFundTransaction()
