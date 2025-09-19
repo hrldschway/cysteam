@@ -54,8 +54,8 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
         $drawing = new WorksheetDrawing();
         $drawing->setName('Logo');
         $drawing->setDescription('This is my logo');
-        if (file_exists(public_path(env('COMPANY_LOGO')))) {
-            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        if (file_exists(public_path(env('BUSINESS_LOGO')))) {
+            $drawing->setPath( public_path(env('BUSINESS_LOGO')) );
         } else {
             $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
         }
