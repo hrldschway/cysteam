@@ -752,7 +752,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
      * @return route
      */
     Route::name('purchaseOrderItems.')->group(function () {
-        // Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('can:create,' . PurchaseOrderItem::class)->name('create');
+        Route::get('purchase-order-items-summary', [PurchaseOrderItemController::class, 'index'])->name('index');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'show'])->middleware('can:view,purchaseOrderItem')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/comment', [PurchaseOrderItemController::class, 'comment'])->middleware('can:update,purchaseOrderItem')->name('comment');
 
