@@ -281,6 +281,7 @@ trait AccountReceivableTrait
 			'collection_transactions.principal_balance',
 			'collection_transactions.interest_balance',
 			'collection_transactions.vat_balance',
+			'collection_transactions.cancelled_cart_id',
 			'collection_transactions.remarks',
 			'collection_transactions.extra_parameter',
 			'collection_transactions.transaction_code',

@@ -97,6 +97,7 @@ trait CollectionTrait
           $updateCollectionTransaction->type = CollectionTransactionType::CANCEL;
           $updateCollectionTransaction->balance = 0;
           $updateCollectionTransaction->remarks = $remarks ? $remarks : '';
+          $updateCollectionTransaction->cancelled_cart_id = $extraData ? $extraData : '';
           $updateCollectionTransaction->save();
           break;
         case AdjustmentRequest::class:

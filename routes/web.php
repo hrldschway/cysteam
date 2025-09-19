@@ -752,7 +752,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
      * @return route
      */
     Route::name('purchaseOrderItems.')->group(function () {
-        // Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('can:create,' . PurchaseOrderItem::class)->name('create');
+        Route::get('purchase-order-items-summary', [PurchaseOrderItemController::class, 'index'])->name('index');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'show'])->middleware('can:view,purchaseOrderItem')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/comment', [PurchaseOrderItemController::class, 'comment'])->middleware('can:update,purchaseOrderItem')->name('comment');
 
@@ -962,7 +962,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('reports/sales-by-item', [ReportController::class, 'salesByItem'])->middleware('can:viewReports,' . Cart::class)->name('salesByItem');
         Route::get('reports/item-ranking', [ReportController::class, 'itemRanking'])->name('itemRanking');
         Route::get('reports/supplier-item-sales', [ReportController::class, 'supplierItemSales'])->name('supplierItemSales');
-        Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->middleware('can:viewReport,cart')->name('receiptDetail');
+        Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->name('receiptDetail');
         Route::get('reports/cart/{cart}/split-receipt', [ReportController::class, 'splitReceipt'])->middleware('can:viewReport,cart')->name('splitReceipt');
         Route::get('reports/new-receipt-detail', [ReportController::class, 'newReceiptDetail'])->middleware('can:viewReport,cart')->name('newReceiptDetail');
         Route::get('reports/sales-by-employee', [ReportController::class, 'salesByEmployee'])->middleware('can:viewReports,' . Cart::class)->name('salesByEmployee');
@@ -1313,6 +1313,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
      */
     Route::name('receipts.')->group(function () {
         Route::get('receipts/index', [ReceiptController::class, 'index'])->middleware('can:viewAny,' . Receipt::class)->name('index');
+        Route::get('receipts/cancelled-transactions', [ReceiptController::class, 'cancelledReceipts'])->middleware('can:viewAny,' . Receipt::class)->name('cancelledReceipts');
         Route::get('receipts/unsync', [ReceiptController::class, 'unsync'])->middleware('can:viewAny,' . Receipt::class)->name('unsync');
         Route::get('receipts/network-flow-operation-list-view', [ReceiptController::class, 'nfoListView'])->name('nfoListView');
         Route::get('receipts/network-flow-operation-board-view', [ReceiptController::class, 'nfoBoardView'])->name('nfoBoardView');

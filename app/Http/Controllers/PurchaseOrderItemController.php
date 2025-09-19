@@ -16,6 +16,11 @@ use Illuminate\Http\Request;
 
 class PurchaseOrderItemController extends Controller
 {
+    public function index()
+    {
+        return view('purchase_order_items.index');
+    }
+
     /**
      * Show the form for creating a new resource.
      *

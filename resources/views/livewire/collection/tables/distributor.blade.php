@@ -335,6 +335,16 @@
                                                 <span class="navi-text">View Details</span>
                                             </a>
                                         </li>
+                                        @if($collectionTransaction->cancelled_cart_id)
+                                            <li class="navi-item">
+                                                <a href="{{ route('reports.receiptDetail', $collectionTransaction->cancelled_cart_id) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i
+                                                            class="la la-receipt"></i></span>
+                                                    <span class="navi-text">View Receipt</span>
+                                                </a>
+                                            </li>
+                                        @endif
                                         <li class="navi-item">
                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}"
                                                 class="navi-link" target="_blank">
