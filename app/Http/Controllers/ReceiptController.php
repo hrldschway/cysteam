@@ -9,6 +9,11 @@ class ReceiptController extends Controller
         return view('receipt.index');
     }
 
+    public function cancelledReceipts()
+    {
+        return view('receipt.cancelled-receipts');
+    }
+
     public function unsync()
     {
         return view('receipt.unsync');

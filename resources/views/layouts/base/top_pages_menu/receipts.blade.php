@@ -8,6 +8,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        <li class="menu-item">
+            <a href="{{ route('receipts.cancelledReceipts') }}" class="menu-link">
+                <span class="menu-text">Cancelled Receipts</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
         @if(env('NFO_MODULE'))
             <li class="menu-item">
                 <a href="{{ route('networkFlowOperations.index') }}" class="menu-link">
