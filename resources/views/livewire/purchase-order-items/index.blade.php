@@ -313,13 +313,13 @@
                                                     {{ $purchaseOrderItem->item->name }}
                                             </td>
                                             <td>
-                                                {{ formattedNumber($purchaseOrderItem->quantity) }}
+                                                {{ formattedNumber($purchaseOrderItem->quantity, 3) }}
                                             </td>
                                             <td>
-                                                {{ formattedNumber($purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}
+                                                {{ formattedNumber($purchaseOrderItem->receiptEntryInventories->sum('quantity'), 3) }}
                                             </td>
                                             <td>
-                                                {{ formattedNumber($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}
+                                                {{ formattedNumber($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'), 3) }}
                                             </td>
                                             <td>
                                                 <span class="text-uppercase">
