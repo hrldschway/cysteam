@@ -1,4 +1,6 @@
-require('./bootstrap');
+require("./bootstrap");
+import Echo from "laravel-echo";
+import Pusher from "pusher-js";
 
 // import Vue from 'vue';
 
@@ -21,3 +23,14 @@ require('./bootstrap');
 //             },
 //         }),
 // }).$mount(app);
+
+window.Pusher = Pusher;
+
+window.Echo = new Echo({
+  broadcaster: "pusher",
+  key: process.env.MIX_PUSHER_APP_KEY,
+  wsHost: window.location.hostname, // or your LAN IP
+  wsPort: 6001,
+  forceTLS: false,
+  disableStats: true
+});
