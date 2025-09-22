@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Section;
 use Carbon\Carbon;
-use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -18,11 +17,12 @@ use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
+// use Maatwebsite\Excel\Concerns\WithChunkSize; // Not available in current version
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class ItemsExport implements FromQuery, Responsable, WithCalculatedFormulas, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
+class ItemsExport implements FromQuery, WithCalculatedFormulas, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
 {
     use Exportable;
 
@@ -78,15 +78,22 @@ class ItemsExport implements FromQuery, Responsable, WithCalculatedFormulas, Wit
         $section = $this->request->section;
         $selectedState = $this->request->selectedState;
 
-        return Item::when(Category::where('id', $category)->exists(), function ($query) use ($category) {
-            $query->where('category_id', $category);
-        })->when(Brand::where('id', $brand)->exists(), function ($query) use ($brand) {
-            $query->where('brand_id', $brand);
-        })->when(Section::where('id', $section)->exists(), function ($query) use ($section) {
-            $query->where('section_id', $section);
-        })->when(in_array($selectedState, ItemType::getValues()), function ($query) use ($selectedState) {
-            $query->where('item_type', $selectedState);
-        })->orderBy('name');
+        // Use eager loading to avoid N+1 in map; constrain query with whereExists checks only when ids are valid integers
+        return Item::query()
+            ->with(['brand:id,name', 'category:id,name', 'section:id,name'])
+            ->when(is_numeric($category) && Category::where('id', $category)->exists(), function ($query) use ($category) {
+                $query->where('category_id', $category);
+            })
+            ->when(is_numeric($brand) && Brand::where('id', $brand)->exists(), function ($query) use ($brand) {
+                $query->where('brand_id', $brand);
+            })
+            ->when(is_numeric($section) && Section::where('id', $section)->exists(), function ($query) use ($section) {
+                $query->where('section_id', $section);
+            })
+            ->when(in_array($selectedState, ItemType::getValues()), function ($query) use ($selectedState) {
+                $query->where('item_type', $selectedState);
+            })
+            ->orderBy('name');
     }
 
     /**
@@ -123,17 +130,18 @@ class ItemsExport implements FromQuery, Responsable, WithCalculatedFormulas, Wit
         return [
             $item->id,
             $item->name,
-            Brand::select('name')->where('id', $item->brand_id)->pluck('name')->first(),
-            Category::select('name')->where('id', $item->category_id)->pluck('name')->first(),
-            Section::select('name')->where('id', $item->section_id)->pluck('name')->first(),
+            $item->brand->name ?? '',
+            $item->category->name ?? '',
+            $item->section->name ?? '',
             $item->item_code,
             $item->box_code,
             $item->package_code,
             $item->unit_of_measurement,
-            (string) $item->price_with_tax ?? 0,
-            (string) $item->purchase_price ?? 0,
+            (float) ($item->price_with_tax ?? 0),
+            (float) ($item->purchase_price ?? 0),
             $item->costing_method,
-            (string) $item->reorder_point ?? 0,
+            (float) ($item->reorder_point ?? 0),
         ];
     }
+
 }
