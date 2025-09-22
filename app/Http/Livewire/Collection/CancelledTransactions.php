@@ -4,12 +4,15 @@ namespace App\Http\Livewire\Collection;
 
 use App\Enums\CollectionTransactionType;
 use App\Models\CollectionTransaction;
+use App\Exports\CancelledTransactionsExport;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CancelledTransactions extends Component
 {
@@ -61,14 +64,42 @@ class CancelledTransactions extends Component
 
     public function exportExcel()
     {
-        // Implementation for Excel export
-        $this->alert('info', 'Excel export feature coming soon!');
-    }
+        try {
+            // Generate filename with current filters for clarity
+            $dateLabel = '';
+            if ($this->dateFilter) {
+                $dateLabel = '_' . $this->dateFilter;
+            }
+            
+            $searchLabel = '';
+            if ($this->search) {
+                $searchLabel = '_search_' . Str::slug($this->search);
+            }
+            
+            $fileName = 'cancelled_transactions' . $dateLabel . $searchLabel . '_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+            
+            // Show loading state
+            $this->alert('info', 'Preparing Export', [
+                'position' => 'center',
+                'timer' => 2000,
+                'toast' => false,
+                'text' => 'Preparing your Excel file. This may take a moment...',
+            ]);
 
-    public function exportPdf()
-    {
-        // Implementation for PDF export
-        $this->alert('info', 'PDF export feature coming soon!');
+            return Excel::download(
+                new CancelledTransactionsExport($this->search, $this->dateFilter, $this->sortField, $this->sortDirection), 
+                $fileName
+            );
+        } catch (\Exception $e) {
+            Log::error('Cancelled Transactions Excel Export Error: ' . $e->getMessage());
+            
+            $this->alert('error', 'Export Failed', [
+                'position' => 'center',
+                'timer' => 5000,
+                'toast' => false,
+                'text' => 'Failed to export data: ' . $e->getMessage(),
+            ]);
+        }
     }
 
     private function clearStatisticsCache()

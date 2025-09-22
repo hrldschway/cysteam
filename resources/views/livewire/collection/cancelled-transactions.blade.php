@@ -93,11 +93,8 @@
                             <i class="ki ki-bold-more-ver"></i>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="#" wire:click="exportExcel">
+                            <a class="dropdown-item" href="#" wire:click="exportExcel" title="Download cancelled transactions as Excel file">
                                 <i class="fas fa-file-excel text-success"></i> Export to Excel
-                            </a>
-                            <a class="dropdown-item" href="#" wire:click="exportPdf">
-                                <i class="fas fa-file-pdf text-danger"></i> Export to PDF
                             </a>
                         </div>
                     </div>
