@@ -37,7 +37,8 @@ class ExportController extends Controller
   public function latest(Request $request)
   {
     $userId = (int) $request->user()->id;
-    $files = collect(Storage::files('exports'))
+    $type = $request->query('type', 'items');
+    $files = collect(Storage::files("exports/{$type}"))
       ->filter(function ($path) use ($userId) {
         // match items_export_YYYY_MM_DD_HH_MM_SS_{userId}.xlsx
         $filename = basename($path);
