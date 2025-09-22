@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Throwable;
 
 class Index extends Component
 {
@@ -82,19 +83,25 @@ class Index extends Component
     $this->resetValidation();
   }
 
+  public function applyFilters($key, $value)
+  {
+    $this->$key = $value;
+  }
+
   public function updatedSearch()
   {
     $this->resetPage();
   }
 
-  public function delete(Item $item)
+  public function confirmDelete(Item $item)
   {
     $this->alert('warning', '', [
       'position' => 'center',
+      'timer' => 3000,
       'timer' => null,
       'toast' => false,
-      'title' => 'Delete Item',
-      'text' => 'Are you sure you want to do this?',
+      'title' => 'Delete Item?',
+      'text' => 'Are you sure you want to delete ' . $item->name . '? This action cannot be undone.',
       'showConfirmButton' => true,
       'onConfirmed' => 'deleteItem',
       'showCancelButton' => true,
@@ -108,13 +115,17 @@ class Index extends Component
   public function deleteItem($data)
   {
     if ($item = Item::find(Arr::get($data, 'data.item'))) {
-      $item->delete();
-
+      try {
+        $item->delete();
+        $refresh;
+      } catch (Throwable $th) {
+        info($th);
+      }
       $this->alert('success', '', [
         'position' => 'center',
         'timer' => 3000,
         'toast' => false,
-        'text' => 'The item has been deleted.',
+        'text' => 'Item was successfully deleted.',
       ]);
     }
   }
@@ -139,15 +150,11 @@ class Index extends Component
     $itemStatuses = $this->getItemStatuses();
 
     $items = Item::searchItems($this->search)
-      ->when($this->category != 'All', function ($query) {
-        $query->where('category_id', $this->category);
-      })->when($this->brand != 'All', function ($query) {
-        $query->where('brand_id', $this->brand);
-      })->when($this->section != 'All', function ($query) {
-        $query->where('section_id', $this->section);
-      })->when($this->selectedType != 'All', function ($query) {
-        $query->where('item_type', $this->selectedType);
-      })->when(array_key_exists($this->selectedItemStatus, $itemStatuses), function ($query) {
+      ->when($this->category != 'All', fn($query) => $query->where('category_id', $this->category))
+      ->when($this->brand != 'All', fn($query) => $query->where('brand_id', $this->brand))
+      ->when($this->section != 'All', fn($query) => $query->where('section_id', $this->section))
+      ->when($this->selectedType != 'All', fn($query) => $query->where('item_type', $this->selectedType))
+      ->when(array_key_exists($this->selectedItemStatus, $itemStatuses), function ($query) {
         switch ($this->selectedItemStatus) {
           case 'active':
             $query->active();
@@ -161,7 +168,8 @@ class Index extends Component
         }
         return $query;
       })
-      ->orderBy('name')->paginate();
+      ->orderBy('name')
+      ->paginate();
 
     return view('livewire.item.index', compact(
       'itemStatuses',
