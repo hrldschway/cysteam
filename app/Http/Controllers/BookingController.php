@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BookingModule;
+use App\Enums\CompanyDetailType;
 use App\Enums\UserRole;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
@@ -10,14 +11,20 @@ use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Category;
+use App\Models\File;
 use App\Models\Item;
 use App\Models\ItemVariant;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File as FacadesFile;
+use PDF;
 use Throwable;
 
 class BookingController extends Controller
@@ -395,5 +402,43 @@ class BookingController extends Controller
         $booking->save();
 
         return redirect()->back()->withStatus('Trucking was removed.');
+    }
+
+    public function print(Booking $booking)
+    {
+        $bookingItems = $booking->bookingItems()
+            ->with('item:id,name')
+            ->with('sizes')
+            ->whereHas('item', function ($query) {
+                $query->orderBy('name');
+            })->get();
+
+        $imagePath = public_path('images/logo/MAJB/MAJB-Logo.jpeg');
+        $imageData = FacadesFile::get($imagePath);
+        $base64Image = base64_encode($imageData);
+        $companyLogo = $base64Image;
+
+        $companyAddress = getCompanyDetail(CompanyDetailType::ADDRESS);
+        $companyProvince = getCompanyDetail(CompanyDetailType::PROVINCE);
+        $companyPhone = getCompanyDetail(CompanyDetailType::MOBILE_NO);
+        $companyEmail = getCompanyDetail(CompanyDetailType::EMAIL);
+        $customerName = $booking->customer->name;
+        $customerAddress = $booking->customer->address ?? '';
+
+        $pdf = PDF::loadView('booking.pdf.index', compact(
+            'booking',
+            'bookingItems',
+            'customerName',
+            'customerAddress',
+            'companyLogo',
+            'companyAddress',
+            'companyProvince',
+            'companyPhone',
+            'companyEmail'
+        ));
+
+        $fileName = $booking->booking_module == 'Quotation' ? 'quotation_' : 'booking_';
+        return $pdf->stream($fileName . $booking->id . '_'
+            . Str::snake(Carbon::today()->format('F j, Y')) . '.pdf');
     }
 }

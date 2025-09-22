@@ -1142,6 +1142,7 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->middleware('can:view,booking')->name('booking');
         Route::get('bookings/{booking}/booking-cart-comparison', [BookingController::class, 'bookingCartComparison'])->middleware('can:view,booking')->name('bookingCartComparison');
         Route::get('bookings/{booking}/booking-report', [BookingController::class, 'bookingReport'])->middleware('can:view,booking')->name('bookingReport');
+        Route::get('bookings/{booking}/print', [BookingController::class, 'print'])->middleware('can:view,booking')->name('print');
         Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])->middleware('can:checkout,booking')->name('checkout');
         Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])->middleware('can:create,' . Booking::class)->name('categories');
         Route::get('bookings/{booking}/items', [BookingController::class, 'items'])->middleware('can:create,' . Booking::class)->name('items');
