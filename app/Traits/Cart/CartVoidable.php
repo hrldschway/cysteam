@@ -123,7 +123,7 @@ trait CartVoidable
                         $remarks .= ' | Receipt Number: ' . $receiptNumber;
                     }
 
-                    $this->collectionTransaction($cancelTransaction, $cart->customer, CollectionTransactionType::CANCEL(), $collectionTransaction->amount, null, $remarks, $cart->id);
+                    $this->collectionTransaction($cancelTransaction, $cart->customer, CollectionTransactionType::CANCEL(), $collectionTransaction->amount, null, $remarks, null, null, $cart->id);
                 }
             }
         }

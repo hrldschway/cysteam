@@ -160,7 +160,39 @@
 				})
 				.done(function(data) {
 					alert('Success!');
-					window.location.href = '/disbursements/create';
+					
+					// Remove paid payable transactions from the list
+					$('.check-payable-transactions:checked').each(function() {
+						$(this).closest('tr').remove();
+					});
+					
+					// Reset total payable display
+					$('#total-payable').val(0);
+					$('.total-payable-display').html('0');
+					
+					// Reset payment form fields only
+					$('#disburse_at').val('');
+					$('#amount').val('');
+					$('#mode_of_payment').val('Cash').trigger('change');
+					$('#bank_name').val('');
+					$('#check_number').val('');
+					$('#particulars').val('');
+					$('#reference').val('');
+					$('#remarks').val('');
+					
+					// Hide bank wrapper
+					$('.bank-wrapper').hide();
+					
+					// Check if there are no more payable transactions left
+					if ($('#payable-transactions tr').length === 0) {
+						$('#payable-transactions').append(`
+							<tr>
+								<td class="text-center text-muted">
+									<i>No payable transactions available</i>
+								</td>
+							</tr>
+						`);
+					}
 				})
 				.fail(function(data) {
 					$.each( data.responseJSON.errors, function( key, value ) {
