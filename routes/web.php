@@ -107,6 +107,7 @@ use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
 use App\Http\Controllers\ReasonController;
 use App\Http\Controllers\BankTransactionController;
+use App\Http\Controllers\ExportController;
 
 
 use App\Models\Adjustment;
@@ -234,6 +235,11 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/restricted', [DashboardController::class, 'restricted'])->name('restricted');
+    
+    // Export downloads route
+    Route::get('exports/download/{fileName}', [App\Http\Controllers\ExportController::class, 'download'])
+        ->name('exports.download')
+        ->where('fileName', '[A-Za-z0-9_\-\.]+');
 });
 
 Route::group(['middleware' => ['auth']], function () {
@@ -2055,6 +2061,15 @@ include 'web/lending/dashboard.route.php';
 include 'web/lending/loans.route.php';
 include 'web/payables/payable_vouchers.route.php';
 include 'web/assets/assets.route.php';
+
+// Export downloads (secured)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/exports/download/{fileName}', [ExportController::class, 'download'])
+        ->where('fileName', '.*')
+        ->name('exports.download');
+    Route::get('/exports/latest', [ExportController::class, 'latest'])
+        ->name('exports.latest');
+});
 
 
 Route::middleware('auth')->prefix('chat-api')->group(function () {
