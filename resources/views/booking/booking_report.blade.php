@@ -2,6 +2,47 @@
 
 @section('title', 'Booking Report')
 
+@section('head')
+<style>
+@media print {
+    .no-printme, .DefaultClass .no-printme {
+        display: none !important;
+    }
+    
+    .printme {
+        display: block !important;
+    }
+    
+    body {
+        background: white;
+    }
+    
+    .card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+    
+    .table td, .table th {
+        padding: 0.5rem !important;
+        font-size: 12px !important;
+    }
+    
+    h1 {
+        font-size: 24px !important;
+        margin-bottom: 20px !important;
+    }
+    
+    .border {
+        border: 1px solid #000 !important;
+    }
+    
+    .rounded, .rounded-md {
+        border-radius: 0 !important;
+    }
+}
+</style>
+@endsection
+
 @section('breadcrumb-items')
 <div class="flex no-printme DefaultClass">
     <li class="breadcrumb-item">
@@ -149,9 +190,18 @@
 
     <div class="row justify-content-center py-8 py-md-10 px-md-0 no-printme">
         <div class="col-md-12">
-            <button type="button" class="btn btn-primary font-weight-bold float-right mr-2" 
+            <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" 
+               class="btn btn-primary font-weight-bold float-right mr-2">
+                <i class="icon-xl la la-receipt"></i> 
+                @if ($booking->booking_module == 'Quotation')
+                    Print Quotation
+                @else
+                    Print Booking
+                @endif
+            </a>
+            <button type="button" class="btn btn-secondary font-weight-bold float-right mr-2" 
                 onclick="window.print();">
-                <i class="icon-xl la la-receipt"></i> Print
+                <i class="icon-xl la la-print"></i> Print Preview
             </button>
         </div>
     </div>

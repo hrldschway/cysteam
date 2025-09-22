@@ -7,16 +7,17 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-sm btn-primary mr-2">
-                    <i class="icon-md la la-eye"></i>
-                    @if ($booking->booking_module == 'Booking')
-                        View Booking Report
-                    @elseif ($booking->booking_module == 'Quotation')
+                @if ($booking->booking_module == 'Quotation')
+                    <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" class="btn btn-sm btn-primary mr-2">
+                        <i class="icon-md la la-receipt"></i>
                         Print Quotation
-                    @else
+                    </a>
+                @else
+                    <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" class="btn btn-sm btn-primary mr-2">
+                        <i class="icon-md la la-eye"></i>
                         View Booking Report
-                    @endif
-                </a>
+                    </a>
+                @endif
                 @if ($booking->cart()->exists())
                     <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-sm btn-primary mr-2">
                         <i class="icon-md la la-eye"></i>
