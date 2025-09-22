@@ -451,7 +451,7 @@
     <script>
         // Export notification + Echo integration
         const itemsExportPath = @json(route('items.export'));
-        const exportsLatestPath = @json(route('exports.latest'));
+        const exportsLatestPath = @json(route('exports.latest', ['type' => 'items']));
         const userId = @json(auth()->id());
         let exportPollingInterval = null;
 
@@ -632,14 +632,12 @@
                     if (!res.ok) return;
                     const json = await res.json();
 
-                    // Expecting something like: { status: 'ready', file_url: '...', message: '...' }
                     if (json.status === 'ready' || json.ready === true) {
                         clearInterval(exportPollingInterval);
                         exportPollingInterval = null;
                         showExportNotification(json);
                     }
                 } catch (e) {
-                    // silent transient errors
                     console.error('Export polling error:', e);
                 }
             }, 10000);
