@@ -81,5 +81,10 @@ class CollectionTransactionController extends Controller
     {
         return view('collection.cancelled_transactions');
     }
+
+    public function getCancelledTransactionDetails($id)
+    {
+        return view('collection.cancelled_transaction_details', compact('id'));
+    }
 }
 

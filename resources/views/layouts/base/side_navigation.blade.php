@@ -848,7 +848,7 @@
                                             </a>
                                         </li>
                                     @endcan
-                                    @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                    @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
                                         <li class="menu-item menu-item-submenu
                                             @route('collections.getCancelledTransactions') menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
