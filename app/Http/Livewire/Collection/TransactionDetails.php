@@ -28,8 +28,41 @@ class TransactionDetails extends Component
 
     public function mount($collectionId, $collectionTransactionId)
     {
-        $this->collection = Collection::find($collectionId);
-        $this->collectionTransaction = CollectionTransaction::find($collectionTransactionId);
+        $this->collection = Collection::with('customer')->find($collectionId);
+        $this->collectionTransaction = CollectionTransaction::with([
+            'collection.customer',
+            'source', // Load the polymorphic source relationship
+            'cancelTransaction.user',
+            'borrower',
+            'loan'
+        ])->find($collectionTransactionId);
+
+        // Load additional source-specific relationships
+        if ($this->collectionTransaction && $this->collectionTransaction->source) {
+            $sourceType = class_basename($this->collectionTransaction->source_type);
+            
+            // Load specific relationships based on source type
+            switch($sourceType) {
+                case 'Cart':
+                    $this->collectionTransaction->load('source.salesman', 'source.driver', 'source.customer');
+                    break;
+                case 'Payment':
+                    $this->collectionTransaction->load('source.collectionTransaction', 'source.customer', 'source.user');
+                    break;
+                case 'Debt':
+                    $this->collectionTransaction->load('source.debtItems', 'source.customer');
+                    break;
+                case 'AdjustmentRequest':
+                    $this->collectionTransaction->load('source.adjustment', 'source.adjustmentRequestItems');
+                    break;
+                case 'AmortizationSchedule':
+                    $this->collectionTransaction->load('source.loan', 'source.loan.borrower');
+                    break;
+                case 'CancelTransaction':
+                    $this->collectionTransaction->load('source.user');
+                    break;
+            }
+        }
     }
 
     public function edit($fileId)
@@ -125,7 +158,8 @@ class TransactionDetails extends Component
             return $file;
         });
 
-        $payments = Payment::where('collection_transaction_id', $this->collectionTransaction->id)
+        $payments = Payment::with('user')
+            ->where('collection_transaction_id', $this->collectionTransaction->id)
             ->orderByDesc('id')->paginate();
 
         return view('livewire.collection.transaction-details', 

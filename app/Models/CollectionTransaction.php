@@ -41,12 +41,14 @@ class CollectionTransaction extends Model
 		'principal_balance',
 		'interest_balance',
 		'vat_balance',
-		'original_due_date_at'
+		'original_due_date_at',
+        'cancelled_at'
     ];
 
     protected $dates = [
         'due_date_at',
-		'original_due_date_at'
+		'original_due_date_at',
+        'cancelled_at'
     ];
 
     public function collection()
