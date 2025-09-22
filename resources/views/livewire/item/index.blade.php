@@ -76,11 +76,8 @@
                         <i class="la la-download"></i>
                         Import / Export
                     </button>
-                    <div class="dropdown-menu"
-                        style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(0px, 36px, 0px);"
-                        x-placement="bottom-start">
-                        <a class="dropdown-item"
-                            href="{{ route('items.export', ['brand' => $brand, 'section' => $section, 'category' => $category, 'selectedState' => $selectedType]) }}">
+                    <div class="dropdown-menu" x-placement="bottom-start">
+                        <a class="dropdown-item" href="#" onclick="event.preventDefault(); exportItems();">
                             Export
                         </a>
                         <a class="dropdown-item" href="{{ route('items.importForm') }}">
@@ -96,7 +93,7 @@
                     </div>
                 </div>
                 <a wire:click="$emit('openModal', 'item.forms.create')" class="btn btn-sm btn-primary">
-                    <i class="flaticon-add icon-md" text-success mr-5></i>
+                    <i class="flaticon-add icon-md"></i>
                     Create Item
                 </a>
             </div>
@@ -126,9 +123,9 @@
                             <select wire:model="selectedType" name="type" id="type"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
-                                @foreach ($itemTypes as $itemType)
-                                    <option value="{{ $itemType }}">
-                                        {{ $itemType }}
+                                @foreach (\App\Enums\ItemType::asSelectArray() as $value => $label)
+                                    <option value="{{ $value }}">
+                                        {{ $label }}
                                     </option>
                                 @endforeach
                             </select>
@@ -168,9 +165,9 @@
                             <select wire:model="category" name="category" id="category"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}">
-                                        {{ $category->name }}
+                                @foreach ($categories as $cat)
+                                    <option value="{{ $cat->id }}">
+                                        {{ $cat->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -188,10 +185,10 @@
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model.lazy="brand" name="name" id="brand"
                                 class="form-control searchable-select">
-                                <option>All</option>
-                                @foreach ($brands as $brand)
-                                    <option value="{{ $brand->id }}">
-                                        {{ $brand->name }}
+                                <option value="All">All</option>
+                                @foreach ($brands as $br)
+                                    <option value="{{ $br->id }}">
+                                        {{ $br->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -208,10 +205,10 @@
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model.lazy="section" name="name" id="section"
                                 class="form-control searchable-select">
-                                <option>All</option>
-                                @foreach ($sections as $section)
-                                    <option value="{{ $section->id }}">
-                                        {{ $section->name }}
+                                <option value="All">All</option>
+                                @foreach ($sections as $sec)
+                                    <option value="{{ $sec->id }}">
+                                        {{ $sec->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -417,8 +414,7 @@
                     @if ($search)
                         <div class="w-100 d-flex justify-content-center">
                             <div class="d-flex flex-col align-items-center">
-                                <span
-                                    class="svg-icon svg-icon-primary svg-icon-8x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg
+                                <span class="svg-icon svg-icon-primary svg-icon-8x"><svg
                                         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
                                         width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                         <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -430,7 +426,7 @@
                                                 d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z"
                                                 fill="#000000" />
                                         </g>
-                                    </svg><!--end::Svg Icon--></span>
+                                    </svg></span>
                                 <span class="text-lg text-dark mt-5">There are no results for
                                     <strong>"{{ $search }}"</strong>.</span>
                             </div>
@@ -473,6 +469,7 @@
 @push('scripts')
     <script>
         $(document).ready(function(e) {
+            // Keep Livewire in sync for selects that are initialized/managed by JS plugins
             $('#category').on('change', function(e) {
                 @this.set('category', e.target.value);
             });
@@ -505,5 +502,202 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        // Export notification + Echo integration
+        const itemsExportPath = @json(route('items.export'));
+        const exportsLatestPath = @json(route('exports.latest'));
+        const userId = @json(auth()->id());
+        let exportPollingInterval = null;
+
+        // Initialize Echo (only if not already initialized)
+        if (typeof window.Echo === 'undefined') {
+            window.Pusher = Pusher;
+            window.Echo = new Echo({
+                broadcaster: 'pusher',
+                key: '{{ env('PUSHER_APP_KEY') }}',
+                wsHost: window.location.hostname,
+                wsPort: 6001,
+                wssPort: 6001,
+                forceTLS: false,
+                encrypted: false,
+                disableStats: true,
+                enabledTransports: ['ws', 'wss'],
+                authorizer: (channel, options) => {
+                    return {
+                        authorize: (socketId, callback) => {
+                            fetch('{{ url('/broadcasting/auth') }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'X-CSRF-TOKEN': document.querySelector(
+                                            'meta[name="csrf-token"]').getAttribute('content')
+                                    },
+                                    body: JSON.stringify({
+                                        socket_id: socketId,
+                                        channel_name: channel.name
+                                    })
+                                })
+                                .then(res => res.json())
+                                .then(data => callback(false, data))
+                                .catch(err => callback(true, err));
+                        }
+                    };
+                }
+            });
+        }
+
+        // Listen for export completion notifications on a private channel
+        try {
+            window.Echo.private(`exports.${userId}`)
+                .listen('.export.completed', (e) => {
+                    console.log('Export completed event received:', e);
+                    showExportNotification(e);
+                })
+                .error((error) => {
+                    console.error('Echo error:', error);
+                });
+        } catch (err) {
+            console.warn('Echo subscription failed or Echo not available yet:', err);
+        }
+
+        function showExportNotification(data) {
+            // data expected to include { message, fileName, downloadUrl }
+            const notificationHtml = `
+                <div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px;">
+                    <h5><i class="fas fa-check-circle"></i> Export Ready!</h5>
+                    <p class="mb-2">${data.message || 'Your export is ready.'}</p>
+                    <p class="mb-2"><strong>File:</strong> ${data.fileName || data.file_name || 'items.xlsx'}</p>
+                    <div class="d-flex gap-2">
+                        <a href="${data.downloadUrl || data.download_url || data.file_url}" class="btn btn-success btn-sm" download>
+                            <i class="fas fa-download"></i> Download Now
+                        </a>
+                        <button type="button" class="btn-close btn btn-light btn-sm" data-bs-dismiss="alert" aria-label="Close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('afterbegin', notificationHtml);
+
+            setTimeout(() => {
+                const notification = document.querySelector('.alert-success[style*="position: fixed"]');
+                if (notification) notification.remove();
+            }, 30000);
+        }
+
+        function showExportRequestedNotification() {
+            const notificationHtml = `
+                <div class="alert alert-info alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px;">
+                    <h5><i class="fas fa-clock"></i> Export Queued</h5>
+                    <p class="mb-2">Your export has been queued for processing. You'll receive a notification when it's ready!</p>
+                    <button type="button" class="btn-close btn btn-light btn-sm" data-bs-dismiss="alert" aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('afterbegin', notificationHtml);
+            setTimeout(() => {
+                const notification = document.querySelector('.alert-info[style*="position: fixed"]');
+                if (notification) notification.remove();
+            }, 10000);
+        }
+
+        // Export function (reads current select values from DOM to avoid Blade-to-JS variable issues)
+        async function exportItems() {
+            const brandEl = document.getElementById('brand');
+            const sectionEl = document.getElementById('section');
+            const categoryEl = document.getElementById('category');
+            const typeEl = document.getElementById('type');
+
+            const brand = brandEl ? (brandEl.value || 'All') : 'All';
+            const section = sectionEl ? (sectionEl.value || 'All') : 'All';
+            const category = categoryEl ? (categoryEl.value || 'All') : 'All';
+            const selectedType = typeEl ? (typeEl.value || 'All') : 'All';
+
+            const params = new URLSearchParams();
+            if (brand !== 'All') params.append('brand', brand);
+            if (section !== 'All') params.append('section', section);
+            if (category !== 'All') params.append('category', category);
+            if (selectedType !== 'All') params.append('type', selectedType);
+
+            try {
+                const res = await fetch(`${itemsExportPath}${params.toString() ? ('?' + params.toString()) : ''}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const contentType = res.headers.get('content-type') || '';
+
+                if (!res.ok) {
+                    if (res.redirected) {
+                        window.location.href = res.url;
+                        return;
+                    }
+                    const text = await res.text().catch(() => '');
+                    throw new Error(`HTTP ${res.status} ${res.statusText} ${text}`);
+                }
+
+                if (!contentType.includes('application/json')) {
+                    const text = await res.text().catch(() => '');
+                    if (/login/i.test(text)) {
+                        window.location.reload();
+                        return;
+                    }
+                    throw new Error('Unexpected response from server.');
+                }
+
+                const data = await res.json();
+                console.log('Export queue response:', data);
+
+                if (data.status === 'success' || data.status === 'queued' || data.success) {
+                    showExportRequestedNotification();
+                    startExportPolling();
+                } else {
+                    alert('Failed to queue export: ' + (data.message || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error('Export request failed:', err);
+                alert('Failed to start export. Please try again.');
+            }
+        }
+
+        // Polling fallback: check every 10s for the latest export ready for this user
+        function startExportPolling() {
+            if (exportPollingInterval) return;
+
+            exportPollingInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(exportsLatestPath, {
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        credentials: 'same-origin'
+                    });
+
+                    if (!res.ok) return;
+                    const json = await res.json();
+
+                    // Expecting something like: { status: 'ready', file_url: '...', message: '...' }
+                    if (json.status === 'ready' || json.ready === true) {
+                        clearInterval(exportPollingInterval);
+                        exportPollingInterval = null;
+                        showExportNotification(json);
+                    }
+                } catch (e) {
+                    // silent transient errors
+                    console.error('Export polling error:', e);
+                }
+            }, 10000);
+        }
     </script>
 @endpush
