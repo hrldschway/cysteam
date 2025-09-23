@@ -1,419 +1,601 @@
 <div wire:poll="refresh" class="row">
-    <div class="col-4">
-        <div>
+    <!-- Sidebar Section -->
+    <div class="col-lg-4 col-md-5">
+        <!-- Booking Information Card -->
+        <div class="card card-custom gutter-b shadow-sm">
+            <div class="card-header border-0">
+                <h3 class="card-title font-weight-bolder text-dark">
+                    <i class="flaticon2-file-1 text-primary mr-2"></i>Booking Information
+                </h3>
+            </div>
+            <div class="card-body pt-2">
+                <!-- Customer Info -->
+                <div class="d-flex align-items-center mb-6">
+                    <div class="symbol symbol-45 symbol-circle mr-4">
+                        <div class="symbol-label bg-light-primary">
+                            <span class="font-weight-boldest text-primary font-size-lg">
+                                {{ strtoupper(substr(object_get($booking->customer, 'name', 'C'), 0, 1)) }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 line-height-md">
+                        <div class="font-weight-bolder text-dark">{{ object_get($booking->customer, 'name', 'N/A') }}</div>
+                        <div class="text-muted font-size-sm">
+                            Booking #{{ $booking->id }} • {{ $booking->booking_module ?? 'Booking' }}
+                        </div>
+                        <div class="text-muted font-size-xs">
+                            <i class="flaticon2-calendar-4 mr-1"></i>Created: {{ $booking->created_at ? $booking->created_at->format('M d, Y - h:i:s A') : 'N/A' }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VAT Type Display -->
+                <div class="bg-light-{{ $booking->vat_type == 'vat_sale' ? 'success' : ($booking->vat_type == 'zero_rated' ? 'info' : 'warning') }} rounded p-4 mb-6">
+                    <div class="d-flex align-items-center">
+                        <div class="symbol symbol-35 symbol-circle symbol-{{ $booking->vat_type == 'vat_sale' ? 'success' : ($booking->vat_type == 'zero_rated' ? 'info' : 'warning') }} mr-3">
+                            <span class="symbol-label">
+                                <i class="flaticon2-{{ $booking->vat_type == 'vat_sale' ? 'percentage' : ($booking->vat_type == 'zero_rated' ? 'cancel' : 'shield') }} text-white font-size-h6"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="font-weight-bolder text-dark font-size-sm">VAT Type</div>
+                            <div class="text-{{ $booking->vat_type == 'vat_sale' ? 'success' : ($booking->vat_type == 'zero_rated' ? 'info' : 'warning') }} font-weight-bold">
+                                @if($booking->vat_type == 'vat_sale')
+                                    VAT Sale (12%)
+                                @elseif($booking->vat_type == 'zero_rated')
+                                    Zero Rated (0%)
+                                @else
+                                    VAT Exempt
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salesman Selection -->
+        <div class="mb-4">
             @livewire('pos.salesman-list', ['modelId' => $booking->id, 'modelName' => class_basename($booking)], key('salesman-list-' . auth()->user()->id))
         </div>
 
-        <div>
+        <!-- Booking Cart -->
+        <div class="mb-4">
             @livewire('booking.booking-cart', ['bookingId' => $booking->id], key('booking-cart-' . auth()->user()->id))
         </div>
 
+        <!-- Shipping Method -->
         <div>
             @livewire('booking.booking-shipping-method', ['bookingId' => $booking->id])
         </div>
     </div>
 
-    <div class="col-8" id="cart">
-        <div class="card card-custom gutter-b">
-            <div class="card-header flex-wrap">
-                <div class="card-title d-flex justify-content-between">
-                    <h3 class="card-label">
-                        Cart
+    <!-- Main Content Section -->
+    <div class="col-lg-8 col-md-7" id="cart">
+        <!-- Order Summary Card -->
+        <div class="card card-custom gutter-b shadow-sm">
+            <div class="card-header border-0 py-5">
+                <div class="card-title align-items-start flex-column">
+                    <h3 class="card-label font-weight-bolder text-dark">
+                        <i class="flaticon2-shopping-cart text-primary mr-2"></i>Order Summary
                     </h3>
+                    <span class="text-muted font-weight-bold font-size-sm mt-1">
+                        {{ count($booking->bookingItems) }} item{{ count($booking->bookingItems) != 1 ? 's' : '' }} in your order
+                    </span>
                 </div>
                 <div class="card-toolbar">
                     @switch($booking->checkout_status)
                         @case(App\Enums\CheckoutStateType::DRAFT)
-                            <span class="label label-light-info px-4 text-uppercase font-weight-bold label-pill label-inline">Draft</span>
+                            <span class="label label-light-info px-4 py-3 font-weight-bold label-pill">
+                                <i class="flaticon2-edit mr-1"></i>DRAFT
+                            </span>
                             @break
                         @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
-                            <span class="label label-light-warning px-4 text-uppercase font-weight-bold label-pill label-inline">Under Review</span>
+                            <span class="label label-light-warning px-4 py-3 font-weight-bold label-pill">
+                                <i class="flaticon2-time mr-1"></i>UNDER REVIEW
+                            </span>
                             @break
                         @case(App\Enums\CheckoutStateType::REJECTED)
-                            <span class="label label-light-danger px-4 text-uppercase font-weight-bold label-pill label-inline">Rejected</span>
+                            <span class="label label-light-danger px-4 py-3 font-weight-bold label-pill">
+                                <i class="flaticon2-cross mr-1"></i>REJECTED
+                            </span>
                             @break
                         @case(App\Enums\CheckoutStateType::APPROVED)
-                            <span class="label label-light-primary px-4 text-uppercase font-weight-bold label-pill label-inline">Approved</span>
+                            <span class="label label-light-success px-4 py-3 font-weight-bold label-pill">
+                                <i class="flaticon2-check mr-1"></i>APPROVED
+                            </span>
                             @break
                     @endswitch
                 </div>
             </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th style="width: 30%">Item</th>
-                                <th class="text-center">Quantity</th>
-                                <th class="text-center">UOM</th>
-                                <th class="text-center">Price</th>
-                                <th class="text-center">Total Price</th>
-                                <th class="text-center">Discount</th>
-                                <th class="text-center">Disc Price</th>
-                            </tr>
-                        </thead>
-                        <!--end::Cart Header-->
-                        <tbody>
-                            @foreach ($booking->bookingItems as $bookingItem)
-                                <tr class="item-wrapper" style="border-bottom: 0">
-                                    <td class="align-middle">
-                                        <div class="d-inline-flex flex-column">
-                                            <a href="{{ route('items.show', $bookingItem->item->id) }}">
-                                                {{ $bookingItem->item->name }}
-                                            </a>
-                                        </div>
+            <!-- Items List -->
+            <div class="card-body pt-0">
+                <!-- Items Header -->
+                <div class="bg-light-primary rounded-lg p-4 mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-3">
+                            <span class="font-weight-bold text-primary">Item Details</span>
+                        </div>
+                        <div class="col-1 text-center">
+                            <span class="font-weight-bold text-primary">Qty</span>
+                        </div>
+                        <div class="col-2 text-center">
+                            <span class="font-weight-bold text-primary">Unit Price</span>
+                        </div>
+                        <div class="col-2 text-center">
+                            <span class="font-weight-bold text-primary">Total</span>
+                        </div>
+                        <div class="col-2 text-center">
+                            <span class="font-weight-bold text-primary">Discount</span>
+                        </div>
+                        <div class="col-2 text-center">
+                            <span class="font-weight-bold text-primary">Disc Price</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items List -->
+                <div class="mb-6">
+                    @foreach ($booking->bookingItems as $bookingItem)
+                        <div class="border border-light rounded-lg p-4 mb-3 hover-elevate-up">
+                            <div class="row align-items-center">
+                                <!-- Item Info -->
+                                <div class="col-3">
+                                    <div>
+                                        <a href="{{ route('items.show', $bookingItem->item->id) }}" 
+                                           class="text-dark text-hover-primary font-weight-bold font-size-sm d-block"
+                                           title="{{ $bookingItem->item->name }}">
+                                            {{ $bookingItem->item->name }}
+                                        </a>
                                         @if($bookingItem->item->brand)
-                                            <span class="label label-sm label-light-gray label-inline text-truncate">
-                                                {{ object_get($bookingItem->item->brand, 'name', null) }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                {{ $servedQuantitySize->pivot_total }}
-                                            </span>
-                                        @endforeach
-                                        @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->served_quantity_piece }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                {{ $servedQuantitySize->unit_of_measurement }}
-                                            </span>
-                                        @endforeach
-                                        @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                {{ App\Enums\UnitOfMeasurement::PIECE() }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder mt-2">
-                                                @money($bookingItem->taxed_price_with_markup * $servedQuantitySize->quantity ?? 0, 'PHP')
-                                            </span>
-                                        @endforeach
-
-                                        @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder mt-2">
-                                                @money($bookingItem->taxed_price_with_markup ?? 0, 'PHP')
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="text-center align-middle">
-                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->taxed_price_with_markup * $servedQuantitySize->total_quantity ?? 0, 'PHP')
-                                            </span>
-                                        @endforeach
-                                        @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->taxed_price_with_markup * $bookingItem->served_quantity_piece ?? 0, 'PHP')
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="text-center align-middle">
-                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @if ($bookingItem->is_discount_percentage)
-                                                    {{ floatval($bookingItem->discount) }}%
-                                                @else
-                                                    @money($bookingItem->discount * $servedQuantitySize->total_quantity ?? 0, 'PHP')
-                                                @endif
-                                            </span>
-                                        @endforeach
-                                        @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @if ($bookingItem->is_discount_percentage)
-                                                    {{ floatval($bookingItem->discount) }}%
-                                                @else
-                                                    @money($bookingItem->discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
-                                                @endif
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="text-center align-middle">
-                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount * $servedQuantitySize->total_quantity ?? 0, 'PHP')
-                                            </span>
-                                        @endforeach
-                                        @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
-                                            </span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-
-                            <tr>
-                                <td class="font-weight-bolder text-right border-bottom-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                    Gross Amount
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-bottom-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->gross_amount ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                    Item Discount Amount
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->item_discount_amount ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                    Total Sales
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->served_quantity_total_payment ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            @if ($booking->customer->pricing && $booking->customer->pricing->is_percentage)
-                                <tr>
-                                    <td class="font-weight-bolder text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                        Sales Discount
-                                    </td>
-                                    <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                        {{ $booking->sales_discount }}%
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td class="font-weight-bolder text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                        Sales Discount Amount
-                                    </td>
-                                    <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                        @money($booking->sales_discount_amount ?? 0, 'PHP')
-                                    </td>
-                                </tr>
-                            @else
-                                <tr>
-                                    <td class="font-weight-bolder text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                        Sales Fixed Discount
-                                    </td>
-                                    <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                        @money($booking->sales_discount_amount ?? 0, 'PHP')
-                                    </td>
-                                </tr>
-                            @endif
-
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                    Vatable Sales
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->vatable_sales ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                    Vat Amount
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->vat_amount ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                                    Total Price with Sales Discount
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->sales_discount_price ?? 0, 'PHP')
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    @if (!$booking->cart)
-                        <div class="p-10">
-                            <div class="row">
-                                <div class="col-md-4"></div>
-                                <div class="col-md-8">
-                                    <div class="form-group row">
-                                        <label class="col-4 font-weight-bolder text-right">Transaction Type:</label>
-                                        <div class="col-7 text-right">
-                                            <div class="d-flex justify-content-between">
-                                                @foreach ($cartPaymentTypes as $cartPaymentType)
-                                                    <label class="radio mb-2">
-                                                        <input wire:model="transactionType" type="radio"
-                                                            name="transactionType" value="{{ $cartPaymentType }}">
-                                                        <span class="mr-2"></span>{{ $cartPaymentType }}</label>
-                                                @endforeach
+                                            <div class="text-muted font-size-xs mt-1 text-truncate" 
+                                                 style="max-width: 100%;" 
+                                                 title="{{ object_get($bookingItem->item->brand, 'name', null) }}">
+                                                <i class="flaticon2-tag mr-1"></i>{{ object_get($bookingItem->item->brand, 'name', null) }}
                                             </div>
-                                        </div>
+                                        @endif
                                     </div>
-                                    @if ($transactionType == App\Enums\CartPaymentType::CHEQUE)
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder col-4 mt-2 text-right">Bank:</label>
-                                            <div class="col-7">
-                                                <input wire:model.debounce.800ms="bank" name="bank" type="text"
-                                                    class="form-control text-right
-                                                    @error('bank') is-invalid @enderror"
-                                                    placeholder="Enter bank name.">
-                                                @error('bank')
-                                                    <span class="invalid-feedback d-block" role="alert">
-                                                        <strong>{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder col-4 mt-2 text-right">Cheque No.:</label>
-                                            <div class="col-7">
-                                                <input wire:model.debounce.800ms="cheque" name="cheque"
-                                                    type="text"
-                                                    class="form-control text-right
-                                                    @error('cheque') is-invalid @enderror"
-                                                    placeholder="Enter cheque no.">
-                                                @error('cheque')
-                                                    <span class="invalid-feedback d-block" role="alert">
-                                                        <strong>{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder col-4 mt-2 text-right">Cheque
-                                                Amount:</label>
-                                            <div class="col-7">
-                                                <input wire:model.debounce.800ms="cash" name="cash"
-                                                    type="text"
-                                                    class="form-control text-right @error('cash') is-invalid @enderror"
-                                                    placeholder="Enter cheque amount.">
-                                                @error('cash')
-                                                    <span class="invalid-feedback d-block" role="alert">
-                                                        <strong>{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                    @endif
-                                    @if ($transactionType == App\Enums\CartPaymentType::CASH)
-                                        @if ($booking->customer->wallet && $booking->customer->wallet->balance > 0)
-                                            <div class="form-group row">
-                                                <div class="col-4"></div>
-                                                <div class="col-7 flex align-items-center">
-                                                    <div class="flex-column justify-content-center ml-3">
-                                                        <div class="font-weight-bolder d-flex align-items-center">
-                                                            Use Wallet
-                                                            <div
-                                                                class="relative inline-block w-10 ml-2 align-middle select-none transition duration-200 ease-in mt-2">
-                                                                <input
-                                                                    wire:key="booking-checkout-{{ $booking->id }}-wallet-toggle"
-                                                                    @if (!$isUseWallet) wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(['customerId' => $booking->customer->id]) }})' @endif
-                                                                    type="checkbox" name="toggle" id="toggle"
-                                                                    @if ($isUseWallet) checked @endif
-                                                                    class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer">
+                                </div>
 
-                                                                <label for="toggle"
-                                                                    class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
-                                                            </div>
-
-                                                            @if ($isUseWallet)
-                                                                <div wire:key="booking-checkout-{{ $booking->id }}-wallet"
-                                                                    class="ml-2 cursor-pointer"
-                                                                    wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(['customerId' => $booking->customer->id, 'walletTransactionIds' => $selectedWalletTransactions, 'walletAmount' => $walletAmount]) }})'>
-                                                                    <i class="las la-plus text-success icon-lg"></i>
-                                                                </div>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="form-group row">
-                                                <label for="wallet_amount"
-                                                    class="col-md-4 col-form-label text-md-right">Wallet
-                                                    Amount:</label>
-
-                                                <span class="col-md-6 col-form-label">
-                                                    @money($walletAmount, 'PHP')
-                                                </span>
-                                            </div>
-
-                                            <div class="form-group row">
-                                                <div class="col-4"></div>
-                                                <div class="col-7 flex align-items-center">
-                                                    <div class="flex-column justify-content-center ml-3">
-                                                        <div class="font-weight-bolder">
-                                                            Remaing Amount: @money($remainingAmount ?? 0, 'PHP')
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                <!-- Quantity & UOM -->
+                                <div class="col-1 text-center">
+                                    <div class="font-weight-bolder text-dark font-size-sm">
+                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
+                                            <div class="mb-1">{{ $servedQuantitySize->pivot_total }}</div>
+                                        @endforeach
+                                        @if ($bookingItem->served_quantity_piece)
+                                            <div class="mb-1">{{ $bookingItem->served_quantity_piece }}</div>
                                         @endif
+                                    </div>
+                                    <div class="text-muted font-size-xs">
+                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
+                                            <div class="mb-1">{{ $servedQuantitySize->unit_of_measurement }}</div>
+                                        @endforeach
+                                        @if ($bookingItem->served_quantity_piece)
+                                            <div class="mb-1">{{ App\Enums\UnitOfMeasurement::PIECE() }}</div>
+                                        @endif
+                                    </div>
+                                </div>
 
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder col-4 mt-2 text-right">
-                                                Cash Amount:
-                                            </label>
-                                            <div class="col-7">
-                                                <input wire:model.debounce.800ms="cash" name="cash"
-                                                    type="text"
-                                                    class="form-control text-right @error('cash') is-invalid @enderror"
-                                                    placeholder="Enter cash.">
-                                                @error('cash')
-                                                    <span class="invalid-feedback d-block" role="alert">
-                                                        <strong>{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder text-right border-0 col-4">
-                                                Change:
-                                            </label>
-                                            <span class="font-weight-bolder font-size-h4 text-right border-0 col-7">
-                                                @money($change ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    @endif
+                                <!-- Unit Price (Original Price) -->
+                                <div class="col-2 text-center">
+                                    <div class="font-weight-bolder text-dark font-size-sm">
+                                        @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
+                                            <div class="mb-1">@money($bookingItem->taxed_price_with_markup * $servedQuantitySize->quantity ?? 0, 'PHP')</div>
+                                        @endforeach
+                                        @if ($bookingItem->served_quantity_piece)
+                                            <div class="mb-1">@money($bookingItem->taxed_price_with_markup ?? 0, 'PHP')</div>
+                                        @endif
+                                    </div>
+                                </div>
 
-                                    @if ($transactionType == App\Enums\CartPaymentType::CREDIT && $isCreditLimitReached)
-                                        <div class="form-group row">
-                                            <span class="font-weight-bolder font-size-h4 text-center border-0 col-12">
-                                                The credit limit has been reached. You cannot use the credit option.
-                                            </span>
+                                <!-- Total Price (Without Discount - Original Total) -->
+                                <div class="col-2 text-center">
+                                    <div class="font-weight-bolder text-dark font-size-sm">
+                                        @php
+                                            $originalItemTotal = 0;
+                                            foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize) {
+                                                $originalItemTotal += $bookingItem->taxed_price_with_markup * $servedQuantitySize->total_quantity;
+                                            }
+                                            if ($bookingItem->served_quantity_piece) {
+                                                $originalItemTotal += $bookingItem->taxed_price_with_markup * $bookingItem->served_quantity_piece;
+                                            }
+                                        @endphp
+                                        @money($originalItemTotal, 'PHP')
+                                    </div>
+                                    @if($bookingItem->discount > 0)
+                                        <div class="text-muted font-size-xs mt-1">
+                                            <small>Before discount</small>
                                         </div>
                                     @endif
                                 </div>
+
+                                <!-- Discount Information -->
+                                <div class="col-2 text-center">
+                                    @if($bookingItem->discount > 0)
+                                        <span class="label label-light-warning label-inline font-weight-bold font-size-xs mb-1 d-block">
+                                            @if ($bookingItem->is_discount_percentage)
+                                                -{{ floatval($bookingItem->discount) }}%
+                                            @else
+                                                -@money($bookingItem->discount, 'PHP')
+                                            @endif
+                                        </span>
+                                        @php
+                                            $totalDiscountAmount = 0;
+                                            foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize) {
+                                                if ($bookingItem->is_discount_percentage) {
+                                                    $totalDiscountAmount += ($bookingItem->taxed_price_with_markup * $servedQuantitySize->total_quantity) * ($bookingItem->discount / 100);
+                                                } else {
+                                                    $totalDiscountAmount += $bookingItem->discount * $servedQuantitySize->total_quantity;
+                                                }
+                                            }
+                                            if ($bookingItem->served_quantity_piece) {
+                                                if ($bookingItem->is_discount_percentage) {
+                                                    $totalDiscountAmount += ($bookingItem->taxed_price_with_markup * $bookingItem->served_quantity_piece) * ($bookingItem->discount / 100);
+                                                } else {
+                                                    $totalDiscountAmount += $bookingItem->discount * $bookingItem->served_quantity_piece;
+                                                }
+                                            }
+                                        @endphp
+                                        <div class="font-weight-bold text-warning font-size-sm">
+                                            -@money($totalDiscountAmount, 'PHP')
+                                        </div>
+                                    @else
+                                        <span class="text-muted font-size-sm">-</span>
+                                    @endif
+                                </div>
+
+                                <!-- Discounted Price (Final Price) -->
+                                <div class="col-2 text-center">
+                                    <div class="font-weight-bolder text-success font-size-sm">
+                                        @php
+                                            $discountedItemTotal = 0;
+                                            foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize) {
+                                                $discountedItemTotal += $bookingItem->price_with_discount * $servedQuantitySize->total_quantity;
+                                            }
+                                            if ($bookingItem->served_quantity_piece) {
+                                                $discountedItemTotal += $bookingItem->price_with_discount * $bookingItem->served_quantity_piece;
+                                            }
+                                        @endphp
+                                        @money($discountedItemTotal, 'PHP')
+                                    </div>
+                                    <div class="text-muted font-size-xs mt-1">
+                                        <small>Final price</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    @endif
+                    @endforeach
+
                 </div>
+
+                <!-- Order Calculation Summary -->
+                <div class="bg-light rounded-lg p-6">
+                    <h4 class="font-weight-bolder text-dark mb-6">
+                        <i class="flaticon2-calculator text-primary mr-2"></i>Order Summary
+                    </h4>
+
+                    <!-- Calculation Breakdown -->
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-6">
+                            <!-- Gross Amount -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="font-weight-bold text-muted">Gross Amount:</span>
+                                <span class="font-weight-bolder text-dark font-size-lg">@money($booking->gross_amount ?? 0, 'PHP')</span>
+                            </div>
+
+                            <!-- Item Discount -->
+                            @if($booking->item_discount_amount > 0)
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="font-weight-bold text-muted">Item Discount:</span>
+                                <span class="font-weight-bolder text-warning">-@money($booking->item_discount_amount ?? 0, 'PHP')</span>
+                            </div>
+                            @endif
+
+                            <!-- Sales Discount -->
+                            @if($booking->sales_discount_amount > 0)
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="font-weight-bold text-muted">
+                                    Sales Discount
+                                    @if ($booking->customer->pricing && $booking->customer->pricing->is_percentage)
+                                        ({{ $booking->sales_discount }}%):
+                                    @else
+                                        (Fixed):
+                                    @endif
+                                </span>
+                                <span class="font-weight-bolder text-warning">-@money($booking->sales_discount_amount ?? 0, 'PHP')</span>
+                            </div>
+                            @endif
+
+                            <!-- Subtotal after discounts -->
+                            <div class="d-flex justify-content-between align-items-center mb-4 py-2 border-top">
+                                <span class="font-weight-bolder text-dark">Subtotal:</span>
+                                <span class="font-weight-bolder text-dark font-size-lg">@money($booking->served_quantity_total_payment ?? 0, 'PHP')</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Column - VAT Breakdown -->
+                        <div class="col-6">
+                            <div class="bg-light-{{ $booking->vat_type == 'vat_sale' ? 'success' : ($booking->vat_type == 'zero_rated' ? 'info' : 'warning') }} rounded p-4">
+                                <h6 class="font-weight-bolder text-dark mb-4">
+                                    <i class="flaticon2-file-1 mr-2"></i>VAT Breakdown
+                                </h6>
+
+                                <!-- VAT Type Display -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="font-weight-bold text-muted">VAT Type:</span>
+                                    <span class="label label-{{ $booking->vat_type == 'vat_sale' ? 'success' : ($booking->vat_type == 'zero_rated' ? 'info' : 'warning') }} label-inline font-weight-bold">
+                                        @if($booking->vat_type == 'vat_sale')
+                                            VAT Sale (12%)
+                                        @elseif($booking->vat_type == 'zero_rated')
+                                            Zero Rated (0%)
+                                        @else
+                                            VAT Exempt
+                                        @endif
+                                    </span>
+                                </div>
+
+                                <!-- Sales Amount (Dynamic Label) -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="font-weight-bold text-muted">
+                                        @if($booking->vat_type == 'vat_sale')
+                                            VAT Sales:
+                                        @elseif($booking->vat_type == 'zero_rated')
+                                            Zero-Rated Sales:
+                                        @else
+                                            VAT Exempt Sales:
+                                        @endif
+                                    </span>
+                                    <span class="font-weight-bolder text-dark">
+                                        @if($booking->vat_type == 'vat_sale')
+                                            @money($booking->vatable_sales ?? 0, 'PHP')
+                                        @else
+                                            @money($booking->served_quantity_total_payment ?? 0, 'PHP')
+                                        @endif
+                                    </span>
+                                </div>
+
+                                <!-- VAT Amount -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="font-weight-bold text-muted">VAT Amount (12%):</span>
+                                    <span class="font-weight-bolder text-{{ ($booking->vat_type == 'vat_sale' && $booking->vat_amount > 0) ? 'primary' : 'muted' }}">
+                                        @if($booking->vat_type == 'vat_sale')
+                                            @money($booking->vat_amount ?? 0, 'PHP')
+                                        @else
+                                            @money(0, 'PHP')
+                                        @endif
+                                    </span>
+                                </div>
+
+                                @if($booking->vat_type != 'vat_sale')
+                                    <div class="alert alert-light-{{ $booking->vat_type == 'zero_rated' ? 'info' : 'warning' }} mt-3 mb-0">
+                                        <div class="d-flex align-items-center">
+                                            <i class="flaticon2-information text-{{ $booking->vat_type == 'zero_rated' ? 'info' : 'warning' }} mr-2"></i>
+                                            <span class="font-weight-bold font-size-sm">
+                                                @if($booking->vat_type == 'zero_rated')
+                                                    This transaction is zero-rated for VAT purposes.
+                                                @else
+                                                    This transaction is exempt from VAT.
+                                                @endif
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Final Total -->
+                    <div class="separator separator-dashed my-6"></div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="font-weight-bolder text-dark mb-0">
+                            <i class="flaticon2-graph-1 text-success mr-2"></i>Total Amount:
+                        </h3>
+                        <h2 class="font-weight-boldest text-success mb-0">
+                            @money($booking->sales_discount_price ?? 0, 'PHP')
+                        </h2>
+                    </div>
+                </div>
+
+                @if (!$booking->cart)
+                    <!-- Payment Method Section -->
+                    <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
+                        <div class="separator separator-dashed mb-6"></div>
+                        <h5 class="font-weight-bolder text-dark mb-6">
+                            <i class="flaticon2-credit-card text-primary mr-2"></i>Payment Method
+                        </h5>
+
+                        <!-- Payment Options -->
+                        <div class="row mb-6">
+                            @foreach ($cartPaymentTypes as $cartPaymentType)
+                                @php
+                                    $isSelected = ($transactionType ?? '') == $cartPaymentType;
+                                    $isDisabled = $cartPaymentType == App\Enums\CartPaymentType::CREDIT && $isCreditLimitReached;
+                                    
+                                    if($cartPaymentType == App\Enums\CartPaymentType::CASH) {
+                                        $color = 'success';
+                                        $icon = 'flaticon2-correct';
+                                        $title = 'Cash Payment';
+                                        $subtitle = 'Pay with cash or wallet balance';
+                                    } elseif($cartPaymentType == App\Enums\CartPaymentType::CHEQUE) {
+                                        $color = 'warning';
+                                        $icon = 'flaticon2-file-1';
+                                        $title = 'Cheque Payment';
+                                        $subtitle = 'Pay with bank cheque';
+                                    } else {
+                                        $color = 'info';
+                                        $icon = 'flaticon2-graph-1';
+                                        $title = 'Credit Payment';
+                                        $subtitle = 'Pay on credit terms';
+                                    }
+                                @endphp
+                                
+                                <div class="col-lg-4">
+                                    <label class="cursor-pointer">
+                                        <input wire:model="transactionType" type="radio" name="transactionType" 
+                                               value="{{ $cartPaymentType }}" class="d-none" 
+                                               {{ $isDisabled ? 'disabled' : '' }}>
+                                        
+                                        <div class="card border border-hover-{{ $color }} h-100 
+                                                    {{ $isSelected ? 'border-'.$color.' bg-light-'.$color : '' }} 
+                                                    {{ $isDisabled ? 'opacity-50' : '' }}">
+                                            <div class="card-body p-5 text-center">
+                                                <div class="symbol symbol-60 symbol-circle mx-auto mb-4">
+                                                    <div class="symbol-label bg-light-{{ $color }}">
+                                                        <i class="{{ $icon }} text-{{ $color }} font-size-h2"></i>
+                                                    </div>
+                                                </div>
+                                                <h6 class="font-weight-bolder text-dark mb-2">{{ $title }}</h6>
+                                                <p class="text-muted font-size-sm mb-3">{{ $subtitle }}</p>
+                                                
+                                                @if($isDisabled)
+                                                    <span class="label label-danger label-inline">Limit Reached</span>
+                                                @elseif($isSelected)
+                                                    <span class="label label-{{ $color }} label-inline">Selected</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <!-- Payment Form Fields -->
+                        @if($transactionType)
+                            <div class="bg-light-primary rounded-lg p-5">
+                                <!-- Cheque Payment Fields -->
+                                @if ($transactionType == App\Enums\CartPaymentType::CHEQUE)
+                                    <h6 class="font-weight-bolder text-dark mb-4">
+                                        <i class="flaticon2-file-1 text-warning mr-2"></i>Cheque Details
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Bank Name</label>
+                                                <input wire:model.debounce.800ms="bank" name="bank" type="text"
+                                                    class="form-control @error('bank') is-invalid @enderror"
+                                                    placeholder="Enter bank name">
+                                                @error('bank')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Cheque Number</label>
+                                                <input wire:model.debounce.800ms="cheque" name="cheque" type="text"
+                                                    class="form-control @error('cheque') is-invalid @enderror"
+                                                    placeholder="Enter cheque number">
+                                                @error('cheque')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Cheque Amount</label>
+                                                <input wire:model.debounce.800ms="cash" name="cash" type="text"
+                                                    class="form-control @error('cash') is-invalid @enderror"
+                                                    placeholder="Enter cheque amount">
+                                                @error('cash')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <!-- Cash Payment Fields -->
+                                @if ($transactionType == App\Enums\CartPaymentType::CASH)
+                                    <h6 class="font-weight-bolder text-dark mb-4">
+                                        <i class="flaticon2-correct text-success mr-2"></i>Cash Payment Details
+                                    </h6>
+                                    
+                                    <!-- Wallet Section -->
+                                    @if ($booking->customer->wallet && $booking->customer->wallet->balance > 0)
+                                        <div class="alert alert-light-success mb-4">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <h6 class="font-weight-bolder text-success mb-1">Use Wallet Balance</h6>
+                                                    <p class="text-muted mb-0">Available: @money($booking->customer->wallet->balance, 'PHP')</p>
+                                                </div>
+                                                <div class="d-flex align-items-center">
+                                                    <span class="switch switch-success switch-sm mr-3">
+                                                        <label>
+                                                            <input wire:key="booking-checkout-{{ $booking->id }}-wallet-toggle"
+                                                                   @if (!$isUseWallet) wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(["customerId" => $booking->customer->id]) }})' @endif
+                                                                   type="checkbox" name="toggle" id="toggle"
+                                                                   @if ($isUseWallet) checked @endif>
+                                                            <span></span>
+                                                        </label>
+                                                    </span>
+                                                    @if ($isUseWallet)
+                                                        <button wire:key="booking-checkout-{{ $booking->id }}-wallet"
+                                                                wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(["customerId" => $booking->customer->id, "walletTransactionIds" => $selectedWalletTransactions, "walletAmount" => $walletAmount]) }})'
+                                                                class="btn btn-sm btn-success btn-icon">
+                                                            <i class="flaticon2-plus"></i>
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            
+                                            @if ($isUseWallet)
+                                                <div class="separator separator-dashed my-4"></div>
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <strong>Wallet Amount Used: </strong>
+                                                        <span class="text-success font-weight-bold">@money($walletAmount, 'PHP')</span>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <strong>Remaining Amount: </strong>
+                                                        <span class="text-primary font-weight-bold">@money($remainingAmount ?? 0, 'PHP')</span>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                    
+                                    <!-- Cash Amount Input -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Cash Amount</label>
+                                                <input wire:model.debounce.800ms="cash" name="cash" type="text"
+                                                    class="form-control font-weight-bold text-right @error('cash') is-invalid @enderror"
+                                                    placeholder="Enter cash amount">
+                                                @error('cash')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Change</label>
+                                                <div class="form-control bg-light-success font-weight-bolder text-right">
+                                                    @money($change ?? 0, 'PHP')
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <!-- Credit Payment Warning -->
+                                @if ($transactionType == App\Enums\CartPaymentType::CREDIT && $isCreditLimitReached)
+                                    <div class="alert alert-danger">
+                                        <div class="d-flex align-items-center">
+                                            <i class="flaticon2-warning text-danger mr-3 font-size-lg"></i>
+                                            <div>
+                                                <h6 class="font-weight-bolder text-danger mb-1">Credit Limit Reached</h6>
+                                                <p class="text-danger mb-0">The credit limit has been reached. You cannot use the credit option.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @endif
             </div>
             <div class="card-footer text-right">
                 @if (env('BOOKING_APPROVAL'))

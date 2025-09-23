@@ -21,12 +21,18 @@ class Booking extends Model
         'shipping_method',
         'trucking_id',
         'is_custom_price',
+        'vat_type',
         'checkout_status',
         'approved_by',
         'remarks',
         'rejected_by',
         'rejection_reason'
     ];
+
+    // VAT Type Constants
+    const VAT_SALE = 'vat_sale';
+    const ZERO_RATED = 'zero_rated';
+    const VAT_EXEMPT = 'vat_exempt';
 
     protected $appends = [
         'item_discount_amount',
@@ -120,6 +126,67 @@ class Booking extends Model
     {
         return $this->served_quantity_total_payment
             - $this->sales_discount_amount;
+    }
+
+    /**
+     * Get available VAT types
+     */
+    public static function getVatTypes()
+    {
+        return [
+            self::VAT_SALE => 'VAT Sale',
+            self::ZERO_RATED => 'Zero Rated',
+            self::VAT_EXEMPT => 'VAT Exempt'
+        ];
+    }
+
+    /**
+     * Check if booking is VAT sale
+     */
+    public function isVatSale()
+    {
+        return $this->vat_type === self::VAT_SALE;
+    }
+
+    /**
+     * Check if booking is zero rated
+     */
+    public function isZeroRated()
+    {
+        return $this->vat_type === self::ZERO_RATED;
+    }
+
+    /**
+     * Check if booking is VAT exempt
+     */
+    public function isVatExempt()
+    {
+        return $this->vat_type === self::VAT_EXEMPT;
+    }
+
+    /**
+     * Get VAT amount based on VAT type
+     */
+    public function getVatAmountByType()
+    {
+        if ($this->isVatSale()) {
+            return getVatAmount($this->gross_amount_with_item_discount - $this->sales_discount_amount);
+        }
+        
+        return 0; // Zero rated and VAT exempt have no VAT
+    }
+
+    /**
+     * Get vatable sales based on VAT type
+     */
+    public function getVatableSalesByType()
+    {
+        if ($this->isVatSale()) {
+            return ($this->gross_amount - ($this->item_discount_amount + $this->sales_discount_amount))
+                - $this->getVatAmountByType();
+        }
+        
+        return $this->gross_amount - ($this->item_discount_amount + $this->sales_discount_amount);
     }
 
     public function customer()

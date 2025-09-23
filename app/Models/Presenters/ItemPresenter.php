@@ -22,7 +22,7 @@ trait ItemPresenter
 
     public function getVatablePriceAttribute()
     {
-        $price = round(applyTax($this->price), 2);
+        $price = $this->getVatAwarePriceWithTax();
 
         if ($this->item_type == ItemType::SERVICES && $this->itemVariants->isNotEmpty()) {
             $itemVariants = $this->itemVariants;
@@ -35,12 +35,46 @@ trait ItemPresenter
             $price = AttributeAccessor::divnum($itemVariantPrice, $itemVariants->count());
         }
 
-        return $price;
+        return round($price, 2);
     }
 
     public function getPriceWithTaxAttribute()
     {
-        return round(applyTax($this->price), 2);
+        return $this->getVatAwarePriceWithTax();
+    }
+
+    /**
+     * Get price with tax considering VAT type from booking/cart context
+     */
+    public function getVatAwarePriceWithTax($vatType = null)
+    {
+        // Default to VAT sale if no type specified
+        if (is_null($vatType)) {
+            $vatType = 'vat_sale';
+            
+            // Try to get VAT type from current context (booking or cart)
+            if (request()->has('booking_id')) {
+                $booking = \App\Models\Booking::find(request()->booking_id);
+                if ($booking) {
+                    $vatType = $booking->vat_type ?? 'vat_sale';
+                }
+            } elseif (request()->has('cart_id')) {
+                $cart = \App\Models\Cart::find(request()->cart_id);
+                if ($cart) {
+                    $vatType = $cart->vat_type ?? 'vat_sale';
+                }
+            }
+        }
+
+        // Apply tax based on VAT type
+        switch ($vatType) {
+            case 'zero_rated':
+            case 'vat_exempt':
+                return round($this->price, 2); // No tax applied
+            case 'vat_sale':
+            default:
+                return round(applyTax($this->price), 2); // Apply tax
+        }
     }
 
     public function getPurchasePriceAttribute()

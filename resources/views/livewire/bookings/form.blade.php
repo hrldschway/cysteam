@@ -65,6 +65,32 @@
                     </div>
                     {{-- Salesperson --}}
 
+                    {{-- VAT Type --}}
+                    <div class="form-group row">
+                        <label for="vat_type" class="col-md-4 col-form-label text-md-right">
+                            VAT Type:
+                        </label>
+                        <div class="col-md-6">
+                            <select wire:model="vatType" name="vat_type" id="vat_type" 
+                                    class="form-control @error('vatType') is-invalid @enderror">
+                                <option value="vat_sale">VAT Sale</option>
+                                <option value="zero_rated">Zero Rated</option>
+                                <option value="vat_exempt">VAT Exempt</option>
+                            </select>
+
+                            @error('vatType')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                            
+                            <small class="form-text text-muted">
+                                Select the appropriate VAT type for this booking.
+                            </small>
+                        </div>
+                    </div>
+                    {{-- VAT Type --}}
+
                     <div class="form-group row">
                         <label class="col-md-4 col-form-label text-md-right">
                             Delivery Date:

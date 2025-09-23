@@ -63,8 +63,18 @@ trait Cartable
         $cart->total_item_discount = $booking->item_discount_amount;
         $cart->discount = $booking->sales_discount_amount;
         $cart->gross_amount = $booking->gross_amount;
-        $cart->vatable_sales = $booking->vatable_sales;
-        $cart->vat_amount = $booking->vat_amount;
+        $cart->vat_type = $booking->vat_type ?? 'vat_sale'; // Transfer VAT type from booking
+        
+        // Set VAT-aware sales amounts
+        if ($booking->isVatSale()) {
+            $cart->vatable_sales = $booking->vatable_sales;
+            $cart->vat_amount = $booking->vat_amount;
+        } else {
+            // For zero rated and VAT exempt, no VAT amount
+            $cart->vatable_sales = $booking->gross_amount - ($booking->item_discount_amount + $booking->sales_discount_amount);
+            $cart->vat_amount = 0;
+        }
+        
         $cart->total_sales = round($booking->sales_discount_price, 2);
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->generateReferenceNumber($booking);
