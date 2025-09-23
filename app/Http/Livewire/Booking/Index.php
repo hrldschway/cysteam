@@ -130,6 +130,7 @@ class Index extends Component
             $duplicateBooking->delivery_date = $booking->delivery_date;
             $duplicateBooking->shipping_method = $booking->shipping_method;
             $duplicateBooking->is_custom_price = $booking->is_custom_price;
+            $duplicateBooking->vat_type = $booking->vat_type;
             $duplicateBooking->is_done = 0;
             $duplicateBooking->save();
 

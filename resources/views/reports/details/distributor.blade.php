@@ -421,6 +421,29 @@
                             @money($receipt->gross_amount - $receipt->total_discount ?? 0, 'PHP')
                         </span>
                     </div>
+                    @php
+                        // Determine sales amounts based on VAT type
+                        $vatSales = 0;
+                        $vatExemptSales = 0;
+                        $zeroRatedSales = 0;
+                        $vatAmount = 0;
+                        
+                        $netSales = $receipt->gross_amount - $receipt->total_discount;
+                        
+                        switch ($cart->vat_type ?? 'vat_sale') {
+                            case 'vat_sale':
+                                $vatSales = object_get($receipt, 'vatable_sales', 0);
+                                $vatAmount = $receipt->vat_amount ?? 0;
+                                break;
+                            case 'zero_rated':
+                                $zeroRatedSales = $netSales;
+                                break;
+                            case 'vat_exempt':
+                                $vatExemptSales = $netSales;
+                                break;
+                        }
+                    @endphp
+                    
                     <div
                         class="d-flex justify-content-between my-1 border-top border-3 border-bottom-0 border-right-0 border-left-0 border-secondary">
                         <span class="font-weight-bold text-nowrap text-md pl-3 py-2 align-middle">
@@ -428,7 +451,7 @@
                         </span>
                         <span
                             class="font-weight-bold text-nowrap text-md pr-3 py-2 align-middle {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
-                            @money(object_get($receipt, 'vatable_sales', 0), 'PHP')
+                            @money($vatSales, 'PHP')
                         </span>
                     </div>
                     <div class="d-flex justify-content-between my-1 border-top">
@@ -437,6 +460,7 @@
                         </span>
                         <span
                             class="font-weight-bold text-nowrap text-md pr-3 py-2 align-middle {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            @money($vatExemptSales, 'PHP')
                         </span>
                     </div>
                     <div class="d-flex justify-content-between my-1 border-top">
@@ -445,6 +469,7 @@
                         </span>
                         <span
                             class="font-weight-bold text-nowrap text-md pr-3 py-2 align-middle {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            @money($zeroRatedSales, 'PHP')
                         </span>
                     </div>
                     <div class="d-flex justify-content-between my-1 border-top">
@@ -453,7 +478,7 @@
                         </span>
                         <span
                             class="font-weight-bold text-nowrap text-md pr-3 py-2 align-middle {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
-                            @money($receipt->vat_amount ?? 0, 'PHP')
+                            @money($vatAmount, 'PHP')
                         </span>
                     </div>
                     <div class="d-flex justify-content-between my-1 border-top">

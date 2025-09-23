@@ -11,7 +11,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Cart Items
+                    Cart Itemszxc
                 </h3>
             </div>
             <div class="card-toolbar">

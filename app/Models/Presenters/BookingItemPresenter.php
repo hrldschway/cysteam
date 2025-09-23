@@ -22,7 +22,41 @@ trait BookingItemPresenter
 
     public function getPriceWithTaxAttribute()
     {
-        return round(applyTax($this->price), 2);
+        return $this->getVatAwarePriceWithTax();
+    }
+
+    /**
+     * Get VAT-aware price with tax based on booking's VAT type
+     */
+    public function getVatAwarePriceWithTax()
+    {
+        // Get VAT type from booking
+        $vatType = optional($this->booking)->vat_type ?? 'vat_sale';
+        
+        // Ensure we have the item loaded
+        $item = $this->item;
+        if (!$item && $this->item_id) {
+            $item = \App\Models\Item::find($this->item_id);
+        }
+        
+        // Get the base item price safely
+        $itemBasePrice = $item && isset($item->price) ? $item->price : ($this->price ?? 0);
+        
+        switch ($vatType) {
+            case 'zero_rated':
+            case 'vat_exempt':
+                // For zero rated/exempt, return the base price without tax
+                $basePrice = $this->custom_price > 0 
+                    ? round($this->custom_price / 1.12, 2)  // Remove 12% VAT from custom price
+                    : $itemBasePrice;  // Use original item base price
+                return round($basePrice, 2);
+            case 'vat_sale':
+            default:
+                // For VAT sale, return the price as stored (with tax)
+                return $this->custom_price > 0 
+                    ? round($this->custom_price, 2)
+                    : round(applyTax($itemBasePrice), 2);
+        }
     }
 
     public function getUnitDiscountAttribute()
@@ -198,6 +232,6 @@ trait BookingItemPresenter
 
     public function getTaxedPriceWithMarkupAttribute(): float
     {
-        return bcadd($this->price_with_tax, $this->price_markup_amount, 2);
+        return bcadd($this->getVatAwarePriceWithTax(), $this->price_markup_amount, 2);
     }
 }

@@ -83,9 +83,12 @@ class BookingItemForm extends ModalComponent
         } else {
             $this->customPrice = 0;
             if ($this->selectedItem) {
+                $booking = Booking::find($this->bookingId);
                 $item = Item::find($this->selectedItem);
                 $this->price = $item->price;
-                $this->priceWithTax = $item->price_with_tax;
+                
+                // Use VAT-aware pricing based on booking's VAT type
+                $this->priceWithTax = $item->getVatAwarePriceWithTax($booking->vat_type ?? 'vat_sale');
             }
             $this->calculatedFinalPrice();
         }
@@ -310,7 +313,10 @@ class BookingItemForm extends ModalComponent
 
         if ($item) {
             $this->price = $item->price;
-            $this->priceWithTax = $item->price_with_tax;
+            
+            // Use VAT-aware pricing based on booking's VAT type
+            $this->priceWithTax = $item->getVatAwarePriceWithTax($booking->vat_type ?? 'vat_sale');
+            
             if ($this->isCustomPrice) {
                 $this->finalPrice = $this->customPrice;
             } else {
@@ -365,8 +371,19 @@ class BookingItemForm extends ModalComponent
         $itemVariant = ItemVariant::find($value);
 
         if ($itemVariant) {
-            $this->priceWithTax = $itemVariant->price;
-            $this->price = round($itemVariant->price - getVatAmount($this->priceWithTax), 2);
+            // Handle VAT-aware pricing for variants based on booking's VAT type
+            $bookingVatType = $booking->vat_type ?? 'vat_sale';
+            
+            if ($bookingVatType === 'vat_sale') {
+                // For VAT sale, use the variant price as is (with tax)
+                $this->priceWithTax = $itemVariant->price;
+                $this->price = round($itemVariant->price - getVatAmount($this->priceWithTax), 2);
+            } else {
+                // For zero rated and VAT exempt, remove tax from variant price
+                $this->price = round($itemVariant->price - getVatAmount($itemVariant->price), 2);
+                $this->priceWithTax = $this->price; // Same as price for non-VAT types
+            }
+            
             $this->getDiscount();
             $this->reset('selectedSizes');
 
@@ -556,7 +573,15 @@ class BookingItemForm extends ModalComponent
             $this->customPrice = $bookingItem->custom_price;
             $this->discount = $bookingItem->discount;
             $this->isPercentage = $bookingItem->is_discount_percentage;
-            $this->priceWithTax = $bookingItem->price_with_tax;
+            
+            // Recalculate price with tax based on current booking's VAT type
+            if (!$this->isCustomPrice) {
+                $item = Item::find($bookingItem->item_id);
+                $this->priceWithTax = $item->getVatAwarePriceWithTax($booking->vat_type ?? 'vat_sale');
+            } else {
+                $this->priceWithTax = $bookingItem->price_with_tax;
+            }
+            
             $this->priceMarkupAmount = $bookingItem->price_markup_amount;
             $this->priceMarkupPercentage = $bookingItem->price_markup_percentage;
             $this->isMarkupPercentage = $bookingItem->is_markup_percentage;
