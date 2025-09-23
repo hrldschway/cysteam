@@ -12,6 +12,8 @@ class ExportController extends Controller
    */
   public function download(Request $request, string $fileName)
   {
+    $fileType = $request->query('type', 'items');
+
     // Only allow files that match the expected naming pattern and belong to the user
     if (!preg_match('/^items_export_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}_(\d+)\.xlsx$/', $fileName, $matches)) {
       abort(404);
@@ -22,7 +24,7 @@ class ExportController extends Controller
       abort(403, 'You are not authorized to download this file.');
     }
 
-    $path = 'exports/' . $fileName;
+    $path = "exports/{$fileType}/" . $fileName;
     if (!Storage::exists($path)) {
       abort(404);
     }
@@ -38,7 +40,7 @@ class ExportController extends Controller
   {
     $userId = (int) $request->user()->id;
     $type = $request->query('type', 'items');
-    $files = collect(Storage::files("exports/{$type}"))
+    $files = collect(Storage::files("exports/{$type}/"))
       ->filter(function ($path) use ($userId) {
         // match items_export_YYYY_MM_DD_HH_MM_SS_{userId}.xlsx
         $filename = basename($path);
@@ -61,7 +63,7 @@ class ExportController extends Controller
     return response()->json([
       'status' => 'ready',
       'fileName' => $fileName,
-      'downloadUrl' => route('exports.download', ['fileName' => $fileName]),
+      'downloadUrl' => route('exports.download', ['type' => $type, 'fileName' => $fileName]),
       'title' => 'Items Export',
       'message' => 'Your export is ready.'
     ]);
