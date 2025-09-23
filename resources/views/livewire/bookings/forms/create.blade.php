@@ -53,8 +53,8 @@
                 <div class="row" wire:ignore>
                     <!-- VAT Sale Card -->
                     <div class="col-md-4 mb-3">
-                        <label class="vat-option cursor-pointer selected" data-vat-type="vat_sale" data-selected="true">
-                            <input wire:model="vatType" type="radio" name="vat_type" value="vat_sale" class="d-none" checked />
+                        <label class="vat-option cursor-pointer @if($vatType == 'vat_sale') selected @endif" data-vat-type="vat_sale" @if($vatType == 'vat_sale') data-selected="true" @endif>
+                            <input wire:model="vatType" type="radio" name="vat_type" value="vat_sale" class="d-none" @if($vatType == 'vat_sale') checked @endif />
                             <div class="vat-card h-100 p-3 border rounded position-relative">
                                 <div class="d-flex align-items-center">
                                     <div class="vat-icon mr-3">
@@ -81,8 +81,8 @@
                     
                     <!-- Zero Rated Card -->
                     <div class="col-md-4 mb-3">
-                        <label class="vat-option cursor-pointer" data-vat-type="zero_rated">
-                            <input wire:model="vatType" type="radio" name="vat_type" value="zero_rated" class="d-none" />
+                        <label class="vat-option cursor-pointer @if($vatType == 'zero_rated') selected @endif" data-vat-type="zero_rated" @if($vatType == 'zero_rated') data-selected="true" @endif>
+                            <input wire:model="vatType" type="radio" name="vat_type" value="zero_rated" class="d-none" @if($vatType == 'zero_rated') checked @endif />
                             <div class="vat-card h-100 p-3 border rounded position-relative">
                                 <div class="d-flex align-items-center">
                                     <div class="vat-icon mr-3">
@@ -109,8 +109,8 @@
                     
                     <!-- VAT Exempt Card -->
                     <div class="col-md-4 mb-3">
-                        <label class="vat-option cursor-pointer" data-vat-type="vat_exempt">
-                            <input wire:model="vatType" type="radio" name="vat_type" value="vat_exempt" class="d-none" />
+                        <label class="vat-option cursor-pointer @if($vatType == 'vat_exempt') selected @endif" data-vat-type="vat_exempt" @if($vatType == 'vat_exempt') data-selected="true" @endif>
+                            <input wire:model="vatType" type="radio" name="vat_type" value="vat_exempt" class="d-none" @if($vatType == 'vat_exempt') checked @endif />
                             <div class="vat-card h-100 p-3 border rounded position-relative">
                                 <div class="d-flex align-items-center">
                                     <div class="vat-icon mr-3">
@@ -347,12 +347,33 @@
                             updateVatSelection(vatType);
                             
                             // Update Livewire component
-                            @this.call('updateVatType', vatType);
+                            if (window.livewire && window.Livewire.components && Object.keys(window.Livewire.components).length > 0) {
+                                @this.call('updateVatType', vatType);
+                            }
                         });
                     });
                     
-                    // Set initial selection to VAT Sale (default)
-                    updateVatSelection('vat_sale');
+                    // Get the current VAT type - use a safer approach
+                    let currentVatType = 'vat_sale'; // default
+                    
+                    // Check if there's a pre-selected card from server-side rendering
+                    const preSelected = document.querySelector('.vat-option[data-selected="true"]');
+                    if (preSelected) {
+                        currentVatType = preSelected.getAttribute('data-vat-type');
+                        console.log('Found pre-selected VAT type:', currentVatType);
+                    } else {
+                        // Fallback: check checked radio button
+                        const checkedRadio = document.querySelector('input[name="vat_type"]:checked');
+                        if (checkedRadio) {
+                            currentVatType = checkedRadio.value;
+                            console.log('Found checked radio VAT type:', currentVatType);
+                        }
+                    }
+                    
+                    console.log('Current VAT type:', currentVatType);
+                    
+                    // Set initial selection based on current VAT type
+                    updateVatSelection(currentVatType);
                 }
                 
                 // Initialize when DOM is ready

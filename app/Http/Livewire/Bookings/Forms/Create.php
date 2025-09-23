@@ -168,7 +168,7 @@ class Create extends ModalComponent
             $this->vatType = object_get($booking, 'vat_type', $this->vatType);
             $this->deliveryDate = isset($booking->delivery_date) ? Carbon::parse($booking->delivery_date)->format('Y-m-d') : null;
             $this->customerName = object_get($booking->customer, 'name', null);
-            $this->salespersonName = object_get($booking->salesperson->user, 'name', null);
+            $this->salespersonName = object_get($booking->salesperson && $booking->salesperson->user, 'name', null);
         }
 
         if (isset($booking->cart) && $booking->cart) {

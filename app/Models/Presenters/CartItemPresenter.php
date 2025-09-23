@@ -16,8 +16,13 @@ trait CartItemPresenter
      */
     public function getVatAwarePriceWithTax()
     {
-        // Get VAT type from cart
-        $vatType = optional($this->cart)->vat_type ?? 'vat_sale';
+        // Avoid circular reference by getting VAT type directly from database if needed
+        $vatType = 'vat_sale'; // default
+        
+        if ($this->cart_id) {
+            // Get VAT type directly from database to avoid loading full relationship
+            $vatType = \App\Models\Cart::where('id', $this->cart_id)->value('vat_type') ?? 'vat_sale';
+        }
         
         // Ensure we have the item loaded
         $item = $this->item ?? \App\Models\Item::find($this->item_id);
