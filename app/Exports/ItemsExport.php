@@ -3,13 +3,10 @@
 namespace App\Exports;
 
 use App\Enums\ItemType;
-use App\Models\Brand;
-use App\Models\Category;
 use App\Models\Item;
-use App\Models\Section;
 use Carbon\Carbon;
-use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -18,122 +15,135 @@ use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class ItemsExport implements FromQuery, Responsable, WithCalculatedFormulas, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
+class ItemsExport implements FromQuery, WithCalculatedFormulas, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithTitle
 {
-    use Exportable;
+  use Exportable;
 
-    private Request $request;
-    private $brand;
-    private $section;
-    private $category;
-    private $selectedState;
-    private string $fileName;
+  private Request $request;
+  private string $brand;
+  private string $section;
+  private string $category;
+  private string $selectedState;
+  private string $fileName;
 
-    public function __construct(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedState = 'All')
-    {
-        $this->request = $request;
-        $this->brand = $brand;
-        $this->section = $section;
-        $this->category = $category;
-        $this->selectedState = $selectedState;
-        $this->fileName = $this->getFileName();
-    }
+  public function __construct(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedState = 'All')
+  {
+    $this->request = $request;
+    $this->brand = $brand;
+    $this->section = $section;
+    $this->category = $category;
+    $this->selectedState = $selectedState;
+    $this->fileName = $this->getFileName();
+  }
 
-    private function getFileName(): string
-    {
-        return 'Items exported on ' . Carbon::today()->format('F j, Y') . '.xlsx';
-    }
+  private function getFileName(): string
+  {
+    return 'items_' . Carbon::now()->format('Y-m-d_H-i-s') . '.xlsx';
+  }
 
-    public function columnFormats(): array
-    {
-        return [
-            'F:H' => NumberFormat::FORMAT_NUMBER,
-            'J:K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1
-        ];
-    }
+  public function title(): string
+  {
+    return 'Items';
+  }
 
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            'A1:M1' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],
-            'C:I' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],
-            'L' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]]
-        ];
-    }
+  public function columnFormats(): array
+  {
+    return [
+      'F:H' => NumberFormat::FORMAT_NUMBER,
+      'J:K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+      'L'   => NumberFormat::FORMAT_NUMBER,
+      'M'   => NumberFormat::FORMAT_DATE_DATETIME,
+      'N'   => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+    ];
+  }
 
-    /**
-     * Prepare the item model for querying.
-     *
-     * @return void
-     */
-    public function query()
-    {
-        $brand = $this->request->brand;
-        $category = $this->request->category;
-        $section = $this->request->section;
-        $selectedState = $this->request->selectedState;
+  public function styles(Worksheet $sheet): array
+  {
+    $sheet->freezePaneByColumnAndRow(1, 2);
 
-        return Item::when(Category::where('id', $category)->exists(), function ($query) use ($category) {
-            $query->where('category_id', $category);
-        })->when(Brand::where('id', $brand)->exists(), function ($query) use ($brand) {
-            $query->where('brand_id', $brand);
-        })->when(Section::where('id', $section)->exists(), function ($query) use ($section) {
-            $query->where('section_id', $section);
-        })->when(in_array($selectedState, ItemType::getValues()), function ($query) use ($selectedState) {
-            $query->where('item_type', $selectedState);
-        })->orderBy('name');
-    }
+    return [
+      1       => ['font' => ['bold' => true]], // bold headings
+      'A1:P1' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],
+      'C:I'   => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],
+      'L:P'   => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]],
+    ];
+  }
 
-    /**
-     * Set the headings of excel file.
-     *
-     * @return array
-     */
-    public function headings(): array
-    {
-        return [
-            'ID',
-            'Item',
-            'Brand',
-            'Category',
-            'Section',
-            'Item Code',
-            'Box Code',
-            'Package Code',
-            'Unit Of Measurement',
-            'Price',
-            'Cost',
-            'Costing Method',
-            'Reorder Point',
-        ];
-    }
+  public function query()
+  {
+    $brand = $this->request->brand;
+    $category = $this->request->category;
+    $section = $this->request->section;
+    $selectedState = $this->request->selectedState;
 
-    /**
-     * @var \App\Models\Item $item
-     *
-     * @return array
-     */
-    public function map($item): array
-    {
-        return [
-            $item->id,
-            $item->name,
-            Brand::select('name')->where('id', $item->brand_id)->pluck('name')->first(),
-            Category::select('name')->where('id', $item->category_id)->pluck('name')->first(),
-            Section::select('name')->where('id', $item->section_id)->pluck('name')->first(),
-            $item->item_code,
-            $item->box_code,
-            $item->package_code,
-            $item->unit_of_measurement,
-            (string) $item->price_with_tax ?? 0,
-            (string) $item->purchase_price ?? 0,
-            $item->costing_method,
-            (string) $item->reorder_point ?? 0,
-        ];
-    }
+    return Item::query()
+      ->addSelect([
+        'uses_count' => DB::table('cart_items')
+          ->selectRaw('COUNT(*)')
+          ->whereColumn('cart_items.item_id', 'items.id'),
+        'total_quantity_used' => DB::table('cart_items')
+          ->selectRaw('SUM(quantity)')
+          ->whereColumn('cart_items.item_id', 'items.id'),
+        'last_used_at' => DB::table('cart_items')
+          ->selectRaw('MAX(created_at)')
+          ->whereColumn('cart_items.item_id', 'items.id'),
+      ])
+      ->with(['brand:id,name', 'category:id,name', 'section:id,name'])
+      ->when(is_numeric($category), fn($q) => $q->where('category_id', $category))
+      ->when(is_numeric($brand), fn($q) => $q->where('brand_id', $brand))
+      ->when(is_numeric($section), fn($q) => $q->where('section_id', $section))
+      ->when(in_array($selectedState, ItemType::getValues()), fn($q) => $q->where('item_type', $selectedState))
+      ->orderBy('name');
+  }
+
+  public function headings(): array
+  {
+    return [
+      'ID',
+      'Item',
+      'Brand',
+      'Category',
+      'Section',
+      'Item Code',
+      'Box Code',
+      'Package Code',
+      'Unit Of Measurement',
+      'Price',
+      'Cost',
+      'Usage Count',
+      'Last Transaction',
+      'Total Quantity Transacted',
+      'Costing Method',
+      'Reorder Point',
+    ];
+  }
+
+  public function map($item): array
+  {
+    return [
+      $item->id,
+      $item->name,
+      $item->brand->name ?? '',
+      $item->category->name ?? '',
+      $item->section->name ?? '',
+      $item->item_code,
+      $item->box_code,
+      $item->package_code,
+      $item->unit_of_measurement,
+      (float) ($item->price_with_tax ?? 0),
+      (float) ($item->purchase_price ?? 0),
+      (int) ($item->uses_count ?? 0),
+      $item->last_used_at
+        ? Carbon::parse($item->last_used_at)->format('F j, Y H:i:s A')
+        : '',
+      (float) ($item->total_quantity_used ?? 0),
+      $item->costing_method,
+      (float) ($item->reorder_point ?? 0),
+    ];
+  }
 }
