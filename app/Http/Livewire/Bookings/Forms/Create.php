@@ -23,7 +23,7 @@ class Create extends ModalComponent
     public $customerName;
     public $salespersonName;
     public $customerId, $salespersonId, $isCustomPrice = 0,
-        $deliveryDate, $truckingId, $siNumber, $drNumber;
+        $deliveryDate, $truckingId, $siNumber, $drNumber, $vatType = 'vat_sale';
 
     protected function rules()
     {
@@ -32,6 +32,7 @@ class Create extends ModalComponent
             'salespersonId' => ['bail', 'nullable', 'exists:salespersons,id'],
             'deliveryDate' => ['bail', 'nullable', 'date'],
             'isCustomPrice' => ['bail', 'boolean'],
+            'vatType' => ['required', 'in:vat_sale,zero_rated,vat_exempt'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -68,6 +69,11 @@ class Create extends ModalComponent
     public function getTrucking()
     {
         return Trucking::find($this->truckingId);
+    }
+
+    public static function modalMaxWidth(): string
+    {
+        return '3xl';
     }
 
     protected function getBookingItemsWithNoTruckingItems()
@@ -114,6 +120,7 @@ class Create extends ModalComponent
                 'customer_id' => $this->customerId,
                 'salesperson_id' => $this->salespersonId,
                 'is_custom_price' => $this->isCustomPrice,
+                'vat_type' => $this->vatType,
                 'delivery_date' => isset($this->deliveryDate) ?
                     Carbon::parse($this->deliveryDate)->format('Y-m-d') : null,
                 'trucking_id' => $this->truckingId,
@@ -158,6 +165,7 @@ class Create extends ModalComponent
             $this->customerId = object_get($booking, 'customer_id', $this->customerId);
             $this->salespersonId = object_get($booking, 'salesperson_id', $this->salespersonId);
             $this->isCustomPrice = object_get($booking, 'is_custom_price', $this->isCustomPrice);
+            $this->vatType = object_get($booking, 'vat_type', $this->vatType);
             $this->deliveryDate = isset($booking->delivery_date) ? Carbon::parse($booking->delivery_date)->format('Y-m-d') : null;
             $this->customerName = object_get($booking->customer, 'name', null);
             $this->salespersonName = object_get($booking->salesperson->user, 'name', null);
@@ -174,6 +182,11 @@ class Create extends ModalComponent
         }
 
         $this->isCustomPrice = $bookingCookieService->useCustomPrice();
+    }
+
+    public function updateVatType($vatType)
+    {
+        $this->vatType = $vatType;
     }
 
     public function render()

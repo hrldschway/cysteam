@@ -29,6 +29,8 @@ class Form extends Component
 
     public $truckingId, $siNumber, $drNumber;
 
+    public $vatType = 'vat_sale';
+
     public $bookingModule;
 
     public $useTrucking = false;
@@ -50,6 +52,7 @@ class Form extends Component
             'selectedCustomer' => ['required', 'exists:customers,id'],
             'selectedSalesperson' => ['bail', 'nullable'],
             'deliveryDate' => ['bail', 'nullable', 'date'],
+            'vatType' => ['required', 'in:vat_sale,zero_rated,vat_exempt'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -131,6 +134,8 @@ class Form extends Component
 
         $booking->dr_number = $this->drNumber;
 
+        $booking->vat_type = $this->vatType;
+
         $this->useTrucking && $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
 
         $booking->booking_module = $this->bookingModule;
@@ -168,6 +173,7 @@ class Form extends Component
 
         if ($booking) {
             $this->bookingModule = $booking->booking_module;
+            $this->vatType = $booking->vat_type ?? 'vat_sale';
             if ($booking->salesman) {
                 $this->selectedSalesperson = $booking->salesperson_id;
                 $this->selectedSalespersonText = $booking->salesman->name;

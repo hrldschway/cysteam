@@ -45,6 +45,331 @@
                 @enderror
             </div>
 
+            {{-- VAT Type --}}
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-3">
+                    VAT Type
+                </label>
+                <div class="row" wire:ignore>
+                    <!-- VAT Sale Card -->
+                    <div class="col-md-4 mb-3">
+                        <label class="vat-option cursor-pointer selected" data-vat-type="vat_sale" data-selected="true">
+                            <input wire:model="vatType" type="radio" name="vat_type" value="vat_sale" class="d-none" checked />
+                            <div class="vat-card h-100 p-3 border rounded position-relative">
+                                <div class="d-flex align-items-center">
+                                    <div class="vat-icon mr-3">
+                                        <div class="symbol symbol-45 symbol-circle symbol-success">
+                                            <span class="symbol-label">
+                                                <i class="flaticon2-percentage text-white font-size-h5"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="vat-details flex-grow-1">
+                                        <h6 class="font-weight-bold text-dark mb-0">VAT Sale</h6>
+                                        <p class="text-muted font-size-sm mb-0">Standard VAT</p>
+                                        <div class="vat-price font-weight-bolder text-success font-size-lg">12%</div>
+                                    </div>
+                                </div>
+                                <div class="vat-indicator">
+                                    <div class="vat-radio-indicator">
+                                        <i class="flaticon2-check-mark text-white font-size-sm"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- Zero Rated Card -->
+                    <div class="col-md-4 mb-3">
+                        <label class="vat-option cursor-pointer" data-vat-type="zero_rated">
+                            <input wire:model="vatType" type="radio" name="vat_type" value="zero_rated" class="d-none" />
+                            <div class="vat-card h-100 p-3 border rounded position-relative">
+                                <div class="d-flex align-items-center">
+                                    <div class="vat-icon mr-3">
+                                        <div class="symbol symbol-45 symbol-circle symbol-info">
+                                            <span class="symbol-label">
+                                                <i class="flaticon2-cancel text-white font-size-h5"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="vat-details flex-grow-1">
+                                        <h6 class="font-weight-bold text-dark mb-0">Zero Rated</h6>
+                                        <p class="text-muted font-size-sm mb-0">No VAT applied</p>
+                                        <div class="vat-price font-weight-bolder text-info font-size-lg">0%</div>
+                                    </div>
+                                </div>
+                                <div class="vat-indicator">
+                                    <div class="vat-radio-indicator">
+                                        <i class="flaticon2-check-mark text-white font-size-sm"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- VAT Exempt Card -->
+                    <div class="col-md-4 mb-3">
+                        <label class="vat-option cursor-pointer" data-vat-type="vat_exempt">
+                            <input wire:model="vatType" type="radio" name="vat_type" value="vat_exempt" class="d-none" />
+                            <div class="vat-card h-100 p-3 border rounded position-relative">
+                                <div class="d-flex align-items-center">
+                                    <div class="vat-icon mr-3">
+                                        <div class="symbol symbol-45 symbol-circle symbol-warning">
+                                            <span class="symbol-label">
+                                                <i class="flaticon2-shield text-white font-size-h5"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="vat-details flex-grow-1">
+                                        <h6 class="font-weight-bold text-dark mb-0">VAT Exempt</h6>
+                                        <p class="text-muted font-size-sm mb-0">Exempt status</p>
+                                        <div class="vat-price font-weight-bolder text-warning font-size-lg">Exempt</div>
+                                    </div>
+                                </div>
+                                <div class="vat-indicator">
+                                    <div class="vat-radio-indicator">
+                                        <i class="flaticon2-check-mark text-white font-size-sm"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                @error('vatType')
+                    <div class="text-danger font-size-sm mt-2">
+                        <i class="flaticon-warning text-danger mr-1"></i>
+                        {{ $message }}
+                    </div>
+                @enderror
+                
+                <div class="text-muted font-size-xs mt-2">
+                    <i class="flaticon-information text-primary mr-1"></i>
+                    Select the appropriate VAT type for this booking.
+                </div>
+            </div>
+
+            <style>
+                .vat-card {
+                    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                    border: 1px solid #E4E6EF !important;
+                    background-color: #ffffff !important;
+                    min-height: 85px;
+                    position: relative;
+                }
+                
+                .vat-option:not(.selected) .vat-card {
+                    border-color: #E4E6EF !important;
+                    background-color: #ffffff !important;
+                    box-shadow: none !important;
+                    transform: none !important;
+                }
+                
+                .vat-option:hover .vat-card {
+                    border-color: #3699FF !important;
+                    box-shadow: 0 2px 8px rgba(54, 153, 255, 0.15);
+                    transform: translateY(-1px);
+                }
+                
+                /* VAT Selection Styles */
+                .vat-indicator {
+                    position: absolute;
+                    bottom: 12px;
+                    right: 12px;
+                }
+                
+                .vat-radio-indicator {
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background-color: #E4E6EF;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: all 0.3s ease;
+                    border: 2px solid #E4E6EF;
+                    opacity: 0.4;
+                }
+                
+                .vat-radio-indicator i {
+                    display: none;
+                    color: white;
+                    font-size: 12px;
+                }
+                
+                /* SELECTED STATE - Using class selector */
+                .vat-option.selected .vat-card {
+                    border: 2px solid #3699FF !important;
+                    background-color: #F3F6FF !important;
+                    box-shadow: 0 4px 12px rgba(54, 153, 255, 0.25) !important;
+                    transform: translateY(-2px);
+                }
+                
+                .vat-option.selected .vat-radio-indicator {
+                    background-color: #3699FF !important;
+                    border-color: #3699FF !important;
+                    opacity: 1 !important;
+                    transform: scale(1.1);
+                }
+                
+                .vat-option.selected .vat-radio-indicator i {
+                    display: block !important;
+                    opacity: 1 !important;
+                }
+                
+                /* SELECTED STATE - Using data attribute for double reliability */
+                .vat-option[data-selected="true"] .vat-card {
+                    border: 2px solid #3699FF !important;
+                    background-color: #F3F6FF !important;
+                    box-shadow: 0 4px 12px rgba(54, 153, 255, 0.25) !important;
+                    transform: translateY(-2px);
+                }
+                
+                .vat-option[data-selected="true"] .vat-radio-indicator {
+                    background-color: #3699FF !important;
+                    border-color: #3699FF !important;
+                    opacity: 1 !important;
+                    transform: scale(1.1);
+                }
+                
+                .vat-option[data-selected="true"] .vat-radio-indicator i {
+                    display: block !important;
+                    opacity: 1 !important;
+                }
+                
+                /* Force styles with highest specificity */
+                label.vat-option.selected .vat-card,
+                label.vat-option[data-selected="true"] .vat-card {
+                    border: 2px solid #3699FF !important;
+                    background: linear-gradient(135deg, #F3F6FF 0%, #E8F2FF 100%) !important;
+                    box-shadow: 0 4px 16px rgba(54, 153, 255, 0.3) !important;
+                }
+                
+                label.vat-option.selected .vat-radio-indicator,
+                label.vat-option[data-selected="true"] .vat-radio-indicator {
+                    background: #3699FF !important;
+                    border: 2px solid #3699FF !important;
+                    box-shadow: 0 0 0 4px rgba(54, 153, 255, 0.2) !important;
+                }
+                
+                label.vat-option.selected .vat-radio-indicator i,
+                label.vat-option[data-selected="true"] .vat-radio-indicator i {
+                    display: flex !important;
+                    opacity: 1 !important;
+                    color: white !important;
+                }
+                
+                .vat-details h6 {
+                    line-height: 1.2;
+                }
+                
+                .vat-details p {
+                    line-height: 1.1;
+                }
+                
+                .vat-price {
+                    margin-top: 2px;
+                }
+                
+                .cursor-pointer {
+                    cursor: pointer;
+                }
+                
+                .vat-option {
+                    display: block;
+                    text-decoration: none;
+                }
+                
+                .vat-option:hover {
+                    text-decoration: none;
+                }
+                
+                /* Responsive adjustments */
+                @media (max-width: 768px) {
+                    .vat-card {
+                        min-height: 75px;
+                    }
+                    
+                    .vat-details h6 {
+                        font-size: 0.9rem;
+                    }
+                    
+                    .vat-details p {
+                        font-size: 0.8rem;
+                    }
+                }
+            </style>
+
+            <script>
+                function initializeVatSelection() {
+                    console.log('Initializing VAT selection...');
+                    
+                    // Function to update selection
+                    function updateVatSelection(selectedType) {
+                        console.log('Updating selection to:', selectedType);
+                        
+                        // Remove selection from all cards and uncheck radios
+                        document.querySelectorAll('.vat-option').forEach(function(element) {
+                            element.classList.remove('selected');
+                            element.removeAttribute('data-selected');
+                            const radio = element.querySelector('input[type="radio"]');
+                            if (radio) {
+                                radio.checked = false;
+                            }
+                        });
+                        
+                        // Add selection to target card
+                        const targetCard = document.querySelector('.vat-option[data-vat-type="' + selectedType + '"]');
+                        if (targetCard) {
+                            targetCard.classList.add('selected');
+                            targetCard.setAttribute('data-selected', 'true');
+                            console.log('Selection applied to:', selectedType, targetCard);
+                            
+                            // Check the radio button
+                            const radio = targetCard.querySelector('input[type="radio"]');
+                            if (radio) {
+                                radio.checked = true;
+                                // Trigger change event for Livewire
+                                radio.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        } else {
+                            console.error('Target card not found for:', selectedType);
+                        }
+                    }
+                    
+                    // Add click handlers
+                    document.querySelectorAll('.vat-option').forEach(function(card) {
+                        card.addEventListener('click', function() {
+                            const vatType = this.getAttribute('data-vat-type');
+                            console.log('Card clicked:', vatType);
+                            
+                            // Update visual selection immediately
+                            updateVatSelection(vatType);
+                            
+                            // Update Livewire component
+                            @this.call('updateVatType', vatType);
+                        });
+                    });
+                    
+                    // Set initial selection to VAT Sale (default)
+                    updateVatSelection('vat_sale');
+                }
+                
+                // Initialize when DOM is ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initializeVatSelection);
+                } else {
+                    initializeVatSelection();
+                }
+                
+                // Also initialize after short delay to ensure everything is loaded
+                setTimeout(function() {
+                    initializeVatSelection();
+                }, 200);
+                
+
+            </script>
+
             <div class="mb-4">
                 <div class="mb-3">
                     <label class="block text-gray-700 text-sm font-bold mb-1">

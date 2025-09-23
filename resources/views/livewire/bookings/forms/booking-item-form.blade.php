@@ -23,6 +23,24 @@
                             {{ $booking->customer->name }}
                         </a>
                     </div>
+                    
+                    {{-- VAT Type Indicator --}}
+                    <div class="d-flex mb-2">
+                        <label class="block text-gray-700 text-sm font-bold mb-0 mr-2 text-left col-md-3 pl-0">
+                            VAT Type:
+                        </label>
+                        <span class="badge 
+                            @if(($booking->vat_type ?? 'vat_sale') === 'vat_sale') badge-primary
+                            @elseif($booking->vat_type === 'zero_rated') badge-warning
+                            @else badge-info @endif">
+                            @switch($booking->vat_type ?? 'vat_sale')
+                                @case('vat_sale') VAT Sale @break
+                                @case('zero_rated') Zero Rated @break
+                                @case('vat_exempt') VAT Exempt @break
+                                @default VAT Sale @break
+                            @endswitch
+                        </span>
+                    </div>
                     @if($truckingId)
                         <div class="d-flex mb-2">
                             <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2 w-25">
@@ -148,11 +166,18 @@
                             </div>
                             <div class="d-flex align-items-center mb-4">
                                 <label for="truckingId" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
-                                    Price with TAX:
+                                    @if(($booking->vat_type ?? 'vat_sale') === 'vat_sale')
+                                        Price with VAT:
+                                    @else
+                                        Price (No VAT):
+                                    @endif
                                 </label>
                                 <span class="text-dark-75">
                                     @money($priceWithTax ?? 0, 'PHP')
                                 </span>
+                                @if(($booking->vat_type ?? 'vat_sale') !== 'vat_sale')
+                                    <small class="text-muted ml-2">({{ ucwords(str_replace('_', ' ', $booking->vat_type)) }})</small>
+                                @endif
                             </div>
                         </div>
                         <div class="mb-4 w-100">

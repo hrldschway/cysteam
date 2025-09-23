@@ -49,8 +49,14 @@ class Cart extends Model
         'reward_synced',
         'notes_and_instructions',
         'latitude',
-        'longitude'
+        'longitude',
+        'vat_type'
     ];
+
+    // VAT Type Constants
+    const VAT_SALE = 'vat_sale';
+    const ZERO_RATED = 'zero_rated';
+    const VAT_EXEMPT = 'vat_exempt';
 
     protected $appends = [
         'quantity',
@@ -58,6 +64,42 @@ class Cart extends Model
         'total_discount',
         'gross_amount_with_item_discount',
     ];
+
+    /**
+     * Get available VAT types
+     */
+    public static function getVatTypes()
+    {
+        return [
+            self::VAT_SALE => 'VAT Sale',
+            self::ZERO_RATED => 'Zero Rated',
+            self::VAT_EXEMPT => 'VAT Exempt'
+        ];
+    }
+
+    /**
+     * Check if cart is VAT sale
+     */
+    public function isVatSale()
+    {
+        return $this->vat_type === self::VAT_SALE || is_null($this->vat_type);
+    }
+
+    /**
+     * Check if cart is zero rated
+     */
+    public function isZeroRated()
+    {
+        return $this->vat_type === self::ZERO_RATED;
+    }
+
+    /**
+     * Check if cart is VAT exempt
+     */
+    public function isVatExempt()
+    {
+        return $this->vat_type === self::VAT_EXEMPT;
+    }
 
     public function scopeSearchCarts($query, $search = '')
     {
