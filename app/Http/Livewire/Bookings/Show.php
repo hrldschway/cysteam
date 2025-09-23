@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Bookings;
 
+use App\Enums\BookingModule;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Traits\Receiptable;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
+use Throwable;
 
 class Show extends Component
 {
@@ -19,7 +22,8 @@ class Show extends Component
     {
         return [
             'refresh' => '$refresh',
-            'generateCartReceipt'
+            'generateCartReceipt',
+            'deleteBooking'
         ];
     }
 
@@ -70,6 +74,52 @@ class Show extends Component
     public function mount(int $bookingId)
     {
         $this->bookingId = $bookingId;
+    }
+
+    public function delete(Booking $booking)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Booking?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteBooking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['booking' => $booking->id]
+        ]);
+    }
+
+    public function deleteBooking($data)
+    {
+        if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
+            if ($booking->cart && $booking->booking_module == BookingModule::BOOKING) {
+                return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+            }
+            try {
+                foreach ($booking->bookingItems as $bookingItem) {
+                    $bookingItem->sizes()->detach();
+                    $bookingItem->delete();
+                }
+                $booking->delete();
+            } catch (Throwable $th) {
+                info($th);
+            }
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Booking was successfully deleted.',
+            ]);
+
+            return redirect()->route('bookings.index');
+        }
     }
 
     public function render()

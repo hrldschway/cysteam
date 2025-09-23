@@ -45,11 +45,23 @@
                                             {{ $booking->booking_module }}
                                         </span>
                                     @endif
-                                    @if($booking->vat_type)
-                                        <span class="label label-warning label-inline mr-2 mb-1">
-                                            {{ ucwords(str_replace('_', ' ', $booking->vat_type)) }}
-                                        </span>
-                                    @endif
+                                    @switch($booking->vat_type)
+                                        @case('vat_sale')
+                                            <span class="label label-success label-inline mr-2 mb-1">
+                                                {{ ucwords(str_replace('_', ' ', $booking->vat_type)) }}
+                                            </span>
+                                            @break
+                                        @case('zero_rated')
+                                            <span class="label label-info label-inline mr-2 mb-1">
+                                                {{ ucwords(str_replace('_', ' ', $booking->vat_type)) }}
+                                            </span>
+                                            @break
+                                        @case('vat_exempt')
+                                            <span class="label label-warning label-inline mr-2 mb-1 text-dark">
+                                                {{ ucwords(str_replace('_', ' ', $booking->vat_type)) }}
+                                            </span>
+                                            @break
+                                    @endswitch
                                     @if(env('BOOKING_APPROVAL'))
                                         @switch($booking->checkout_status)
                                             @case(App\Enums\CheckoutStateType::DRAFT)
@@ -259,7 +271,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="symbol symbol-30 symbol-circle symbol-light-success mr-3">
                                             <span class="symbol-label">
-                                                {{ getNameInitials($booking->approvedBy->name) }}
+                                                <i class="la la-check text-success"></i>
                                             </span>
                                         </div>
                                         <div>
@@ -277,18 +289,18 @@
                         <div class="d-flex align-items-center">
                         @if($booking->bookingItems->count() > 0)
                             @if ($booking->booking_module == 'Quotation')
-                                <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" class="btn btn-primary mr-2">
+                                <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" class="btn btn-sm btn-primary mr-2">
                                     <i class="icon-md la la-receipt"></i>
                                     Print Quotation
                                 </a>
                             @else
-                                <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" class="btn btn-primary mr-2">
+                                <a href="{{ route('bookings.print', $booking->id) }}" target="_blank" class="btn btn-sm btn-primary mr-2">
                                     Print Booking Report
                                 </a>
                             @endif
                         @endif
                         @if ($booking->cart()->exists())
-                            <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-primary mr-2">
+                            <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-sm btn-primary mr-2">
                                 Booking-Cart Comparison
                             </a>
                         @endif
@@ -297,6 +309,7 @@
                                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View Receipt" data-toggle="tooltip">
                                 <i class="fas fa-receipt text-md text-primary"></i>
                             </a>
+                        @else
                             <a wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => $booking->booking_module, 'bookingId' => $booking->id]) }})"
                                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1 cursor-pointer" title="Update booking" data-toggle="tooltip">
                                 <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
@@ -307,15 +320,17 @@
                                     </g>
                                 </svg><!--end::Svg Icon--></span>
                             </a>
-                        @else
-                            <form class="d-inline" action="{{ route('bookings.destroy', $booking->id) }}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-danger btn-delete-booking font-weight-bolder" type="submit">
-                                    <i class="icon-md la la-trash"></i>
-                                    Delete
-                                </button>
-                            </form>
+                            <button wire:click="delete({{ $booking->id }})" wire:target="delete({{ $booking->id }})"
+                                class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1" title="Delete booking" data-toggle="tooltip">
+                                <span wire:loading.remove wire:target="delete({{ $booking->id }})" class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                        <rect x="0" y="0" width="24" height="24"/>
+                                        <path d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z" fill="#000000" fill-rule="nonzero"/>
+                                        <path d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z" fill="#000000" opacity="0.3"/>
+                                    </g>
+                                </svg><!--end::Svg Icon--></span>
+                                <span wire:loading wire:target="delete({{ $booking->id }})" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            </button>
                         @endif
                         </div>
                     </div>

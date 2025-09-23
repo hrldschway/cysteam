@@ -30,9 +30,9 @@
                             VAT Type:
                         </label>
                         <span class="badge 
-                            @if(($booking->vat_type ?? 'vat_sale') === 'vat_sale') badge-primary
-                            @elseif($booking->vat_type === 'zero_rated') badge-warning
-                            @else badge-info @endif">
+                            @if(($booking->vat_type ?? 'vat_sale') === 'vat_sale') badge-success
+                            @elseif($booking->vat_type === 'zero_rated') badge-info
+                            @else badge-warning @endif">
                             @switch($booking->vat_type ?? 'vat_sale')
                                 @case('vat_sale') VAT Sale @break
                                 @case('zero_rated') Zero Rated @break
