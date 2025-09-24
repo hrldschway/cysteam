@@ -162,33 +162,43 @@
                                 <td class="text-right align-top">
                                     @php
                                         $discountedPrice = $purchaseRequestItem->price;
-                                        if (isset($purchaseRequestItem->supplierItem->supplierItemDiscounts)) {
-                                            foreach ($purchaseRequestItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                                        $discountDisplay = '';
+                                        
+                                        // Get the correct supplier item for this specific supplier and item
+                                        $correctSupplierItem = \App\Models\SupplierItem::where('supplier_id', $purchaseRequestItem->supplier_id)
+                                            ->where('item_id', $purchaseRequestItem->item_id)
+                                            ->with('supplierItemDiscounts')
+                                            ->first();
+                                        
+                                        if ($correctSupplierItem && $correctSupplierItem->supplierItemDiscounts->isNotEmpty()) {
+                                            foreach ($correctSupplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                                                 if ($supplierItemDiscount->discount > 0) {
                                                     if ($supplierItemDiscount->is_percentage) {
-                                                        $discountedPrice = $discountedPrice - $discountedPrice * ($supplierItemDiscount->discount / 100);
-                                                        echo "Less $supplierItemDiscount->discount% ($discountedPrice) <br>";
+                                                        $discountAmount = $discountedPrice * ($supplierItemDiscount->discount / 100);
+                                                        $discountedPrice = $discountedPrice - $discountAmount;
+                                                        $discountDisplay .= "Less {$supplierItemDiscount->discount}% (" . number_format($discountedPrice, 2) . ") <br>";
                                                     } else {
                                                         $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                                                        echo "Less $supplierItemDiscount->discount ($discountedPrice) <br>";
+                                                        $discountDisplay .= "Less {$supplierItemDiscount->discount} (" . number_format($discountedPrice, 2) . ") <br>";
                                                     }
                                                 }
                                             }
                                         }
+                                        
+                                        echo $discountDisplay;
                                     @endphp
                                 </td>
 
                                 <td class="text-center align-top">
                                     @foreach ($purchaseRequestItem->sizes as $size)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            @money($discountedPrice * $size->quantity ?? 0, 'PHP')
+                                            @money($discountedPrice ?? $purchaseRequestItem->price, 'PHP')
                                         </span>
                                     @endforeach
 
                                     @if ($purchaseRequestItem->piece_quantity)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            @money($discountedPrice * $purchaseRequestItem->piece_quantity ,
-                                            'PHP')
+                                            @money($discountedPrice ?? $purchaseRequestItem->price, 'PHP')
                                         </span>
                                     @endif
                                 </td>
@@ -196,14 +206,13 @@
                                 <td class="text-center align-top">
                                     @foreach ($purchaseRequestItem->sizes as $size)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            @money($discountedPrice * $size->total_quantity ?? 0, 'PHP')
+                                            @money(($discountedPrice ?? $purchaseRequestItem->price) * ($size->total_quantity ?? 0), 'PHP')
                                         </span>
                                     @endforeach
 
                                     @if ($purchaseRequestItem->piece_quantity)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            @money($discountedPrice * $purchaseRequestItem->piece_quantity ,
-                                            'PHP')
+                                            @money(($discountedPrice ?? $purchaseRequestItem->price) * $purchaseRequestItem->piece_quantity, 'PHP')
                                         </span>
                                     @endif
                                 </td>

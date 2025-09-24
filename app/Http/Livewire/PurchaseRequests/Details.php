@@ -32,7 +32,15 @@ class Details extends Component
 
     public function mount($purchaseRequestId)
     {
-        $this->purchaseRequest = PurchaseRequest::find($purchaseRequestId);
+        $this->purchaseRequest = PurchaseRequest::with([
+            'purchaseRequestItems',
+            'purchaseRequestItems.sizes',
+            'purchaseRequestItems.item',
+            'purchaseRequestItems.item.brand',
+            'purchaseRequestItems.supplier',
+            'supplier',
+            'purchasePlannings'
+        ])->find($purchaseRequestId);
     }
 
     public function review()
@@ -88,6 +96,15 @@ class Details extends Component
                         $purchaseOrderItem->state = PurchaseOrderItemState::getValue('IN_PROGRESS');
 
                         $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
+
+                        // Ensure we use the correct supplier item for this purchase order's supplier
+                        $correctSupplierItem = \App\Models\SupplierItem::where('supplier_id', $purchaseOrder->supplier_id)
+                            ->where('item_id', $purchaseRequestItem->item_id)
+                            ->first();
+                        
+                        if ($correctSupplierItem) {
+                            $purchaseOrderItem->supplier_item_id = $correctSupplierItem->id;
+                        }
 
                         $purchaseOrderItem->save();
 

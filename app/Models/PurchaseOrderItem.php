@@ -154,4 +154,16 @@ class PurchaseOrderItem extends Model
     {
         return $this->belongsTo(SupplierItem::class);
     }
+
+    /**
+     * Get the correct supplier item for the specific purchase order's supplier and item
+     * This method performs a direct query to ensure we get the right supplier item
+     */
+    public function getCorrectSupplierItem()
+    {
+        return SupplierItem::where('supplier_id', $this->purchaseOrder->supplier_id)
+            ->where('item_id', $this->item_id)
+            ->with('supplierItemDiscounts')
+            ->first();
+    }
 }

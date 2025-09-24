@@ -48,10 +48,16 @@ class PurchaseRequestItem extends Model
      */
     public function getSupplierPriceAttribute()
     {
+        $correctSupplierItem = $this->getCorrectSupplierItem();
+        if ($correctSupplierItem) {
+            return (float) $correctSupplierItem->price;
+        }
+        
+        // Fallback to direct query if no supplier item found
         return (float) SupplierItem::select('price')
             ->where('supplier_id', $this->supplier_id)
             ->where('item_id', $this->item_id)
-            ->pluck('price')->first();
+            ->pluck('price')->first() ?? 0;
     }
 
 
@@ -77,8 +83,11 @@ class PurchaseRequestItem extends Model
 
     public function getDiscountedUnitPriceAttribute()
     {
-        if ($this->supplierItem) {
-            $supplierItemDiscounts = $this->supplierItem->supplierItemDiscounts;
+        // Use the correct supplier item based on supplier_id and item_id
+        $correctSupplierItem = $this->getCorrectSupplierItem();
+        
+        if ($correctSupplierItem) {
+            $supplierItemDiscounts = $correctSupplierItem->supplierItemDiscounts;
 
             $discountedPrice = $this->price;
 
@@ -92,7 +101,7 @@ class PurchaseRequestItem extends Model
 
             return $discountedPrice;
         } else {
-            return 0;
+            return $this->price; // Return original price if no supplier item found
         }
     }
 
@@ -139,5 +148,17 @@ class PurchaseRequestItem extends Model
     public function supplierItem()
     {
         return $this->belongsTo(SupplierItem::class);
+    }
+
+    /**
+     * Get the correct supplier item for the specific supplier and item
+     * This method performs a direct query to ensure we get the right supplier item
+     */
+    public function getCorrectSupplierItem()
+    {
+        return SupplierItem::where('supplier_id', $this->supplier_id)
+            ->where('item_id', $this->item_id)
+            ->with('supplierItemDiscounts')
+            ->first();
     }
 }

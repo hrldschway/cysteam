@@ -161,10 +161,10 @@
                             <thead>
                                 <tr>
                                     <th class="whitespace-no-wrap">Purchase Request No.</th>
+                                    <th>Supplier</th>
                                     <th>Total Amount</th>
                                     <th>State</th>
                                     <th>Date Created</th>
-                                    <th>Purchase Planning</th>
                                     <th style="width: 15%;"></th>
                                 </tr>
                             </thead>
@@ -186,6 +186,14 @@
                                                     @endif
                                                 </div>
                                             </div>
+                                        </td>
+
+                                        <td>
+                                            @if($purchaseRequest->supplier)
+                                                <a href="{{ route('suppliers.show', $purchaseRequest->supplier_id) }}">
+                                                    {{ $purchaseRequest->supplier->name }}
+                                                </a>
+                                            @endif
                                         </td>
 
                                         <td>
