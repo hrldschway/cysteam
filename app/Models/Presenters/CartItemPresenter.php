@@ -24,21 +24,21 @@ trait CartItemPresenter
             $vatType = \App\Models\Cart::where('id', $this->cart_id)->value('vat_type') ?? 'vat_sale';
         }
         
-        // Ensure we have the item loaded
-        $item = $this->item ?? \App\Models\Item::find($this->item_id);
+        // // Ensure we have the item loaded
+        // $item = $this->item ?? \App\Models\Item::find($this->item_id);
         
-        // Get the base item price safely
-        $itemBasePrice = $item && isset($item->price) ? $item->price : ($this->price ?? 0);
+        // // Get the base item price safely
+        // $itemBasePrice = $item && isset($item->price) ? $item->price : ($this->price ?? 0);
         
         switch ($vatType) {
             case 'zero_rated':
             case 'vat_exempt':
                 // For zero rated/exempt, return the base price without tax
-                return round($itemBasePrice, 2);
+                return round($this->price, 2);
             case 'vat_sale':
             default:
                 // For VAT sale, return the price with tax applied
-                return round(applyTax($itemBasePrice), 2);
+                return round(applyTax($this->price), 2);
         }
     }
 
