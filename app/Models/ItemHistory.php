@@ -13,8 +13,9 @@ class ItemHistory extends Model
         'inventory_id',
         'item_id',
         'user_id',
-        'amount',
         'type',
+        'amount',
+        'item_name'
     ];
 
     public function item()
@@ -25,5 +26,10 @@ class ItemHistory extends Model
     public function inventory()
     {
         return $this->belongsTo(inventory::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

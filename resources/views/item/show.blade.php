@@ -13,17 +13,7 @@
 
 @section('content')
     @livewire('item.item-details', ['itemId' => $item->id])
-    <div class="row">
-        <div class="col-md-4">
-            @livewire('histories.item-price', ['itemId' => $item->id])
-        </div>
-        <div class="col-md-4">
-            @livewire('histories.item-purchase-price', ['itemId' => $item->id])
-        </div>
-        <div class="col-md-4">
-            @livewire('histories.item-supplier-price', ['itemId' => $item->id])
-        </div>
-    </div>
+    @livewire('histories.item-history-tabs', ['itemId' => $item->id])
 
     @livewire('inventories.item-inventories', ['itemId' => $item->id])
 
