@@ -100,6 +100,7 @@
         </div>
 
         <div class="card-body pt-5">
+            @include('livewire.item.partials.export-status')
             <div class="col-md-12 d-flex px-0 mb-4">
                 <div class="col-md-4 pl-0 pr-2">
                     <div class="w-100">
@@ -437,6 +438,7 @@
 </div>
 
 @push('scripts')
+    @include('components.export-notifications')
     <script>
         $(document).ready(function(e) {
             // Keep Livewire in sync for selects that are initialized/managed by JS plugins
@@ -449,13 +451,9 @@
     </script>
 
     <script>
-        // Export notification + Echo integration
         const itemsExportPath = @json(route('items.export'));
-        const exportsLatestPath = @json(route('exports.latest', ['type' => 'items']));
         const userId = @json(auth()->id());
-        let exportPollingInterval = null;
 
-        // Initialize Echo (only if not already initialized)
         if (typeof window.Echo === 'undefined') {
 
             window.Pusher = Pusher;
@@ -494,13 +492,20 @@
                 }
             });
         }
-
-        // Listen for export completion notifications on a private channel
         try {
             window.Echo.private(`exports.${userId}`)
                 .listen('.export.completed', (e) => {
                     console.log('Export completed event received:', e);
-                    showExportNotification(e);
+                    if (window.livewire) {
+                        window.livewire.emit('exportCompleted', e);
+                    }
+                })
+                .listen('.export.failed', (e) => {
+                    console.error('Export failed event received:', e);
+                    notifyExport({
+                        type: 'failed',
+                        ...e
+                    });
                 })
                 .error((error) => {
                     console.error('Echo error:', error);
@@ -509,51 +514,6 @@
             console.warn('Echo subscription failed or Echo not available yet:', err);
         }
 
-        function showExportNotification(data) {
-            // data expected to include { message, fileName, downloadUrl }
-            const notificationHtml = `
-                <div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px;">
-                    <h5><i class="fas fa-check-circle"></i> Export Ready!</h5>
-                    <p class="mb-2">${data.message || 'Your export is ready.'}</p>
-                    <p class="mb-2"><strong>File:</strong> ${data.fileName || data.file_name || 'items.xlsx'}</p>
-                    <div class="d-flex gap-2">
-                        <a href="${data.downloadUrl || data.download_url || data.file_url}" class="btn btn-success btn-sm" download>
-                            <i class="fas fa-download"></i> Download Now
-                        </a>
-                        <button type="button" class="btn-close btn btn-light btn-sm" data-bs-dismiss="alert" aria-label="Close">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            document.body.insertAdjacentHTML('afterbegin', notificationHtml);
-
-            setTimeout(() => {
-                const notification = document.querySelector('.alert-success[style*="position: fixed"]');
-                if (notification) notification.remove();
-            }, 30000);
-        }
-
-        function showExportRequestedNotification() {
-            const notificationHtml = `
-                <div class="alert alert-info alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px;">
-                    <h5><i class="fas fa-clock"></i> Export Queued</h5>
-                    <p class="mb-2">Your export has been queued for processing. You'll receive a notification when it's ready!</p>
-                    <button type="button" class="btn-close btn btn-light btn-sm" data-bs-dismiss="alert" aria-label="Close">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            `;
-
-            document.body.insertAdjacentHTML('afterbegin', notificationHtml);
-            setTimeout(() => {
-                const notification = document.querySelector('.alert-info[style*="position: fixed"]');
-                if (notification) notification.remove();
-            }, 10000);
-        }
-
-        // Export function (reads current select values from DOM to avoid Blade-to-JS variable issues)
         async function exportItems() {
             const brandEl = document.getElementById('brand');
             const sectionEl = document.getElementById('section');
@@ -605,8 +565,9 @@
                 console.log('Export queue response:', data);
 
                 if (data.status === 'success' || data.status === 'queued' || data.success) {
-                    showExportRequestedNotification();
-                    startExportPolling();
+                    if (window.livewire) {
+                        window.livewire.emit('exportQueued');
+                    }
                 } else {
                     alert('Failed to queue export: ' + (data.message || 'Unknown error'));
                 }
@@ -614,33 +575,6 @@
                 console.error('Export request failed:', err);
                 alert('Failed to start export. Please try again.');
             }
-        }
-
-        // Polling fallback: check every 10s for the latest export ready for this user
-        function startExportPolling() {
-            if (exportPollingInterval) return;
-
-            exportPollingInterval = setInterval(async () => {
-                try {
-                    const res = await fetch(exportsLatestPath, {
-                        headers: {
-                            'Accept': 'application/json'
-                        },
-                        credentials: 'same-origin'
-                    });
-
-                    if (!res.ok) return;
-                    const json = await res.json();
-
-                    if (json.status === 'ready' || json.ready === true) {
-                        clearInterval(exportPollingInterval);
-                        exportPollingInterval = null;
-                        showExportNotification(json);
-                    }
-                } catch (e) {
-                    console.error('Export polling error:', e);
-                }
-            }, 10000);
         }
     </script>
 @endpush
