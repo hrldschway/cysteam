@@ -114,6 +114,19 @@
                                             <td></td>
                                         </tr>
 
+                                        @isset($purchaseOrder->supplier)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Supplier</span>
+                                                </td>
+                                                <td>
+                                                    <a
+                                                        href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        @endisset
+
                                         <tr>
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Description</span>
@@ -322,19 +335,6 @@
                                                 <td></td>
                                             </tr>
                                         @endif
-
-                                        @isset($purchaseOrder->supplier)
-                                            <tr>
-                                                <td style="width: 25%;">
-                                                    <span class="text-muted"> Supplier</span>
-                                                </td>
-                                                <td>
-                                                    <a
-                                                        href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                        @endisset
 
                                         @isset($purchaseOrder->purchaseRequest)
                                             <tr>
