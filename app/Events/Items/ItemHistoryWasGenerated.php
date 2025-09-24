@@ -17,8 +17,8 @@ class ItemHistoryWasGenerated
 
     public $itemHistoryType;
     public $modelId;
-    public $previousPrice;
-    public $updatedPrice;
+    public $previousValue;
+    public $updatedValue;
     public $userId;
 
     /**
@@ -26,12 +26,12 @@ class ItemHistoryWasGenerated
      *
      * @return void
      */
-    public function __construct(ItemHistoryType $itemHistoryType, $modelId, $previousPrice, $updatedPrice, $userId)
+    public function __construct(ItemHistoryType $itemHistoryType, $modelId, $previousValue, $updatedValue, $userId)
     {
         $this->itemHistoryType = $itemHistoryType;
         $this->modelId = $modelId;
-        $this->previousPrice = $previousPrice;
-        $this->updatedPrice = $updatedPrice;
+        $this->previousValue = $previousValue;
+        $this->updatedValue = $updatedValue;
         $this->userId = $userId;
     }
 

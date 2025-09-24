@@ -29,6 +29,7 @@ class Update extends ModalComponent
     public $inventoryCOAName;
     public $expenseCOAName;
     public $previousPrice;
+    public $previousName;
 
     protected function rules()
     {
@@ -65,6 +66,7 @@ class Update extends ModalComponent
         $this->item = Item::find($itemId);
         $item = Item::find($itemId);
         $this->previousPrice = $item->price_with_tax;
+        $this->previousName = $item->name;
 
         if ($this->item->category) {
             $this->categoryName = $this->item->category->name;
@@ -110,10 +112,12 @@ class Update extends ModalComponent
             $item->save();
 
             event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, $this->previousPrice, $item->price_with_tax, auth()->user()->id));
+            event(new ItemHistoryWasGenerated(ItemHistoryType::NAME(), $item->id, $this->previousName, $item->name, auth()->user()->id));
             DB::commit();
 
             $this->closeModal();
             $this->emitTo('item.item-details', 'refresh');
+            $this->emitTo('histories.item-history-tabs', 'refresh');
             $this->emitTo('item.index', 'refresh');
             $this->alert('success', '', [
                 'position' => 'center',

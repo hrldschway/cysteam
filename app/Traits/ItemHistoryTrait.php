@@ -46,4 +46,17 @@ trait ItemHistoryTrait
             $itemHistory->save();
         }
     }
+
+    public function generateItemNameHistory($itemId, $previousName, $updatedName, $userId)
+    {
+        if ($updatedName && ($previousName != $updatedName)) {
+            $itemHistory = new ItemHistory();
+            $itemHistory->user_id = $userId;
+            $itemHistory->item_id = $itemId;
+            $itemHistory->inventory_id = null;
+            $itemHistory->type = ItemHistoryType::NAME;
+            $itemHistory->item_name = $previousName;
+            $itemHistory->save();
+        }
+    }
 }
