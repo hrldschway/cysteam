@@ -73,7 +73,13 @@ class Index extends Component
 
     public function render()
     {
-        $purchaseRequestItems = $this->purchaseRequest->purchaseRequestItems($this->search)    
+        $purchaseRequestItems = $this->purchaseRequest->purchaseRequestItems($this->search)
+            ->with([
+                'item', 
+                'item.brand', 
+                'supplier', 
+                'sizes'
+            ])
             ->when($this->selectedSupplier != 'All', function($query) {
                 $query->where('supplier_id', $this->selectedSupplier);
             })->paginate();

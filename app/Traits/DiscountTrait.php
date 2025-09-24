@@ -20,14 +20,24 @@ trait DiscountTrait
 
         foreach ($purchaseOrderItems as $purchaseOrderItem) {
             if ($from) {
-                $purchaseOrderItem->price = $purchaseOrderItem->supplierItem->price;
-                $purchaseOrderItem->update;
+                // Get the correct supplier item for price update
+                $correctSupplierItemForPrice = $purchaseOrderItem->getCorrectSupplierItem();
+                
+                if ($correctSupplierItemForPrice) {
+                    $purchaseOrderItem->price = $correctSupplierItemForPrice->price;
+                } else {
+                    $purchaseOrderItem->price = $purchaseOrderItem->supplierItem->price;
+                }
+                $purchaseOrderItem->update();
             }
 
             $discountedPrice = $purchaseOrderItem->price;
 
-            if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
-                foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+            // Get the correct supplier item for this specific purchase order's supplier
+            $correctSupplierItem = $purchaseOrderItem->getCorrectSupplierItem();
+
+            if ($correctSupplierItem && $correctSupplierItem->supplierItemDiscounts->isNotEmpty()) {
+                foreach ($correctSupplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                     if ($supplierItemDiscount->is_percentage) {
                         $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
                     } else {
