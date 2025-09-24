@@ -28,6 +28,11 @@ class Index extends Component
   public $selectedItemStatus = 'active';
   public $itemTypes;
 
+  public $exportStatus = null;
+  public $exportDownloadUrl = null;
+  public $exportFileName = null;
+  public $exportError = null;
+
   protected function queryString()
   {
     return [
@@ -44,7 +49,11 @@ class Index extends Component
   {
     return [
       'refresh' => '$refresh',
-      'deleteItem'
+      'deleteItem',
+      // Export notifications (queued + completed) from JS via Livewire.emit
+      'exportQueued',
+      'exportCompleted',
+      'exportFailed'
     ];
   }
 
@@ -93,6 +102,9 @@ class Index extends Component
     $this->resetPage();
   }
 
+  /**
+   * Confirm before deleting the item
+   */
   public function confirmDelete(Item $item)
   {
     $this->alert('warning', '', [
@@ -112,12 +124,14 @@ class Index extends Component
     ]);
   }
 
+  /**
+   * Delete the item after confirmation
+   */
   public function deleteItem($data)
   {
     if ($item = Item::find(Arr::get($data, 'data.item'))) {
       try {
         $item->delete();
-        $refresh;
       } catch (Throwable $th) {
         info($th);
       }
@@ -128,6 +142,54 @@ class Index extends Component
         'text' => 'Item was successfully deleted.',
       ]);
     }
+  }
+
+  /**
+   * Handle queued export notification (triggered from JS after initiating export request)
+   */
+  public function exportQueued()
+  {
+    $this->exportStatus = 'queued';
+    $this->exportDownloadUrl = null;
+    $this->exportFileName = null;
+    $this->exportError = null;
+  }
+
+  /**
+   * Handle completed export notification (triggered from JS Echo listener)
+   * @param array $payload Broadcast event payload (expects file_name or fileName and download_url/file_url)
+   */
+  public function exportCompleted($payload = [])
+  {
+    $fileName = $payload['file_name'] ?? $payload['fileName'] ?? 'items.xlsx';
+    $downloadUrl = $payload['download_url'] ?? $payload['file_url'] ?? $payload['downloadUrl'] ?? null;
+
+    $this->exportStatus = 'success';
+    $this->exportDownloadUrl = $downloadUrl;
+    $this->exportFileName = $fileName;
+    $this->exportError = null;
+  }
+
+  /**
+   * Handle failed export (triggered from JS Echo listener)
+   */
+  public function exportFailed($payload = [])
+  {
+    $this->exportStatus = 'failed';
+    $this->exportDownloadUrl = null;
+    $this->exportFileName = $payload['file_name'] ?? $payload['fileName'] ?? null;
+    $this->exportError = $payload['error'] ?? ($payload['message'] ?? 'Export failed unexpectedly.');
+  }
+
+  /**
+   * Dismiss any export notification in the Blade partial
+   */
+  public function dismissExportStatus()
+  {
+    $this->exportStatus = null;
+    $this->exportDownloadUrl = null;
+    $this->exportFileName = null;
+    $this->exportError = null;
   }
 
   public function mount()
@@ -144,9 +206,9 @@ class Index extends Component
     $itemServices = $itemsStats[ItemType::SERVICES] ?? 0;
     $itemRentals  = $itemsStats[ItemType::RENTAL]   ?? 0;
 
-    $categories = Category::whereHas('items')->get();
-    $brands = Brand::whereHas('items')->get();
-    $sections = Section::whereHas('items')->get();
+    $categories = Category::select('id', 'name')->whereHas('items')->get();
+    $brands = Brand::select('id', 'name')->whereHas('items')->get();
+    $sections = Section::select('id', 'name')->whereHas('items')->get();
     $itemStatuses = $this->getItemStatuses();
 
     $items = Item::searchItems($this->search)
