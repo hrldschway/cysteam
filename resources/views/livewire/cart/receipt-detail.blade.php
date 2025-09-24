@@ -1,6 +1,13 @@
 <div>
     <div class="d-flex justify-content-between">
-        <div class="ml-2 mt-3 no-printme">
+        <div class="d-flex align-items-center ml-2 mt-3 no-printme">
+            <!-- Back Button -->
+            <button onclick="history.back()" class="btn btn-light btn-sm mr-3 d-flex align-items-center">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back
+            </button>
+            
+            <!-- Payment Status -->
             <span class="label label-xl label-info label-inline">
                 Payment Status: {{ $receipt->payment_type }}
             </span>
