@@ -590,6 +590,20 @@
                                                 <span class="navi-text">View Details</span>
                                             </a>
                                         </li>
+                                        @php
+                                            $parentCollectionTransaction = App\Models\CollectionTransaction::find($collectionTransaction->parent_collection_transaction_id);
+                                            $cartId = $parentCollectionTransaction ? $parentCollectionTransaction->source_id : null;
+                                        @endphp
+                                        @if($cartId)
+                                            <li class="navi-item">
+                                                <a href="{{ route('reports.receiptDetail', $cartId) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i
+                                                        class="fas fa-receipt"></i></span>
+                                                    <span class="navi-text">View Receipt</span>
+                                                </a>
+                                            </li>
+                                        @endif
                                         <li class="navi-item">
                                             <a href="{{ route('collections.paymentDetails', [$collection->id, $collectionTransaction->id]) }}"
                                                 class="navi-link">
@@ -613,7 +627,7 @@
                                                     class="navi-link">
                                                     <span class="navi-icon"><i
                                                             class="la la-receipt"></i></span>
-                                                    <span class="navi-text">View Receipts</span>
+                                                    <span class="navi-text">View Payment Receipt</span>
                                                 </a>
                                             </li>
                                         @endif
