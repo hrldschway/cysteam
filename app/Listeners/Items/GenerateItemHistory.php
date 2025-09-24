@@ -34,22 +34,25 @@ class GenerateItemHistory implements ShouldQueue
     {
         switch ($event->itemHistoryType) {
             case ItemHistoryType::PRICE():
-                $this->generateItemPriceHistory($event->modelId, $event->previousPrice, $event->updatedPrice, $event->userId);
+                $this->generateItemPriceHistory($event->modelId, $event->previousValue, $event->updatedValue, $event->userId);
                 break;
             case ItemHistoryType::COST():
                 $inventory = Inventory::find($event->modelId);
                 $latestInventory = Inventory::latest()->first();
                 if (object_get($latestInventory, 'id', null) == $inventory->id) {
-                    $this->generateItemPurchasePriceHistory($inventory, $event->previousPrice, $event->updatedPrice, $event->userId);
-                } elseif ($event->previousPrice != $event->updatedPrice) {
+                    $this->generateItemPurchasePriceHistory($inventory, $event->previousValue, $event->updatedValue, $event->userId);
+                } elseif ($event->previousValue != $event->updatedValue) {
                     $previousPurchasePrice = Arr::get($latestInventory, 'purchase_price', 0);
-                    if ($previousPurchasePrice && $previousPurchasePrice != $event->updatedPrice) {
-                        $this->generateItemPurchasePriceHistory($inventory, $previousPurchasePrice, $event->updatedPrice, $event->userId);
+                    if ($previousPurchasePrice && $previousPurchasePrice != $event->updatedValue) {
+                        $this->generateItemPurchasePriceHistory($inventory, $previousPurchasePrice, $event->updatedValue, $event->userId);
                     }
                 }
                 break;
             case ItemHistoryType::SUPPLIER():
-                $this->generateItemSupplierPriceHistory($event->modelId, $event->previousPrice, $event->updatedPrice, $event->userId);
+                $this->generateItemSupplierPriceHistory($event->modelId, $event->previousValue, $event->updatedValue, $event->userId);
+                break;
+            case ItemHistoryType::NAME():
+                $this->generateItemNameHistory($event->modelId, $event->previousValue, $event->updatedValue, $event->userId);
                 break;
         }
     }
