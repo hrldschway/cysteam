@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Events\ExportCompleted;
+use App\Events\ExportFailed;
 use App\Exports\ItemsExport;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -53,34 +54,47 @@ class ExportItemsJob implements ShouldQueue
   public function handle()
   {
     try {
-      // Ensure the exports directory exists
-      Storage::makeDirectory('exports');
+      Storage::makeDirectory('exports/items');
 
-      // Create a mock request with the serialized data
       $request = new Request($this->requestData);
 
-      // Generate the export
       $export = new ItemsExport($request, $this->brand, $this->section, $this->category, $this->selectedState);
 
-      // Store the file in storage/app/exports
       Excel::store($export, 'exports/items/' . $this->fileName);
 
-      // Fire the export completed event (don't fail the job if broadcasting fails)
       try {
         event(new ExportCompleted(
-          $this->userId,
+          (int) $this->userId,
           $this->fileName,
           'Items Export',
           route('exports.download', ['fileName' => $this->fileName])
         ));
+        Log::info('ExportCompleted event dispatched', [
+          'user_id' => $this->userId,
+          'file' => $this->fileName,
+        ]);
       } catch (\Throwable $broadcastError) {
-        Log::warning('Export completed but broadcasting failed: ' . $broadcastError->getMessage());
+        Log::warning('Export completed but broadcasting failed: ' . $broadcastError->getMessage(), [
+          'user_id' => $this->userId,
+          'file' => $this->fileName,
+        ]);
       }
     } catch (\Exception $e) {
-      // Log the error and optionally notify the user of failure
       Log::error('Export failed for user ' . $this->userId . ': ' . $e->getMessage());
 
-      // You could fire an ExportFailed event here if needed
+      try {
+        event(new ExportFailed(
+          (int) $this->userId,
+          'Items Export Failed',
+          'The items export did not complete successfully.',
+          config('app.debug') ? $e->getMessage() : null
+        ));
+      } catch (\Throwable $broadcastFail) {
+        Log::warning('Failed to broadcast ExportFailed event: ' . $broadcastFail->getMessage(), [
+          'user_id' => $this->userId,
+          'file' => $this->fileName,
+        ]);
+      }
       throw $e;
     }
   }
@@ -94,5 +108,18 @@ class ExportItemsJob implements ShouldQueue
   public function failed(\Exception $exception)
   {
     Log::error('Items export job failed for user ' . $this->userId . ': ' . $exception->getMessage());
+    try {
+      event(new ExportFailed(
+        (int) $this->userId,
+        'Items Export Failed',
+        'The items export job failed.',
+        config('app.debug') ? $exception->getMessage() : null
+      ));
+    } catch (\Throwable $broadcastFail) {
+      Log::warning('Failed to broadcast ExportFailed (failed handler): ' . $broadcastFail->getMessage(), [
+        'user_id' => $this->userId,
+        'file' => $this->fileName ?? null,
+      ]);
+    }
   }
 }
