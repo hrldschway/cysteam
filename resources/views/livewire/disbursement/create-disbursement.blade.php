@@ -94,43 +94,46 @@
                             @endif
 
                             <!-- Search Results Dropdown -->
+                            <div wire:loading wire:target="selectPartner" class="col-md-12 mt-8">
+                                <div class="w-100 d-flex justify-content-center align-items-center">
+                                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                                    <span class="text-dark-75 text-xl">Selecting partner...</span>
+                                </div>
+                            </div>
+                            <div wire:loading wire:target="partnerSearch" class="col-md-12 mt-8">
+                                <div class="w-100 d-flex justify-content-center align-items-center">
+                                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                                    <span class="text-dark-75 text-xl">Searching partner...</span>
+                                </div>
+                            </div>
                             @if(!empty($searchResults) && !$showPartnerDetails && !$isSelectingPartner)
-                                <div wire:loading.remove wire:target="searchPartners" class="position-absolute w-100 mt-1 bg-white border rounded-3 shadow-lg z-3" style="max-height: 300px;">
+                                <div wire:loading.remove wire:target="searchPartners, selectPartner, partnerSearch" class="position-absolute w-100 mt-1 bg-white border rounded-3 shadow-lg z-3" style="max-height: 300px; overflow-y: auto;">
                                     @foreach($searchResults as $index => $partner)
                                         <div class="dropdown-item-custom p-3 border-bottom cursor-pointer hover-bg-light position-relative" 
                                              wire:click="selectPartner({{ $index }})"
                                              style="cursor: pointer;"
                                              data-partner-id="{{ $partner['id'] }}"
                                              data-partner-type="{{ $partner['type'] }}">
-                                             
-                                        <div wire:loading wire:target="selectPartner({{ $index }})" class="col-md-12 mt-8">
-                                            <div class="w-100 d-flex justify-content-center align-items-center">
-                                                <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
-                                                <span class="text-dark-75 text-xl">Selecting partner...</span>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="d-flex justify-content-between align-items-start">
-                                            <div class="position-relative">
-                                                <div wire:loading.remove wire:target="selectPartner({{ $index }})" class="fw-semibold text-dark">
-                                                    {{ $partner['name'] }}
-                                                </div>
-                                                @if($partner['tin'])
-                                                    <small wire:loading.remove wire:target="selectPartner({{ $index }})" class="text-muted">TIN: {{ $partner['tin'] }}</small><br>
-                                                @endif
-                                                @if(isset($partner['has_transactions']))
-                                                    @if($partner['has_transactions'])
-                                                        <small wire:loading.remove wire:target="selectPartner({{ $index }})" class="text-success"><i class="fas fa-check-circle me-1"></i>Has outstanding transactions</small>
-                                                    @else
-                                                        <small wire:loading.remove wire:target="selectPartner({{ $index }})" class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>No outstanding transactions</small>
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div class="position-relative">
+                                                    <div class="fw-semibold text-dark">
+                                                        {{ $partner['name'] }}
+                                                    </div>
+                                                    @if($partner['tin'])
+                                                        <small class="text-muted">TIN: {{ $partner['tin'] }}</small><br>
                                                     @endif
-                                                @endif
+                                                    @if(isset($partner['has_transactions']))
+                                                        @if($partner['has_transactions'])
+                                                            <small class="text-success"><i class="fas fa-check-circle me-1"></i>Has outstanding transactions</small>
+                                                        @else
+                                                            <small class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>No outstanding transactions</small>
+                                                        @endif
+                                                    @endif
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="badge bg-primary">₱{{ number_format($partner['total_payable'], 2) }}</div>
+                                                </div>
                                             </div>
-                                            <div class="text-end">
-                                                <div wire:loading.remove wire:target="selectPartner({{ $index }})" class="badge bg-primary">₱{{ number_format($partner['total_payable'], 2) }}</div>
-                                            </div>
-                                        </div>
-
                                         </div>
                                     @endforeach
                                 </div>
