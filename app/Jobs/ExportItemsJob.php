@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ExportItemsJob implements ShouldQueue
@@ -27,7 +28,7 @@ class ExportItemsJob implements ShouldQueue
   protected $brand;
   protected $section;
   protected $category;
-  protected $selectedState;
+  protected $selectedType;
   protected $fileName;
 
   /**
@@ -35,14 +36,14 @@ class ExportItemsJob implements ShouldQueue
    *
    * @return void
    */
-  public function __construct($userId, array $requestData, $brand = 'All', $section = 'All', $category = 'All', $selectedState = 'All')
+  public function __construct($userId, array $requestData, $brand = 'All', $section = 'All', $category = 'All', $selectedType = 'All')
   {
     $this->userId = $userId;
     $this->requestData = $requestData;
     $this->brand = $brand;
     $this->section = $section;
     $this->category = $category;
-    $this->selectedState = $selectedState;
+    $this->selectedType = $selectedType;
     $this->fileName = 'items_export_' . now()->format('Y_m_d_H_i_s') . '_' . $userId . '.xlsx';
   }
 
@@ -57,17 +58,22 @@ class ExportItemsJob implements ShouldQueue
       Storage::makeDirectory('exports/items');
 
       $request = new Request($this->requestData);
-
-      $export = new ItemsExport($request, $this->brand, $this->section, $this->category, $this->selectedState);
+      $export = new ItemsExport($request, $this->brand, $this->section, $this->category, $this->selectedType);
 
       Excel::store($export, 'exports/items/' . $this->fileName);
 
       try {
+        $signedUrl = URL::temporarySignedRoute(
+          'exports.download',
+          now()->addMinutes(30),
+          ['fileName' => $this->fileName]
+        );
+
         event(new ExportCompleted(
           (int) $this->userId,
           $this->fileName,
           'Items Export',
-          route('exports.download', ['fileName' => $this->fileName])
+          $signedUrl
         ));
         Log::info('ExportCompleted event dispatched', [
           'user_id' => $this->userId,
