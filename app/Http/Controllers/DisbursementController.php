@@ -27,6 +27,11 @@ class DisbursementController extends Controller
         return view('disbursement.create');
     }
 
+    public function createLivewire()
+    {
+        return view('disbursement.create-livewire');
+    }
+
     public function store(DisbursementRequest $request)
     {
 		$payable = Payable::where('partner_type', $request->partner_type)->where('partner_id', $request->partner_id)->first();
