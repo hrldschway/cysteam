@@ -63,9 +63,10 @@ class ExportItemsJob implements ShouldQueue
       Excel::store($export, 'exports/items/' . $this->fileName);
 
       try {
+        $ttl = (int) config('export.signed_url_ttl', 10);
         $signedUrl = URL::temporarySignedRoute(
           'exports.download',
-          now()->addMinutes(30),
+          now()->addMinutes(max($ttl, 1)),
           ['fileName' => $this->fileName]
         );
 
