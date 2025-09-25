@@ -212,18 +212,30 @@ class ItemController extends Controller
    * @param  mixed  $brand
    * @param  mixed  $section
    * @param  mixed  $category
-   * @param  mixed  $selectedState
-   * 
+   * @param  mixed  $selectedType
+   *
    * @return \Illuminate\Http\JsonResponse
    */
-  public function export(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedState = 'All')
+  public function export(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedType = 'All')
   {
     $requestData = [
       'brand' => $request->get('brand', $brand),
       'category' => $request->get('category', $category),
       'section' => $request->get('section', $section),
-      'selectedState' => $request->get('selectedState', $selectedState),
+      'selectedType' => $request->get('selectedType', $selectedType),
     ];
+
+    $validTypes = array_merge(['All'], \App\Enums\ItemType::getValues());
+    if (! in_array($requestData['selectedType'], $validTypes, true)) {
+      return response()->json([
+        'message' => 'The selectedType provided is invalid.',
+        'errors' => [
+          'selectedType' => [
+            'Allowed values: ' . implode(', ', $validTypes)
+          ]
+        ]
+      ], 422);
+    }
 
     ExportItemsJob::dispatch(
       auth()->id(),
@@ -231,7 +243,7 @@ class ItemController extends Controller
       $brand,
       $section,
       $category,
-      $selectedState
+      $requestData['selectedType']
     );
 
     return response()->json([
