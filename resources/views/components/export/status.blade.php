@@ -51,13 +51,21 @@
                             <span class="hidden sm:inline">is ready for download.</span>
                         </div>
                         @if ($downloadUrl)
+                            @php
+                                $ttlMinutes = max((int) config('export.signed_url_ttl', 10), 1);
+                            @endphp
                             <a
                                 href="{{ $downloadUrl }}"
                                 class="inline-flex items-center rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
                                 download
+                                title="Link expires in {{ $ttlMinutes }} minute{{ $ttlMinutes === 1 ? '' : 's' }}"
+                                aria-describedby="export-ttl"
                                 data-testid="export-download">
                                 <i class="fas fa-download mr-2"></i> Download
                             </a>
+                            <p id="export-ttl" class="mt-2 text-xs text-teal-800">
+                                Download link expires in {{ $ttlMinutes }} minute{{ $ttlMinutes === 1 ? '' : 's' }}.
+                            </p>
                         @endif
                     </div>
                 </div>
