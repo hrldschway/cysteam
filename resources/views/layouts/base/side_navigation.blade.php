@@ -902,6 +902,30 @@
                                         </li>
                                     @endcan
 
+                                    @can('disbursements_create')
+                                        <li class="menu-item menu-item-submenu
+                                            @route('disbursements.createLivewire') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('disbursements.createLivewire') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Create Disbursement</span>
+                                            </a>
+                                        </li>
+                                    @endcan
+
+                                    <li class="menu-item menu-item-submenu
+                                        @route('disbursements.index') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('disbursements.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Disbursements</span>
+                                        </a>
+                                    </li>
+
                                     @can('expenses_access')
                                         <li class="menu-item menu-item-submenu
                                             @route(['expenses.*', 'expenseDistributions.*']) menu-item-active @endroute"
@@ -925,30 +949,6 @@
                                             <span class="menu-text">Payable Vouchers</span>
                                         </a>
                                     </li>
-
-                                    <li class="menu-item menu-item-submenu
-                                        @route('disbursements.index') menu-item-active @endroute"
-                                        aria-haspopup="true" data-menu-toggle="hover">
-                                        <a href="{{ route('disbursements.index') }}" class="menu-link menu-toggle">
-                                            <i class="menu-bullet menu-bullet-line">
-                                                <span></span>
-                                            </i>
-                                            <span class="menu-text">Disbursements</span>
-                                        </a>
-                                    </li>
-
-                                    @can('disbursements_create')
-                                        <li class="menu-item menu-item-submenu
-                                            @route('disbursements.create') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('disbursements.create') }}" class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Create Disbursement</span>
-                                            </a>
-                                        </li>
-                                    @endcan
 
                                     @can('petty_cashes_access')
                                         <li class="menu-item menu-item-submenu

@@ -15,8 +15,8 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('disbursements.create') }}" class="btn btn-sm btn-primary mr-2">
-                    <i class="flaticon-add icon-md"icon-md"icon-md"icon-md"></i>
+                <a href="{{ route('disbursements.createLivewire') }}" class="btn btn-sm btn-primary mr-2">
+                    <i class="flaticon-add icon-md"></i>
                     Create Disbursement
                 </a>
                 <a href="{{ route('disbursements.export', ['start' => $startDateRange, 'end' => $endDateRange]) }}" class="btn btn-sm btn-primary">

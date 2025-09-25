@@ -12,6 +12,26 @@
 @endsection
 
 @section('content')
+<!-- New Version Banner -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="alert alert-info border-0 shadow-sm" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-rocket fa-2x text-primary me-3"></i>
+                <div class="flex-grow-1">
+                    <h5 class="alert-heading mb-1">✨ Try the New Enhanced Disbursement Experience!</h5>
+                    <p class="mb-2">We've created a faster, more intuitive disbursement form with real-time partner search, improved design, and better performance.</p>
+                </div>
+                <div>
+                    <a href="{{ route('disbursements.createLivewire') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-arrow-right me-1"></i>Try New Version
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-md-12 d-flex">
 
