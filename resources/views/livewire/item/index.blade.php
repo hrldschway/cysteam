@@ -502,10 +502,9 @@
                 })
                 .listen('.export.failed', (e) => {
                     console.error('Export failed event received:', e);
-                    notifyExport({
-                        type: 'failed',
-                        ...e
-                    });
+                    if (window.livewire) {
+                        window.livewire.emit('exportFailed', e);
+                    }
                 })
                 .error((error) => {
                     console.error('Echo error:', error);
