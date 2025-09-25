@@ -157,12 +157,12 @@ class Index extends Component
 
   /**
    * Handle completed export notification (triggered from JS Echo listener)
-   * @param array $payload Broadcast event payload (expects file_name or fileName and download_url/file_url)
+   * @param array $payload Broadcast event payload (expects file_name and download_url)
    */
   public function exportCompleted($payload = [])
   {
-    $fileName = $payload['file_name'] ?? $payload['fileName'] ?? 'items.xlsx';
-    $downloadUrl = $payload['download_url'] ?? $payload['file_url'] ?? $payload['downloadUrl'] ?? null;
+    $fileName = $payload['file_name'] ?? 'items.xlsx';
+    $downloadUrl = $payload['download_url'] ?? null;
 
     $this->exportStatus = 'success';
     $this->exportDownloadUrl = $downloadUrl;
@@ -177,7 +177,7 @@ class Index extends Component
   {
     $this->exportStatus = 'failed';
     $this->exportDownloadUrl = null;
-    $this->exportFileName = $payload['file_name'] ?? $payload['fileName'] ?? null;
+    $this->exportFileName = $payload['file_name'] ?? null;
     $this->exportError = $payload['error'] ?? ($payload['message'] ?? 'Export failed unexpectedly.');
   }
 
