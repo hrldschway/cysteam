@@ -71,7 +71,8 @@
                                     wire:model.debounce.300ms="partnerSearch" 
                                     class="form-control form-control-lg @error('selectedPartnerId') is-invalid @enderror"
                                     placeholder="Search for partner..."
-                                    autocomplete="off">
+                                    autocomplete="off"
+                                    @if($isSelectingPartner) disabled @endif>
 
                                 @if($selectedPartnerId && $showPartnerDetails)
                                     <button type="button" 
@@ -93,41 +94,63 @@
                             @endif
 
                             <!-- Search Results Dropdown -->
-                            @if(!empty($searchResults) && !$showPartnerDetails)
+                            @if(!empty($searchResults) && !$showPartnerDetails && !$isSelectingPartner)
                                 <div wire:loading.remove wire:target="searchPartners" class="position-absolute w-100 mt-1 bg-white border rounded-3 shadow-lg z-3" style="max-height: 300px;">
                                     @foreach($searchResults as $index => $partner)
                                         <div class="dropdown-item-custom p-3 border-bottom cursor-pointer hover-bg-light position-relative" 
                                              wire:click="selectPartner({{ $index }})"
-                                             wire:loading.attr="disabled"
-                                             wire:target="selectPartner"
                                              style="cursor: pointer;"
                                              data-partner-id="{{ $partner['id'] }}"
                                              data-partner-type="{{ $partner['type'] }}">
                                              
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div class="position-relative">
-                                                    <div class="fw-semibold text-dark" 
-                                                         wire:loading.class="opacity-50" 
-                                                         wire:target="selectPartner">
-                                                        {{ $partner['name'] }}
-                                                    </div>
-                                                    @if($partner['tin'])
-                                                        <small class="text-muted">TIN: {{ $partner['tin'] }}</small><br>
-                                                    @endif
-                                                    @if(isset($partner['has_transactions']))
-                                                        @if($partner['has_transactions'])
-                                                            <small class="text-success"><i class="fas fa-check-circle me-1"></i>Has outstanding transactions</small>
-                                                        @else
-                                                            <small class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>No outstanding transactions</small>
-                                                        @endif
-                                                    @endif
-                                                </div>
-                                                <div class="text-end">
-                                                    <div class="badge bg-primary">₱{{ number_format($partner['total_payable'], 2) }}</div>
-                                                </div>
+                                        <div wire:loading wire:target="selectPartner({{ $index }})" class="col-md-12 mt-8">
+                                            <div class="w-100 d-flex justify-content-center align-items-center">
+                                                <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                                                <span class="text-dark-75 text-xl">Selecting partner...</span>
                                             </div>
                                         </div>
+                                        
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="position-relative">
+                                                <div wire:loading.remove wire:target="selectPartner({{ $index }})" class="fw-semibold text-dark">
+                                                    {{ $partner['name'] }}
+                                                </div>
+                                                @if($partner['tin'])
+                                                    <small wire:loading.remove wire:target="selectPartner({{ $index }})" class="text-muted">TIN: {{ $partner['tin'] }}</small><br>
+                                                @endif
+                                                @if(isset($partner['has_transactions']))
+                                                    @if($partner['has_transactions'])
+                                                        <small wire:loading.remove wire:target="selectPartner({{ $index }})" class="text-success"><i class="fas fa-check-circle me-1"></i>Has outstanding transactions</small>
+                                                    @else
+                                                        <small wire:loading.remove wire:target="selectPartner({{ $index }})" class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>No outstanding transactions</small>
+                                                    @endif
+                                                @endif
+                                            </div>
+                                            <div class="text-end">
+                                                <div wire:loading.remove wire:target="selectPartner({{ $index }})" class="badge bg-primary">₱{{ number_format($partner['total_payable'], 2) }}</div>
+                                            </div>
+                                        </div>
+
+                                        </div>
                                     @endforeach
+                                </div>
+                            @endif
+
+                            <!-- Partner Selection Loading Dropdown -->
+                            @if($isSelectingPartner)
+                                <div class="position-absolute w-100 mt-1 bg-white border rounded-3 shadow-lg z-3">
+                                    <div class="p-4 text-center">
+                                        <div class="d-flex align-items-center justify-content-center mb-2">
+                                            <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <span class="text-muted fw-semibold">Selecting partner...</span>
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Loading partner details and transactions
+                                        </small>
+                                    </div>
                                 </div>
                             @endif
 
@@ -486,7 +509,6 @@
 .dropdown-item-custom:hover,
 .hover-bg-light:hover {
     background-color: #f8f9fa !important;
-    transform: translateX(5px);
 }
 
 .form-control:focus {
