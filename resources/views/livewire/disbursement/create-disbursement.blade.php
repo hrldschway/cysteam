@@ -130,6 +130,27 @@
                                     @endforeach
                                 </div>
                             @endif
+
+                            <!-- No Results Found Message -->
+                            @if(empty($searchResults) && !empty($partnerSearch) && strlen($partnerSearch) >= 1 && !$showPartnerDetails)
+                                <div wire:loading.remove wire:target="searchPartners" class="position-absolute w-100 mt-1 bg-white border rounded-3 shadow-lg z-3">
+                                    <div class="p-4 text-center">
+                                        <div class="text-muted mb-2">
+                                            <i class="fas fa-search fa-2x mb-2 opacity-50"></i>
+                                        </div>
+                                        <div class="fw-semibold text-muted mb-1">No partners found</div>
+                                        <small class="text-muted">
+                                            No partners match your search query "<strong>{{ $partnerSearch }}</strong>"
+                                        </small>
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-lightbulb me-1"></i>
+                                                Try searching with a different keyword or check the spelling
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                         @error('selectedPartnerId')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
