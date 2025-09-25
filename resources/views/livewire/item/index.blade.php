@@ -100,7 +100,7 @@
         </div>
 
         <div class="card-body pt-5">
-            @include('livewire.item.partials.export-status')
+            <x-export.status :status="$exportStatus" :file-name="$exportFileName" :download-url="$exportDownloadUrl" :error="$exportError" />
             <div class="col-md-12 d-flex px-0 mb-4">
                 <div class="col-md-4 pl-0 pr-2">
                     <div class="w-100">
@@ -438,10 +438,8 @@
 </div>
 
 @push('scripts')
-    @include('components.export-notifications')
     <script>
         $(document).ready(function(e) {
-            // Keep Livewire in sync for selects that are initialized/managed by JS plugins
             $('#category').on('change', e => @this.call('applyFilters', 'category', e.target.value));
             $('#brand').on('change', e => @this.call('applyFilters', 'brand', e.target.value));
             $('#section').on('change', e => @this.call('applyFilters', 'section', e.target.value));
