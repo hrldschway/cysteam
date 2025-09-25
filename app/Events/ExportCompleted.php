@@ -72,9 +72,9 @@ class ExportCompleted implements ShouldBroadcastNow
   public function broadcastWith(): array
   {
     return [
-      'fileName' => $this->fileName,
+      'file_name' => $this->fileName,
       'title' => $this->title,
-      'downloadUrl' => $this->downloadUrl,
+      'download_url' => $this->downloadUrl,
       'message' => $this->message,
     ];
   }
