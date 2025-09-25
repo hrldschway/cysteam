@@ -28,22 +28,15 @@ class ItemsExport implements FromQuery, WithCalculatedFormulas, WithColumnFormat
   private string $brand;
   private string $section;
   private string $category;
-  private string $selectedState;
-  private string $fileName;
+  private string $selectedType;
 
-  public function __construct(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedState = 'All')
+  public function __construct(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedType = 'All')
   {
     $this->request = $request;
     $this->brand = $brand;
     $this->section = $section;
     $this->category = $category;
-    $this->selectedState = $selectedState;
-    $this->fileName = $this->getFileName();
-  }
-
-  private function getFileName(): string
-  {
-    return 'items_' . Carbon::now()->format('Y-m-d_H-i-s') . '.xlsx';
+    $this->selectedType = $selectedType;
   }
 
   public function title(): string
@@ -79,25 +72,27 @@ class ItemsExport implements FromQuery, WithCalculatedFormulas, WithColumnFormat
     $brand = $this->request->brand;
     $category = $this->request->category;
     $section = $this->request->section;
-    $selectedState = $this->request->selectedState;
+    $selectedType = $this->request->selectedType;
+
+    $usageSub = DB::table('cart_items')
+      ->selectRaw('item_id, COUNT(*) as uses_count, SUM(quantity) as total_quantity_used, MAX(created_at) as last_used_at')
+      ->groupBy('item_id');
 
     return Item::query()
+      ->leftJoinSub($usageSub, 'usage_stats', function ($join) {
+        $join->on('usage_stats.item_id', '=', 'items.id');
+      })
+      ->select('items.*')
       ->addSelect([
-        'uses_count' => DB::table('cart_items')
-          ->selectRaw('COUNT(*)')
-          ->whereColumn('cart_items.item_id', 'items.id'),
-        'total_quantity_used' => DB::table('cart_items')
-          ->selectRaw('SUM(quantity)')
-          ->whereColumn('cart_items.item_id', 'items.id'),
-        'last_used_at' => DB::table('cart_items')
-          ->selectRaw('MAX(created_at)')
-          ->whereColumn('cart_items.item_id', 'items.id'),
+        DB::raw('COALESCE(usage_stats.uses_count, 0) as uses_count'),
+        DB::raw('COALESCE(usage_stats.total_quantity_used, 0) as total_quantity_used'),
+        DB::raw('usage_stats.last_used_at as last_used_at'),
       ])
       ->with(['brand:id,name', 'category:id,name', 'section:id,name'])
       ->when(is_numeric($category), fn($q) => $q->where('category_id', $category))
       ->when(is_numeric($brand), fn($q) => $q->where('brand_id', $brand))
       ->when(is_numeric($section), fn($q) => $q->where('section_id', $section))
-      ->when(in_array($selectedState, ItemType::getValues()), fn($q) => $q->where('item_type', $selectedState))
+      ->when(in_array($selectedType, ItemType::getValues()), fn($q) => $q->where('item_type', $selectedType))
       ->orderBy('name');
   }
 
