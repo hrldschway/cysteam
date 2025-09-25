@@ -34,8 +34,11 @@ class DisbursementController extends Controller
 		$payableTransactions = PayableTransaction::whereIn('id', $request->payableTransactions)->get();
 
 		$amount = 0;
+		$updatedTransactions = [];
 
 		foreach ($payableTransactions as $payableTransaction) {
+			$originalBalance = $payableTransaction->balance;
+			
 			$disbursement = new Disbursement($request->validated());
 			$disbursement->payable_transaction_id = $payableTransaction->id;
 			$disbursement->partner_id = $payable->partner_id;
@@ -79,6 +82,15 @@ class DisbursementController extends Controller
 
 			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
 
+			// Track updated transactions for frontend response
+			$updatedTransactions[] = [
+				'id' => $payableTransaction->id,
+				'original_balance' => $originalBalance,
+				'new_balance' => $payableTransaction->balance,
+				'amount_paid' => $disbursement->amount,
+				'is_fully_paid' => $payableTransaction->balance == 0
+			];
+
 			$amount += $disbursement->amount;
 
 			if ($amount == $request->amount) {
@@ -86,7 +98,11 @@ class DisbursementController extends Controller
 			}
 		}
 
-		return response()->json(['message' => ' Disbursement has been created!', 'payableId' => $payable->id]);
+		return response()->json([
+			'message' => ' Disbursement has been created!', 
+			'payableId' => $payable->id,
+			'updatedTransactions' => $updatedTransactions
+		]);
     }
 
 	public function show(Disbursement $disbursement)

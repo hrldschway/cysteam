@@ -161,10 +161,35 @@
 				.done(function(data) {
 					alert('Success!');
 					
-					// Remove paid payable transactions from the list
-					$('.check-payable-transactions:checked').each(function() {
-						$(this).closest('tr').remove();
-					});
+					// Handle updated transactions from backend response
+					if (data.updatedTransactions) {
+						$.each(data.updatedTransactions, function(index, transaction) {
+							var transactionRow = $(`input[value="${transaction.id}"]`).closest('tr');
+							
+							if (transaction.is_fully_paid) {
+								// Remove fully paid transactions
+								transactionRow.remove();
+							} else {
+								// Update partially paid transactions with new balance
+								var amountElement = transactionRow.find('.payable-transaction-amount');
+								var balanceDisplayElement = transactionRow.find('.balance-display');
+								
+								// Update hidden amount value
+								amountElement.val(transaction.new_balance);
+								
+								// Update displayed balance with formatting
+								balanceDisplayElement.text(parseFloat(transaction.new_balance).toLocaleString());
+								
+								// Uncheck the checkbox for partial payments
+								transactionRow.find('.check-payable-transactions').prop('checked', false);
+							}
+						});
+					} else {
+						// Fallback: Remove all checked transactions (old behavior)
+						$('.check-payable-transactions:checked').each(function() {
+							$(this).closest('tr').remove();
+						});
+					}
 					
 					// Reset total payable display
 					$('#total-payable').val(0);
@@ -236,7 +261,7 @@
 									<span class="text-dark-75 line-height-sm d-block pb-2 font-weight-bolder">
 										${particular}
 									</span>
-									<span class="text-dark-75 line-height-sm d-block pb-2">
+									<span class="text-dark-75 line-height-sm d-block pb-2 balance-display">
 										${formattedBalance}
 									</span>
 									<span class="text-muted line-height-sm d-block pb-2">
