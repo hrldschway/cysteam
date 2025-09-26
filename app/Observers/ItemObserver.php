@@ -25,7 +25,7 @@ class ItemObserver
 
     public function created(Item $item)
     {
-        if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
+    if (config('app.app_enabled') == 1 && config('app.business_code')) {
 			$data = [
 				'source_id' => $item->id,
 				'source_type' => get_class($item),
@@ -42,7 +42,7 @@ class ItemObserver
 
     public function updated(Item $item)
     {
-        if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
+    if (config('app.app_enabled') == 1 && config('app.business_code')) {
 			$data = [
 				'source_id' => $item->id,
 				'source_type' => get_class($item),
@@ -65,8 +65,7 @@ class ItemObserver
      */
     public function deleted(Item $item)
     {
-    	//    if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE') && $this->checkIfItemExistsInFirestore($item)) {
-		if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
+        if (config('app.app_enabled') == 1 && config('app.business_code')) {
 			$data = [
 				'source_id' => $item->id,
 				'source_type' => get_class($item),
@@ -75,31 +74,32 @@ class ItemObserver
 			];
 	
 			$this->syncFirestoreService->create($data);
-            $this->deleteItemInFirestore($item);
         }
     }
 
     public function belongsToManyAttached(string $relationName, Item $item, array $sizeIds)
     {
-        if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE') && $this->checkIfItemExistsInFirestore($item)) {
-            $relationshipClassBasename = Str::replace(' ', '', Str::title(Str::singular($relationName)));
-            switch ($relationshipClassBasename) {
-                case class_basename(Size::class):
-                    $this->attachItemSizesInFirestore($item, $sizeIds);
-                    break;
-            }
+        if (config('app.app_enabled') == 1 && config('app.business_code')) {
+            $data = [
+                'source_id' => $item->id,
+                'source_type' => get_class($item),
+                'event' => 'update',
+                'is_sync' => false,
+            ];
+            $this->syncFirestoreService->create($data);
         }
     }
 
     public function belongsToManyDetached(string $relationName, Item $item, array $sizeIds)
     {
-        if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE') && $this->checkIfItemExistsInFirestore($item)) {
-            $relationshipClassBasename = Str::replace(' ', '', Str::title(Str::singular($relationName)));
-            switch ($relationshipClassBasename) {
-                case class_basename(Size::class):
-                    $this->detachItemSizesInFirestore($item, $sizeIds);
-                    break;
-            }
+        if (config('app.app_enabled') == 1 && config('app.business_code')) {
+            $data = [
+                'source_id' => $item->id,
+                'source_type' => get_class($item),
+                'event' => 'update',
+                'is_sync' => false,
+            ];
+            $this->syncFirestoreService->create($data);
         }
     }
 }

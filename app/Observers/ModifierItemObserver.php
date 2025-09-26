@@ -18,7 +18,7 @@ class ModifierItemObserver
      */
     public function created(ModifierItem $modifierItem)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->itemPreparation($modifierItem);
         }
     }
@@ -31,7 +31,7 @@ class ModifierItemObserver
      */
     public function updated(ModifierItem $modifierItem)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->itemPreparation($modifierItem);
         }
     }
@@ -44,7 +44,7 @@ class ModifierItemObserver
      */
     public function deleted(ModifierItem $modifierItem)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->itemPreparation($modifierItem);
         }
     }

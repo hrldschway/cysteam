@@ -114,7 +114,7 @@ class CartProcessingService
 
     $newCart->vat_amount = 0;
     $newCart->vatable_sales = 0;
-    if (env('VATABLE') == 1) {
+    if ((int) config('company.vatable', 0) === 1) {
       $newCart->vat_amount = (float) $cart['sales']['vat_amount'];
       $newCart->vatable_sales = (float) $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
     }

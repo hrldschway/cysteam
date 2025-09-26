@@ -20,6 +20,7 @@ return [
 
   // Finance
   'tax' => env('TAX', 0),
+  'vatable' => (int) env('VATABLE', 0),
 
   // Integrations
   'uploadcare_public_key' => env('UPLOAD_CARE_PUBLIC_KEY'),

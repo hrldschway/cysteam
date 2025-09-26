@@ -17,7 +17,7 @@ class ReasonObserver
      */
     public function created(Reason $reason)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->updateReasonInFirestore($reason);
         }
     }
@@ -30,7 +30,7 @@ class ReasonObserver
      */
     public function updated(Reason $reason)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->updateReasonInFirestore($reason);
         }
     }
@@ -43,7 +43,7 @@ class ReasonObserver
      */
     public function deleted(Reason $reason)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->deleteReasonInFirestore($reason);
         }
     }

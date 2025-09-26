@@ -16,7 +16,7 @@ class FirebaseService
 			'base_uri' => 'https://firestore.googleapis.com/v1/',
 			'timeout'  => 20.0,
 		]);
-		$this->projectID = env('FIREBASE_PROJECT_ID', 'cysteam-2c20d');
+		$this->projectID = config('firebase.projects.app.project_id', env('FIREBASE_PROJECT_ID', 'cysteam-2c20d'));
 	}
 
 	public function getAuthHeader()
@@ -39,7 +39,7 @@ class FirebaseService
 	public function getCollection(string $collectionPath)
 	{
 		$fullPath = "projects/{$this->projectID}/databases/(default)/documents/sprintydigital/"
-			. env('BUSINESS_CODE') . "/{$collectionPath}";
+			. config('app.business_code') . "/{$collectionPath}";
 
 		$response = $this->client->get($fullPath, [
 			'headers' => $this->getAuthHeader()
@@ -51,7 +51,7 @@ class FirebaseService
 	public function getCollectionWithStructuredQuery(array $structuredQuery = [])
 	{
 		$projectPath = "projects/{$this->projectID}/databases/(default)/documents"
-			. "/sprintydigital/" . env('BUSINESS_CODE') . ":runQuery";
+			. "/sprintydigital/" . config('app.business_code') . ":runQuery";
 
 		$response = $this->client->post($projectPath, [
 			'headers' => $this->getAuthHeader(),
@@ -64,7 +64,7 @@ class FirebaseService
 	public function getDocument(string $collectionPath, string $documentId)
 	{
 		$response = $this->client->get("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/"
-			. env('BUSINESS_CODE') . "/{$collectionPath}/{$documentId}", [
+			. config('app.business_code') . "/{$collectionPath}/{$documentId}", [
 			'headers' => $this->getAuthHeader(),
 		]);
 
@@ -83,7 +83,7 @@ class FirebaseService
 		}
 
 		$response = $this->client->patch("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/"
-			. env('BUSINESS_CODE') . "/{$collectionPath}/{$documentId}", $requestData);
+			. config('app.business_code') . "/{$collectionPath}/{$documentId}", $requestData);
 
 		return json_decode($response->getBody(), true);
 	}
@@ -92,7 +92,7 @@ class FirebaseService
 	{
 		$response = $this->client->delete(
 			"projects/{$this->projectID}/databases/(default)/documents/sprintydigital/"
-				. env('BUSINESS_CODE') . "/{$collectionPath}/{$documentId}",
+				. config('app.business_code') . "/{$collectionPath}/{$documentId}",
 			[
 				'headers' => $this->getAuthHeader(),
 			]

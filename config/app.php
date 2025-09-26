@@ -41,6 +41,10 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    // Custom app-level flags
+    'app_enabled' => (bool) env('APP_ENABLED', false),
+    'business_code' => env('BUSINESS_CODE'),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

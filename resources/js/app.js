@@ -26,11 +26,22 @@ import Pusher from "pusher-js";
 
 window.Pusher = Pusher;
 
+// Resolve websocket connection settings from environment with sensible fallbacks
+const WS_HOST = process.env.MIX_PUSHER_HOST || window.location.hostname;
+const WS_PORT = Number(process.env.MIX_PUSHER_PORT || 6001);
+const SCHEME = (process.env.MIX_PUSHER_SCHEME || (window.location.protocol === 'https:' ? 'https' : 'http')).toLowerCase();
+const USE_TLS = String(process.env.MIX_PUSHER_APP_USETLS || '').toLowerCase() === 'true' || SCHEME === 'https';
+
 window.Echo = new Echo({
-  broadcaster: "pusher",
+  broadcaster: 'pusher',
   key: process.env.MIX_PUSHER_APP_KEY,
-  wsHost: window.location.hostname, // or your LAN IP
-  wsPort: 6001,
-  forceTLS: false,
-  disableStats: true
+  // cluster is ignored for self-hosted websockets but keeping for compatibility if set
+  cluster: process.env.MIX_PUSHER_APP_CLUSTER || undefined,
+  wsHost: WS_HOST,
+  wsPort: WS_PORT,
+  wssPort: WS_PORT,
+  forceTLS: USE_TLS,
+  encrypted: USE_TLS,
+  disableStats: true,
+  enabledTransports: ['ws', 'wss']
 });

@@ -18,7 +18,7 @@ class ItemVariantObserver
      */
     public function created(ItemVariant $itemVariant)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->itemPreparation($itemVariant);
         }
     }
@@ -31,7 +31,7 @@ class ItemVariantObserver
      */
     public function updated(ItemVariant $itemVariant)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->itemPreparation($itemVariant);
         }
     }
@@ -44,7 +44,7 @@ class ItemVariantObserver
      */
     public function deleted(ItemVariant $itemVariant)
     {
-        if (env('APP_ENABLED') == 1) {
+    if (config('app.app_enabled') == 1) {
             $this->itemPreparation($itemVariant);
         }
     }

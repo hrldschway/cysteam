@@ -60,7 +60,7 @@ class DashboardController extends Controller
             return redirect()->route('supplierReports.index');
         } elseif (auth()->user()->hasRole(UserRole::AGENT) && $salesperson) {
             return redirect()->route('salespersons.dashboard', $salesperson->id);
-        } elseif (ENV('LENDING')) {
+        } elseif (config('modules.lending')) {
             return redirect()->route('lendingDashboards.portfolio');
         }
 
