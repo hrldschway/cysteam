@@ -430,7 +430,8 @@
                                                    type="checkbox" 
                                                    wire:model.live="selectedPayableTransactions" 
                                                    value="{{ $transaction['id'] }}"
-                                                   id="transaction_{{ $transaction['id'] }}">
+                                                   id="transaction_{{ $transaction['id'] }}"
+                                                   wire:loading.attr="disabled">
                                             <label class="form-check-label w-100 mb-0 ml-3" for="transaction_{{ $transaction['id'] }}">
                                                 <div class="d-flex justify-content-between align-items-center">
                                                     <div class="flex-grow-1">
