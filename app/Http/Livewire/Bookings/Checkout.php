@@ -67,7 +67,15 @@ class Checkout extends Component
         }
 
         // Persist to booking
-        $booking->sales_discount = $this->salesDiscount;
+        // Only write to the tinyInteger `sales_discount` column when it's a percentage.
+        // For fixed amounts we store the explicit value in `sales_discount_amount` and set `sales_discount` to 0.
+        if ($this->isSalesDiscountPercentage) {
+            // store rounded integer percent (column is tinyInteger)
+            $booking->sales_discount = intval(round($this->salesDiscount));
+        } else {
+            $booking->sales_discount = 0;
+        }
+
         $booking->is_sales_discount_percentage = $this->isSalesDiscountPercentage;
 
         // If fixed amount, store explicit sales_discount_amount; otherwise clear it so computed accessor is used
@@ -83,7 +91,52 @@ class Checkout extends Component
         $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
         $this->remainingAmount = $this->totalPriceWithSalesDiscount - $this->walletAmount;
 
+        // Notify UI of change
         $this->emitSelf('refresh');
+        $this->dispatchBrowserEvent('sales-discount-applied', ['amount' => $booking->sales_discount_amount]);
+    }
+
+    public function getDiscountPreviewProperty()
+    {
+        $booking = Booking::find($this->bookingId);
+        if (!$booking) return ['amount' => 0, 'label' => ''];
+
+        // if fixed amount chosen
+        if (!$this->isSalesDiscountPercentage && $this->salesDiscount > 0) {
+            return ['amount' => round($this->salesDiscount, 2), 'label' => 'Fixed'];
+        }
+
+        // percentage preview
+        $base = $booking->served_quantity_total_payment ?: $booking->gross_amount_with_item_discount;
+        $amount = round($base * ($this->salesDiscount / 100), 2);
+
+        return ['amount' => $amount, 'label' => $this->salesDiscount . '%'];
+    }
+
+    public function selectQuickPercent($p)
+    {
+        $this->salesDiscount = floatval($p);
+    }
+
+    public function clearSalesDiscount()
+    {
+        $booking = Booking::find($this->bookingId);
+        if (!$booking) return;
+
+        // Clear stored discount fields on booking
+        $booking->sales_discount = 0;
+        $booking->is_sales_discount_percentage = false;
+        $booking->sales_discount_amount = null;
+        $booking->save();
+
+        // Reset component state
+        $this->salesDiscount = 0;
+        $this->isSalesDiscountPercentage = false;
+        $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
+        $this->remainingAmount = $this->totalPriceWithSalesDiscount - $this->walletAmount;
+
+        $this->emitSelf('refresh');
+        $this->dispatchBrowserEvent('sales-discount-cleared');
     }
 
     protected function rules()
@@ -262,8 +315,15 @@ class Checkout extends Component
             $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
             $this->remainingAmount = $this->totalPriceWithSalesDiscount;
             // Initialize the editable discount fields with booking values
-            $this->salesDiscount = $booking->sales_discount ?? 0;
+            // Default to fixed amount mode unless the booking explicitly has a percentage flag
             $this->isSalesDiscountPercentage = $booking->is_sales_discount_percentage ?? false;
+
+            if ($this->isSalesDiscountPercentage) {
+                $this->salesDiscount = $booking->sales_discount ?? 0;
+            } else {
+                // If there's an explicit stored fixed amount use it; otherwise default to 0
+                $this->salesDiscount = $booking->sales_discount_amount ?? 0;
+            }
         }
     }
 

@@ -269,40 +269,84 @@
 
                 </div>
 
-                <!-- Sales Discount (placed directly under items, before Order Calculation Summary) -->
+                <!-- Sales Discount (segmented design with quick-select for percentage) -->
                 <div class="mb-6">
                     @if (!$booking->cart)
-                        <div class="card card-custom gutter-b shadow-sm mb-4">
-                            <div class="card-body p-4">
-                                <div class="row align-items-center">
-                                    <div class="col-md-4">
-                                        <label class="font-weight-bold">Discount</label>
-                                        <input wire:model.defer="salesDiscount" type="number" step="0.01" min="0" class="form-control" />
+                        <div class="card mb-4 p-3">
+                            <label class="font-weight-bold">Discount Type</label>
+
+                            <div class="d-flex mb-3">
+                                <button type="button" wire:click="$set('isSalesDiscountPercentage', false)"
+                                        class="btn btn-outline-secondary mr-2 w-50 {{ !$isSalesDiscountPercentage ? 'selected border-primary bg-primary text-white' : '' }}">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="h6 mb-0">₱</span>
+                                        <small>Fixed Amount</small>
                                     </div>
-                                    <div class="col-md-4">
-                                        <label class="font-weight-bold">Type</label>
-                                        <div class="mt-2">
-                                            <label class="mr-3">
-                                                <input wire:model="isSalesDiscountPercentage" type="checkbox" /> Percentage
-                                            </label>
-                                        </div>
+                                </button>
+                                <button type="button" wire:click="$set('isSalesDiscountPercentage', true)"
+                                        class="btn btn-outline-secondary w-50 {{ $isSalesDiscountPercentage ? 'selected border-primary bg-primary text-white' : '' }}">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="h6 mb-0">%</span>
+                                        <small>Percentage</small>
                                     </div>
-                                    <div class="col-md-4 text-right">
-                                        <button wire:click.prevent="applySalesDiscount" class="btn btn-primary mt-4">Apply Discount</button>
+                                </button>
+                            </div>
+
+                            @if($isSalesDiscountPercentage)
+                                <div class="mb-3">
+                                    <label class="font-weight-bold">Quick Select Percentage</label>
+                                    <div class="row">
+                                        @foreach([5,10,15,20,25,30] as $p)
+                                            <div class="col-4 mb-2">
+                                                <button type="button" wire:click="selectQuickPercent({{ $p }})"
+                                                        class="btn btn-block {{ floatval($salesDiscount) == $p ? 'btn-primary text-white' : 'btn-outline-secondary' }}">
+                                                    {{ $p }}%
+                                                </button>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
+
+                                <div>
+                                    <label class="font-weight-bold">Discount Percentage</label>
+                                    <div class="input-group">
+                         <input wire:model.debounce.300ms="salesDiscount" type="number" step="0.01" min="0"
+                             class="form-control no-spinner" placeholder="0"
+                             onfocus="this.select(); this.onwheel = function(e){ e.preventDefault(); };" onblur="this.onwheel = null;">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    @error('salesDiscount') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                                </div>
+                            @else
+                                <div>
+                                    <label class="font-weight-bold">Discount Amount</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">₱</span>
+                                        </div>
+                         <input wire:model.debounce.300ms="salesDiscount" type="number" step="0.01" min="0"
+                             class="form-control text-right no-spinner" placeholder="0.00"
+                             onfocus="this.select(); this.onwheel = function(e){ e.preventDefault(); };" onblur="this.onwheel = null;">
+                                    </div>
+                                    @error('salesDiscount') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                                </div>
+                            @endif
+
+                            <div class="mt-3 d-flex justify-content-end">
+                                <button wire:click.prevent="clearSalesDiscount" class="btn btn-outline-secondary mr-2">Clear</button>
+                                <button wire:click.prevent="applySalesDiscount" class="btn btn-primary">Apply Discount</button>
                             </div>
                         </div>
                     @else
-                        <div class="alert alert-light-info mb-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <strong>Applied Sales Discount:</strong>
-                                    <div class="text-warning font-weight-bolder">-@money($booking->sales_discount_amount ?? 0, 'PHP')</div>
-                                </div>
-                                <div>
-                                    <small class="text-muted">{{ $booking->is_sales_discount_percentage ? $booking->sales_discount . '%' : 'Fixed' }}</small>
-                                </div>
+                        <div class="alert alert-light-info mb-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Applied Sales Discount:</strong>
+                                <div class="text-warning font-weight-bolder">-@money($booking->sales_discount_amount ?? 0, 'PHP')</div>
+                            </div>
+                            <div>
+                                <small class="text-muted">{{ $booking->is_sales_discount_percentage ? $booking->sales_discount . '%' : 'Fixed' }}</small>
                             </div>
                         </div>
                     @endif
@@ -700,3 +744,34 @@
         });
     </script>
 @endpush
+
+<style>
+    /* Discount segmented selected state to match primary look */
+    .selected {
+        background-color: #3f51b5 !important; /* primary-like */
+        color: #fff !important;
+        border-color: #3f51b5 !important;
+    }
+</style>
+
+<style>
+    /* Remove number input spinner arrows for inputs with .no-spinner (more robust) */
+    input.no-spinner::-webkit-outer-spin-button,
+    input.no-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        margin: 0 !important;
+    }
+
+    input.no-spinner[type=number] {
+        -moz-appearance: textfield !important;
+        appearance: textfield !important;
+    }
+
+    /* Generic safeguard for browsers that respect appearance */
+    input.no-spinner {
+        -webkit-appearance: none !important;
+        -moz-appearance: textfield !important;
+        appearance: none !important;
+    }
+</style>
