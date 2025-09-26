@@ -121,11 +121,11 @@
                                     MRR Number:
                                 </span>
                                 @if ($mrrNumber)
-                                    <button wire:click="showMRRNumberForm()" class="text-md text-default">
+                                    <button wire:click="showMRRNumberForm('update')" class="text-md text-default">
                                         {{ $mrrNumber }}
                                     </button>
                                 @else
-                                    <button class="btn btn-xs btn-icon btn-primary" wire:click="showMRRNumberForm()">
+                                    <button class="btn btn-xs btn-icon btn-primary" wire:click="showMRRNumberForm('create')">
                                         <i class="la la-pencil"></i>
                                     </button>
                                 @endif
@@ -167,11 +167,11 @@
                                     Bank:
                                 </span>
                                 @if ($bankName)
-                                    <button wire:click="showBankForm()" class="text-md text-default">
+                                    <button wire:click="showBankForm('update')" class="text-md text-default">
                                         {{ $bankName }}
                                     </button>
                                 @else
-                                    <button class="btn btn-xs btn-icon btn-primary" wire:click="showBankForm()">
+                                    <button class="btn btn-xs btn-icon btn-primary" wire:click="showBankForm('create')">
                                         <i class="la la-pencil"></i>
                                     </button>
                                 @endif
@@ -181,12 +181,12 @@
                                     Check No:
                                 </span>
                                 @if ($checkNumber)
-                                    <button wire:click="showCheckNumberForm()" class="text-md text-default">
+                                    <button wire:click="showCheckNumberForm('update')" class="text-md text-default">
                                         {{ $checkNumber }}
                                     </button>
                                 @else
                                     <button class="btn btn-xs btn-icon btn-primary"
-                                        wire:click="showCheckNumberForm()">
+                                        wire:click="showCheckNumberForm('create')">
                                         <i class="la la-pencil"></i>
                                     </button>
                                 @endif
