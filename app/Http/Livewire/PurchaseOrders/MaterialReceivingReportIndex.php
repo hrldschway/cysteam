@@ -111,7 +111,7 @@ class MaterialReceivingReportIndex extends Component
         $this->selectedBatchNumber = (int) $batchNumber;
     }
 
-    public function showBankForm()
+    public function showBankForm($type)
     {
         $this->alert('info', '', [
             'position' => 'center',
@@ -126,13 +126,20 @@ class MaterialReceivingReportIndex extends Component
             'allowOutsideClick' => false,
             'showCancelButton' => true,
             'onDismissed' => '',
+            'reverseButtons' => true,
+            'data' => ['type' => $type]
         ]);
     }
 
     public function setBankName($data)
     {
-
         $this->bankName = Arr::get($data, 'value');
+        $type = Arr::get($data, 'data.type');
+        
+        $statusMessage = $type == 'create' ?
+            'The Bank Name was successfully added.' :
+            'The Bank Name was successfully updated.';
+
         ReceiptEntryInventory::whereIn(
             'purchase_order_item_id',
             PurchaseOrderItem::select('id')
@@ -141,9 +148,16 @@ class MaterialReceivingReportIndex extends Component
         )
             ->where('batch', $this->selectedBatchNumber)
             ->update(['bank' => $this->bankName]);
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
     }
 
-    public function showCheckNumberForm()
+    public function showCheckNumberForm($type)
     {
         $this->alert('info', '', [
             'position' => 'center',
@@ -158,12 +172,20 @@ class MaterialReceivingReportIndex extends Component
             'allowOutsideClick' => false,
             'showCancelButton' => true,
             'onDismissed' => '',
+            'reverseButtons' => true,
+            'data' => ['type' => $type]
         ]);
     }
 
     public function setCheckNumber($data)
     {
         $this->checkNumber = Arr::get($data, 'value');
+        $type = Arr::get($data, 'data.type');
+        
+        $statusMessage = $type == 'create' ?
+            'The Check Number was successfully added.' :
+            'The Check Number was successfully updated.';
+
         ReceiptEntryInventory::whereIn(
             'purchase_order_item_id',
             PurchaseOrderItem::select('id')
@@ -172,9 +194,16 @@ class MaterialReceivingReportIndex extends Component
         )
             ->where('batch', $this->selectedBatchNumber)
             ->update(['check_number' => $this->checkNumber]);
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
     }
 
-    public function showMRRNumberForm()
+    public function showMRRNumberForm($type = 'create')
     {
         $this->alert('info', '', [
             'position' => 'center',
@@ -189,12 +218,20 @@ class MaterialReceivingReportIndex extends Component
             'allowOutsideClick' => false,
             'showCancelButton' => true,
             'onDismissed' => '',
+            'reverseButtons' => true,
+            'data' => ['type' => $type]
         ]);
     }
 
     public function setMRRNumber($data)
     {
         $this->mrrNumber = Arr::get($data, 'value');
+        $type = Arr::get($data, 'data.type');
+        
+        $statusMessage = $type == 'create' ?
+            'The MRR Number was successfully added.' :
+            'The MRR Number was successfully updated.';
+
         ReceiptEntryInventory::whereIn(
             'purchase_order_item_id',
             PurchaseOrderItem::select('id')
@@ -203,16 +240,13 @@ class MaterialReceivingReportIndex extends Component
         )
             ->where('batch', $this->selectedBatchNumber)
             ->update(['mrr_number' => $this->mrrNumber]);
-        dump(
-            ReceiptEntryInventory::whereIn(
-                'purchase_order_item_id',
-                PurchaseOrderItem::select('id')
-                    ->where('purchase_order_id', $this->purchaseOrderId)
-                    ->pluck('id')
-            )
-                ->where('batch', $this->selectedBatchNumber)
-                ->get()
-        );
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
     }
 
     public function showBatchNumberForm()
