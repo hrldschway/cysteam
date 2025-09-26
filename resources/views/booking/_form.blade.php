@@ -9,7 +9,7 @@
                 @if(session('customerId') && session('customerId') == $customer->id) selected
                     @endif>
                     {{ ucwords($customer->company) }}
-                    @if(env('DISTRIBUTOR_POS') == 1)
+                    @if(config('modules.distributor_pos') == 1)
                         ({{ $customer->extension_name }})
                     @else
                         ({{ $customer->personnel_name }})
@@ -21,7 +21,7 @@
                     selected="selected"
                     @endif>
                     {{ ucwords($customer->company) }}
-                    @if(env('DISTRIBUTOR_POS') == 1)
+                    @if(config('modules.distributor_pos') == 1)
                         ({{ $customer->extension_name }})
                     @else
                         ({{ $customer->personnel_name }})
