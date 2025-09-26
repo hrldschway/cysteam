@@ -23,6 +23,10 @@ class Checkout extends Component
 
     public $cheque = null;
 
+    // Booking-level discount inputs
+    public $salesDiscount = 0;
+    public $isSalesDiscountPercentage = false;
+
     public $cash = 0;
 
     public $change = null;
@@ -40,6 +44,47 @@ class Checkout extends Component
     public $isUseWallet = false;
 
     protected $listeners = ['getWalletAmount', 'toggleWalletOff', 'checkout'];
+
+    public function updatedSalesDiscount($value)
+    {
+        // Normalize
+        $this->salesDiscount = floatval($value ?: 0);
+    }
+
+    public function applySalesDiscount()
+    {
+        $booking = Booking::find($this->bookingId);
+
+        // Validate discount
+        if ($this->isSalesDiscountPercentage && ($this->salesDiscount < 0 || $this->salesDiscount > 100)) {
+            $this->addError('salesDiscount', 'Percentage discount must be between 0 and 100.');
+            return;
+        }
+
+        if (!$this->isSalesDiscountPercentage && $this->salesDiscount < 0) {
+            $this->addError('salesDiscount', 'Discount amount must be positive.');
+            return;
+        }
+
+        // Persist to booking
+        $booking->sales_discount = $this->salesDiscount;
+        $booking->is_sales_discount_percentage = $this->isSalesDiscountPercentage;
+
+        // If fixed amount, store explicit sales_discount_amount; otherwise clear it so computed accessor is used
+        if (!$this->isSalesDiscountPercentage) {
+            $booking->sales_discount_amount = $this->salesDiscount;
+        } else {
+            $booking->sales_discount_amount = null;
+        }
+
+        $booking->save();
+
+        // Update computed totals in the component
+        $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
+        $this->remainingAmount = $this->totalPriceWithSalesDiscount - $this->walletAmount;
+
+        $this->emitSelf('refresh');
+    }
 
     protected function rules()
     {
@@ -216,6 +261,9 @@ class Checkout extends Component
         if ($booking) {
             $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
             $this->remainingAmount = $this->totalPriceWithSalesDiscount;
+            // Initialize the editable discount fields with booking values
+            $this->salesDiscount = $booking->sales_discount ?? 0;
+            $this->isSalesDiscountPercentage = $booking->is_sales_discount_percentage ?? false;
         }
     }
 

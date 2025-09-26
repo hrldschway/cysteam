@@ -29,6 +29,13 @@ class Booking extends Model
         'rejection_reason'
     ];
 
+    // include newly persisted sales discount fields
+    protected $casts = [
+        'is_sales_discount_percentage' => 'boolean',
+    ];
+
+    protected $guarded = [];
+
     // VAT Type Constants
     const VAT_SALE = 'vat_sale';
     const ZERO_RATED = 'zero_rated';
@@ -102,21 +109,47 @@ class Booking extends Model
 
     public function getSalesDiscountAttribute()
     {
-        if ($this->customer->pricing && $this->customer->pricing->is_percentage) {
-            $salesDiscount = object_get($this->customer->pricing, 'sales_discount', 0);
-        } else {
-            $salesDiscount = object_get($this->customer->pricing, 'fixed_discount', 0);
+        // If the booking explicitly has a discount configuration use it. Otherwise fall back to customer's pricing.
+        // We consider a booking to have an explicit discount when any of the following is true:
+        // - is_sales_discount_percentage is true (percentage mode stored on booking)
+        // - sales_discount_amount is not null (explicit fixed amount stored)
+        // - sales_discount is non-zero (a stored rate)
+
+        $hasExplicitBookingDiscount = (
+            ($this->attributes['is_sales_discount_percentage'] ?? false) ||
+            (!is_null($this->attributes['sales_discount_amount'] ?? null)) ||
+            (($this->attributes['sales_discount'] ?? 0) != 0)
+        );
+
+        if ($hasExplicitBookingDiscount) {
+            return $this->attributes['sales_discount'] ?? 0;
         }
-        return $salesDiscount;
+
+        // Fallback: use customer's pricing configuration
+        if ($this->customer && $this->customer->pricing && $this->customer->pricing->is_percentage) {
+            return object_get($this->customer->pricing, 'sales_discount', 0);
+        }
+
+        return object_get($this->customer->pricing, 'fixed_discount', 0);
     }
 
     public function getSalesDiscountAmountAttribute()
     {
         if ($this->customer) {
-            if ($this->customer->pricing && $this->customer->pricing->is_percentage) {
-                $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
+            // If explicit amount stored on booking, use it
+            if (!is_null($this->attributes['sales_discount_amount'] ?? null) && $this->attributes['sales_discount_amount'] > 0) {
+                return round($this->attributes['sales_discount_amount'], 2);
+            }
+            // Determine base amount for discount calculation. Prefer served quantity payments but
+            // fallback to gross amount with item discounts so percentage discounts show up even
+            // when served quantities haven't been recorded yet.
+            $baseAmount = $this->served_quantity_total_payment ?: $this->gross_amount_with_item_discount;
+
+            if ($this->customer->pricing && $this->customer->pricing->is_percentage || ($this->is_sales_discount_percentage ?? false)) {
+                $salesDiscountAmount = round($baseAmount * ($this->sales_discount / 100), 2);
             } else {
-                $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0);
+                // fallback to fixed discount configured on pricing or booking
+                $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0) ?: ($this->is_sales_discount_percentage ? 0 : $this->sales_discount);
             }
             return $salesDiscountAmount;
         }

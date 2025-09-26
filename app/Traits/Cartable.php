@@ -61,7 +61,8 @@ trait Cartable
             || $transactionType == CartPaymentType::CHEQUE)
             ? $cash - $booking->sales_discount_price : null;
         $cart->total_item_discount = $booking->item_discount_amount;
-        $cart->discount = $booking->sales_discount_amount;
+        // If booking has an explicit sales discount amount stored, use it as cart discount; otherwise use booking's computed amount
+        $cart->discount = $booking->sales_discount_amount ?? 0;
         $cart->gross_amount = $booking->gross_amount;
         $cart->vat_type = $booking->vat_type ?? 'vat_sale'; // Transfer VAT type from booking
         
@@ -75,6 +76,7 @@ trait Cartable
             $cart->vat_amount = 0;
         }
         
+        // total_sales should reflect the net payable after item and sales discounts
         $cart->total_sales = round($booking->sales_discount_price, 2);
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->generateReferenceNumber($booking);

@@ -269,6 +269,45 @@
 
                 </div>
 
+                <!-- Sales Discount (placed directly under items, before Order Calculation Summary) -->
+                <div class="mb-6">
+                    @if (!$booking->cart)
+                        <div class="card card-custom gutter-b shadow-sm mb-4">
+                            <div class="card-body p-4">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <label class="font-weight-bold">Discount</label>
+                                        <input wire:model.defer="salesDiscount" type="number" step="0.01" min="0" class="form-control" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="font-weight-bold">Type</label>
+                                        <div class="mt-2">
+                                            <label class="mr-3">
+                                                <input wire:model="isSalesDiscountPercentage" type="checkbox" /> Percentage
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <button wire:click.prevent="applySalesDiscount" class="btn btn-primary mt-4">Apply Discount</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="alert alert-light-info mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>Applied Sales Discount:</strong>
+                                    <div class="text-warning font-weight-bolder">-@money($booking->sales_discount_amount ?? 0, 'PHP')</div>
+                                </div>
+                                <div>
+                                    <small class="text-muted">{{ $booking->is_sales_discount_percentage ? $booking->sales_discount . '%' : 'Fixed' }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
                 <!-- Order Calculation Summary -->
                 <div class="bg-light rounded-lg p-6">
                     <h4 class="font-weight-bolder text-dark mb-6">
@@ -310,8 +349,8 @@
 
                             <!-- Subtotal after discounts -->
                             <div class="d-flex justify-content-between align-items-center mb-4 py-2 border-top">
-                                <span class="font-weight-bolder text-dark">Subtotal:</span>
-                                <span class="font-weight-bolder text-dark font-size-lg">@money($booking->served_quantity_total_payment ?? 0, 'PHP')</span>
+                                <span class="font-weight-bolder text-dark">Total:</span>
+                                <span class="font-weight-bolder text-dark font-size-lg">@money($booking->total_payment ?? 0, 'PHP')</span>
                             </div>
                         </div>
 
