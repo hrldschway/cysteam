@@ -5,7 +5,7 @@
 <head>
   <base href="">
   <meta charset="utf-8" />
-  <title>{{ env('APP_NAME') }}</title>
+  <title>{{ config('app.name') }}</title>
   <meta name="description" content="Login page" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
@@ -33,7 +33,7 @@
   <link href="{{ asset('metronic/css/themes/layout/aside/dark.css') }}" rel="stylesheet" type="text/css" />
   <!--end::Layout Themes-->
 
-  <link rel="shortcut icon" href="{{ env("COMPANY_ICON") }}" />
+  <link rel="shortcut icon" href="{{ config('company.icon') }}" />
 
 </head>
 <!--end::Head-->
