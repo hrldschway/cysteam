@@ -29,7 +29,7 @@
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
             <div>
-                <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" alt="" style="height: 100px">
+                <img src="{{ config('company.receipt_logo') }}" alt="" style="height: 100px">
             </div>
     
             <div class="printme">

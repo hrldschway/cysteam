@@ -12,7 +12,7 @@
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
                                 <span>
-                                    <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" class="h-40px">
+                                    <img src="{{ config('company.receipt_logo') }}" class="h-40px">
                                 </span>
                                 <span>{{ companyDetails('NAME') }}</span>
                                 <span>{{ companyDetails('ADDRESS') }}</span>
@@ -32,7 +32,7 @@
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">DELIVERED TO.</span>
                             <span class="opacity-70">
-                                @if(env('DISTRIBUTOR_POS'))
+                                @if(config('modules.distributor_pos'))
                                     {{ object_get($cart->customer, 'company', null) }} {{ object_get($cart->customer, 'extension_name', null) }}
                                 @else
                                     {{ object_get($cart->customer, 'company', object_get($cart->customer, 'personnel_name', null)) }}
@@ -58,7 +58,7 @@
                                     <th class="text-center font-weight-bold text-muted text-uppercase"> Qty</th>
                                     <th class="text-center font-weight-bold text-muted text-uppercase"> Unit Price</th>
                                     <th class="text-center font-weight-bold text-muted text-uppercase"> Total</th>
-                                    @if(env('ITEM_DISCOUNT') == 1)
+                                    @if(config('company.item_discount') == 1)
                                         <th class="text-center font-weight-bold text-muted text-uppercase"> Item Discount</th>
                                     @endif
                                     <th class="text-right pr-0 font-weight-bold text-muted text-uppercase">Amount Due</th>
@@ -97,7 +97,7 @@
                                     <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td>
                                     <td class="text-right pt-2 text-center">{{ $cartItem->price }}</td>
                                     <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
-                                    @if(env('ITEM_DISCOUNT') == 1)
+                                    @if(config('company.item_discount') == 1)
                                         <td class="text-right pt-2 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
                                     @endif
                                     <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
@@ -128,8 +128,8 @@
                                     <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
 
-                                {{-- @if (env('CART_DISCOUNT') == true)
-                                    @if(env('CART_DISCOUNT') == 1)
+                                    {{-- @if (config('company.cart_discount') == true)
+                                    @if(config('company.cart_discount') == 1)
                                     <tr class="font-weight-boldest border-0">
                                         <td class="border-0 border-0 pt-0 pt-2 d-flex align-items-center"></td>
                                         <td class="border-0 text-right pt-2 align-middle"></td>
@@ -140,7 +140,7 @@
                                     </tr>
                                     @endif
                                 @else --}}
-                                    @if(env('ITEM_DISCOUNT', 'CART_DISCOUNT') == 1)
+                                    @if(config('company.item_discount') == 1 || config('company.cart_discount') == 1)
                                     <tr class="font-weight-boldest border-0">
                                         <td class="border-0 border-0 pt-0 pt-2 d-flex align-items-center"></td>
                                         <td class="border-0 text-right pt-2 align-middle"></td>
