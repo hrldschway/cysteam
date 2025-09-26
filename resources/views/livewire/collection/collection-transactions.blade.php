@@ -179,7 +179,7 @@
                         <thead>
                             <tr>
                                 <th>Customer</th>
-                                @if(!env('LENDING'))
+                                @if(!config('modules.lending'))
                                     <th>SI/DR Number</th>
                                 @endif
                                 <th>Amount</th>
@@ -222,7 +222,7 @@
                                             @endif
                                         </div>
                                     </td>
-                                    @if(!env('LENDING'))
+                                    @if(!config('modules.lending'))
                                         <td>
                                             @switch($collectionTransaction->source_type)
                                                 @case(App\Models\Cart::class)

@@ -27,7 +27,7 @@
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
                                 <span>
-                                    <img src="{{ env('COMPANY_LOGO') }}" style="height: 50px"alt="">
+                                    <img src="{{ config('company.logo') }}" style="height: 50px" alt="">
                                 </span>
                                 <span>{{ companyDetails('NAME') }}</span>
                                 <span>{{ companyDetails('ADDRESS') }}</span>

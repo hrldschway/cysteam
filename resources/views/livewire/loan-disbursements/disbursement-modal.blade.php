@@ -81,7 +81,7 @@
                     @endif
 
                     <!-- Savings Section -->
-                    @if(count($savingsDeductions) > 0 && env('SAVINGS_ACCOUNTS'))
+                    @if(count($savingsDeductions) > 0 && config('modules.savings_accounts'))
                         <div class="mb-4">
                             <h5 class="font-weight-bold mb-3">Savings Account:</h5>
                             @if(count($availableSavingsAccounts) > 0)

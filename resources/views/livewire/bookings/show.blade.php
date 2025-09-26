@@ -185,7 +185,7 @@
                                     </td>
                                 </tr>
 
-                                @if(env('BOOKING_APPROVAL'))
+                                @if(config('modules.booking_approval'))
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">

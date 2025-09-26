@@ -146,7 +146,7 @@
                     <div class="d-flex flex-col mb-3">
                         <span class="text-md text-dark-75 font-weight-bolder mb-2">Cash In</span>
                         <div class="d-flex flex-col pl-3">
-                            @if(!env('LENDING'))
+                            @if(!config('modules.lending'))
                                 <div class="d-flex mb-2">
                                     <label class="checkbox checkbox-square">
                                         <input wire:model="hasCarts" type="checkbox" name="Checkboxes13_1">
@@ -184,7 +184,7 @@
                                     <input wire:model="hasPurchaseOrders" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>Purchase Orders</label>
                             </div>
-                            @if(!env('LENDING'))
+                            @if(!config('modules.lending'))
                                 <div class="d-flex mb-2">
                                     <label class="checkbox checkbox-square">
                                         <input wire:model="hasBadOrders" type="checkbox" name="Checkboxes13_1">
@@ -211,7 +211,7 @@
                                     <input wire:model="hasDisbursements" type="checkbox" name="Checkboxes13_1">
                                     <span class="mr-2"></span>Disbursements</label>
                             </div>
-                            @if(env('LENDING'))
+                            @if(config('modules.lending'))
                                 <div class="d-flex mb-2">
                                     <label class="checkbox checkbox-square">
                                         <input wire:model="hasReleasedLoans" type="checkbox" name="Checkboxes13_1">

@@ -34,7 +34,7 @@
                                     <table
                                         class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                         <thead>
-                                            @if(env('ACCOUNTING'))
+                                            @if(config('modules.accounting'))
                                                 <th>Chart Of Account</th>
                                             @else
                                                 <th>Account ID</th>
@@ -46,7 +46,7 @@
                                         <tbody>
                                             @foreach ($payableVoucherTransactions as $payableVoucherTransaction)
                                                 <tr>
-                                                    @if(env('ACCOUNTING'))
+                                                    @if(config('modules.accounting'))
                                                         <td>
                                                             @if($payableVoucherTransaction->chartOfAccount)
                                                                 <div wire:click="viewCoa({{ $payableVoucherTransaction->chartOfAccount->id }})" class="cursor-pointer">

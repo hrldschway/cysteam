@@ -27,7 +27,7 @@
             @error('expense.supplier_id') <span class="text-red-500">{{ $message }}</span> @enderror
         </div>
 
-        @if(env('ASSETS_MODULE'))
+    @if(config('modules.assets_module'))
             <div class="mb-3">
                 <label class="block text-gray-700 text-sm font-bold mb-1">
                     Asset

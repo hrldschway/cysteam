@@ -4,7 +4,7 @@
 <head>
     <base href="">
     <meta charset="utf-8" />
-    <title>{{ env('APP_NAME') }}</title>
+    <title>{{ config('app.name') }}</title>
     <meta name="description"
         content="Pharmacy Retail/Whole Seller POS | Medical Store Chemist Billing Software| Inventory | Business Monitoring" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -48,7 +48,7 @@
         }
     </style>
 
-    <link rel="shortcut icon" href="{{ env('COMPANY_ICON') }}" />
+    <link rel="shortcut icon" href="{{ config('company.icon') }}" />
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/input_mask/jquery.inputmask.min.js') }}"></script>

@@ -1,4 +1,4 @@
-<p>Hi {{ env('COMPANY') }}, this is your low stock monitoring email</p>
+<p>Hi {{ config('company.name') }}, this is your low stock monitoring email</p>
 
 <style>
     table.GeneratedTable {

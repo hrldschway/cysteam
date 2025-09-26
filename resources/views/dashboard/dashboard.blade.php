@@ -138,7 +138,7 @@
             </div>
         </div> --}}
 
-        @if(env("FRANCHISE"))
+    @if(config('modules.franchise'))
         <div class="row">
             <div class="col-xl-12">
                 <h3 class="align-items-start flex-column">
@@ -282,7 +282,7 @@
             .tooltip()
     });
     
-	@if(env("FRANCHISE"))
+    	@if(config('modules.franchise'))
     const chart5 = new Chartisan({
         el: '#company_share_chart',
         url: "@chart('company_share_chart')",

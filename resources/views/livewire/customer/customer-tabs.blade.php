@@ -17,7 +17,7 @@
                         class="nav-link @if ($customerTab == 'wallet-transactions') active @endif  
                             cursor-pointer">Wallet Transactions</button>
                 </li>
-                @if(env('LENDING') && $customer->borrower)
+                @if(config('modules.lending') && $customer->borrower)
                     <li class="nav-item">
                         <button wire:click.prevent="changeTabDisplay('loans')" 
                             class="nav-link @if ($customerTab == 'loans') active @endif  

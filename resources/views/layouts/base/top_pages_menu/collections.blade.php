@@ -8,7 +8,7 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        @if(!env('LENDING'))
+    @if(!config('modules.lending'))
             <li class="menu-item">
                 <a href="{{ route('collections.customerGroups') }}" class="menu-link active">
                     <span class="menu-text">Customer Groups Receivables</span>

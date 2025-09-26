@@ -40,7 +40,7 @@
                         <tr>
                             <th style="width: 30%">Item</th>
                             <th class="text-center">Qty</th>
-                            @if(env('ITEM_DISCOUNT') == 1)
+                            @if(config('company.item_discount') == 1)
                                 <th class="text-center" style="width: 18%">Discount</th>
                             @endif
                             <th class="text-center" >Price</th>
@@ -92,7 +92,7 @@
                                             <i class="ki ki-plus icon-xs"></i>
                                         </button>
                                     </td>
-                                    @if(env('ITEM_DISCOUNT') == 1)
+                                    @if(config('company.item_discount') == 1)
                                         <td class="align-middle text-center font-weight-bolder">
                                             <span class="jquery-cart-total-price">
                                                 @if ($cartItem->discount && $cartItem->discount > 0)
@@ -168,7 +168,7 @@
                                     <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
                                 </div>
                             </div>
-                            @if(env('CART_DISCOUNT') == 1)
+                            @if(config('company.cart_discount') == 1)
                                 <div class="form-group">
                                     <label class="font-weight-bolder">Discount</label>
                                     <div class="input-group">

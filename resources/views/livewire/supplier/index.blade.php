@@ -55,7 +55,7 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    @if(env('ACCOUNTING'))
+                                    @if(config('modules.accounting'))
                                         <th>
                                             Chart Of Account
                                         </th>
@@ -95,7 +95,7 @@
                                             </div>
                                         </td>
 
-                                        @if(env('ACCOUNTING'))
+                                        @if(config('modules.accounting'))
                                             <td>
                                                 @if($supplier->chartOfAccount)
                                                     <a href="/chart-of-accounts/overview?accountTypeTab={{ urldecode('Liabilities') }}&parentId={{ $supplier->chartOfAccount->id }}" target="_blank">

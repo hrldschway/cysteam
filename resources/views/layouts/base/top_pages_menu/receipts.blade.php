@@ -8,7 +8,7 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        @if(env('NFO_MODULE'))
+    @if(config('modules.nfo_module'))
             <li class="menu-item">
                 <a href="{{ route('networkFlowOperations.index') }}" class="menu-link">
                     <span class="menu-text">Network Flow Operation</span>

@@ -25,7 +25,7 @@
                         @enderror
                     </div>
 
-                    @if(env('ACCOUNTING'))
+                    @if(config('modules.accounting'))
                         <div class="mb-4">
                             <label class="block text-gray-700 text-sm font-bold mb-1">
                                 Chart Of Account:

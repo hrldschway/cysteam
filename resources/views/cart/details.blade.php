@@ -121,7 +121,7 @@
                             <tbody>
                                 <tr>
                                     <td style="width: 25%;">
-                                        @if (env('TAX'))
+                                        @if (config('company.tax'))
                                             <span class="text-muted">Vatable Sales</span>
                                         @else
                                             <span class="text-muted">Gross Sales</span>

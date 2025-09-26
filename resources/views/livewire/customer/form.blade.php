@@ -16,7 +16,7 @@
         <div class="col-md-12 row">
             <div class="col-md-4">
                 @switch(1)
-                    @case(env('LENDING'))
+                    @case(config('modules.lending'))
                         <div class="mb-4">
                             <label class="block text-gray-700 text-sm font-bold mb-2">
                                 First Name
@@ -62,7 +62,7 @@
                         </div>
                     @break
 
-                    @case(env('RETAIL'))
+                    @case(config('modules.retail'))
                         <div class="mb-4">
                             <label class="block text-gray-700 text-sm font-bold mb-2">
                                 Name
@@ -127,7 +127,7 @@
                     @enderror
                 </div>
 
-                @if (!env('LENDING'))
+                @if (!config('modules.lending'))
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
                             Customer Category
@@ -164,7 +164,7 @@
                 @endif
             </div>
             <div class="col-md-4">
-                @if (env('LENDING'))
+                @if (config('modules.lending'))
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
                             Customer Category
@@ -248,7 +248,7 @@
                     </div>
                 @endif
 
-                @if (!env('LENDING'))
+                @if (!config('modules.lending'))
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
                             Contact No.
@@ -304,7 +304,7 @@
                 @endif
             </div>
             <div class="col-md-4">
-                @if (env('LENDING'))
+                @if (config('modules.lending'))
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
                             Contact No.
@@ -373,7 +373,7 @@
                     @enderror
                 </div>
 
-                @if (!env('LENDING'))
+                @if (!config('modules.lending'))
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
                             Mode Of Payment
@@ -459,14 +459,14 @@
 
 
         <div class="bg-white-50 flex justify-end">
-            <span class="flex w-full rounded-md mt-0 w-auto">
+            <span class="flex rounded-md mt-0 w-auto">
                 <button wire:click="$emit('closeModal')" type="button"
                     class="inline-flex justify-center w-full rounded-md bg-red-500 text-md px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                     Close
                 </button>
             </span>
 
-            <span class="flex w-full rounded-md ml-3 w-auto">
+            <span class="flex rounded-md ml-3 w-auto">
                 <button wire:click.prevent="save"
                     class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                     wire:loading.attr="disabled" wire:target="save">

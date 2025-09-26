@@ -13,7 +13,7 @@
                         <a href="{{ route('borrowers.show', $loan->borrower->id) }}"
                             class="col-md-4 col-form-label d-flex flex-col">
                             @switch(1)
-                                @case(env('LENDING'))
+                                @case(config('modules.lending'))
                                     <span class="text-md font-weight-bolder">
                                         {{ $collection->customer->name }}
                                     </span>
@@ -24,7 +24,7 @@
                                     @endif
                                 @break
 
-                                @case(env('RETAIL'))
+                                @case(config('modules.retail'))
                                     <span class="text-md font-weight-bolder">
                                         {{ $collection->customer->name }}
                                     </span>
@@ -36,7 +36,7 @@
                                 @break
 
                                 @default
-                                    @if (env('DISTRIBUTOR_POS'))
+                                    @if (config('modules.distributor_pos'))
                                         <span class="text-md font-weight-bolder">
                                             {{ $collection->customer->company }}
                                         </span>

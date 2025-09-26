@@ -21,7 +21,7 @@
             <div class="col-md-6 pr-4 pl-0 d-flex flex-col">
                 <span class="text-lg font-weight-bolder mb-3 text-center">Cash In</span>
                 @include('livewire.accounting.cash-flow.details.cash-in.advance-cash-in-projections')
-                @if(!env('LENDING'))
+                @if(!config('modules.lending'))
                     @include('livewire.accounting.cash-flow.details.cash-in.carts')
                 @endif
                 @include('livewire.accounting.cash-flow.details.cash-in.account-receivables')
@@ -33,13 +33,13 @@
                 @include('livewire.accounting.cash-flow.details.cash-out.advance-cash-out-projections')
                 @include('livewire.accounting.cash-flow.details.cash-out.expenses')
                 @include('livewire.accounting.cash-flow.details.cash-out.purchase-orders')
-                @if(!env('LENDING'))
+                @if(!config('modules.lending'))
                     @include('livewire.accounting.cash-flow.details.cash-out.bad-orders')
                     @include('livewire.accounting.cash-flow.details.cash-out.sales-returns')
                 @endif
                 @include('livewire.accounting.cash-flow.details.cash-out.payables')
                 @include('livewire.accounting.cash-flow.details.cash-out.disbursements')
-                @if(env('LENDING'))
+                @if(config('modules.lending'))
                     @include('livewire.accounting.cash-flow.details.cash-out.released-loans')
                     @include('livewire.accounting.cash-flow.details.cash-out.for-release-loans')
                 @endif

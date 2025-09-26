@@ -145,7 +145,7 @@
                 </div>
                 <!--end::Item-->
                 <!--begin::Item-->
-                @if(env('SAVINGS_ACCOUNTS'))
+                @if(config('modules.savings_accounts'))
                     <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
                         <span class="mr-4">
                             <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
@@ -177,7 +177,7 @@
                             <span class="nav-text">Loans</span>
                         </a>
                     </li>
-                    @if(env('SAVINGS_ACCOUNTS'))
+                    @if(config('modules.savings_accounts'))
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#savings_tab">
                                 <span class="nav-icon">

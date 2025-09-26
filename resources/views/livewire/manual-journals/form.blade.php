@@ -264,9 +264,9 @@
                             <div class="w-100 d-flex justify-content-between align-items-center">
                                 <span class="text-lg text-dark-75 font-weight-bolder">Files</span>
                                 <div class="d-flex flex-col">
-                                    @if (env('UPLOAD_CARE_PUBLIC_KEY'))
+                                    @if (config('company.uploadcare_public_key'))
                                         <div wire:ignore>
-                                            <input type="hidden" role="uploadcare-uploader" data-public-key="{{ env('UPLOAD_CARE_PUBLIC_KEY') }}"
+                                            <input type="hidden" role="uploadcare-uploader" data-public-key="{{ config('company.uploadcare_public_key') }}"
                                                 data-tabs="file camera url facebook gdrive gphotos" data-btn-text="Upload File" />
                                         </div>
                                     @else

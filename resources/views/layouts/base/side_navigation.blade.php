@@ -39,7 +39,7 @@
 
                     {{-- POS --}}
                     {{-- To do: to remove --}}
-                    @if (ENV('MODULE_POS'))
+                    @if (config('modules.module_pos'))
                         @can('carts_access')
                             <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -52,14 +52,14 @@
                     {{-- POS --}}
 
                     {{-- Bookings --}}
-                    @if (ENV('BOOKING'))
+                    @if (config('modules.booking'))
                         @can('bookings_access')
                             <li class="menu-item menu-item-submenu
                                 @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle d-flex align-items-center">
                                     <span class="menu-text">Booking</span>
-                                    @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']) && env('BOOKING_APPROVAL'))
+                                    @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']) && config('modules.booking_approval'))
                                         @livewire('bookings.red-dot-notification')
                                     @endif
                                 </a>
@@ -70,7 +70,7 @@
                 @endif
 
                 {{-- Lending --}}
-                @if (ENV('LENDING'))
+                @if (config('modules.lending'))
                     <li class="menu-item menu-item-submenu
                         @route([
                                 'borrowers.*',
@@ -136,7 +136,7 @@
                             </ul>
                         </div>
 
-						@if (ENV('LOAN_FUND'))
+                        @if (config('modules.loan_fund'))
 							<div class="menu-submenu ">
 								<i class="menu-arrow"></i>
 								<ul class="menu-subnav">
@@ -222,7 +222,7 @@
                 @endif
                 {{-- Lending --}}
 
-                @if (ENV('SAVINGS_ACCOUNTS'))
+                @if (config('modules.savings_accounts'))
                     <li class="menu-item menu-item-submenu
                         @route([
                                 'savings-accounts.*',
@@ -265,7 +265,7 @@
 
                 @if (auth()->user())
                     {{-- Inventory --}}
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Accountant']) && env('INVENTORY'))
+                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Accountant']) && config('modules.inventory'))
                         <li class="menu-item menu-item-submenu 
                             @route([
                                     'inventories.*',
@@ -497,7 +497,7 @@
                     {{-- Inventory --}}
 
                     {{-- Items --}}
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']) && env('ITEMS'))
+                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']) && config('modules.items'))
                         <li class="menu-item menu-item-submenu
                             @route([
                                     'items.*',
@@ -670,7 +670,7 @@
                     {{-- Items --}}
 
                     {{-- Assets --}}
-                    @if(env('ASSETS_MODULE'))
+                    @if(config('modules.assets_module'))
                         <li class="menu-item menu-item-submenu @route('assets.*')
                             menu-item-active
                             @endroute"
@@ -682,7 +682,7 @@
                     @endif
                     {{-- Assets --}}
 
-                    @if (ENV('PURCHASE_MODULE'))
+                    @if (config('modules.purchase_module'))
                         {{-- Purchases --}}
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']))
                             <li class="menu-item menu-item-submenu
@@ -810,7 +810,7 @@
                     @endif
 
                     {{-- Collection --}}
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']) && env('RECEIVABLES'))
+                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']) && config('modules.receivables'))
                         <li class="menu-item menu-item-submenu
                             @route(['collections.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -853,7 +853,7 @@
                     {{-- Collection --}}
 
                     {{-- Payable --}}
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']) && env('PAYABLES'))
+                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']) && config('modules.payables'))
                         <li class="menu-item menu-item-submenu
                             @route([
                                 'payables.*',
@@ -954,7 +954,7 @@
                     @endif
                     {{-- Payable --}}
 
-                    @if (ENV('DELIVERY_MODULE'))
+                    @if (config('modules.delivery_module'))
                         {{-- Deliveries --}}
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
                             <li class="menu-item menu-item-submenu
@@ -1003,7 +1003,7 @@
                         {{-- Deliveries --}}
                     @endif
 
-                    @if (ENV('REPORT_MODULE'))
+                    @if (config('modules.report_module'))
 
                         {{-- Reports --}}
                         @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Accountant', 'Cashier'))
@@ -1243,7 +1243,7 @@
                     @endif
 
                     {{-- Partners --}}
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']) && env('PARTNERS'))
+                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']) && config('modules.partners'))
                         <li class="menu-item menu-item-submenu 
                             @route([
                                 'suppliers.*',
@@ -1273,7 +1273,7 @@
                                 <ul class="menu-subnav">
                                     <i class="menu-arrow"></i>
                                     {{-- Customer --}}
-                                    @if(env('CUSTOMERS'))
+                                    @if(config('modules.customers'))
                                         @can('customers_access')
                                             <li class="menu-item menu-item-submenu
                                                 @route([
@@ -1299,7 +1299,7 @@
                                     {{-- Customer --}}
 
                                     {{-- Supplier --}}
-                                    @if(env('SUPPLIERS'))
+                                    @if(config('modules.suppliers'))
                                         @can('suppliers_access')
                                             <li class="menu-item menu-item-submenu
                                                 @route('suppliers.*') menu-item-active @endroute"
@@ -1316,7 +1316,7 @@
                                     {{-- Supplier --}}
 
                                     {{-- Employee --}}
-                                    @if(env('EMPLOYEES'))
+                                    @if(config('modules.employees'))
                                         @can('employees_access')
                                             <li class="menu-item menu-item-submenu
                                                 @route('employees.*') menu-item-active @endroute"
@@ -1338,7 +1338,7 @@
                     {{-- Partners --}}
 
                     {{-- Sales --}}
-                    @if (ENV('SALES_MODULE'))
+                    @if (config('modules.sales_module'))
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
                             <li class="menu-item menu-item-submenu
                                 @route([
@@ -1361,7 +1361,7 @@
                                         <i class="menu-arrow"></i>
 
                                         {{-- Receipts --}}
-                                        @if (env('REPORT_MODULE'))
+                                        @if (config('modules.report_module'))
                                             <li class="menu-item menu-item-submenu
                                                 @route(['receipts.*', 'networkFlowOperations.index']) menu-item-active @endroute"
                                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -1377,7 +1377,7 @@
                                         {{-- Receipts --}}
 
                                         {{-- Comparative Sales --}}
-                                        @if (env('COMPARATIVE_SALES_MODULE'))
+                                        @if (config('modules.comparative_sales_module'))
                                             <li class="menu-item menu-item-submenu
                                                 @route(['comparativeSales.*']) menu-item-active @endroute"
                                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -1393,7 +1393,7 @@
                                         {{-- Comparative Sales --}}
 
                                         {{-- Salesperson --}}
-                                        @if (env('SALESPERSONS_MODULE'))
+                                        @if (config('modules.salespersons_module'))
                                             <li class="menu-item menu-item-submenu
                                                 @route(['salespersons.*']) menu-item-active @endroute"
                                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -1409,7 +1409,7 @@
                                         {{-- Salesperson --}}
 
                                         {{-- Merchandiser --}}
-                                        @if (env('MERCHANDISERS_MODULE'))
+                                        @if (config('modules.merchandisers_module'))
                                             <li class="menu-item menu-item-submenu 
                                                 @route(['merchandisers.*']) menu-item-active @endroute"
                                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -1430,7 +1430,7 @@
                     @endif
                     {{-- Sales --}}
 
-                    @if(env('PAYROLL'))
+                    @if(config('modules.payroll'))
                         <li class="menu-item menu-item-submenu @route('payrolls.*') menu-item-active @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="{{ route('payrolls.index') }}" class="menu-link menu-toggle">
@@ -1439,7 +1439,7 @@
                         </li>
                     @endif
 
-                    @if(env('EMPLOYEE_MODULE'))
+                    @if(config('modules.employee_module'))
                         <li class="menu-item menu-item-submenu
                             @route(['employeeDashboards.*', 'cashAdvances.*', 'employeeLoans.*']) menu-item-active @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -1450,7 +1450,7 @@
                     @endif
 
                     {{-- Accounting --}}
-                    @if (env('ACCOUNTING') &&
+                    @if (config('modules.accounting') &&
                             auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager', 'Accountant']))
                         <li class="menu-item menu-item-submenu 
                             @route([
@@ -1614,7 +1614,7 @@
                     {{-- Accounting --}}
 
                     {{-- Trucking --}}
-                    @if (env('TRUCKING'))
+                    @if (config('modules.trucking'))
                         @can('truckings_access')
                             <li class="menu-item menu-item-submenu
                                 @route(['truckings.*', 'truckingItems.*']) menu-item-active @endroute"
@@ -1627,7 +1627,7 @@
                     @endif
                     {{-- Trucking --}}
 
-                    @if (ENV('TOOLS_MODULE'))
+                    @if (config('modules.tools_module'))
                         {{-- Tools --}}
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
                             <li class="menu-item menu-item-submenu

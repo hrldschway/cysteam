@@ -35,7 +35,7 @@
         </div>
 
         <div class="card-body">
-            @if(env('LENDING'))
+            @if(config('modules.lending'))
                 <div class="col-md-12 d-flex px-0">
                     <div class="col-md-4 px-0">
                         <div class="form-group mb-0">
@@ -230,25 +230,25 @@
                                     <thead>
                                         <tr>
                                             @switch(1)
-                                                @case(env('LENDING'))
+                                                @case(config('modules.lending'))
                                                     <th>Name</th>
                                                 @break
 
-                                                @case(env('RETAIL'))
+                                                @case(config('modules.retail'))
                                                     <th>Name</th>
                                                 @break
 
                                                 @default
                                                     <th>Personnel Name</th>
                                             @endswitch
-                                            @if(!env('LENDING'))
+                                            @if(!config('modules.lending'))
                                                 <th>Group</th>
                                             @endif
                                             <th>Company</th>
                                             <th>Category</th>
                                             <th>Muncipality</th>
                                             <th>Contact No.</th>
-                                            @if(!env('LENDING'))
+                                            @if(!config('modules.lending'))
                                                 <th>Mode Of Payment</th>
                                             @endif
                                             <th></th>
@@ -290,7 +290,7 @@
                                                     </div>
                                                 </td>
 
-                                                @if(!env('LENDING'))
+                                                @if(!config('modules.lending'))
                                                     <td>
                                                         @if($customer->customerGroup)
                                                             <a href="{{ route('customerGroups.show', $customer->customer_group_id) }}">
@@ -349,7 +349,7 @@
                                                     </div>
                                                 </td>
 
-                                                @if(!env('LENDING'))
+                                                @if(!config('modules.lending'))
                                                     <td>
                                                         <div class="d-flex align-items-center">
                                                             <div class="ml-3">

@@ -1,7 +1,7 @@
 <div>
     <div class="card card-custom gutter-b">
         <div class="card-body">
-            <div class="d-flex @if(env('LENDING')) mb-9 @endif">
+            <div class="d-flex @if(config('modules.lending')) mb-9 @endif">
                 <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
                     @if($payable->partner_type == App\Models\Customer::class)
                         @if($payable->partner->file)

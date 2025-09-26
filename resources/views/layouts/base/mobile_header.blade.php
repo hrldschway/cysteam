@@ -3,7 +3,7 @@
 <div id="kt_header_mobile" class="header-mobile align-items-center header-mobile-fixed ">
     <!--begin::Logo-->
     <a href="{{ route('dashboard') }}" class="no-printme">
-        <img src="{{ env("COMPANY_LOGO") }}" style="height: 50px"alt="">
+    <img src="{{ config('company.logo') }}" style="height: 50px" alt="">
     </a>
     <!--end::Logo-->
 

@@ -26,7 +26,7 @@
             <div class="card-body">
                 <div class="d-flex flex-col align-items-center justify-content-start">
                     <div class="w-100 d-flex justify-content-center">
-                        <img src="{{ env('COMPANY_LOGO') }}" alt="" style="height: 100px; width: 180px">
+                        <img src="{{ config('company.logo') }}" alt="" style="height: 100px; width: 180px">
                     </div>
                     <h1 class="text-dark mt-5 font-weight-bolder">
                         Material Receiving Report

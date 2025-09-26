@@ -138,7 +138,7 @@
                                 <span class="text-dark-50 font-weight-bold">{{ $customer->tin }}</span>
                             </div>
                         @endif
-                        @if(!env('LENDING'))
+                        @if(!config('modules.lending'))
                             <div class="d-flex align items-center">
                                 <span class="text-muted font-weight-bold mr-2" style="width: 20%">Mode Of Payment:</span>
                                 <span class="text-dark-50 font-weight-bold">{{ $customer->mode_of_payment }}</span>
@@ -160,7 +160,7 @@
                             <span class="text-muted font-weight-bold mr-2" style="width: 20%">Documents:</span>
                             <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
                         </div>
-                        @if(!env('LENDING'))
+                        @if(!config('modules.lending'))
                             <div class="d-flex align-items-center flex-nowrap">
                                 <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
                                 <div class="d-flex align-items-center">
@@ -235,7 +235,7 @@
                 </div>
                 <!--end: Item-->
                 <!--begin: Item-->
-                @if(env('LENDING') && $customer->borrower && $customer->borrower->loans)
+                @if(config('modules.lending') && $customer->borrower && $customer->borrower->loans)
                     <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
                         <span class="mr-4">
                             <i class="flaticon-pie-chart icon-2x text-muted font-weight-bold"></i>

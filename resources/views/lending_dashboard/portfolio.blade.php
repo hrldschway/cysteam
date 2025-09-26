@@ -34,7 +34,7 @@
                 </div>
             </div>
         </div>
-		@if (env('LOAN_FUND'))
+        @if (config('modules.loan_fund'))
             <div class="{{ $columnWidth }}">
                 <div class="card card-custom bg-success bgi-no-repeat gutter-b"
                     style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
@@ -55,7 +55,7 @@
                 </div>
             </div>
 		@endif
-        @if(env('SAVINGS_ACCOUNTS'))
+    @if(config('modules.savings_accounts'))
             <div class="{{ $columnWidth }}">
                 <div class="card card-custom bg-warning bgi-no-repeat gutter-b"
                     style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">

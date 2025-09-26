@@ -65,7 +65,7 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                @if(env('BOOKING_APPROVAL'))
+                @if(config('modules.booking_approval'))
                     <div class="form-group mb-0">
                         <div class="input-group">
                             <input wire:model="search" type="search" class="form-control"
@@ -103,7 +103,7 @@
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
-                @if (env('BOOKING_APPROVAL'))
+                @if (config('modules.booking_approval'))
                     <div class="col-md-4">
                         <div wire:ignore>
                             <div class="input-group w-100 d-flex flex-nowrap">
@@ -205,7 +205,7 @@
                                     <th>Customer</th>
                                     <th>Salesperson</th>
                                     <th>User</th>
-                                    @if(env('TRUCKING'))
+                                    @if(config('modules.trucking'))
                                         <th>Trucking</th>
                                     @endif
                                     <th>Credit Limit</th>
@@ -245,7 +245,7 @@
                                                                     background-repeat: no-repeat;
                                                                     background-image: url('{{ $booking->customer->file->url }}')"
                                                                     >
-                                                                    @if(env('BOOKING_APPROVAL'))
+                                                                    @if(config('modules.booking_approval'))
                                                                         @switch($booking->checkout_status)
                                                                             @case(App\Enums\CheckoutStateType::DRAFT)
                                                                                 <span class="label label-dot label-xl label-info" style="
@@ -285,7 +285,7 @@
                                                                 <div class="symbol-label text-md">
                                                                     {{ getNameInitials($booking->customer->name) }}
                                                                 </div>
-                                                                @if(env('BOOKING_APPROVAL'))
+                                                                @if(config('modules.booking_approval'))
                                                                     <div style="top: -9px; left: -3px; position: absolute;">
                                                                         @switch($booking->checkout_status)
                                                                             @case(App\Enums\CheckoutStateType::DRAFT)
@@ -345,7 +345,7 @@
                                             @endif
                                         </td>
 
-                                        @if(env('TRUCKING'))
+                                        @if(config('modules.trucking'))
                                             <td>
                                                 @if ($booking->trucking)
                                                     <div class="d-flex align-items-center">

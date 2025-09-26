@@ -400,7 +400,7 @@
             <tbody>
                 @foreach ($payableVoucher->payableVoucherTransactions as $payableVoucherTransaction)
                 <tr>
-                    @if(env('ACCOUNTING'))
+                    @if(config('modules.accounting'))
                         <td class="text-md">
                             {{ $payableVoucherTransaction->chartOfAccount->code ?? '' }}
                         </td>

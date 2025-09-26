@@ -1,7 +1,7 @@
 <div>
     <div class="position-relative">
         <div class="input-group input-group-sm input-group-solid" style="max-width: 200px">
-            <input wire:model.debounce.500ms="quickSearch" type="text" class="form-control" id="kt_subheader_search_form" placeholder="Search for {{ env('LENDING') ? 'borrowers' : 'customers' }}...">
+            <input wire:model.debounce.500ms="quickSearch" type="text" class="form-control" id="kt_subheader_search_form" placeholder="Search for {{ config('modules.lending') ? 'borrowers' : 'customers' }}...">
             <div class="input-group-append">
                 <span class="input-group-text">
                     <span wire:loading.remove wire:target="quickSearch" class="svg-icon">
@@ -24,7 +24,7 @@
             <div class="card position-absolute" style="top: 50px; right: 0">
                 <div class="card-body">
                     <div class="font-size-sm text-primary font-weight-bolder text-uppercase mb-2">
-                        {{ env('LENDING') ? 'Borrowers' : 'Customers' }}
+                        {{ config('modules.lending') ? 'Borrowers' : 'Customers' }}
                     </div>
                     <div class="d-flex flex-col overflow-y-auto borrower-container" style="max-height: 300px">
                         @foreach ($customers as $customer)
@@ -53,7 +53,7 @@
                                         <a class="font-weight-bold text-dark-75">
                                             {{ $customer->name }}
                                         </a>
-                                        @if (env('LENDING') && $customer->borrower)
+                                        @if (config('modules.lending') && $customer->borrower)
                                             <span class="font-size-sm font-weight-bold text-muted">
                                                 {{ $customer->borrower->borrower_no }}
                                             </span>

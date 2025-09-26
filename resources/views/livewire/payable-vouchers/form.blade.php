@@ -121,7 +121,7 @@
                             <thead>
                                 <tr>
                                     <th class="whitespace-no-wrap">No</th>
-                                    @if (env('ACCOUNTING'))
+                                    @if (config('modules.accounting'))
                                         <th class="whitespace-no-wrap">Account</th>
                                     @else
                                         <th class="whitespace-no-wrap">Account ID</th>
@@ -142,7 +142,7 @@
                                             </span>
                                         </td>
 
-                                        @if (env('ACCOUNTING'))
+                                        @if (config('modules.accounting'))
                                             <td>
                                                 <div wire:ignore>
                                                     <select id="coa-select-{{ $loop->index }}" class="form-control">

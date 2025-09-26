@@ -18,7 +18,7 @@
                     APPROVE
                 </span>
             @endif
-            @if(env('BOOKING_APPROVAL'))
+            @if(config('modules.booking_approval'))
                 @if(($booking->checkout_status == App\Enums\CheckoutStateType::DRAFT || $booking->checkout_status == App\Enums\CheckoutStateType::REJECTED) && $bookingItems->isNotEmpty())
                     <button wire:click="submit({{ $booking->id }})" class="btn btn-sm btn-primary mr-2">
                         Submit for Review

@@ -3,7 +3,7 @@
     <h5 class="text-dark font-weight-bold mb-0 mr-5">Customers</h5>
     <ul class="menu-nav">
         @can('adjustments_access')
-            @if(!env('LENDING'))
+            @if(!config('modules.lending'))
                 <li class="menu-item">
                     <a href="{{ route('adjustments.index') }}" class="menu-link active">
                         <span class="menu-text">Adjustment</span>
@@ -13,7 +13,7 @@
             @endif
         @endcan
 
-        @if(!env('LENDING'))
+    @if(!config('modules.lending'))
             <li class="menu-item">
                 <a href="{{ route('customerGroups.index') }}" class="menu-link active">
                     <span class="menu-text">Customer Group</span>
@@ -32,7 +32,7 @@
         @endcan
         
         @can('deductions_access')
-            @if(!env('LENDING'))
+            @if(!config('modules.lending'))
                 <li class="menu-item">
                     <a href="{{ route('deductions.index') }}" class="menu-link active">
                         <span class="menu-text">Deduction</span>

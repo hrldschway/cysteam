@@ -19,7 +19,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-xl-4">
             <div class="card card-custom card-stretch">
                 <div class="card-body">
@@ -100,7 +99,7 @@
         </div>
 
         <div class="card-body pt-5">
-            <x-export.status :status="$exportStatus" :file-name="$exportFileName" :download-url="$exportDownloadUrl" :error="$exportError" />
+            @livewire('export.status')
             <div class="col-md-12 d-flex px-0 mb-4">
                 <div class="col-md-4 pl-0 pr-2">
                     <div class="w-100">
@@ -119,7 +118,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 pl-2 pr-0">
-                    <div wire:ignore>
+                    <div wire:ignore.self>
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model="selectedType" name="type" id="type"
                                 class="form-control searchable-select">
@@ -139,7 +138,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 pl-2 pr-0">
-                    <div wire:ignore>
+                    <div wire:ignore.self>
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model="selectedItemStatus" name="itemStatus" id="itemStatus"
                                 class="form-control searchable-select">
@@ -161,7 +160,7 @@
 
             <div class="col-md-12 px-0 d-flex">
                 <div class="col-md-4 col-sm-12 pl-0 pr-3">
-                    <div wire:ignore>
+                    <div wire:ignore.self>
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model="category" name="category" id="category"
                                 class="form-control searchable-select">
@@ -182,7 +181,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 col-sm-12 px-1">
-                    <div wire:ignore>
+                    <div wire:ignore.self>
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model.lazy="brand" name="name" id="brand"
                                 class="form-control searchable-select">
@@ -202,7 +201,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 pl-3 pr-0">
-                    <div wire:ignore>
+                    <div wire:ignore.self>
                         <div class="input-group d-flex flex-nowrap">
                             <select wire:model.lazy="section" name="name" id="section"
                                 class="form-control searchable-select">
@@ -440,6 +439,7 @@
 @push('scripts')
     <script>
         $(document).ready(function(e) {
+            // Ensure Livewire gets updates even when Select2 is managing the DOM
             $('#category').on('change', e => @this.call('applyFilters', 'category', e.target.value));
             $('#brand').on('change', e => @this.call('applyFilters', 'brand', e.target.value));
             $('#section').on('change', e => @this.call('applyFilters', 'section', e.target.value));
@@ -452,64 +452,46 @@
         const itemsExportPath = @json(route('items.export'));
         const userId = @json(auth()->id());
 
-        if (typeof window.Echo === 'undefined') {
-
-            window.Pusher = Pusher;
-            window.Echo = new Echo({
-                broadcaster: 'pusher',
-                key: '{{ env('PUSHER_APP_KEY') }}',
-                wsHost: window.location.hostname,
-                wsPort: 6001,
-                wssPort: 6001,
-                forceTLS: false,
-                encrypted: false,
-                disableStats: true,
-                enabledTransports: ['ws', 'wss'],
-                authorizer: (channel, options) => {
-                    return {
-                        authorize: (socketId, callback) => {
-                            fetch('{{ url('/broadcasting/auth') }}', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'Accept': 'application/json',
-                                        'X-Requested-With': 'XMLHttpRequest',
-                                        'X-CSRF-TOKEN': document.querySelector(
-                                            'meta[name="csrf-token"]').getAttribute('content')
-                                    },
-                                    body: JSON.stringify({
-                                        socket_id: socketId,
-                                        channel_name: channel.name
-                                    })
-                                })
-                                .then(res => res.json())
-                                .then(data => callback(false, data))
-                                .catch(err => callback(true, err));
-                        }
-                    };
+        // wait for Echo provided by bundled js/app.js
+        function ensureEchoReady(init) {
+            const start = Date.now();
+            const timeoutMs = 5000;
+            const tryInit = () => {
+                if (window.Echo) {
+                    init();
+                    return;
                 }
-            });
+                if (Date.now() - start > timeoutMs) {
+                    console.warn('Echo not available after waiting. Skipping realtime subscriptions.');
+                    return;
+                }
+                setTimeout(tryInit, 100);
+            };
+            tryInit();
         }
-        try {
-            window.Echo.private(`exports.${userId}`)
-                .listen('.export.completed', (e) => {
-                    console.log('Export completed event received:', e);
-                    if (window.livewire) {
-                        window.livewire.emit('exportCompleted', e);
-                    }
-                })
-                .listen('.export.failed', (e) => {
-                    console.error('Export failed event received:', e);
-                    if (window.livewire) {
-                        window.livewire.emit('exportFailed', e);
-                    }
-                })
-                .error((error) => {
-                    console.error('Echo error:', error);
-                });
-        } catch (err) {
-            console.warn('Echo subscription failed or Echo not available yet:', err);
-        }
+
+        ensureEchoReady(() => {
+            try {
+                window.Echo.private(`exports.${userId}`)
+                    .listen('.export.completed', (e) => {
+                        console.log('Export completed event received:', e);
+                        if (window.livewire) {
+                            window.livewire.emit('exportCompleted', e);
+                        }
+                    })
+                    .listen('.export.failed', (e) => {
+                        console.error('Export failed event received:', e);
+                        if (window.livewire) {
+                            window.livewire.emit('exportFailed', e);
+                        }
+                    })
+                    .error((error) => {
+                        console.error('Echo error:', error);
+                    });
+            } catch (err) {
+                console.warn('Echo subscription failed:', err);
+            }
+        });
 
         async function exportItems() {
             const brandEl = document.getElementById('brand');

@@ -9,7 +9,7 @@
     </x-jet-dialog-modal>
     <div class="card card-custom gutter-b">
         <div class="card-body">
-            <div class="d-flex @if(env('LENDING')) mb-9 @endif">
+            <div class="d-flex @if(config('modules.lending')) mb-9 @endif">
                 <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
                     @if($collection->image)
                         <a href="{{ $collection->image }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
@@ -76,7 +76,7 @@
                                                 </a>
                                             </li>
                     
-                                            @if(!env('LENDING'))
+                                            @if(!config('modules.lending'))
                                                 <li class="navi-item">
                                                     <a wire:click="checkIfCanGenerateStatementOfAccountExport" class="navi-link cursor-pointer">
                                                         <span class="navi-icon">
@@ -153,7 +153,7 @@
                                     </span>
                                 @endif
                             </div>
-                            @if(env('LENDING'))
+                            @if(config('modules.lending'))
                                 @if($collection->customer->borrower && $collection->customer->borrower->description)
                                     <span class="font-weight-bold text-dark-50 mb-2">{{ $collection->customer->borrower->description }}</span>
                                 @endif
@@ -183,7 +183,7 @@
                             @endif
                         </div>
                     </div>
-                    @if(env('LENDING') && $loans->isNotEmpty())
+                    @if(config('modules.lending') && $loans->isNotEmpty())
                         <div class="w-100 d-flex align-items-start">
                             <span class="text-dark-50 font-weight-bold mr-3">Loans: </span>
                             <div class="w-100 d-flex flex-wrap">
@@ -199,7 +199,7 @@
                 </div>
             </div>
             
-            @if(env('LENDING'))
+            @if(config('modules.lending'))
                 <div class="separator separator-solid"></div>
                 
                 <div class="d-flex align-items-center flex-wrap mt-8">
@@ -325,7 +325,7 @@
             </div>
         </div>
 
-        @if(env('LENDING'))
+    @if(config('modules.lending'))
             <div class="col-md-12 d-flex mt-5 px-0">
                 <div class="col-md-6 pr-2">
                     <div wire:ignore>
@@ -365,7 +365,7 @@
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
                                 <option value="outstanding-balance">Outstanding Balance</option>
-                                @if(env('LENDING'))
+                                @if(config('modules.lending'))
                                     <option value="amortization">Amortization</option>
                                     <option value="principal">Principal</option>
                                     <option value="interest">Interest</option>
@@ -425,7 +425,7 @@
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
                                 <option value="outstanding-balance">Outstanding Balance</option>
-                                @if(env('LENDING'))
+                                @if(config('modules.lending'))
                                     <option value="amortization">Amortization</option>
                                     <option value="principal">Principal</option>
                                     <option value="interest">Interest</option>
@@ -473,7 +473,7 @@
             <div wire:loading.remove class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     @if ($collectionTransactions->isNotEmpty())
-                        @if(env('LENDING'))
+                        @if(config('modules.lending'))
                             @include('livewire.collection.tables.lending')
                         @else
                             @include('livewire.collection.tables.distributor')

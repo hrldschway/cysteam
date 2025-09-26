@@ -34,7 +34,7 @@
                                 @foreach ($customers as $customer)
                                 <tr>
                                     @switch(1)
-                                        @case(env('LENDING'))
+                                        @case(config('modules.lending'))
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     @if($customer->file)
@@ -64,7 +64,7 @@
                                                 </div>
                                             </td>
                                             @break
-                                        @case(env('RETAIL'))
+                                        @case(config('modules.retail'))
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     @if($customer->file)

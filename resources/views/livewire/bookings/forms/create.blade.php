@@ -72,7 +72,7 @@
                 </div>
             </div>
 
-            @if (env('BOOKING_CUSTOM_PRICE'))
+            @if (config('modules.booking_custom_price'))
                 <div class="d-flex align-items-center mb-4">
                     <label for="customer" class="block text-gray-700 text-sm font-bold mb-0 mr-2">
                         Custom Price:
@@ -194,14 +194,14 @@
             @endif
 
             <div class="bg-white-50 flex justify-end mt-8">
-                <span class="flex w-full rounded-md mt-0 w-auto">
+                <span class="flex rounded-md mt-0 w-auto">
                     <button wire:click="$emit('closeModal')" type="button"
                         class="inline-flex justify-center w-full rounded-md bg-red-500 text-md px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                         Close
                     </button>
                 </span>
 
-                <span class="flex w-full rounded-md ml-3 w-auto">
+                <span class="flex rounded-md ml-3 w-auto">
                     <button wire:click.prevent="save"
                         class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                         wire:loading.attr="disabled" wire:target="save">

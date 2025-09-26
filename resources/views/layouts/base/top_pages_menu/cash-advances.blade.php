@@ -55,7 +55,7 @@
                                     </li>
                                 @endcan
 
-                                @if(env("PAYROLL"))
+                                @if(config('modules.payroll'))
                                     @can('payrolls_access')
                                         <li class="menu-item" aria-haspopup="true">
                                             <a href="{{ route('payrolls.index') }}" class="menu-link">

@@ -1,5 +1,5 @@
 <div>
-    @if(env('NFO_MODULE'))
+    @if(config('modules.nfo_module'))
         {{-- @php $count = 0; @endphp --}}
         <div class="w-100 d-flex justify-content-between flex-wrap mb-4">
             @foreach ($nfoTypes as $nfoType)
@@ -71,7 +71,7 @@
         </div>
 
         <div class="w-100 d-flex justify-content-between align-items-center py-5 px-5">
-            @if (env('NFO_MODULE'))
+            @if (config('modules.nfo_module'))
                 <div class="row">
                     <div class="col-md-6 mb-5" wire:ignore>
                         <div class="input-group">
@@ -276,7 +276,7 @@
                                         <th>User</th>
                                         <th>Total Sales</th>
                                         <th>Payment Type</th>
-                                        @if(env('NFO_MODULE'))
+                                        @if(config('modules.nfo_module'))
                                             <th>NFO State</th>
                                         @endif
                                         <th></th>
@@ -335,7 +335,7 @@
                                                 </div>
                                             </td>
                                             <td>{{ $cart->payment_type }}</td>
-                                            @if(env('NFO_MODULE'))
+                                            @if(config('modules.nfo_module'))
                                                 <td>
                                                     <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
                                                         target="_blank">

@@ -157,33 +157,33 @@
 
                             <tr>
                                 <td class="font-weight-bolder text-right border-bottom-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                    colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                     Gross Amount
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-bottom-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                    colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                     @money($booking->gross_amount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
                             <tr>
                                 <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                    colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                     Item Discount Amount
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                    colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                     @money($booking->item_discount_amount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
                             <tr>
                                 <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                    colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                     Total Sales
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                    colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                     @money($booking->served_quantity_total_payment ?? 0, 'PHP')
                                 </td>
                             </tr>
@@ -191,33 +191,33 @@
                             @if ($booking->customer->pricing && $booking->customer->pricing->is_percentage)
                                 <tr>
                                     <td class="font-weight-bolder text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                        colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                         Sales Discount
                                     </td>
                                     <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                        colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                         {{ $booking->sales_discount }}%
                                     </td>
                                 </tr>
 
                                 <tr>
                                     <td class="font-weight-bolder text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                        colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                         Sales Discount Amount
                                     </td>
                                     <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                        colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                         @money($booking->sales_discount_amount ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @else
                                 <tr>
                                     <td class="font-weight-bolder text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                        colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                         Sales Fixed Discount
                                     </td>
                                     <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                        colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                        colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                         @money($booking->sales_discount_amount ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -225,33 +225,33 @@
 
                             <tr>
                                 <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                    colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                     Vatable Sales
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                    colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                     @money($booking->vatable_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 
                             <tr>
                                 <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                    colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                     Vat Amount
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                    colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                     @money($booking->vat_amount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
                             <tr>
                                 <td class="font-weight-bolder text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                    colspan="@if (config('company.item_discount')) 5 @else 3 @endif">
                                     Total Price with Sales Discount
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0"
-                                    colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                    colspan="@if (config('company.item_discount')) 2 @else 1 @endif">
                                     @money($booking->sales_discount_price ?? 0, 'PHP')
                                 </td>
                             </tr>
@@ -416,7 +416,7 @@
                 </div>
             </div>
             <div class="card-footer text-right">
-                @if (env('BOOKING_APPROVAL'))
+                @if (config('modules.booking_approval'))
                     @if (!$booking->cart && $booking->bookingItems()->exists() && $booking->checkout_status == App\Enums\CheckoutStateType::APPROVED)
                         <button wire:click="confirmCheckout" class="btn btn-success px-8 mr-8" wire:loading.attr="disabled"
                             @if ($isCreditLimitReached) disabled @endif>

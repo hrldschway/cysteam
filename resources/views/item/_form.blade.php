@@ -268,7 +268,7 @@
 </div>
 {{-- Weight --}}
 
-@if (env('ACCOUNTING'))
+@if (config('modules.accounting'))
     {{-- Income --}}
     <div class="form-group row">
         <label for="income_coa_id" class="col-md-4 col-form-label text-md-right">Income COA:</label>

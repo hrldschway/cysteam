@@ -100,7 +100,7 @@
                 <select wire:model.lazy="loan.vat_percentage" id="vat-select" class="form-control searchable-select">
                     <option value=""></option>
                     <option value="0">0%</option>
-                    <option value="{{ env('TAX') }}">12%</option>
+                    <option value="{{ config('company.tax') }}">{{ config('company.tax') * 100 }}%</option>
                 </select>
             </div>
             @error('loan.vat_percentage')
@@ -132,7 +132,7 @@
         </div>
         
         <div class="bg-white-50 flex justify-end mt-8">
-            <span class="flex w-full rounded-md ml-3 w-auto">
+            <span class="flex rounded-md ml-3 w-auto">
                 <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
                     <div class="d-flex align-items-center">
                         <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>

@@ -148,7 +148,7 @@
                                             </td>
                                         </tr>
 
-                                        @if (env('ACCOUNTING'))
+                                        @if (config('modules.accounting'))
                                             @php
                                                 $incomeCoa = App\Models\ChartOfAccount::find($item->income_coa_id);
                                                 $inventoryCoa = App\Models\ChartOfAccount::find($item->inventory_coa_id);

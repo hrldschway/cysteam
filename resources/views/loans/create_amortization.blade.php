@@ -83,7 +83,7 @@
                             <select class="form-control searchable-select field" id="vatPercentage" data-placeholder="Select VAT percentage">
                                 <option value=""></option>
                                 <option value="0">0%</option>
-                                <option value="{{ env('TAX') }}">{{ env('TAX') * 100 }}%</option>
+                                <option value="{{ config('company.tax') }}">{{ config('company.tax') * 100 }}%</option>
                             </select>
                 			<span id="interestError" class="invalid-feedback" role="alert"> </span> 
                         </div>

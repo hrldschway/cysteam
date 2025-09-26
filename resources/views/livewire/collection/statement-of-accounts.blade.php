@@ -115,7 +115,7 @@
                                                 {{ $collectionTransaction->collection->customer->company }}
                                             @endif
                                         </a>
-                                        @if (env('DISTRIBUTOR_POS'))
+                                        @if (config('modules.distributor_pos'))
                                             <span class="text-muted">
                                                 {{ $collectionTransaction->collection->customer->extension_name }}
                                             </span>
