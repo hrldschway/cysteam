@@ -25,7 +25,7 @@ class CorrectPurchaseOrderPayableAmounts extends Command
    *
    * @var string
    */
-  protected $description = 'Correct purchase order payable_amount values to align with total non-free receipt entry inventories';
+  protected $description = 'Correct purchase orders with zero payable_amount but have non-free receipt entry inventories that have inventory';
 
   /**
    * Execute the console command.
@@ -50,24 +50,28 @@ class CorrectPurchaseOrderPayableAmounts extends Command
 
     $query = PurchaseOrder::with(['purchaseOrderItems'])
       ->whereNotNull('payable_amount')
-      ->where('payable_amount', '=', 0);
+      ->where('payable_amount', '=', 0)
+      ->whereHas('purchaseOrderItems.receiptEntryInventories', function ($subQuery) {
+        $subQuery->where('is_free', false)
+          ->where('has_inventory', true);
+      });
 
     if ($purchaseOrderId) {
       $query->where('id', $purchaseOrderId);
       $this->info("Processing specific Purchase Order ID: {$purchaseOrderId}");
     } else {
       $query->limit($limit);
-      $this->info("Processing up to {$limit} purchase orders");
+      $this->info("Processing up to {$limit} purchase orders with zero payable_amount but have non-free receipt inventories with inventory");
     }
 
     $purchaseOrders = $query->get();
 
     if ($purchaseOrders->isEmpty()) {
-      $this->warn('No purchase orders found matching the criteria.');
+      $this->warn('No purchase orders found with zero payable_amount that have non-free receipt entry inventories with inventory.');
       return 0;
     }
 
-    $this->info("Found {$purchaseOrders->count()} purchase orders to analyze");
+    $this->info("Found {$purchaseOrders->count()} purchase orders with zero payable_amount but have non-free receipt inventories with inventory");
     $this->newLine();
 
     // Show confirmation prompt for live runs
@@ -222,10 +226,11 @@ class CorrectPurchaseOrderPayableAmounts extends Command
   {
     $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
 
-    // Calculate total from receipt entry inventories that are not free
+    // Calculate total from receipt entry inventories that are not free and have inventory
     // This includes both batched and non-batched inventories
     $total = ReceiptEntryInventory::whereIn('purchase_order_item_id', $purchaseOrderItemIds)
       ->where('is_free', false)
+      ->where('has_inventory', true)
       ->sum(DB::raw('purchase_price * quantity'));
 
     return (float) $total;
@@ -242,6 +247,7 @@ class CorrectPurchaseOrderPayableAmounts extends Command
     $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
 
     $inventories = ReceiptEntryInventory::whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+      ->where('has_inventory', true)
       ->selectRaw('
                 is_free,
                 batch,
@@ -293,6 +299,9 @@ class CorrectPurchaseOrderPayableAmounts extends Command
   {
     $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
 
-    return ReceiptEntryInventory::whereIn('purchase_order_item_id', $purchaseOrderItemIds)->exists();
+    return ReceiptEntryInventory::whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+      ->where('is_free', false)
+      ->where('has_inventory', true)
+      ->exists();
   }
 }
