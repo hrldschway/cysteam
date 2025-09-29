@@ -10,69 +10,67 @@ use LivewireUI\Modal\ModalComponent;
 
 class ReceiptEntrySubmit extends ModalComponent
 {
-    use PayableTransactionTrait;
+  use PayableTransactionTrait;
 
-    public $purchaseOrderId;
-    public $totalAmount;
-    public $invoiceAt;
-    public $invoiceNo;
-    public $isButtonEnabled = true;
+  public $purchaseOrderId;
+  public $totalAmount;
+  public $invoiceAt;
+  public $invoiceNo;
+  public $isButtonEnabled = true;
 
-    protected function rules()
-    {
-        return [
-            'totalAmount' => ['required', 'numeric', 'min:0'],
-            'invoiceNo' => ['nullable'],
-        ];
+  protected function rules()
+  {
+    return [
+      'totalAmount' => ['required', 'numeric', 'min:0'],
+      'invoiceNo' => ['nullable'],
+    ];
+  }
+
+  protected function getPurchaseOrder(): PurchaseOrder
+  {
+    return PurchaseOrder::find($this->purchaseOrderId);
+  }
+
+  protected function getTotalAmount(): float
+  {
+    $purchaseOrder = $this->getPurchaseOrder();
+    return object_get($purchaseOrder, 'non_free_payable_transaction_receipt_inventory_total', 0);
+  }
+
+  public function updated($propertyName)
+  {
+    $this->validateOnly($propertyName);
+  }
+
+  public function submitPayableTransaction()
+  {
+    if ($purchaseOrder = $this->getPurchaseOrder()) {
+      DB::transaction(function () use ($purchaseOrder) {
+        $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at, null, null, $this->invoiceAt, $this->invoiceNo);
+
+        $insertBatch = object_get($purchaseOrder, 'receipt_entry_inventories_latest_batch', 0) + 1;
+        DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
+          ->update(['batch' => $insertBatch]);
+
+        $purchaseOrder->payable_amount += $this->totalAmount;
+        $purchaseOrder->save();
+      });
+
+      session()->flash('status', 'The current batch of purchase order items has been added to payable.');
+      return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
     }
+  }
 
-    protected function getPurchaseOrder(): PurchaseOrder
-    {
-        return PurchaseOrder::find($this->purchaseOrderId);
-    }
+  public function mount(int $purchaseOrderId)
+  {
+    $this->purchaseOrderId = $purchaseOrderId;
+    $this->totalAmount = $this->getTotalAmount();
+    $this->invoiceAt = Carbon::today()->format('Y-m-d');
+  }
 
-    protected function getTotalAmount(): float
-    {
-        $purchaseOrder = $this->getPurchaseOrder();
-        return object_get($purchaseOrder, 'no_payable_transaction_total_amount', 0);
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    public function submitPayableTransaction()
-    {
-        if ($purchaseOrder = $this->getPurchaseOrder()) {
-            DB::transaction(function () use ($purchaseOrder) {
-                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at, null, null, $this->invoiceAt, $this->invoiceNo);
-
-                $insertBatch = object_get($purchaseOrder, 'receipt_entry_inventories_latest_batch', 0) + 1;
-                DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
-                    ->update(['batch' => $insertBatch]);
-
-                if ($purchaseOrder->receipt_entry_inventories_latest_batch > 1) {
-                    $purchaseOrder->payable_amount += $this->totalAmount;
-                    $purchaseOrder->save();
-                }
-            });
-
-            session()->flash('status', 'The current batch of purchase order items has been added to payable.');
-            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
-        }
-    }
-
-    public function mount(int $purchaseOrderId)
-    {
-        $this->purchaseOrderId = $purchaseOrderId;
-        $this->totalAmount = $this->getTotalAmount();
-        $this->invoiceAt = Carbon::today()->format('Y-m-d');
-    }
-
-    public function render()
-    {
-        $purchaseOrder = $this->getPurchaseOrder();
-        return view('livewire.modal.purchase-order.receipt-entry-submit', compact('purchaseOrder'));
-    }
+  public function render()
+  {
+    $purchaseOrder = $this->getPurchaseOrder();
+    return view('livewire.modal.purchase-order.receipt-entry-submit', compact('purchaseOrder'));
+  }
 }
