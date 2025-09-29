@@ -18,7 +18,8 @@ class CorrectPurchaseOrderPayableAmounts extends Command
   protected $signature = 'purchase-order:correct-payable-amounts 
                             {--dry-run : Run the command without making any changes}
                             {--purchase-order-id= : Correct specific purchase order by ID}
-                            {--limit=100 : Limit the number of purchase orders to process}';
+                            {--limit=100 : Limit the number of purchase orders to process}
+                            {--force : Force the operation without confirmation prompt}';
 
   /**
    * The console command description.
@@ -37,6 +38,7 @@ class CorrectPurchaseOrderPayableAmounts extends Command
     $dryRun = $this->option('dry-run');
     $purchaseOrderId = $this->option('purchase-order-id');
     $limit = (int) $this->option('limit');
+    $force = $this->option('force');
 
     $this->info('Starting Purchase Order Payable Amount Correction...');
     $this->info($dryRun ? 'Running in DRY RUN mode - no changes will be made' : 'Running in LIVE mode - changes will be applied');
@@ -74,8 +76,8 @@ class CorrectPurchaseOrderPayableAmounts extends Command
     $this->info("Found {$purchaseOrders->count()} purchase orders with zero payable_amount but have non-free receipt inventories with inventory");
     $this->newLine();
 
-    // Show confirmation prompt for live runs
-    if (!$dryRun && !$this->confirm('Are you sure you want to proceed with updating the payable amounts?')) {
+    // Show confirmation prompt for live runs (unless forced)
+    if (!$dryRun && !$force && !$this->confirm('Are you sure you want to proceed with updating the payable amounts?')) {
       $this->info('Operation cancelled.');
       return 0;
     }
