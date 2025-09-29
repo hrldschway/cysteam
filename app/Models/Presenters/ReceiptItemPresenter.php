@@ -18,7 +18,39 @@ trait ReceiptItemPresenter
 
     public function getPriceWithTaxAttribute()
     {
-        return round(applyTax($this->price), 2);
+        return $this->getVatAwarePriceWithTax();
+    }
+
+    /**
+     * Get VAT-aware price with tax based on cart's VAT type
+     */
+    public function getVatAwarePriceWithTax()
+    {
+        // Avoid circular reference by getting VAT type directly from database if needed
+        $vatType = 'vat_sale'; // default
+        $cartId = $this->bookingItem->cartItem->cart_id ?? null;
+
+        if ($cartId) {
+            // Get VAT type directly from database to avoid loading full relationship
+            $vatType = \App\Models\Cart::where('id', $cartId)->value('vat_type') ?? 'vat_sale';
+        }
+        
+        // // Ensure we have the item loaded
+        // $item = $this->item ?? \App\Models\Item::find($this->item_id);
+        
+        // // Get the base item price safely
+        // $itemBasePrice = $item && isset($item->price) ? $item->price : ($this->price ?? 0);
+        
+        switch ($vatType) {
+            case 'zero_rated':
+            case 'vat_exempt':
+                // For zero rated/exempt, return the base price without tax
+                return round($this->price, 2);
+            case 'vat_sale':
+            default:
+                // For VAT sale, return the price with tax applied
+                return round(applyTax($this->price), 2);
+        }
     }
 
     public function getTotalQuantityAttribute()
