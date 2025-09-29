@@ -226,25 +226,6 @@
                                             </div>
                                         </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    @if ($purchaseRequest->purchasePlannings->isNotEmpty())
-                                                        @php
-                                                            $purchasePlanning = $purchaseRequest->purchasePlannings()->first();
-                                                        @endphp
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a
-                                                                href="{{ route('purchasePlannings.show', $purchasePlanning->id) }}">
-                                                                {{ $purchasePlanning->description }}
-                                                                ({{ Carbon\Carbon::parse($purchasePlanning->from_at)->format('F j, Y') . ' - ' . Carbon\Carbon::parse($purchasePlanning->to_at)->format('F j, Y') }})
-                                                            </a>
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </td>
-
                                         <td class="text-right">
                                             @if ($purchaseRequest->state != App\Enums\PurchaseRequestState::GENERATING)
                                                 <div class="d-flex justify-content-end align-items-center">

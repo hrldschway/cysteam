@@ -27,6 +27,7 @@ class Details extends Component
     {
         return [
             'refresh' => '$refresh',
+            'approve'
         ];
     }
 
@@ -53,6 +54,8 @@ class Details extends Component
     {
         try {
             DB::beginTransaction();
+                $prefix = (env('COMPANY_ABBREVIATION') ? env('COMPANY_ABBREVIATION') : 'CYSTM');
+
                 $purchaseRequest = $this->purchaseRequest;
                 $purchaseRequest->state = PurchaseRequestState::getValue('APPROVED');
 
@@ -71,7 +74,7 @@ class Details extends Component
 
                     $purchaseOrder->purchase_request_id = $purchaseRequest->id;
 
-                    $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
+                    $purchaseOrder->purchase_order_no = $prefix . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
 
                     $supplier = Supplier::find($itemBySupplier->first()->supplier_id);
 
@@ -113,12 +116,13 @@ class Details extends Component
                         }
                     }
 
-                    $purchaseOrder->purchase_order_no = companyDetails('ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+                    $purchaseOrder->purchase_order_no = $prefix . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
                     $purchaseOrder->save();
 
                     $this->calculatePurchaseDiscounts($purchaseOrder);
 
+                    $this->emitTo('purchase-requests.details', 'refresh');
                     $this->emitTo('purchase-request-items.index', 'refresh');
                     $this->alert('success', '', [
                         'position' => 'center',

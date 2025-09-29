@@ -322,7 +322,7 @@
                                                 {{ formattedNumber($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'), 3) }}
                                             </td>
                                             <td>
-                                                <span class="text-uppercase">
+                                                <span class="text-uppercase whitespace-no-wrap">
                                                     {{ date('M j, Y', strtotime($purchaseOrderItem->created_at)) }}
                                                 </span>
                                             </td>
