@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\ReceiptEntries;
 
 use App\Helpers\AttributeAccessorHelper;
-use App\Models\Item;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
 use App\Services\Purchases\ReceiptEntryInventoryService;
@@ -11,208 +10,401 @@ use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\WithPagination;
 use LivewireUI\Modal\ModalComponent;
 
 class ReceiptEntryInventory extends ModalComponent
 {
-    use WithPagination;
-    use HistoryTrait;
-    use GeneralInventorable;
+  use WithPagination;
+  use HistoryTrait;
+  use GeneralInventorable;
 
-    protected $paginationTheme = 'bootstrap';
+  protected $paginationTheme = 'bootstrap';
 
-    public $receiptEntryId;
-    public $quantity;
-    public $free_quantity;
-    public $warehouse_id;
-    public $purchase_date;
-    public $receivedAt;
-    public $lot_number;
-    public $expiration_at;
-    public $isLate;
-    public $sellingPrice, $sellingPriceWithTax;
+  private const DATE_FORMAT_INPUT = 'm/d/Y';
+  private const DATE_FORMAT_DB = 'Y-m-d';
 
-    protected function rules()
-    {
-        $receiptEntry = $this->getReceiptEntry();
-        $receiptEntryInventoryQuantity = $receiptEntry->purchaseOrderItem
-            ->receiptEntryInventories()->where('is_free', false)->sum('quantity');
+  public $receiptEntryId;
+  public $quantity;
+  public $free_quantity;
+  public $warehouse_id;
+  public $purchase_date;
+  public $receivedAt;
+  public $lot_number;
+  public $expiration_at;
+  public $isLate;
+  public $sellingPrice, $sellingPriceWithTax;
 
-        $remainingQuantity = $this->isLate ? $receiptEntry->remaining_quantity_without_batch_and_inventory : $receiptEntry->remaining_quantity;
+  private $receiptEntry;
+  private $remainingQuantity;
 
-        return [
-            'quantity' => ['nullable', 'numeric', 'min:0.1', 'lte:' . $remainingQuantity],
-            'free_quantity' => ['nullable', 'numeric', 'gt:0'],
-            'warehouse_id' => ['nullable', 'exists:warehouses,id'],
-            'purchase_date' => ['required', 'date_format:y/m/d'],
-            'receivedAt' => ['required', 'date_format:y/m/d'],
-            'lot_number' => ['nullable'],
-            'expiration_at' => ['nullable'],
-            'sellingPrice' => ['required', 'numeric', 'gt:0']
-        ];
+  protected function rules()
+  {
+    return [
+      'quantity' => [
+        'required',
+        'numeric',
+        'min:0.01', // Must be greater than 0
+        'lte:' . $this->getRemainingQuantity()
+      ],
+      'free_quantity' => [
+        'nullable',
+        'numeric',
+        'min:0.01'
+      ],
+      'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
+      'purchase_date' => ['required', 'date_format:' . self::DATE_FORMAT_INPUT],
+      'receivedAt' => ['required', 'date_format:' . self::DATE_FORMAT_INPUT],
+      'lot_number' => ['nullable', 'string'],
+      'expiration_at' => ['nullable', 'date_format:' . self::DATE_FORMAT_INPUT],
+      'sellingPrice' => ['required', 'numeric', 'gt:0']
+    ];
+  }
+
+  /**
+   * Custom validation messages
+   */
+  protected function messages()
+  {
+    return [
+      'quantity.required' => 'The quantity field is required.',
+      'quantity.min' => 'The quantity must be greater than 0.',
+      'free_quantity.min' => 'The free quantity must be greater than 0.',
+    ];
+  }
+
+  /**
+   * Handle property updates
+   */
+  public function updated($propertyName)
+  {
+    // Clear validation errors when user starts typing in quantity fields
+    if (in_array($propertyName, ['quantity', 'free_quantity'])) {
+      $this->resetErrorBag($propertyName);
+    }
+  }
+  /**
+   * Get the remaining quantity for validation
+   */
+  private function getRemainingQuantity(): float
+  {
+    if ($this->remainingQuantity === null) {
+      $receiptEntry = $this->getReceiptEntry();
+      $this->remainingQuantity = $this->isLate
+        ? $receiptEntry->remaining_quantity_without_batch_and_inventory
+        : $receiptEntry->remaining_quantity;
     }
 
-    protected function recalculateUnitPurchasePrice()
-    {
-        $receiptEntry = $this->getReceiptEntry();
-        $unitPrice = AttributeAccessorHelper::divnum($receiptEntry->total_cost, $receiptEntry->receiptEntryInventories->sum('quantity'));
-        foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
-            $receiptEntryInventory->purchase_price = $unitPrice;
-            $receiptEntryInventory->save();
+    return $this->remainingQuantity;
+  }
+
+  protected function recalculateUnitPurchasePrice()
+  {
+    $receiptEntry = $this->getReceiptEntry();
+    $unitPrice = AttributeAccessorHelper::divnum($receiptEntry->total_cost, $receiptEntry->receiptEntryInventories->sum('quantity'));
+    foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+      $receiptEntryInventory->purchase_price = $unitPrice;
+      $receiptEntryInventory->save();
+    }
+  }
+
+  public static function modalMaxWidth(): string
+  {
+    return '7xl';
+  }
+
+  public function updatedSellingPrice($value)
+  {
+    $this->sellingPriceWithTax = round(applyTax(floatval($value)), 2);
+  }
+
+  public function getReceiptEntry()
+  {
+    if ($this->receiptEntry === null) {
+      $this->receiptEntry = ReceiptEntry::find($this->receiptEntryId);
+    }
+    return $this->receiptEntry;
+  }
+
+  /**
+   * Format date from input format to database format
+   */
+  private function formatDateForDatabase(?string $date): ?string
+  {
+    return $date
+      ? Carbon::createFromFormat(self::DATE_FORMAT_INPUT, $date)->format(self::DATE_FORMAT_DB)
+      : null;
+  }
+
+  /**
+   * Get formatted dates for database storage
+   */
+  private function getFormattedDates(): array
+  {
+    return [
+      'purchase_date' => $this->formatDateForDatabase($this->purchase_date),
+      'expiration_at' => $this->formatDateForDatabase($this->expiration_at),
+      'received_at' => $this->formatDateForDatabase($this->receivedAt)
+    ];
+  }
+
+  public function getReceiptEntryInventory()
+  {
+    $formattedDates = $this->getFormattedDates();
+
+    return $this->createReceiptEntryInventory($formattedDates);
+  }
+
+  /**
+   * Create a new ReceiptEntryInventory model with current data
+   */
+  private function createReceiptEntryInventory(array $formattedDates): ModelsReceiptEntryInventory
+  {
+    $receiptEntry = $this->getReceiptEntry();
+
+    return new ModelsReceiptEntryInventory([
+      'receipt_entry_id' => $receiptEntry->id,
+      'item_id' => $receiptEntry->item_id,
+      'purchase_order_item_id' => $receiptEntry->purchase_order_item_id,
+      'purchase_price' => $receiptEntry->cost_per_unit,
+      'user_id' => auth()->id(),
+      'quantity' => $this->quantity,
+      'free_quantity' => $this->free_quantity,
+      'warehouse_id' => $this->warehouse_id, // Now properly handles null values
+      'purchase_date' => $formattedDates['purchase_date'],
+      'received_at' => $formattedDates['received_at'],
+      'lot_number' => $this->lot_number,
+      'expiration_at' => $formattedDates['expiration_at']
+    ]);
+  }
+
+  /**
+   * Sanitize input data to convert empty strings to null for nullable fields
+   */
+  private function sanitizeInputData(): void
+  {
+    // Convert empty string warehouse_id to null
+    if (empty($this->warehouse_id) || $this->warehouse_id === '0') {
+      $this->warehouse_id = null;
+    } else {
+      // Ensure warehouse_id is an integer when not null
+      $this->warehouse_id = (int) $this->warehouse_id;
+    }
+
+    // Convert empty string fields to null for optional fields
+    if (empty($this->lot_number)) {
+      $this->lot_number = null;
+    }
+
+    if (empty($this->expiration_at)) {
+      $this->expiration_at = null;
+    }
+
+    // Handle quantity fields - convert empty strings to null but preserve 0 values for validation
+    if ($this->quantity === '' || $this->quantity === null) {
+      $this->quantity = null;
+    }
+
+    if ($this->free_quantity === '' || $this->free_quantity === null) {
+      $this->free_quantity = null;
+    }
+  }
+
+  public function saveReceiptEntryInventory()
+  {
+    // Sanitize input data before validation
+    $this->sanitizeInputData();
+
+    // Run standard validation
+    $this->validate();
+
+    try {
+      DB::transaction(function () {
+        $receiptEntryInventory = $this->getReceiptEntryInventory();
+        $freeQuantity = $receiptEntryInventory->free_quantity;
+
+        // Save regular quantity inventory
+        if ($receiptEntryInventory->quantity > 0) {
+          $this->saveRegularInventory($receiptEntryInventory);
         }
-    }
 
-    public static function modalMaxWidth(): string
-    {
-        return '7xl';
-    }
-
-    public function updatedSellingPrice($value)
-    {
-        $this->sellingPriceWithTax = round(applyTax(floatval($value)), 2);
-    }
-
-    public function getReceiptEntry()
-    {
-        return ReceiptEntry::find($this->receiptEntryId);
-    }
-
-    public function getReceiptEntryInventory()
-    {
-        $purchase_date = $this->purchase_date
-            ? Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d') : null;
-        $expiration_at = $this->expiration_at
-            ? Carbon::createFromFormat('y/m/d', $this->expiration_at)->format('Y-m-d') : null;
-        $receivedAt = $this->receivedAt
-            ? Carbon::createFromFormat('y/m/d', $this->receivedAt)->format('Y-m-d') : null;
-
-        $receiptEntry = $this->getReceiptEntry();
-        $receiptEntryInventory = new ModelsReceiptEntryInventory();
-        $receiptEntryInventory->receipt_entry_id = $receiptEntry->id;
-        $receiptEntryInventory->item_id = $receiptEntry->item_id;
-        $receiptEntryInventory->purchase_order_item_id = $receiptEntry->purchase_order_item_id;
-        $receiptEntryInventory->purchase_price = $receiptEntry->cost_per_unit;
-        $receiptEntryInventory->user_id = auth()->user()->id;
-        $receiptEntryInventory->quantity = $this->quantity;
-        $receiptEntryInventory->free_quantity = $this->free_quantity;
-        $receiptEntryInventory->warehouse_id = $this->warehouse_id;
-        $receiptEntryInventory->purchase_date = $purchase_date;
-        $receiptEntryInventory->received_at = $receivedAt;
-        $receiptEntryInventory->lot_number = $this->lot_number;
-        $receiptEntryInventory->expiration_at = $expiration_at;
-        return $receiptEntryInventory;
-    }
-
-    public function saveReceiptEntryInventory()
-    {
-        $this->validate();
-
-        DB::transaction(function () {
-            $receiptEntryInventory = $this->getReceiptEntryInventory();
-            $freeQuantity = $receiptEntryInventory->free_quantity;
-
-            if ($receiptEntryInventory->quantity) {
-                $receiptEntryInventory = $this->getReceiptEntryInventory();
-                unset($receiptEntryInventory->free_quantity);
-                $receiptEntryInventory->save();
-                $receiptEntryInventory->user()->associate(auth()->user()->id)->save();
-            }
-
-            if ($freeQuantity) {
-                $receiptEntryInventory = $this->getReceiptEntryInventory();
-                $purchasePrice = ($receiptEntryInventory->quantity * $receiptEntryInventory->purchase_price)
-                    / ($receiptEntryInventory->quantity + $freeQuantity);
-
-                if (!$receiptEntryInventory->quantity) {
-                    $purchasePrice = $receiptEntryInventory->purchase_price / $freeQuantity;
-                }
-                $receiptEntryInventory->quantity = $freeQuantity;
-                $receiptEntryInventory->purchase_price = $purchasePrice;
-                $receiptEntryInventory->is_free = true;
-                unset($receiptEntryInventory->free_quantity);
-                $receiptEntryInventory->save();
-                $receiptEntryInventory->user()->associate(auth()->user())->save();
-            }
-
-            $this->reset([
-                'quantity', 'free_quantity', 'warehouse_id',
-                'lot_number', 'expiration_at',
-            ]);
-            $this->purchase_date = Carbon::today()->format('y/m/d');
-            $this->receivedAt = Carbon::today()->format('y/m/d');
-            $this->dispatchBrowserEvent('reset-warehouse-select');
-        });
-
-        $refresh;
-        $this->emitTo('purchase-orders.receipt-entry', 'refreshReceiptEntries');
-    }
-
-    public function removeReceiptEntryInventory(ModelsReceiptEntryInventory $receiptEntryInventory)
-    {
-        $receiptEntryInventory->history()->delete();
-        $receiptEntryInventory->delete();
-    }
-
-    public function saveReceiptEntryInventories(ReceiptEntryInventoryService $receiptEntryInventoryService)
-    {
-        $receiptEntry = $this->getReceiptEntry();
-
-        if (!$receiptEntry->is_received_quantity_equals_not_free_inventory_quantity && !$this->isLate) {
-            session()->flash('error', 'The total quantity of draft receipt entry inventory is not equal to receipt entry received quantity.');
+        // Save free quantity inventory
+        if ($freeQuantity > 0) {
+          $this->saveFreeInventory($receiptEntryInventory, $freeQuantity);
         }
 
-        try {
-            DB::beginTransaction();
-            $receiptEntryInventoryService->saveReceiptEntryInventoryToInventories($receiptEntry, $this->sellingPrice, $this->isLate);
-            DB::commit();
-            session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
-            $this->closeModal();
-            $this->emit('refreshReceiptEntry', $receiptEntry->id);
-            return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchase_order_id);
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            throw ($th);
-        }
+        $this->resetFormFields();
+      });
+
+      $this->emitTo('purchase-orders.receipt-entry', 'refreshReceiptEntries');
+      session()->flash('success', 'Receipt entry inventory saved successfully.');
+    } catch (\Exception $e) {
+      session()->flash('error', 'Failed to save receipt entry inventory: ' . $e->getMessage());
+      Log::error('Receipt Entry Inventory Save Error: ' . $e->getMessage(), [
+        'receiptEntryId' => $this->receiptEntryId,
+        'quantity' => $this->quantity,
+        'free_quantity' => $this->free_quantity
+      ]);
+    }
+  }
+
+  /**
+   * Save regular inventory entry
+   */
+  private function saveRegularInventory(ModelsReceiptEntryInventory $receiptEntryInventory): void
+  {
+    $inventory = clone $receiptEntryInventory;
+    unset($inventory->free_quantity);
+    $inventory->save();
+    $inventory->user()->associate(auth()->id())->save();
+  }
+
+  /**
+   * Save free inventory entry with adjusted purchase price
+   */
+  private function saveFreeInventory(ModelsReceiptEntryInventory $receiptEntryInventory, float $freeQuantity): void
+  {
+    $freeInventory = clone $receiptEntryInventory;
+    $freeInventory->quantity = $freeQuantity;
+    $freeInventory->purchase_price = $this->calculateFreeInventoryPrice($receiptEntryInventory, $freeQuantity);
+    $freeInventory->is_free = true;
+    unset($freeInventory->free_quantity);
+    $freeInventory->save();
+    $freeInventory->user()->associate(auth()->id())->save();
+  }
+
+  /**
+   * Calculate purchase price for free inventory
+   */
+  private function calculateFreeInventoryPrice(ModelsReceiptEntryInventory $receiptEntryInventory, float $freeQuantity): float
+  {
+    if (!$receiptEntryInventory->quantity) {
+      return $receiptEntryInventory->purchase_price / $freeQuantity;
     }
 
-    public function mount($receiptEntryId, $isLate = false)
-    {
-        $this->receiptEntryId = $receiptEntryId;
-        $this->purchase_date = Carbon::today()->format('y/m/d');
-        $this->receivedAt = Carbon::today()->format('y/m/d');
-        $this->isLate = $isLate;
-        $this->sellingPrice = Item::select('price')->where(
-            'id',
-            ReceiptEntry::select('item_id')
-                ->where('id', $this->receiptEntryId)
-                ->pluck('item_id')
-                ->first()
-        )
-            ->pluck('price')
-            ->first();
-        $this->sellingPriceWithTax = round(applyTax($this->sellingPrice), 2);
+    return ($receiptEntryInventory->quantity * $receiptEntryInventory->purchase_price)
+      / ($receiptEntryInventory->quantity + $freeQuantity);
+  }
+
+  /**
+   * Reset form fields after successful save
+   */
+  private function resetFormFields(): void
+  {
+    $this->reset([
+      'quantity',
+      'free_quantity',
+      'warehouse_id',
+      'lot_number',
+      'expiration_at',
+    ]);
+
+    $today = Carbon::today()->format(self::DATE_FORMAT_INPUT);
+    $this->purchase_date = $today;
+    $this->receivedAt = $today;
+    $this->dispatchBrowserEvent('reset-warehouse-select');
+  }
+
+  public function removeReceiptEntryInventory(ModelsReceiptEntryInventory $receiptEntryInventory)
+  {
+    $receiptEntryInventory->history()->delete();
+    $receiptEntryInventory->delete();
+  }
+
+  public function saveReceiptEntryInventories(ReceiptEntryInventoryService $receiptEntryInventoryService)
+  {
+    $receiptEntry = $this->getReceiptEntry();
+
+    if (!$this->validateReceiptEntryQuantity($receiptEntry)) {
+      return;
     }
 
-    public function render()
-    {
-        $receiptEntry = $this->getReceiptEntry();
+    try {
+      DB::transaction(function () use ($receiptEntryInventoryService, $receiptEntry) {
+        $receiptEntryInventoryService->saveReceiptEntryInventoryToInventories(
+          $receiptEntry,
+          $this->sellingPrice,
+          $this->isLate
+        );
+      });
 
-        $item = $receiptEntry->item;
+      session()->flash('status', 'The receipt entry inventories were successfully inserted to inventory!');
+      $this->closeModal();
+      $this->emit('refreshReceiptEntry', $receiptEntry->id);
 
-        $receiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-            ->whereNull('batch')->where('has_inventory', false)->where('is_free', false)->latest()
-            ->paginate(4, ['*'], 'receipt_entry_inventory_page');
-
-        $freeReceiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-            ->whereNull('batch')->where('has_inventory', false)->where('is_free', true)->latest()
-            ->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
-
-        return view('livewire.receipt-entries.receipt-entry-inventory', compact(
-            'receiptEntry',
-            'item',
-            'receiptEntryInventories',
-            'freeReceiptEntryInventories'
-        ));
+      return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchase_order_id);
+    } catch (\Throwable $th) {
+      session()->flash('error', 'Failed to save receipt entry inventories: ' . $th->getMessage());
+      Log::error('Receipt Entry Inventories Save Error: ' . $th->getMessage(), [
+        'receiptEntryId' => $receiptEntry->id,
+        'sellingPrice' => $this->sellingPrice,
+        'isLate' => $this->isLate
+      ]);
+      throw $th;
     }
+  }
+
+  /**
+   * Validate receipt entry quantity before saving
+   */
+  private function validateReceiptEntryQuantity(ReceiptEntry $receiptEntry): bool
+  {
+    if (!$receiptEntry->is_received_quantity_equals_not_free_inventory_quantity && !$this->isLate) {
+      session()->flash('error', 'The total quantity of draft receipt entry inventory is not equal to receipt entry received quantity.');
+      return false;
+    }
+    return true;
+  }
+
+  public function mount($receiptEntryId, $isLate = false)
+  {
+    $this->receiptEntryId = $receiptEntryId;
+    $this->isLate = $isLate;
+
+    $this->initializeDates();
+    $this->initializeSellingPrice();
+  }
+
+  /**
+   * Initialize date fields with today's date in MM/DD/YYYY format
+   */
+  private function initializeDates(): void
+  {
+    $today = Carbon::today()->format(self::DATE_FORMAT_INPUT);
+    $this->purchase_date = $today;
+    $this->receivedAt = $today;
+  }
+
+  /**
+   * Initialize selling price from the associated item
+   */
+  private function initializeSellingPrice(): void
+  {
+    $receiptEntry = $this->getReceiptEntry();
+    $this->sellingPrice = $receiptEntry->item->price ?? 0;
+    $this->sellingPriceWithTax = round(applyTax($this->sellingPrice), 2);
+  }
+
+  public function render()
+  {
+    $receiptEntry = $this->getReceiptEntry();
+
+    $item = $receiptEntry->item;
+
+    $receiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
+      ->whereNull('batch')->where('has_inventory', false)->where('is_free', false)->latest()
+      ->paginate(4, ['*'], 'receipt_entry_inventory_page');
+
+    $freeReceiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
+      ->whereNull('batch')->where('has_inventory', false)->where('is_free', true)->latest()
+      ->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
+
+    return view('livewire.receipt-entries.receipt-entry-inventory', compact(
+      'receiptEntry',
+      'item',
+      'receiptEntryInventories',
+      'freeReceiptEntryInventories'
+    ));
+  }
 }
