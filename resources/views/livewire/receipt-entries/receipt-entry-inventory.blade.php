@@ -175,7 +175,7 @@
                                     <div class="input-group date">
                                         <input id="purchase_date" wire:model="purchase_date" type="text"
                                             class="form-control datepicker @error('purchase_date') is-invalid @enderror"
-                                            name="purchase_date" placeholder="Select date" readonly />
+                                            name="purchase_date" placeholder="MM/DD/YYYY (e.g., 09/29/2025)" />
                                         <div class="input-group-append">
                                             <span class="input-group-text">
                                                 <i class="la la-calendar-check-o"></i>
@@ -188,6 +188,10 @@
                                             </span>
                                         @enderror
                                     </div>
+                                    <small class="form-text text-muted">
+                                        Format: MM/DD/YYYY (e.g., {{ now()->format('m/d/Y') }}). 
+                                        You can type the date or use the calendar.
+                                    </small>
                                 </div>
                             </div>
                             {{-- Purchase Date --}}
@@ -201,7 +205,7 @@
                                     <div class="input-group date">
                                         <input id="received-date" wire:model="receivedAt" type="text"
                                             class="form-control datepicker @error('receivedAt') is-invalid @enderror"
-                                            name="receivedAt" placeholder="Select date" readonly />
+                                            name="receivedAt" placeholder="MM/DD/YYYY (e.g., 09/29/2025)" />
                                         <div class="input-group-append">
                                             <span class="input-group-text">
                                                 <i class="la la-calendar-check-o"></i>
@@ -214,6 +218,10 @@
                                             </span>
                                         @enderror
                                     </div>
+                                    <small class="form-text text-muted">
+                                        Format: MM/DD/YYYY (e.g., {{ now()->format('m/d/Y') }}).
+                                        You can type the date or use the calendar.
+                                    </small>
                                 </div>
                             </div>
                             {{-- Received Date --}}
@@ -241,7 +249,7 @@
                             </div>
                             {{-- Lot number --}}
 
-                            {{-- expiration date --}}
+                            {{-- Expiration Date --}}
                             <div class="form-group row">
                                 <label class="col-md-4 col-form-label text-md-right">
                                     Expiration Date:
@@ -250,8 +258,8 @@
                                 <div class="col-md-6">
                                     <div class="input-group date">
                                         <input id="expiration_at" wire:model="expiration_at" type="text"
-                                            class="form-control datepicker" name="expiration_at" readonly
-                                            placeholder="Select date" />
+                                            class="form-control datepicker @error('expiration_at') is-invalid @enderror"
+                                            name="expiration_at" placeholder="MM/DD/YYYY (e.g., 09/29/2025)" />
                                         <div class="input-group-append">
                                             <span class="input-group-text">
                                                 <i class="la la-calendar-check-o"></i>
@@ -264,9 +272,13 @@
                                             </span>
                                         @enderror
                                     </div>
+                                    <small class="form-text text-muted">
+                                        Optional. Format: MM/DD/YYYY (e.g., {{ now()->addYear()->format('m/d/Y') }}).
+                                        You can type the date or use the calendar.
+                                    </small>
                                 </div>
                             </div>
-                            {{-- expiration date --}}
+                            {{-- Expiration Date --}}
 
                             <div class="form-group row mb-0">
                                 <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -488,74 +500,157 @@
 
 <script>
     $(document).ready(function() {
+        // Initialize components
+        initializeWarehouseSelect();
+        initializeDatepickers();
+        setupEventHandlers();
+    });
+
+    /**
+     * Initialize warehouse select2 component
+     */
+    function initializeWarehouseSelect() {
         renderWarehouseSelect();
 
+        // Listen for reset events from Livewire component
+        window.addEventListener('reset-warehouse-select', event => {
+            renderWarehouseSelect(true);
+        });
+    }
+
+    /**
+     * Initialize datepicker components with MM/DD/YYYY format and manual typing
+     */
+    function initializeDatepickers() {
+        const datepickerConfig = {
+            todayHighlight: true,
+            orientation: "top left",
+            templates: {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            },
+            format: 'mm/dd/yyyy', // MM/DD/YYYY format for user input
+            autoclose: true,
+            clearBtn: true,
+            todayBtn: 'linked',
+            keyboardNavigation: true,
+            forceParse: false // Allow manual typing
+        };
+
+        $('.datepicker').datepicker(datepickerConfig);
+    }
+
+    /**
+     * Setup event handlers for form inputs
+     */
+    function setupEventHandlers() {
+        // Warehouse selection
         $('#warehouse_id').on('change', function(e) {
             @this.set('warehouse_id', e.target.value);
         });
 
-        $('#purchase_date').on('change', function(e) {
-            @this.set('purchase_date', e.target.value);
+        // Date input handlers with MM/DD/YYYY format validation
+        $('#purchase_date').on('changeDate', function(e) {
+            const formattedDate = e.format('mm/dd/yyyy');
+            @this.set('purchase_date', formattedDate);
+        }).on('clearDate', function(e) {
+            @this.set('purchase_date', '');
+        }).on('keyup', function(e) {
+            // Handle manual typing
+            const value = $(this).val();
+            if (value && isValidDateFormat(value)) {
+                @this.set('purchase_date', value);
+            }
         });
 
-        $('#received-date').on('change', function(e) {
-            @this.set('receivedAt', e.target.value);
+        $('#received-date').on('changeDate', function(e) {
+            const formattedDate = e.format('mm/dd/yyyy');
+            @this.set('receivedAt', formattedDate);
+        }).on('clearDate', function(e) {
+            @this.set('receivedAt', '');
+        }).on('keyup', function(e) {
+            // Handle manual typing
+            const value = $(this).val();
+            if (value && isValidDateFormat(value)) {
+                @this.set('receivedAt', value);
+            }
         });
 
-        $('#expiration_at').on('change', function(e) {
-            @this.set('expiration_at', e.target.value);
+        $('#expiration_at').on('changeDate', function(e) {
+            const formattedDate = e.format('mm/dd/yyyy');
+            @this.set('expiration_at', formattedDate);
+        }).on('clearDate', function(e) {
+            @this.set('expiration_at', '');
+        }).on('keyup', function(e) {
+            // Handle manual typing
+            const value = $(this).val();
+            if (value && isValidDateFormat(value)) {
+                @this.set('expiration_at', value);
+            }
         });
+    }
 
-        window.addEventListener('reset-warehouse-select', event => {
-            renderWarehouseSelect(true);
-        });
-    });
-
+    /**
+     * Render warehouse select2 dropdown with AJAX loading
+     * @param {boolean} reset - Whether to reset the select options
+     */
     function renderWarehouseSelect(reset = false) {
         let warehouseSelect = $('#warehouse_id');
 
         if (reset) {
-            warehouseSelect = $('#warehouse_id').html('');
+            warehouseSelect.empty().trigger('change');
         }
 
         warehouseSelect.select2({
-            placeholder: 'Select a warehouse.',
+            placeholder: 'Select a warehouse...',
             width: "100%",
             allowClear: true,
             ajax: {
                 url: "{{ route('receiptEntries.warehouses') }}",
                 delay: 250,
                 data: function(params) {
-                    var query = {
+                    return {
                         search: params.term,
                         page: params.page || 1
-                    }
-
-                    return query;
-                },
-                processResults: function(data) {
-                    return {
-                        results: data.results,
-                        pagination: {
-                            more: data.hasMorePages,
-                        },
                     };
-                }
+                },
+                processResults: function(data, params) {
+                    return {
+                        results: data.results || [],
+                        pagination: {
+                            more: data.hasMorePages || false
+                        }
+                    };
+                },
+                cache: true
             },
+            escapeMarkup: function(markup) {
+                return markup;
+            }
         });
     }
 
-    var arrows;
-    arrows = {
-        leftArrow: '<i class="la la-angle-left"></i>',
-        rightArrow: '<i class="la la-angle-right"></i>'
+    /**
+     * Validate MM/DD/YYYY date format
+     * @param {string} dateString - Date string to validate
+     * @returns {boolean} - True if valid format
+     */
+    function isValidDateFormat(dateString) {
+        // Check MM/DD/YYYY format with regex
+        const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
+        if (!dateRegex.test(dateString)) {
+            return false;
+        }
+
+        // Validate actual date
+        const parts = dateString.split('/');
+        const month = parseInt(parts[0], 10);
+        const day = parseInt(parts[1], 10);
+        const year = parseInt(parts[2], 10);
+
+        const date = new Date(year, month - 1, day);
+        return date.getFullYear() === year &&
+            date.getMonth() === month - 1 &&
+            date.getDate() === day;
     }
-    $(function() {
-        $('.datepicker').datepicker({
-            todayHighlight: true,
-            orientation: "top left",
-            templates: arrows,
-            format: 'yy/mm/dd',
-        });
-    })
 </script>

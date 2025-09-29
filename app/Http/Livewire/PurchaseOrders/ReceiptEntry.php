@@ -145,6 +145,9 @@ class ReceiptEntry extends Component
       $purchaseOrder->is_finalized = true;
       $purchaseOrder->save();
 
+      // Refresh child components to show updated buttons
+      $this->emit('refreshReceiptEntry');
+
       return $this->alert('success', "Finalized successfully", [
         'position' => 'center',
         'timer' => 3000,
