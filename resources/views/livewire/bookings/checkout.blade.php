@@ -269,6 +269,89 @@
 
                 </div>
 
+                <!-- Sales Discount (segmented design with quick-select for percentage) -->
+                <div class="mb-6">
+                    @if (!$booking->cart)
+                        <div class="card mb-4 p-3">
+                            <label class="font-weight-bold">Discount Type</label>
+
+                            <div class="d-flex mb-3">
+                                <button type="button" wire:click="$set('isSalesDiscountPercentage', false)"
+                                        class="btn btn-outline-secondary mr-2 w-50 {{ !$isSalesDiscountPercentage ? 'selected border-primary bg-primary text-white' : '' }}">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="h6 mb-0">₱</span>
+                                        <small>Fixed Amount</small>
+                                    </div>
+                                </button>
+                                <button type="button" wire:click="$set('isSalesDiscountPercentage', true)"
+                                        class="btn btn-outline-secondary w-50 {{ $isSalesDiscountPercentage ? 'selected border-primary bg-primary text-white' : '' }}">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="h6 mb-0">%</span>
+                                        <small>Percentage</small>
+                                    </div>
+                                </button>
+                            </div>
+
+                            @if($isSalesDiscountPercentage)
+                                <div class="mb-3">
+                                    <label class="font-weight-bold">Quick Select Percentage</label>
+                                    <div class="row">
+                                        @foreach([5,10,15,20,25,30] as $p)
+                                            <div class="col-4 mb-2">
+                                                <button type="button" wire:click="selectQuickPercent({{ $p }})"
+                                                        class="btn btn-block {{ floatval($salesDiscount) == $p ? 'btn-primary text-white' : 'btn-outline-secondary' }}">
+                                                    {{ $p }}%
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="font-weight-bold">Discount Percentage</label>
+                                    <div class="input-group">
+                         <input wire:model.debounce.300ms="salesDiscount" type="number" step="0.01" min="0"
+                             class="form-control no-spinner" placeholder="0"
+                             onfocus="this.select(); this.onwheel = function(e){ e.preventDefault(); };" onblur="this.onwheel = null;">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    @error('salesDiscount') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                                </div>
+                            @else
+                                <div>
+                                    <label class="font-weight-bold">Discount Amount</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">₱</span>
+                                        </div>
+                         <input wire:model.debounce.300ms="salesDiscount" type="number" step="0.01" min="0"
+                             class="form-control text-right no-spinner" placeholder="0.00"
+                             onfocus="this.select(); this.onwheel = function(e){ e.preventDefault(); };" onblur="this.onwheel = null;">
+                                    </div>
+                                    @error('salesDiscount') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                                </div>
+                            @endif
+
+                            <div class="mt-3 d-flex justify-content-end">
+                                <button wire:click.prevent="clearSalesDiscount" class="btn btn-outline-secondary mr-2">Clear</button>
+                                <button wire:click.prevent="applySalesDiscount" class="btn btn-primary">Apply Discount</button>
+                            </div>
+                        </div>
+                    @else
+                        <div class="alert alert-light-info mb-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Applied Sales Discount:</strong>
+                                <div class="text-warning font-weight-bolder">-@money($booking->sales_discount_amount ?? 0, 'PHP')</div>
+                            </div>
+                            <div>
+                                <small class="text-muted">{{ $booking->is_sales_discount_percentage ? $booking->sales_discount . '%' : 'Fixed' }}</small>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
                 <!-- Order Calculation Summary -->
                 <div class="bg-light rounded-lg p-6">
                     <h4 class="font-weight-bolder text-dark mb-6">
@@ -310,8 +393,8 @@
 
                             <!-- Subtotal after discounts -->
                             <div class="d-flex justify-content-between align-items-center mb-4 py-2 border-top">
-                                <span class="font-weight-bolder text-dark">Subtotal:</span>
-                                <span class="font-weight-bolder text-dark font-size-lg">@money($booking->served_quantity_total_payment ?? 0, 'PHP')</span>
+                                <span class="font-weight-bolder text-dark">Total:</span>
+                                <span class="font-weight-bolder text-dark font-size-lg">@money($booking->total_payment ?? 0, 'PHP')</span>
                             </div>
                         </div>
 
@@ -661,3 +744,34 @@
         });
     </script>
 @endpush
+
+<style>
+    /* Discount segmented selected state to match primary look */
+    .selected {
+        background-color: #3f51b5 !important; /* primary-like */
+        color: #fff !important;
+        border-color: #3f51b5 !important;
+    }
+</style>
+
+<style>
+    /* Remove number input spinner arrows for inputs with .no-spinner (more robust) */
+    input.no-spinner::-webkit-outer-spin-button,
+    input.no-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        margin: 0 !important;
+    }
+
+    input.no-spinner[type=number] {
+        -moz-appearance: textfield !important;
+        appearance: textfield !important;
+    }
+
+    /* Generic safeguard for browsers that respect appearance */
+    input.no-spinner {
+        -webkit-appearance: none !important;
+        -moz-appearance: textfield !important;
+        appearance: none !important;
+    }
+</style>

@@ -44,6 +44,11 @@
                        APPROVED
                     </span>
                 @endif
+                @if($purchaseRequest->purchaseOrders->isNotEmpty())
+                    <a href="{{ route('purchaseOrders.show', $purchaseRequest->purchaseOrders->first()->id) }}" class="btn btn-sm btn-primary ml-3">
+                        View Purchase Order
+                    </a>
+                @endif
             </div>
         </div>
         <div class="card-body pt-0">

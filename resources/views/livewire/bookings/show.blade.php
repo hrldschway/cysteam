@@ -113,7 +113,7 @@
                     <div class="d-flex align-items-center mb-4">
                         <div class="symbol symbol-40 symbol-circle symbol-light-primary mr-3">
                             <span class="symbol-label">
-                                <i class="flaticon2-check font-size-lg text-primary"></i>
+                                <i class="la la-check font-size-lg text-primary"></i>
                             </span>
                         </div>
                         <div class="flex-grow-1">

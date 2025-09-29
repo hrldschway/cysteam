@@ -17,6 +17,42 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-xl-4">
+            <div class="card card-custom  gutter-b">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">@money($totalAmountDue ?? $totalDue ?? 0, 'PHP')</div>
+                            <div class="text-black-50 font-size-lg font-weight-bold">
+                                Total Due
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="flaticon-paper-plane text-danger icon-3x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card card-custom  gutter-b">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">@money($totalPaid ?? 0, 'PHP')</div>
+                            <div class="text-black-50 font-size-lg font-weight-bold">
+                                Total Paid
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="flaticon-coins text-info icon-3x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">

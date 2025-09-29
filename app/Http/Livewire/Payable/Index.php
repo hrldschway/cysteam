@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Payable;
 use App\Enums\PayablePartnerType;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
+use App\Models\Disbursement;
 use Livewire\WithPagination;
 use Livewire\Component;
 use Illuminate\Support\Str;
@@ -70,7 +71,20 @@ class Index extends Component
     {
         $payables = $this->fetchData();
         $totalPayables = PayableTransaction::whereNull('deleted_at')->where('type', 'add')->sum('balance');
-            
-        return view('livewire.payable.index', compact('payables', 'totalPayables'));
+
+        // Total amount due: sum of balances for payable transactions that are outstanding and due
+        // Definition: balance > 0, type 'add', and due_date_at is not null and on or before today
+        $today = now()->endOfDay();
+
+        $totalAmountDue = PayableTransaction::whereNull('deleted_at')
+            ->where('type', 'add')
+            ->where('balance', '>', 0)
+            ->whereNotNull('due_date_at')
+            ->whereDate('due_date_at', '<=', $today)
+            ->sum('balance');
+
+        // Total paid: sum of disbursement amounts (payments made)
+        $totalPaid = Disbursement::sum('amount');
+        return view('livewire.payable.index', compact('payables', 'totalPayables', 'totalAmountDue', 'totalPaid'));
     }
 }
