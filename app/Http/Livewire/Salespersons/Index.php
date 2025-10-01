@@ -16,6 +16,8 @@ class Index extends Component
     use LivewireAlert;
     use SalespersonAnalysisTrait;
 
+    protected $paginationTheme  = 'bootstrap';
+
     public $search;
     public $isLoading = false;
     public $currentMonth, $lastMonth,

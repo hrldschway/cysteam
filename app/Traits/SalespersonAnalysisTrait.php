@@ -586,7 +586,8 @@ trait SalespersonAnalysisTrait
             })
             ->where('users.name', 'LIKE', '%' . $search . '%')
             ->groupBy('salespersons.id', 'salespersons.description', 'user_id', 'users.name')
-            ->get();
+            ->orderByDesc('total_sales')
+            ->paginate(15);
 
         return $sales;
 	}

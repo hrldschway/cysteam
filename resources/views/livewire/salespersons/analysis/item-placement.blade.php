@@ -19,9 +19,9 @@
                     </div>
                 </div>
             </div>
-            <div wire:loading class="col-md-12 my-3">
+            <div wire:loading class="col-md-12 mt-8">
                 <div class="w-100 d-flex justify-content-center align-items-center">
-                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
@@ -29,68 +29,60 @@
                 <div class="row">
                     <div class="col-md-12">
                         @if($items->isNotEmpty())
-                            <!--begin: Datatable-->
-                            <table wire:loading.remove
-                                class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th class="text-center">Total Customers Placement</th>
-                                        <th>Progress</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-        
-                                <tbody>
-                                    @foreach($items as $item)
-                                    <tr>
-                                        <td>
-                                            <a href="{{ route('items.show', $item->id) }}">
-                                                {{ $item->name  }}
-                                            </a>
-                                        </td>
-
-                                        <td class="text-center">
-                                            {{ number_format($item->total_customers_placement ?? 0)  }}
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex flex-col">
-                                                <span class="text-sm">{{ floatval(number_format($item->total_customers_placement / $salesperson->customers->count() * 100, 2)) }}%</span>
-                                                <div class="progress progress-xs mt-1 bg-success-o-60">
-                                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $item->total_customers_placement / $salesperson->customers->count() * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
-                                                </div>
-                                            </div>
-                                        </td>
-        
-                                        <td class="text-right">
-                                            <div class="dropdown dropdown-inline">
-                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
-                                                    aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
+                            <div wire:loading.remove>
+                                <!--begin: Datatable-->
+                                <table 
+                                    class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th class="text-center">Total Customers Placement</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+            
+                                    <tbody>
+                                        @foreach($items as $item)
+                                        <tr>
+                                            <td>
+                                                <a href="{{ route('items.show', $item->id) }}">
+                                                    {{ $item->name  }}
                                                 </a>
-                            
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                    <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('salespersons.totalCustomersPlacement', [$salespersonId, $item->id, 'filter'=>'range', 'start'=>$startDateRange, 'end'=>$endDateRange]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">View Customers</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
+                                            </td>
+
+                                            <td class="text-center">
+                                                {{ number_format($item->total_customers_placement ?? 0)  }}
+                                            </td>
+            
+                                            <td class="text-right">
+                                                <div class="dropdown dropdown-inline">
+                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
+                                                        aria-haspopup="true" aria-expanded="true">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+                                
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                        <ul class="navi navi-hover">
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('salespersons.totalCustomersPlacement', [$salespersonId, $item->id, 'filter'=>'range', 'start'=>$startDateRange, 'end'=>$endDateRange]) }}" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                    <span class="navi-text">View Customers</span>
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                            @if(method_exists($items, 'links'))
-                                <div class="d-flex justify-content-center">
-                                    {{ $items->links() }}
-                                </div>
-                            @endif
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                                @if(method_exists($items, 'links'))
+                                    <div class="d-flex justify-content-center">
+                                        {{ $items->links() }}
+                                    </div>
+                                @endif
+                            </div>
                         @else
                             <div class="w-100 d-flex justify-content-center">
                                 <div class="d-flex flex-col align-items-center">
