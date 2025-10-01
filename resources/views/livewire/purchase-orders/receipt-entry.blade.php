@@ -223,8 +223,43 @@
                     @if (!$purchaseOrder->is_finalized)
                         <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}"
                             class="btn btn-sm btn-primary mr-2">
-                            <i class="flaticon-add icon-md" text-success mr-5></i> Add Item
+                            <i class="flaticon-add icon-md" text-success mr-5"></i> Add Item
                         </a>
+                        
+                        {{-- Bulk Save Controls --}}
+                        @if($purchaseOrder->receiptEntries()->where('is_saved', false)->exists())
+                            <div class="btn-group mr-2" role="group">
+                                <button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-toggle="dropdown">
+                                    <i class="fas fa-check-square mr-1"></i> Select
+                                </button>
+                                <div class="dropdown-menu">
+                                    <button wire:click="selectAllReceiptEntries" class="dropdown-item">
+                                        <i class="fas fa-check-double mr-2"></i> All Unsaved ({{ $this->totalUnsavedCount }})
+                                    </button>
+                                    <button wire:click="selectCurrentPageReceiptEntries" class="dropdown-item">
+                                        <i class="fas fa-check-square mr-2"></i> Current Page
+                                    </button>
+                                    <div class="dropdown-divider"></div>
+                                    <button wire:click="deselectCurrentPageReceiptEntries" class="dropdown-item">
+                                        <i class="fas fa-minus-square mr-2"></i> Deselect Current Page
+                                    </button>
+                                    <button wire:click="deselectAllReceiptEntries" class="dropdown-item">
+                                        <i class="fas fa-square mr-2"></i> Deselect All
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button wire:click="confirmBulkSaveReceiptEntries" 
+                                class="btn btn-sm btn-success mr-2"
+                                @if(empty($selectedReceiptEntries)) disabled @endif>
+                                <i class="fas fa-save mr-1"></i> 
+                                Save Selected
+                                @if($this->selectedCount > 0)
+                                    ({{ $this->selectedCount }}/{{ $this->totalUnsavedCount }})
+                                @endif
+                            </button>
+                        @endif
+                        
                         <a wire:click="confirm" class="btn btn-sm btn-primary mr-2">
                             Finalize Receipt Entries
                         </a>
@@ -256,6 +291,32 @@
                             <!--begin::Cart Header-->
                             <thead>
                                 <tr>
+                                    @if(!$purchaseOrder->is_finalized)
+                                        <th class="text-center" style="width: 50px;">
+                                            <label class="checkbox checkbox-square checkbox-primary">
+                                                @php
+                                                    $currentPageUnsavedIds = [];
+                                                    foreach($receiptEntries as $entry) {
+                                                        if(!$entry->is_saved) {
+                                                            $currentPageUnsavedIds[] = $entry->id;
+                                                        }
+                                                    }
+                                                    $currentPageSelectedCount = count(array_intersect($selectedReceiptEntries, $currentPageUnsavedIds));
+                                                    $currentPageUnsavedCount = count($currentPageUnsavedIds);
+                                                    $isCurrentPageFullySelected = $currentPageUnsavedCount > 0 && $currentPageSelectedCount == $currentPageUnsavedCount;
+                                                    $isCurrentPagePartiallySelected = $currentPageSelectedCount > 0 && $currentPageSelectedCount < $currentPageUnsavedCount;
+                                                @endphp
+                                                <input type="checkbox" 
+                                                    wire:click="selectCurrentPageReceiptEntries"
+                                                    @if($isCurrentPageFullySelected) checked @endif
+                                                    @if($isCurrentPagePartiallySelected) class="partial-check" @endif>
+                                                <span></span>
+                                            </label>
+                                            @if($currentPageUnsavedCount > 0)
+                                                <small class="text-muted d-block">{{ $currentPageSelectedCount }}/{{ $currentPageUnsavedCount }}</small>
+                                            @endif
+                                        </th>
+                                    @endif
                                     <th class="text-center" style="width: 20%">
                                         Item</th>
                                     <th class="text-center">
