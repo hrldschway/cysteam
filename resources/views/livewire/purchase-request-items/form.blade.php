@@ -17,11 +17,11 @@
                     </label>
 
                     <div class="d-flex align-items-center flex-nowrap input-group">
-                        @if ($purchaseRequestItemId)
+                        @if ($purchaseRequestItemId && $purchaseRequestItem)
                             <span class="form-control"
-                                data-title="{{ $purchaseRequestItem->item->name }} @if ($purchaseRequestItem->item->brand) ({{ $purchaseRequestItem->item->brand->name }}) @endif"
+                                data-title="{{ $purchaseRequestItem->item->name ?? '' }} @if ($purchaseRequestItem->item && $purchaseRequestItem->item->brand) ({{ $purchaseRequestItem->item->brand->name }}) @endif"
                                 data-toggle="tooltip">
-                                {{ $purchaseRequestItem->item->name }} @if ($purchaseRequestItem->item->brand)
+                                {{ $purchaseRequestItem->item->name ?? '' }} @if ($purchaseRequestItem->item && $purchaseRequestItem->item->brand)
                                     ({{ $purchaseRequestItem->item->brand->name }})
                                 @endif
                             </span>
@@ -65,8 +65,8 @@
                             </option>
                             @foreach ($supplierItems as $supplierItem)
                                 <option value="{{ $supplierItem->supplier_id }}"
-                                    @if (object_get($purchaseRequestItem, 'supplier_id', 0) == $supplierItem->id) selected @endif>
-                                    {{ ucwords(object_get($supplierItem->supplier, 'name', null)) }}
+                                    @if (($purchaseRequestItem->supplier_id ?? 0) == $supplierItem->supplier_id) selected @endif>
+                                    {{ ucwords($supplierItem->supplier->name ?? 'Unknown Supplier') }}
                                     - @money($supplierItem->price, 'PHP')
                                 </option>
                             @endforeach
@@ -92,7 +92,7 @@
                             </option>
                             @foreach ($sizes as $size)
                                 <option value="{{ $size->id }}">
-                                    {{ ucwords(object_get($size, 'name', null)) }}
+                                    {{ ucwords($size->name ?? 'Unknown Size') }}
                                 </option>
                             @endforeach
                         </select>
@@ -120,7 +120,7 @@
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
                                             <span>
-                                                {{ object_get(App\Models\Size::find($selectedSize['id']), 'name', null) }}
+                                                {{ App\Models\Size::find($selectedSize['id'])->name ?? 'Unknown Size' }}
                                             </span>
                                         </div>
                                     </td>
