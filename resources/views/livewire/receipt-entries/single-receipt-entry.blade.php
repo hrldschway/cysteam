@@ -1,4 +1,23 @@
 <tr class="item-wrapper">
+    {{-- Selection Checkbox --}}
+    @if (!$purchaseOrder->is_finalized)
+        <td class="align-middle text-center">
+            @if ($purchaseOrderItem->state === App\Enums\PurchaseOrderState::IN_PROGRESS &&
+                !$receiptEntry->is_saved)
+                @php
+                    $isCurrentlySelected = in_array($receiptEntry->id, $selectedReceiptEntries ?? []);
+                @endphp
+                <label class="checkbox checkbox-square checkbox-primary">
+                    <input type="checkbox" 
+                        wire:click="toggleSelection"
+                        @if($isCurrentlySelected) checked @endif>
+                    <span></span>
+                </label>
+            @endif
+        </td>
+    @endif
+    {{-- Selection Checkbox --}}
+
     {{-- Item --}}
     <td class="align-middle">
         <div class="d-flex align-items-center">
@@ -223,16 +242,24 @@
                                 </button>
                             @endif
                         @else
-                            <button wire:click="confirmSaveReceiptEntry" type="submit" value="Save"
-                                class="flex-fill mt-1 mr-3"
-                                @if ($receiptEntry->is_saved == 1) style="cursor: not-allowed! important;" disabled @endif
-                                data-toggle="tooltip" title="Save Receipt Entry">
-                                @if ($receiptEntry->is_saved == 1)
-                                    <i class="text-muted icon-xl la la-check"></i>
-                                @else
-                                    <i class="text-success icon-xl la la-check"></i>
+                            @if ($receiptEntry->is_saved == 1)
+                                <span class="badge badge-success">
+                                    <i class="la la-check mr-1"></i> Saved
+                                </span>
+                            @else
+                                <span class="badge badge-warning">
+                                    <i class="la la-clock mr-1"></i> Pending
+                                </span>
+                                @php
+                                    $isCurrentlySelected = in_array($receiptEntry->id, $selectedReceiptEntries ?? []);
+                                @endphp
+                                @if ($isCurrentlySelected)
+                                    <br>
+                                    <small class="text-success mt-1">
+                                        <i class="la la-check-circle mr-1"></i> Selected for bulk save
+                                    </small>
                                 @endif
-                            </button>
+                            @endif
 
                             @if ($purchaseOrderItem->supplierItem)
                                 <div class="dropdown dropdown-inline">
