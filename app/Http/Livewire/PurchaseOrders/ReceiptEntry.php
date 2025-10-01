@@ -19,6 +19,7 @@ use App\Traits\Document\ExportDocument;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -39,6 +40,8 @@ class ReceiptEntry extends Component
   public $isFinalizable;
 
   public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink, $pendingDocumentHistoryFilePath;
+  public $selectedReceiptEntries = [];
+  public $bulkReceiptData = [];
 
   protected function getListeners()
   {
@@ -49,7 +52,9 @@ class ReceiptEntry extends Component
       'refresh' => '$refresh',
       'saveFile',
       'deleteFile',
-      'revertPurchaseOrder'
+      'revertPurchaseOrder',
+      'bulkSaveReceiptEntries',
+      'updateReceiptEntryData'
     ];
   }
 
@@ -116,6 +121,256 @@ class ReceiptEntry extends Component
   {
     $this->mount($this->purchaseOrderId);
     $this->render();
+  }
+
+  public function updateReceiptEntryData($receiptEntryId, $sizeData)
+  {
+    $this->bulkReceiptData[$receiptEntryId] = $sizeData;
+  }
+
+  public function toggleReceiptEntrySelection($receiptEntryId)
+  {
+    if (in_array($receiptEntryId, $this->selectedReceiptEntries)) {
+      $this->selectedReceiptEntries = array_diff($this->selectedReceiptEntries, [$receiptEntryId]);
+    } else {
+      $this->selectedReceiptEntries[] = $receiptEntryId;
+    }
+  }
+
+  public function selectAllReceiptEntries()
+  {
+    $purchaseOrder = $this->getPurchaseOrder();
+    // Get all unsaved receipt entries across all pages, not just current page
+    $this->selectedReceiptEntries = $purchaseOrder->purchaseOrderItems()
+      ->whereHas('receiptEntry', function ($query) {
+        $query->where('is_saved', false);
+      })
+      ->with('receiptEntry')
+      ->get()
+      ->pluck('receiptEntry.id')
+      ->filter()
+      ->toArray();
+  }
+
+  public function selectCurrentPageReceiptEntries()
+  {
+    $purchaseOrder = $this->getPurchaseOrder();
+    $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate();
+
+    $currentPageReceiptEntryIds = [];
+    foreach ($purchaseOrderItems as $item) {
+      if ($item->receiptEntry && !$item->receiptEntry->is_saved) {
+        $currentPageReceiptEntryIds[] = $item->receiptEntry->id;
+      }
+    }
+
+    // Add current page items to selection (avoid duplicates)
+    $this->selectedReceiptEntries = array_unique(array_merge($this->selectedReceiptEntries, $currentPageReceiptEntryIds));
+  }
+
+  public function deselectCurrentPageReceiptEntries()
+  {
+    $purchaseOrder = $this->getPurchaseOrder();
+    $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate();
+
+    $currentPageReceiptEntryIds = [];
+    foreach ($purchaseOrderItems as $item) {
+      if ($item->receiptEntry && !$item->receiptEntry->is_saved) {
+        $currentPageReceiptEntryIds[] = $item->receiptEntry->id;
+      }
+    }
+
+    // Remove current page items from selection
+    $this->selectedReceiptEntries = array_diff($this->selectedReceiptEntries, $currentPageReceiptEntryIds);
+  }
+
+  public function getSelectedCountProperty()
+  {
+    return count($this->selectedReceiptEntries);
+  }
+
+  public function getTotalUnsavedCountProperty()
+  {
+    $purchaseOrder = $this->getPurchaseOrder();
+    return $purchaseOrder->purchaseOrderItems()
+      ->whereHas('receiptEntry', function ($query) {
+        $query->where('is_saved', false);
+      })
+      ->count();
+  }
+
+  public function isReceiptEntrySelected($receiptEntryId)
+  {
+    return in_array($receiptEntryId, $this->selectedReceiptEntries);
+  }
+
+  public function deselectAllReceiptEntries()
+  {
+    $this->selectedReceiptEntries = [];
+  }
+
+  public function confirmBulkSaveReceiptEntries()
+  {
+    if (empty($this->selectedReceiptEntries)) {
+      return $this->alert('warning', 'No Selection', [
+        'position' => 'center',
+        'timer' => 3000,
+        'toast' => false,
+        'text' => 'Please select at least one receipt entry to save.',
+      ]);
+    }
+
+    return $this->alert('warning', 'Bulk Save Receipt Entries', [
+      'position' => 'center',
+      'timer' => null,
+      'toast' => false,
+      'text' => 'Are you sure you want to save the selected receipt entries?',
+      'showConfirmButton' => true,
+      'onConfirmed' => 'bulkSaveReceiptEntries',
+      'showCancelButton' => true,
+      'onDismissed' => '',
+      'confirmButtonText' => 'Yes, Save All',
+      'cancelButtonText' => 'Cancel',
+      'reverseButtons' => true,
+    ]);
+  }
+
+  public function bulkSaveReceiptEntries()
+  {
+    try {
+      DB::beginTransaction();
+
+      $savedCount = 0;
+      $errors = [];
+
+      foreach ($this->selectedReceiptEntries as $receiptEntryId) {
+        $receiptEntry = \App\Models\ReceiptEntry::find($receiptEntryId);
+
+        if (!$receiptEntry || $receiptEntry->is_saved) {
+          continue;
+        }
+
+        $sizeData = $this->bulkReceiptData[$receiptEntryId] ?? [];
+
+        try {
+          $this->processSingleReceiptEntry($receiptEntry, $sizeData);
+          $savedCount++;
+        } catch (\Exception $e) {
+          $errors[] = "Error saving receipt entry {$receiptEntry->id}: " . $e->getMessage();
+        }
+      }
+
+      DB::commit();
+
+      // Clear selections after successful save
+      $this->selectedReceiptEntries = [];
+      $this->bulkReceiptData = [];
+
+      if ($savedCount > 0) {
+        $this->emit('refreshReceiptEntry');
+
+        $message = $savedCount === 1
+          ? '1 receipt entry was saved successfully.'
+          : "{$savedCount} receipt entries were saved successfully.";
+
+        if (!empty($errors)) {
+          $message .= ' However, some entries had errors: ' . implode(', ', $errors);
+        }
+
+        return $this->alert('success', 'Bulk Save Completed', [
+          'position' => 'center',
+          'timer' => 5000,
+          'toast' => false,
+          'text' => $message,
+        ]);
+      } else {
+        return $this->alert('error', 'Bulk Save Failed', [
+          'position' => 'center',
+          'timer' => 5000,
+          'toast' => false,
+          'text' => 'No receipt entries were saved. Errors: ' . implode(', ', $errors),
+        ]);
+      }
+    } catch (\Exception $e) {
+      DB::rollBack();
+
+      return $this->alert('error', 'Bulk Save Failed', [
+        'position' => 'center',
+        'timer' => 5000,
+        'toast' => false,
+        'text' => 'An error occurred during bulk save: ' . $e->getMessage(),
+      ]);
+    }
+  }
+
+  protected function processSingleReceiptEntry($receiptEntry, $sizeData)
+  {
+    foreach ($sizeData as $sizeId => $sizeInfo) {
+      $total = $sizeInfo['total'] ?? 0;
+
+      if (empty($total) || !is_numeric($total)) {
+        $total = 0;
+      }
+
+      // Validate the size quantity
+      $this->validateReceiptEntrySize($receiptEntry, $sizeId, $total);
+
+      $selectedSize = $receiptEntry->sizes()->where('sizes.id', $sizeId)->first();
+
+      if ($selectedSize) {
+        if ($selectedSize->pivot->total > $total) {
+          $receiptEntry->received_quantity -= $selectedSize->quantity
+            * ($selectedSize->pivot->total - $total);
+        } elseif ($selectedSize->pivot->total < $total) {
+          $receiptEntry->received_quantity += $selectedSize->quantity
+            * ($total - $selectedSize->pivot->total);
+        }
+
+        $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
+          - $receiptEntry->received_quantity;
+
+        $selectedSize->pivot->total = $total;
+        $selectedSize->pivot->save();
+      } elseif ($sizeId === 'piece') {
+        $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $total;
+        $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
+          - $receiptEntry->received_quantity;
+      }
+
+      $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
+      $receiptEntry->purchaseOrderItem->save();
+    }
+
+    // Mark receipt entry as completed if no received quantity
+    if (!$receiptEntry->received_quantity) {
+      $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+      $purchaseOrderItem->state = \App\Enums\PurchaseOrderItemState::COMPLETED;
+      $purchaseOrderItem->save();
+    }
+
+    $receiptEntry->is_saved = true;
+    $receiptEntry->save();
+  }
+
+  protected function validateReceiptEntrySize($receiptEntry, $sizeId, $total)
+  {
+    if ($total < 0) {
+      throw new \Exception('The received quantity must be greater or equal to zero.');
+    }
+
+    if (!preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $total) && !is_numeric($total)) {
+      throw new \Exception('The received quantity must be a number.');
+    }
+
+    $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+    $size = $purchaseOrderItem->sizes()->where('sizes.id', $sizeId)->first();
+
+    if (($size && $total > $size->pivot->total)
+      || ($sizeId == 'piece' && $total > $purchaseOrderItem->piece_quantity)
+    ) {
+      // This is just a warning, not an error - allow saving but log it
+      Log::info("Receipt entry {$receiptEntry->id} has received quantity greater than ordered quantity for size {$sizeId}");
+    }
   }
 
   public function setInvoiceNumber($value)
@@ -442,6 +697,6 @@ class ReceiptEntry extends Component
       'supportingFiles',
       'hasNoReceiptEntryInventory',
       'hasNoPayable'
-    ));
+    ))->with('selectedReceiptEntries', $this->selectedReceiptEntries);
   }
 }
