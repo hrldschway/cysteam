@@ -114,17 +114,19 @@ class Form extends ModalComponent
 
   public function updatedSelectedItem($value)
   {
-    $supplierItem = SupplierItem::whereItemId($value)
+    if ($supplierItem = SupplierItem::whereItemId($value)
       ->when($this->selectedSupplier, fn($query) => $query->whereSupplierId($this->selectedSupplier))
-      ->orderBy('price')->first();
-    $this->itemSizes = $supplierItem->item->sizes;
-    $this->selectedSupplier = $supplierItem->supplier_id;
-    $this->supplierItemPrice = $supplierItem->price;
-    $this->isDiscountRate = $supplierItem->is_discount_rate;
-    $this->getDiscountRate();
-    $this->calculateDiscountedPrice();
-    $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
-    $this->selectedSupplierItemId = $supplierItem->id;
+      ->orderBy('price')->first()
+    ) {
+      $this->itemSizes = $supplierItem->item->sizes;
+      $this->selectedSupplier = $supplierItem->supplier_id;
+      $this->supplierItemPrice = $supplierItem->price;
+      $this->isDiscountRate = $supplierItem->is_discount_rate;
+      $this->getDiscountRate();
+      $this->calculateDiscountedPrice();
+      $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
+      $this->selectedSupplierItemId = $supplierItem->id;
+    }
   }
 
   public function updatedSelectedSupplier($value)
