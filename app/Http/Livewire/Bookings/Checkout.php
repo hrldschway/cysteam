@@ -31,7 +31,7 @@ class Checkout extends Component
 
     public $change = null;
 
-    public $transactionType = CartPaymentType::CASH;
+    public $transactionType = CartPaymentType::CREDIT;
 
     public $sessionMessage = null;
 

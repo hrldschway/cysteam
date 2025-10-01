@@ -20,9 +20,9 @@
                         </div>
                     </div>
                 </div>
-                <div wire:loading class="col-md-12 my-3">
+                <div wire:loading class="col-md-12 mt-8">
                     <div class="w-100 d-flex justify-content-center align-items-center">
-                        <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                        <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                         <span class="text-dark-75 text-xl">Loading...</span>
                     </div>
                 </div>

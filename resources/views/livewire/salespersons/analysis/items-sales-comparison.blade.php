@@ -87,109 +87,111 @@
                     </div>
                 </div>
             </div>
-            <div wire:loading class="col-md-12 my-3">
+            <div wire:loading class="col-md-12 mt-8">
                 <div class="w-100 d-flex justify-content-center align-items-center">
-                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
             @if ($consolidatedItems->isNotEmpty())
-                @switch($overviewDisplay)
-                    @case('trimestral-item-activities')
-                        <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                            <thead>
-                                <th class="text-left">
-                                    Item
-                                </th>
-                                <th class="text-center">
-                                    {{ date('F', strtotime($last3Month)) }}
-                                </th>
-                                <th class="text-center">
-                                    {{ date('F', strtotime($last2Month)) }}
-                                </th>
-                                <th class="text-center">
-                                    {{ date('F', strtotime($lastMonth)) }}
-                                </th>
-                                <th class="text-center">
-                                    {{ date('F', strtotime($currentMonth)) }}
-                                </th>
-                            
-                            </thead>
-                            <tbody>
-                                @foreach ($consolidatedItems as $item)
-                                    <tr>
-                                        <td title="{{ $item->name }}" data-toggle="tooltip" class="text-truncate text-left" style="max-width: 200px">
-                                            <a href="{{ route('items.show', $item->id) }}">
-                                                {{ $item->name }}
-                                            </a>
-                                        </td>
-                                        <td class="text-center @if ($sortField == 'last_3_months_sold') bg-light-success text-success @endif">
-                                            {{ number_format($item->last_3_months_sold, 2) }}
-                                        </td>
-                                        <td class="text-center @if ($sortField == 'last_2_months_sold') bg-light-success text-success @endif">
-                                            {{ number_format($item->last_2_months_sold, 2) }}
-                                        </td>
-                                        <td class="text-center @if ($sortField == 'last_month_sold') bg-light-success text-success @endif">
-                                            {{ number_format($item->last_month_sold, 2) }}
-                                        </td>
-                                        <td class="text-center @if ($sortField == 'current_month_sold') bg-light-success text-success @endif">
-                                            {{ number_format($item->current_month_sold, 2) }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    @break
-                    @case('weekly-item-activities')
-                        <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                            <thead>
-                                <th>
-                                    Item
-                                </th>
-                                <th class="whitespace-no-wrap">
-                                    1st Week
-                                </th>
-                                <th class="whitespace-no-wrap">
-                                    2nd Week
-                                </th>
-                                <th class="whitespace-no-wrap">
-                                    3rd Week
-                                </th>
-                                <th class="whitespace-no-wrap">
-                                    4th Week
-                                </th>
-                            </thead>
-                            <tbody>
-                                @foreach ($consolidatedItems as $item)
-                                    <tr>
-                                        <td>
-                                            <a href="{{ route('items.show', $item->id) }}">
-                                                {{ $item->name }}
-                                            </a>
-                                        </td>
-                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week1_total_quantity' || $weeklySortField == 'week1_total_sales') bg-light-success text-success @endif">
-                                            {{ number_format($item->week1_total_quantity) }} - (@money($item->week1_total_sales, 'PHP'))
-                                        </td>
-                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week2_total_quantity' || $weeklySortField == 'week2_total_sales') bg-light-success text-success @endif">
-                                            {{ number_format($item->week2_total_quantity) }} - (@money($item->week2_total_sales, 'PHP'))
-                                        </td>
-                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week3_total_quantity' || $weeklySortField == 'week3_total_sales') bg-light-success text-success @endif">
-                                            {{ number_format($item->week3_total_quantity) }} - (@money($item->week3_total_sales, 'PHP'))
-                                        </td>
-                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week4_total_quantity' || $weeklySortField == 'week4_total_sales') bg-light-success text-success @endif">
-                                            {{ number_format($item->week4_total_quantity) }} - (@money($item->week4_total_sales, 'PHP'))
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    @break
-                @endswitch 
-                @if(method_exists($consolidatedItems, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $consolidatedItems->links() }}
-                    </div>
-                @endif
+                <div wire:loading.remove>
+                    @switch($overviewDisplay)
+                        @case('trimestral-item-activities')
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                                <thead>
+                                    <th class="text-left">
+                                        Item
+                                    </th>
+                                    <th class="text-center">
+                                        {{ date('F', strtotime($last3Month)) }}
+                                    </th>
+                                    <th class="text-center">
+                                        {{ date('F', strtotime($last2Month)) }}
+                                    </th>
+                                    <th class="text-center">
+                                        {{ date('F', strtotime($lastMonth)) }}
+                                    </th>
+                                    <th class="text-center">
+                                        {{ date('F', strtotime($currentMonth)) }}
+                                    </th>
+                                
+                                </thead>
+                                <tbody>
+                                    @foreach ($consolidatedItems as $item)
+                                        <tr>
+                                            <td title="{{ $item->name }}" data-toggle="tooltip" class="text-truncate text-left" style="max-width: 200px">
+                                                <a href="{{ route('items.show', $item->id) }}">
+                                                    {{ $item->name }}
+                                                </a>
+                                            </td>
+                                            <td class="text-center @if ($sortField == 'last_3_months_sold') bg-light-success text-success @endif">
+                                                {{ formattedNumber($item->last_3_months_sold, 3) }}
+                                            </td>
+                                            <td class="text-center @if ($sortField == 'last_2_months_sold') bg-light-success text-success @endif">
+                                                {{ formattedNumber($item->last_2_months_sold, 3) }}
+                                            </td>
+                                            <td class="text-center @if ($sortField == 'last_month_sold') bg-light-success text-success @endif">
+                                                {{ formattedNumber($item->last_month_sold, 3) }}
+                                            </td>
+                                            <td class="text-center @if ($sortField == 'current_month_sold') bg-light-success text-success @endif">
+                                                {{ formattedNumber($item->current_month_sold, 3) }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        @break
+                        @case('weekly-item-activities')
+                            <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                                <thead>
+                                    <th>
+                                        Item
+                                    </th>
+                                    <th class="whitespace-no-wrap">
+                                        1st Week
+                                    </th>
+                                    <th class="whitespace-no-wrap">
+                                        2nd Week
+                                    </th>
+                                    <th class="whitespace-no-wrap">
+                                        3rd Week
+                                    </th>
+                                    <th class="whitespace-no-wrap">
+                                        4th Week
+                                    </th>
+                                </thead>
+                                <tbody>
+                                    @foreach ($consolidatedItems as $item)
+                                        <tr>
+                                            <td>
+                                                <a href="{{ route('items.show', $item->id) }}">
+                                                    {{ $item->name }}
+                                                </a>
+                                            </td>
+                                            <td class="whitespace-no-wrap  @if ($weeklySortField == 'week1_total_quantity' || $weeklySortField == 'week1_total_sales') bg-light-success text-success @endif">
+                                                {{ number_format($item->week1_total_quantity) }} - (@money($item->week1_total_sales, 'PHP'))
+                                            </td>
+                                            <td class="whitespace-no-wrap  @if ($weeklySortField == 'week2_total_quantity' || $weeklySortField == 'week2_total_sales') bg-light-success text-success @endif">
+                                                {{ number_format($item->week2_total_quantity) }} - (@money($item->week2_total_sales, 'PHP'))
+                                            </td>
+                                            <td class="whitespace-no-wrap  @if ($weeklySortField == 'week3_total_quantity' || $weeklySortField == 'week3_total_sales') bg-light-success text-success @endif">
+                                                {{ number_format($item->week3_total_quantity) }} - (@money($item->week3_total_sales, 'PHP'))
+                                            </td>
+                                            <td class="whitespace-no-wrap  @if ($weeklySortField == 'week4_total_quantity' || $weeklySortField == 'week4_total_sales') bg-light-success text-success @endif">
+                                                {{ number_format($item->week4_total_quantity) }} - (@money($item->week4_total_sales, 'PHP'))
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        @break
+                    @endswitch 
+                    @if(method_exists($consolidatedItems, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $consolidatedItems->links() }}
+                        </div>
+                    @endif
+                </div>
             @else
                 <div class="w-100 d-flex justify-content-center">
                     <div class="d-flex flex-col align-items-center">
