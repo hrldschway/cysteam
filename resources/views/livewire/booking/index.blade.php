@@ -329,9 +329,9 @@
                                             @if ($booking->salesperson)
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('salespersons.dashboard', $booking->salesperson->id) }}">
                                                             {{ $booking->salesperson->user->name }}
-                                                        </span>
+                                                        </a>
                                                     </div>
                                                 </div>
                                             @endif
