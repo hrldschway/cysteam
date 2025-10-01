@@ -54,7 +54,7 @@ class Details extends Component
     {
         try {
             DB::beginTransaction();
-                $prefix = (env('COMPANY_ABBREVIATION') ? env('COMPANY_ABBREVIATION') : 'CYSTM');
+                $prefix = (companyDetails('abbreviation') ? companyDetails('abbreviation') : 'CYSTM');
 
                 $purchaseRequest = $this->purchaseRequest;
                 $purchaseRequest->state = PurchaseRequestState::getValue('APPROVED');
