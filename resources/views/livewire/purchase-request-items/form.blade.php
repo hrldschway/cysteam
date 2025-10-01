@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                {{ $purchaseRequestItemId ? 'Update' : 'Add' }} 
+                {{ $purchaseRequestItemId ? 'Update' : 'Add' }}
                 Item
             </h3>
         </div>
@@ -15,11 +15,15 @@
                     <label class="block text-gray-700 text-sm font-bold mb-1">
                         Items
                     </label>
-        
+
                     <div class="d-flex align-items-center flex-nowrap input-group">
-                        @if($purchaseRequestItemId)
-                            <span class="form-control" data-title="{{ $purchaseRequestItem->item->name }} @if($purchaseRequestItem->item->brand) ({{ $purchaseRequestItem->item->brand->name }}) @endif" data-toggle="tooltip">
-                               {{ $purchaseRequestItem->item->name }} @if($purchaseRequestItem->item->brand) ({{ $purchaseRequestItem->item->brand->name }}) @endif
+                        @if ($purchaseRequestItemId && $purchaseRequestItem)
+                            <span class="form-control"
+                                data-title="{{ $purchaseRequestItem->item->name ?? '' }} @if ($purchaseRequestItem->item && $purchaseRequestItem->item->brand) ({{ $purchaseRequestItem->item->brand->name }}) @endif"
+                                data-toggle="tooltip">
+                                {{ $purchaseRequestItem->item->name ?? '' }} @if ($purchaseRequestItem->item && $purchaseRequestItem->item->brand)
+                                    ({{ $purchaseRequestItem->item->brand->name }})
+                                @endif
                             </span>
                         @else
                             <div wire:ignore class="w-100">
@@ -28,9 +32,12 @@
                                 </select>
                             </div>
                         @endif
-                        @if($selectedItem)
+                        @if ($selectedItem)
                             <div class="input-group-append">
-                                <span wire:click="$emit('openModal', 'purchase-request-items.item-details', {{ json_encode(['itemId' => $selectedItem]) }})" class="input-group-text cursor-pointer" data-toggle="tooltip" title="View item details">
+                                <span
+                                    wire:click="$emit('openModal', 'purchase-request-items.item-details', {{ json_encode(['itemId' => $selectedItem]) }})"
+                                    class="input-group-text cursor-pointer" data-toggle="tooltip"
+                                    title="View item details">
                                     <span class="text-dark-50 font-weight-bolder">
                                         <i class="fa fa-info-circle text-primary"></i>
                                     </span>
@@ -38,63 +45,66 @@
                             </div>
                         @endif
                     </div>
-        
+
                     @error('selectedItem')
                         <span class="text-red-500">
                             {{ $message }}
                         </span>
                     @enderror
                 </div>
-        
+
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-1">
                         Supplier with Price
                     </label>
-        
+
                     <div wire:ignore class="d-flex">
                         <select wire:model="selectedSupplier" class="form-control" id="supplier-select">
-                            <option value="" @if ($selectedItem || object_get($purchaseRequestItem, 'item_id', false)) disabled @endif>Select a supplier.</option>
-                            @foreach ($supplierItems as $supplierItem)
-                                <option value="{{ $supplierItem->supplier_id }}" @if (object_get($purchaseRequestItem, 'supplier_id', 0) == $supplierItem->id)
-                                    selected
-                            @endif>
-                            {{ ucwords(object_get($supplierItem->supplier, 'name', null)) }}
-                            - @money($supplierItem->price, 'PHP')
+                            <option value="" @if ($selectedItem || object_get($purchaseRequestItem, 'item_id', false)) disabled @endif>
+                                Select a supplier.
                             </option>
+                            @foreach ($supplierItems as $supplierItem)
+                                <option value="{{ $supplierItem->supplier_id }}"
+                                    @if (($purchaseRequestItem->supplier_id ?? 0) == $supplierItem->supplier_id) selected @endif>
+                                    {{ ucwords($supplierItem->supplier->name ?? 'Unknown Supplier') }}
+                                    - @money($supplierItem->price, 'PHP')
+                                </option>
                             @endforeach
                         </select>
                     </div>
-        
+
                     @error('selectedSupplier')
                         <span class="text-red-500">
                             {{ $message }}
                         </span>
                     @enderror
                 </div>
-        
+
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-1">
                         Select Sizes
                     </label>
-        
+
                     <div class="d-flex">
                         <select class="form-control" id="size-select">
-                            <option value="" disabled selected @if (($selectedItem && $selectedSupplier) || object_get($purchaseRequestItem, 'item_id', false)) disabled @endif>Select a size.</option>
+                            <option value="" disabled selected @if (($selectedItem && $selectedSupplier) || object_get($purchaseRequestItem, 'item_id', false)) disabled @endif>
+                                Select a size.
+                            </option>
                             @foreach ($sizes as $size)
                                 <option value="{{ $size->id }}">
-                                    {{ ucwords(object_get($size, 'name', null)) }}
+                                    {{ ucwords($size->name ?? 'Unknown Size') }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
-        
+
                     @error('selectedSize')
                         <span class="text-red-500">
                             {{ $message }}
                         </span>
                     @enderror
                 </div>
-                
+
                 <div class="table-responsive">
                     <table class="table">
                         <thead>
@@ -110,7 +120,7 @@
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
                                             <span>
-                                                {{ object_get(App\Models\Size::find($selectedSize['id']), 'name', null) }}
+                                                {{ App\Models\Size::find($selectedSize['id'])->name ?? 'Unknown Size' }}
                                             </span>
                                         </div>
                                     </td>
@@ -118,7 +128,8 @@
                                         <a wire:click="decreaseSelectedSize({{ $selectedSize['id'] }})"
                                             class="btn btn-xs btn-light-success btn-icon mr-2" data-element="button"
                                             data-item="1">
-                                            <div wire:loading wire:target="decreaseSelectedSize({{ $selectedSize['id'] }})">
+                                            <div wire:loading
+                                                wire:target="decreaseSelectedSize({{ $selectedSize['id'] }})">
                                                 <i class="spinner-border spinner-border-sm"></i>
                                             </div>
                                             <div wire:loading.remove
@@ -129,12 +140,15 @@
                                         <span class="mr-2 font-weight-bolder">
                                             <input
                                                 wire:change="manualSelectedSize($event.target.value, {{ $selectedSize['id'] }})"
-                                                wire:model="selectedSizes.{{ $selectedSize['id'] }}.total" type="text"
-                                                style="width: 30px;" class="text-center" data-element="input">
+                                                wire:model="selectedSizes.{{ $selectedSize['id'] }}.total"
+                                                type="text" style="width: 30px;" class="text-center"
+                                                data-element="input">
                                         </span>
                                         <a wire:click="increaseSelectedSize({{ $selectedSize['id'] }})"
-                                            class="btn btn-xs btn-light-success btn-icon" data-element="button" data-item="1">
-                                            <div wire:loading wire:target="increaseSelectedSize({{ $selectedSize['id'] }})">
+                                            class="btn btn-xs btn-light-success btn-icon" data-element="button"
+                                            data-item="1">
+                                            <div wire:loading
+                                                wire:target="increaseSelectedSize({{ $selectedSize['id'] }})">
                                                 <i class="spinner-border spinner-border-sm"></i>
                                             </div>
                                             <div wire:loading.remove
@@ -149,14 +163,15 @@
                                             <div wire:loading wire:target="detachSize({{ $selectedSize['id'] }})">
                                                 <i class="spinner-border spinner-border-sm"></i>
                                             </div>
-                                            <div wire:loading.remove wire:target="detachSize({{ $selectedSize['id'] }})">
+                                            <div wire:loading.remove
+                                                wire:target="detachSize({{ $selectedSize['id'] }})">
                                                 <i class="ki ki-close icon-xs"></i>
                                             </div>
                                         </a>
                                     </td>
                                 </tr>
                             @endforeach
-        
+
                             <tr class="item-wrapper" style="border-bottom: 0">
                                 <td class="align-middle">
                                     <div class="d-inline-flex flex-column">
@@ -165,7 +180,8 @@
                                 </td>
                                 <td class="text-center align-middle">
                                     <a wire:click="decreaseSelectedSize('piece')"
-                                        class="btn btn-xs btn-light-success btn-icon mr-2" data-element="button" data-item="1">
+                                        class="btn btn-xs btn-light-success btn-icon mr-2" data-element="button"
+                                        data-item="1">
                                         <div wire:loading wire:target="decreaseSelectedSize('piece')">
                                             <i class="spinner-border spinner-border-sm"></i>
                                         </div>
@@ -175,11 +191,12 @@
                                     </a>
                                     <span class="mr-2 font-weight-bolder">
                                         <input wire:change="manualSelectedSize($event.target.value, 'piece')"
-                                            wire:model="quantityByPiece" type="text" style="width: 30px;" class="text-center"
-                                            data-element="input">
+                                            wire:model="quantityByPiece" type="text" style="width: 30px;"
+                                            class="text-center" data-element="input">
                                     </span>
-                                    <a wire:click="increaseSelectedSize('piece')" class="btn btn-xs btn-light-success btn-icon"
-                                        data-element="button" data-item="1">
+                                    <a wire:click="increaseSelectedSize('piece')"
+                                        class="btn btn-xs btn-light-success btn-icon" data-element="button"
+                                        data-item="1">
                                         <div wire:loading wire:target="increaseSelectedSize('piece')">
                                             <i class="spinner-border spinner-border-sm"></i>
                                         </div>
@@ -193,10 +210,12 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="block text-gray-700 text-sm font-bold">Total Quantity:</span>
-            
+                    <span class="block text-gray-700 text-sm font-bold">
+                        Total Quantity:
+                    </span>
+
                     <span class="font-weight-bold">
                         {{ AttributeAccessor::format_quantity($totalQuantity) }}
                     </span>
@@ -204,10 +223,11 @@
             </div>
             <div style="border-right: 1px solid #eee"></div>
             <div class="col-md-6 pl-4 pr-0">
-                @if($selectedItem)
+                @if ($selectedItem)
                     @include('livewire.purchase-request-items.insights.form-item-insights')
                     <div class="d-flex justify-content-center w-100 mt-2">
-                        <button wire:click="$emit('openModal', 'purchase-request-items.item-details', {{ json_encode(['itemId' => $selectedItem]) }})"
+                        <button
+                            wire:click="$emit('openModal', 'purchase-request-items.item-details', {{ json_encode(['itemId' => $selectedItem]) }})"
                             class="btn btn-sm btn-light">
                             See more...
                         </button>
@@ -217,20 +237,27 @@
         </div>
 
         <div class="bg-white-50 flex justify-end">
-            <span class="flex w-full rounded-md mt-0 w-auto">
+            <span class="flex rounded-md mt-0 w-auto">
                 <button wire:click="$emit('closeModal')" type="button"
                     class="inline-flex justify-center w-full rounded-md bg-red-500 text-md px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                     Close
                 </button>
             </span>
 
-            <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+            <span class="flex rounded-md ml-3 w-auto">
+                <button wire:click.prevent="save"
+                    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                    wire:loading.attr="disabled" wire:target="save">
                     <div class="d-flex align-items-center">
-                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                        <span wire:loading wire:target="save">Saving...</span>
+                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2"
+                            role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="save">
+                            Saving...
+                        </span>
                     </div>
-                    <span wire:loading.remove wire:target="save">Save</span>
+                    <span wire:loading.remove wire:target="save">
+                        Save
+                    </span>
                 </button>
             </span>
         </div>
@@ -247,10 +274,9 @@
             $('#item-select').select2({
                 placeholder: 'Select an item.',
                 width: "100%",
-                allowClear: true,
                 ajax: {
                     url: "{{ route('purchaseRequestItems.items', $purchaseRequestId) }}",
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1,
@@ -258,7 +284,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {
@@ -294,4 +320,3 @@
         }
     });
 </script>
-
