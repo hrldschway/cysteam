@@ -42,6 +42,15 @@ class SalespersonController extends Controller
         return view('salesperson.show', compact('salesperson'));
     }
 
+    public function total(Request $request, Salesperson $salesperson)
+    {
+        // return the query builder so callers can chain aggregate methods like sum() or count()
+        return DB::table('carts')
+            ->where('state', '=', 'Completed')
+            ->where('carts.salesperson_id', $salesperson->id)
+            ->whereBetween('carts.receipt_date', [$request->start . ' 00:00:00', $request->end . ' 23:59:59']);
+    }
+
     public function dashboard(Request $request, Salesperson $salesperson)
     {
         $popularItems = $this->popularAndUnpopularItems($request, $salesperson->id)->orderByDesc('quantity')->take(10)->get();
@@ -90,6 +99,42 @@ class SalespersonController extends Controller
             ->groupBy('payment_type')
             ->get();
 
+        // Total sales amount (sum of total_sales) for the selected range
+        $totalSales = $this->total($request, $salesperson)->sum('total_sales');
+        $totalTransactions = $this->total($request, $salesperson)->count();
+
+        // Monthly transactions comparison for current and previous year
+        $now = Carbon::now();
+        $currentYear = $now->year;
+        $previousYear = $now->copy()->subYear()->year;
+
+        $months = collect(range(1, 12))->map(function ($m) {
+            return str_pad($m, 2, '0', STR_PAD_LEFT);
+        })->toArray();
+
+        $currentYearMonthly = [];
+        $previousYearMonthly = [];
+
+        foreach ($months as $month) {
+            $startCurrent = "$currentYear-$month-01";
+            $endCurrent = date('Y-m-t', strtotime($startCurrent));
+
+            $startPrevious = "$previousYear-$month-01";
+            $endPrevious = date('Y-m-t', strtotime($startPrevious));
+
+            $currentYearMonthly[] = (float) DB::table('carts')
+                ->where('state', 'Completed')
+                ->where('carts.salesperson_id', $salesperson->id)
+                ->whereBetween('carts.receipt_date', [$startCurrent . ' 00:00:00', $endCurrent . ' 23:59:59'])
+                ->sum('total_sales');
+
+            $previousYearMonthly[] = (float) DB::table('carts')
+                ->where('state', 'Completed')
+                ->where('carts.salesperson_id', $salesperson->id)
+                ->whereBetween('carts.receipt_date', [$startPrevious . ' 00:00:00', $endPrevious . ' 23:59:59'])
+                ->sum('total_sales');
+        }
+
         return view('salesperson.details.dashboard', 
             compact(
                 'salesperson', 'popularItems', 
@@ -97,7 +142,9 @@ class SalespersonController extends Controller
                 'lastMonth', 'last2Month',
                 'last3Month', 'currentMonthSales',
                 'lastMonthSales', 'last2MonthsSales',
-                'last3MonthsSales', 'paymentTypes'
+                'last3MonthsSales', 'paymentTypes', 
+                'totalSales', 'totalTransactions',
+                'currentYearMonthly', 'previousYearMonthly'
             ));
     }
 
