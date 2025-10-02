@@ -45,10 +45,10 @@
                                     <tr>
                                         <th>Name</th>
                                         <th>Description</th>
-                                        <th>{{ date('F', strtotime($currentMonth)) }}</th>
-                                        <th>{{ date('F', strtotime($lastMonth)) }}</th>
-                                        <th>{{ date('F', strtotime($last2Month)) }}</th>
                                         <th>{{ date('F', strtotime($last3Month)) }}</th>
+                                        <th>{{ date('F', strtotime($last2Month)) }}</th>
+                                        <th>{{ date('F', strtotime($lastMonth)) }}</th>
+                                        <th>{{ date('F', strtotime($currentMonth)) }}</th>
                                         <th>Total Sales</th>
                                         <th></th>
                                     </tr>
@@ -71,13 +71,7 @@
 
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($salesperson->current_month_sales ?? 0, 'PHP')
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($salesperson->last_month_sales ?? 0, 'PHP')
+                                                @money($salesperson->last_3_months_sales ?? 0, 'PHP')
                                             </span>
                                         </td>
 
@@ -89,7 +83,13 @@
 
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($salesperson->last_3_months_sales ?? 0, 'PHP')
+                                                @money($salesperson->last_month_sales ?? 0, 'PHP')
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($salesperson->current_month_sales ?? 0, 'PHP')
                                             </span>
                                         </td>
 
