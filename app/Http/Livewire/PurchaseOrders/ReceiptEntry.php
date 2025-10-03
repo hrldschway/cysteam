@@ -13,6 +13,7 @@ use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntryInventory;
+use App\Services\Purchases\PurchaseOrderService;
 use App\Traits\GeneralInventorable;
 use App\Traits\DiscountTrait;
 use App\Traits\Document\ExportDocument;
@@ -135,17 +136,16 @@ class ReceiptEntry extends Component
       ->doesntExist() && !$purchaseOrder->is_finalized;
   }
 
-  public function finalizeReceiptEntries()
+  public function finalizeReceiptEntries(PurchaseOrderService $purchaseOrderService)
   {
     $purchaseOrder = $this->getPurchaseOrder();
 
     if ($this->isFinalizable) {
       $this->calculatePurchaseDiscounts($purchaseOrder);
-
+      $purchaseOrderService->calculatePurchaseOrderPayableAmount($purchaseOrder);
       $purchaseOrder->is_finalized = true;
       $purchaseOrder->save();
 
-      // Refresh child components to show updated buttons
       $this->emit('refreshReceiptEntry');
 
       return $this->alert('success', "Finalized successfully", [
