@@ -132,6 +132,16 @@
                                         </td>
                                     </tr>
 
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Receipt Inventory Amount</span>
+                                        </td>
+
+                                        <td>
+                                            @money($purchaseOrder->receipt_inventory_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
                                     @if ($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                         <tr>
                                             <td style="width: 25%;">

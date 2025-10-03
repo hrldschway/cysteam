@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Modal\PurchaseOrder;
 
 use App\Models\PurchaseOrder;
+use App\Services\Purchases\PurchaseOrderService;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -42,18 +43,25 @@ class ReceiptEntrySubmit extends ModalComponent
     $this->validateOnly($propertyName);
   }
 
-  public function submitPayableTransaction()
+  public function submitPayableTransaction(PurchaseOrderService $purchaseOrderService)
   {
     if ($purchaseOrder = $this->getPurchaseOrder()) {
-      DB::transaction(function () use ($purchaseOrder) {
-        $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at, null, null, $this->invoiceAt, $this->invoiceNo);
-
-        $insertBatch = object_get($purchaseOrder, 'receipt_entry_inventories_latest_batch', 0) + 1;
-        DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
-          ->update(['batch' => $insertBatch]);
-
-        $purchaseOrder->payable_amount += $this->totalAmount;
-        $purchaseOrder->save();
+      DB::transaction(function () use ($purchaseOrder, $purchaseOrderService) {
+        $this->createPayableTransaction(
+          $purchaseOrder,
+          $purchaseOrder->supplier->payable->id,
+          $this->totalAmount,
+          'add',
+          $purchaseOrder->due_date_at,
+          null,
+          null,
+          $this->invoiceAt,
+          $this->invoiceNo
+        );
+        $purchaseOrderService->updateReceiptInventoryAmount(
+          $purchaseOrder,
+          $this->totalAmount
+        );
       });
 
       session()->flash('status', 'The current batch of purchase order items has been added to payable.');
