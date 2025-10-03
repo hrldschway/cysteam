@@ -6,6 +6,7 @@ use App\Console\Commands\FirestoreGetNotServedItems;
 use App\Console\Commands\GeneratePurchaseRequest;
 use App\Console\Commands\ItemExpiration;
 use App\Console\Commands\LowStocksMonitoring;
+use App\Console\Commands\RecalculatePurchaseOrderPayableAmounts;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -19,7 +20,8 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         GeneratePurchaseRequest::class,
         ItemExpiration::class,
-        LowStocksMonitoring::class
+        LowStocksMonitoring::class,
+        RecalculatePurchaseOrderPayableAmounts::class
     ];
 
     /**
