@@ -67,6 +67,9 @@ class PurchaseOrderService
       ->selectRaw('SUM(purchase_order_items.discounted_price * receipt_entries.received_quantity) as total_payable')
       ->value('total_payable') ?? 0;
 
+    // Round to 2 decimal places to match database precision
+    $payableAmount = round($payableAmount, 2);
+
     $purchaseOrder->update(['payable_amount' => $payableAmount]);
 
     return $purchaseOrder;
