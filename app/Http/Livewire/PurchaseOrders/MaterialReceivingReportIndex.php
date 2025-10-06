@@ -6,11 +6,9 @@ use App\Enums\CompanyDetailType;
 use App\Enums\PurchaseOrderDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
-use App\Models\Payable;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntryInventory;
-use App\Models\Supplier;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -29,6 +27,11 @@ class MaterialReceivingReportIndex extends Component
   public $preparedBy, $checkedBy, $approvedBy;
   public $bankName, $checkNumber, $mrrNumber;
 
+  // Cache properties to avoid repeated queries
+  protected $purchaseOrder;
+  protected $receiptEntryInventoriesCache = [];
+  protected $companyDetails;
+
   protected function getListeners()
   {
     return [
@@ -40,87 +43,173 @@ class MaterialReceivingReportIndex extends Component
     ];
   }
 
+  public function printReport()
+  {
+    // Store the data in session to avoid URL exposure
+    session([
+      'mrr_print_data' => [
+        'purchaseOrderId' => $this->purchaseOrderId,
+        'batchNumber' => $this->selectedBatchNumber,
+        'remarks' => $this->remarks,
+        'endUser' => $this->endUser,
+        'preparedBy' => $this->preparedBy,
+        'checkedBy' => $this->checkedBy,
+        'approvedBy' => $this->approvedBy,
+      ]
+    ]);
+
+    // Use JavaScript to open in new tab to avoid losing current page state
+    $this->dispatchBrowserEvent('open-print-window', [
+      'url' => route('purchaseOrders.printMaterialReceivingReport', [
+        'purchaseOrder' => $this->purchaseOrderId,
+        'batchNumber' => $this->selectedBatchNumber
+      ])
+    ]);
+  }
+
   protected function getPurchaseOrder()
   {
-    return PurchaseOrder::with(['supplier', 'purchaseOrderItems.item'])
-      ->find($this->purchaseOrderId);
+    if (!$this->purchaseOrder) {
+      $this->purchaseOrder = PurchaseOrder::with(['supplier', 'purchaseOrderItems.item'])
+        ->find($this->purchaseOrderId);
+    }
+    return $this->purchaseOrder;
+  }
+
+  protected function getCompanyDetails()
+  {
+    if (!$this->companyDetails) {
+      // Cache all company details in one query to avoid multiple database hits
+      $this->companyDetails = CompanyDetail::whereIn('type', [
+        CompanyDetailType::LOGO(),
+        CompanyDetailType::ADDRESS(),
+        CompanyDetailType::TELEPHONE_NO(),
+        CompanyDetailType::MOBILE_NO(),
+        CompanyDetailType::EMAIL(),
+        PurchaseOrderDetailType::PREPARED_BY(),
+        PurchaseOrderDetailType::CHECKED_BY(),
+        PurchaseOrderDetailType::REQUESTED_BY(),
+        PurchaseOrderDetailType::APPROVED_BY(),
+        ReceiptDetailType::FOOT_NOTE(),
+      ])->get()->keyBy(function ($item) {
+        return (string) $item->type;
+      });
+    }
+    return $this->companyDetails;
   }
 
   protected function getBatchNumbers()
   {
-    $batchNumbers = collect([null]);
-    if ($this->purchaseOrderId) {
-      try {
-        $batchNumbers = ReceiptEntryInventory::select('batch')
-          ->distinct()
-          ->whereHas('purchaseOrderItem', function ($query) {
-            $query->where('purchase_order_id', $this->purchaseOrderId);
-          })
-          ->pluck('batch')
-          ->filter();
+    if (!$this->batchNumbers || $this->batchNumbers->isEmpty()) {
+      if ($this->purchaseOrderId) {
+        try {
+          $batchNumbers = ReceiptEntryInventory::select('batch')
+            ->distinct()
+            ->whereHas('purchaseOrderItem', function ($query) {
+              $query->where('purchase_order_id', $this->purchaseOrderId);
+            })
+            ->pluck('batch')
+            ->filter();
 
-        if ($batchNumbers->isEmpty()) {
-          $batchNumbers = collect([1]);
+          $this->batchNumbers = $batchNumbers->isEmpty() ? collect([1]) : $batchNumbers;
+        } catch (\Exception $e) {
+          $this->batchNumbers = collect([1]);
         }
-      } catch (\Exception $e) {
-        $batchNumbers = collect([1]);
+      } else {
+        $this->batchNumbers = collect([null]);
       }
     }
-    return $batchNumbers;
+    return $this->batchNumbers;
   }
 
   protected function getReceiptEntryInventories()
   {
-    if ($purchaseOrder = $this->getPurchaseOrder()) {
-      $query = ReceiptEntryInventory::select('id', 'item_id', 'quantity', 'purchase_price', 'batch', 'has_inventory', 'mrr_number', 'received_at')
-        ->selectRaw('(purchase_price * quantity) as total_amount')
-        ->with('item:id,name')
-        ->whereHas('purchaseOrderItem', function ($query) {
-          $query->where('purchase_order_id', $this->purchaseOrderId);
-        });
+    // Cache the results to avoid repeated queries
+    $cacheKey = "receipt_entries_{$this->purchaseOrderId}_{$this->selectedBatchNumber}";
 
-      if ($this->selectedBatchNumber) {
-        $query->where('has_inventory', true)
-          ->where('batch', $this->selectedBatchNumber);
+    if (!isset($this->receiptEntryInventoriesCache[$cacheKey])) {
+
+      if ($purchaseOrder = $this->getPurchaseOrder()) {
+        $query = ReceiptEntryInventory::select([
+          'receipt_entry_inventories.id',
+          'receipt_entry_inventories.item_id',
+          'receipt_entry_inventories.quantity',
+          'receipt_entry_inventories.purchase_price',
+          'receipt_entry_inventories.batch',
+          'receipt_entry_inventories.has_inventory',
+          'receipt_entry_inventories.mrr_number',
+          'receipt_entry_inventories.received_at'
+        ])
+          ->selectRaw('(receipt_entry_inventories.purchase_price * receipt_entry_inventories.quantity) as total_amount')
+          ->with('item:id,name')
+          ->join('purchase_order_items', 'receipt_entry_inventories.purchase_order_item_id', '=', 'purchase_order_items.id')
+          ->where('purchase_order_items.purchase_order_id', $this->purchaseOrderId);
+
+        if ($this->selectedBatchNumber) {
+          $query->where('receipt_entry_inventories.has_inventory', true)
+            ->where('receipt_entry_inventories.batch', $this->selectedBatchNumber);
+        }
+
+        $this->receiptEntryInventoriesCache[$cacheKey] = $query->get();
+      } else {
+        $this->receiptEntryInventoriesCache[$cacheKey] = collect();
       }
-
-      return $query->get();
     }
-    return collect();
+
+    return $this->receiptEntryInventoriesCache[$cacheKey];
   }
 
   protected function getReceiptEntryInventoryTotalAmount()
   {
-    if ($receiptEntryInventories = $this->getReceiptEntryInventories()) {
-      return $receiptEntryInventories->sum('total_amount');
+    static $cachedTotal = null;
+    static $lastBatch = null;
+
+    // Only recalculate if batch changed
+    if ($cachedTotal === null || $lastBatch !== $this->selectedBatchNumber) {
+      if ($receiptEntryInventories = $this->getReceiptEntryInventories()) {
+        $cachedTotal = $receiptEntryInventories->sum('total_amount');
+        $lastBatch = $this->selectedBatchNumber;
+      } else {
+        $cachedTotal = 0;
+      }
     }
-    return 0;
+
+    return $cachedTotal;
   }
 
   protected function getPayableTransaction()
   {
-    if ($purchaseOrder = $this->getPurchaseOrder()) {
-      if ($payable = Payable::where('partner_type', Supplier::class)
-        ->where('partner_id', $purchaseOrder->supplier_id)->first()
-      ) {
-        return $payable->payableTransactions()->select(
-          'id',
-          'payable_id',
-          'source_type',
-          'source_id',
-          'amount',
-          'balance',
-          'type',
-          'invoice_number'
-        )->selectRaw("DATE_FORMAT(`due_date_at`, '%M %d, %Y') as due_date")
-          ->selectRaw("DATE_FORMAT(`invoice_at`, '%M %d, %Y') as invoice_date")
-          ->where('source_type', PurchaseOrder::class)->where('source_id', $purchaseOrder->id)
-          ->where('amount', $this->getReceiptEntryInventoryTotalAmount())->first();
+    static $cachedTransaction = null;
+    static $lastAmount = null;
+
+    $currentAmount = $this->getReceiptEntryInventoryTotalAmount();
+
+    // Only query if amount changed
+    if ($cachedTransaction === null || $lastAmount !== $currentAmount) {
+      if ($purchaseOrder = $this->getPurchaseOrder()) {
+        $payable = \App\Models\Payable::where('partner_type', \App\Models\Supplier::class)
+          ->where('partner_id', $purchaseOrder->supplier_id)->first();
+
+        if ($payable) {
+          $cachedTransaction = $payable->payableTransactions()
+            ->select('id', 'payable_id', 'source_type', 'source_id', 'amount', 'balance', 'type', 'invoice_number')
+            ->selectRaw("DATE_FORMAT(`due_date_at`, '%M %d, %Y') as due_date")
+            ->selectRaw("DATE_FORMAT(`invoice_at`, '%M %d, %Y') as invoice_date")
+            ->where('source_type', \App\Models\PurchaseOrder::class)
+            ->where('source_id', $purchaseOrder->id)
+            ->where('amount', $currentAmount)
+            ->first();
+        } else {
+          $cachedTransaction = null;
+        }
+        $lastAmount = $currentAmount;
       }
     }
-    return null;
+
+    return $cachedTransaction;
   }
 
+  // Clear cache when batch changes
   public function selectBatchNumber($batchNumber)
   {
     if ($batchNumber !== null && $batchNumber !== '') {
@@ -128,6 +217,9 @@ class MaterialReceivingReportIndex extends Component
     } else {
       $this->selectedBatchNumber = 1;
     }
+
+    // Clear cache when batch changes
+    $this->receiptEntryInventoriesCache = [];
 
     $this->loadBatchDetails();
   }
@@ -446,13 +538,15 @@ class MaterialReceivingReportIndex extends Component
       ]);
     });
 
+    // Use cached company details instead of individual queries
+    $companyDetails = $this->getCompanyDetails();
+
     foreach ($this->signatoryTitles as $signatoryTitle) {
       if ($signatoryTitle) {
         $signatoryTitleEnum = PurchaseOrderDetailType::getValue(Str::upper(Str::replace(' ', '_', $signatoryTitle)));
         $propertyName = Str::camel(Str::replace(' ', '', $signatoryTitle));
         if ($signatoryTitleEnum) {
-          $this->{$propertyName} = object_get(CompanyDetail::select('content')
-            ->where('type', $signatoryTitleEnum)->first(), 'content');
+          $this->{$propertyName} = object_get($companyDetails->get((string) $signatoryTitleEnum), 'content');
         }
       }
     }
@@ -464,16 +558,18 @@ class MaterialReceivingReportIndex extends Component
     $receiptEntryInventories = $this->getReceiptEntryInventories();
     $currentDateAndTime = Carbon::now()->format('F j, Y H:i:s A');
 
-    $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
-    $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-    $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-    $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-    $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-    $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
-    $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
-    $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
-    $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
-    $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
+    // Use cached company details instead of multiple queries
+    $companyDetails = $this->getCompanyDetails();
+    $companyLogo = $companyDetails->get((string) CompanyDetailType::LOGO());
+    $companyAddress = $companyDetails->get((string) CompanyDetailType::ADDRESS());
+    $companyTelNo = $companyDetails->get((string) CompanyDetailType::TELEPHONE_NO());
+    $companyMobileNo = $companyDetails->get((string) CompanyDetailType::MOBILE_NO());
+    $companyEmailAddress = $companyDetails->get((string) CompanyDetailType::EMAIL());
+    $preparedBy = $companyDetails->get((string) PurchaseOrderDetailType::PREPARED_BY());
+    $checkedBy = $companyDetails->get((string) PurchaseOrderDetailType::CHECKED_BY());
+    $requestedBy = $companyDetails->get((string) PurchaseOrderDetailType::REQUESTED_BY());
+    $approvedBy = $companyDetails->get((string) PurchaseOrderDetailType::APPROVED_BY());
+    $footNote = $companyDetails->get((string) ReceiptDetailType::FOOT_NOTE());
 
     $payableTransaction = $this->getPayableTransaction();
     $receiptEntryInventoryTotalAmount = $this->getReceiptEntryInventoryTotalAmount();
