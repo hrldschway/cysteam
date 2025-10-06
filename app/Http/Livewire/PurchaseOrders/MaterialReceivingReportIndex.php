@@ -57,13 +57,13 @@ class MaterialReceivingReportIndex extends Component
             $query->where('purchase_order_id', $this->purchaseOrderId);
           })
           ->pluck('batch')
-          ->filter(); // Remove null values
+          ->filter();
 
         if ($batchNumbers->isEmpty()) {
-          $batchNumbers = collect([1]); // Default to batch 1 if no batches found
+          $batchNumbers = collect([1]);
         }
       } catch (\Exception $e) {
-        $batchNumbers = collect([1]); // Fallback to default batch
+        $batchNumbers = collect([1]);
       }
     }
     return $batchNumbers;
@@ -123,14 +123,12 @@ class MaterialReceivingReportIndex extends Component
 
   public function selectBatchNumber($batchNumber)
   {
-    // Ensure batchNumber is properly cast and not null
     if ($batchNumber !== null && $batchNumber !== '') {
       $this->selectedBatchNumber = is_numeric($batchNumber) ? (int) $batchNumber : $batchNumber;
     } else {
-      $this->selectedBatchNumber = 1; // Default batch
+      $this->selectedBatchNumber = 1;
     }
 
-    // Load batch details when switching tabs
     $this->loadBatchDetails();
   }
 
@@ -186,9 +184,9 @@ class MaterialReceivingReportIndex extends Component
         return;
       }
 
-      $statusMessage = $type == 'create' ?
-        'The Bank Name was successfully added.' :
-        'The Bank Name was successfully updated.';
+      $statusMessage = $type == 'create'
+        ? 'The Bank Name was successfully added.'
+        : 'The Bank Name was successfully updated.';
 
       ReceiptEntryInventory::whereHas('purchaseOrderItem', function ($query) {
         $query->where('purchase_order_id', $this->purchaseOrderId);
@@ -237,9 +235,9 @@ class MaterialReceivingReportIndex extends Component
     $this->checkNumber = Arr::get($data, 'value');
     $type = Arr::get($data, 'data.type');
 
-    $statusMessage = $type == 'create' ?
-      'The Check Number was successfully added.' :
-      'The Check Number was successfully updated.';
+    $statusMessage = $type == 'create'
+      ? 'The Check Number was successfully added.'
+      : 'The Check Number was successfully updated.';
 
     ReceiptEntryInventory::whereIn(
       'purchase_order_item_id',
@@ -283,9 +281,9 @@ class MaterialReceivingReportIndex extends Component
     $this->mrrNumber = Arr::get($data, 'value');
     $type = Arr::get($data, 'data.type');
 
-    $statusMessage = $type == 'create' ?
-      'The MRR Number was successfully added.' :
-      'The MRR Number was successfully updated.';
+    $statusMessage = $type == 'create'
+      ? 'The MRR Number was successfully added.'
+      : 'The MRR Number was successfully updated.';
 
     ReceiptEntryInventory::whereIn(
       'purchase_order_item_id',
@@ -324,6 +322,33 @@ class MaterialReceivingReportIndex extends Component
 
   public function setBatchNumber($data)
   {
+    $newBatch = (int) Arr::get($data, 'value');
+
+    // 1. Required
+    if (!$newBatch) {
+      $this->alert('error', 'Validation Error', [
+        'text' => 'Batch number is required.',
+        'position' => 'center',
+        'timer' => 3000,
+        'toast' => false,
+      ]);
+      return;
+    }
+
+    // 2. Ensure no conflict with other existing batches (exclude current)
+    $existingBatches = $this->getBatchNumbers()->filter(fn($batch) => $batch != $this->selectedBatchNumber);
+
+    if ($existingBatches->contains($newBatch)) {
+      $this->alert('error', 'Duplicate Batch Number', [
+        'text' => "Batch number {$newBatch} already exists for this PO.",
+        'position' => 'center',
+        'timer' => 3000,
+        'toast' => false,
+      ]);
+      return;
+    }
+
+    // 3. Save update
     ReceiptEntryInventory::whereIn(
       'purchase_order_item_id',
       PurchaseOrderItem::select('id')
@@ -331,9 +356,17 @@ class MaterialReceivingReportIndex extends Component
         ->pluck('id')
     )
       ->where('batch', $this->selectedBatchNumber)
-      ->update(['batch' => Arr::get($data, 'value')]);
-    $this->selectedBatchNumber = Arr::get($data, 'value');
+      ->update(['batch' => $newBatch]);
+
+    $this->selectedBatchNumber = $newBatch;
     $this->batchNumbers = $this->getBatchNumbers();
+
+    $this->alert('success', 'Batch Number Saved', [
+      'text' => "Batch number {$newBatch} has been set successfully.",
+      'position' => 'center',
+      'timer' => 2000,
+      'toast' => false,
+    ]);
   }
 
   public function showTermsForm()
@@ -369,7 +402,6 @@ class MaterialReceivingReportIndex extends Component
     $this->batchNumbers = $this->getBatchNumbers();
     $this->selectedBatchNumber = $this->batchNumbers->first();
 
-    // Load batch details for the initially selected batch
     $this->loadBatchDetails();
 
     $this->signatoryTitles = collect(PurchaseOrderDetailType::getValues())->filter(function ($value) {
@@ -398,7 +430,6 @@ class MaterialReceivingReportIndex extends Component
     $receiptEntryInventories = $this->getReceiptEntryInventories();
     $currentDateAndTime = Carbon::now()->format('F j, Y H:i:s A');
 
-    // Get company details individually to avoid enum issues
     $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
     $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
     $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
