@@ -278,12 +278,33 @@ class MaterialReceivingReportIndex extends Component
 
   public function setMRRNumber($data)
   {
-    $this->mrrNumber = Arr::get($data, 'value');
+    $newMRR = Arr::get($data, 'value');
     $type = Arr::get($data, 'data.type');
 
-    $statusMessage = $type == 'create'
-      ? 'The MRR Number was successfully added.'
-      : 'The MRR Number was successfully updated.';
+    if (empty($newMRR)) {
+      $this->alert('error', 'Validation Error', [
+        'text' => 'MRR number is required.',
+        'position' => 'center',
+        'timer' => 3000,
+        'toast' => false,
+      ]);
+      return;
+    }
+
+    $existingMRRs = ReceiptEntryInventory::whereHas('purchaseOrderItem')
+      ->where('batch', '!=', $this->selectedBatchNumber)
+      ->pluck('mrr_number')
+      ->filter();
+
+    if ($existingMRRs->contains($newMRR)) {
+      $this->alert('error', 'Duplicate MRR Number', [
+        'text' => "MRR number {$newMRR} already exists for this Purchase Order.",
+        'position' => 'center',
+        'timer' => 3000,
+        'toast' => false,
+      ]);
+      return;
+    }
 
     ReceiptEntryInventory::whereIn(
       'purchase_order_item_id',
@@ -292,7 +313,13 @@ class MaterialReceivingReportIndex extends Component
         ->pluck('id')
     )
       ->where('batch', $this->selectedBatchNumber)
-      ->update(['mrr_number' => $this->mrrNumber]);
+      ->update(['mrr_number' => $newMRR]);
+
+    $this->mrrNumber = $newMRR;
+
+    $statusMessage = $type == 'create'
+      ? 'The MRR Number was successfully added.'
+      : 'The MRR Number was successfully updated.';
 
     $this->alert('success', '', [
       'position' => 'center',
@@ -324,7 +351,6 @@ class MaterialReceivingReportIndex extends Component
   {
     $newBatch = (int) Arr::get($data, 'value');
 
-    // 1. Required
     if (!$newBatch) {
       $this->alert('error', 'Validation Error', [
         'text' => 'Batch number is required.',
@@ -335,7 +361,6 @@ class MaterialReceivingReportIndex extends Component
       return;
     }
 
-    // 2. Ensure no conflict with other existing batches (exclude current)
     $existingBatches = $this->getBatchNumbers()->filter(fn($batch) => $batch != $this->selectedBatchNumber);
 
     if ($existingBatches->contains($newBatch)) {
@@ -348,7 +373,6 @@ class MaterialReceivingReportIndex extends Component
       return;
     }
 
-    // 3. Save update
     ReceiptEntryInventory::whereIn(
       'purchase_order_item_id',
       PurchaseOrderItem::select('id')
