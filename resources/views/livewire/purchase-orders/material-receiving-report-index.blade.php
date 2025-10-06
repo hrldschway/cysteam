@@ -196,16 +196,16 @@
                             <thead class="bg-light">
                                 <tr>
                                     <th class="border-dark text-left font-weight-bold" style="width: 8%;">QTY</th>
-                                    <th class="border-dark text-left font-weight-bold" style="width: 8%;">UOM</th>
+                                    <th class="border-dark text-center font-weight-bold" style="width: 8%;">UOM</th>
                                     <th class="border-dark text-center font-weight-bold" style="width: 30%;">Item
                                         Description</th>
-                                    <th class="border-dark text-right font-weight-bold" style="width: 12%;">Unit Cost
+                                    <th class="border-dark text-center font-weight-bold" style="width: 12%;">Unit Cost
                                     </th>
-                                    <th class="border-dark text-right font-weight-bold" style="width: 12%;">Total</th>
+                                    <th class="border-dark text-center font-weight-bold" style="width: 12%;">Total</th>
                                     <th class="border-dark text-center font-weight-bold" style="width: 12%;">Received
                                         Date</th>
-                                    <th class="border-dark text-right font-weight-bold" style="width: 8%;">PR#</th>
-                                    <th class="border-dark text-right font-weight-bold" style="width: 10%;">PO#</th>
+                                    <th class="border-dark text-center font-weight-bold" style="width: 8%;">PR#</th>
+                                    <th class="border-dark text-center font-weight-bold" style="width: 10%;">PO#</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -214,7 +214,7 @@
                                         <td class="border-dark text-left">
                                             {{ $receiptEntryInventory->quantity }}
                                         </td>
-                                        <td class="border-dark text-left">
+                                        <td class="border-dark text-center">
                                             {{ App\Enums\UnitOfMeasurement::PIECE }}
                                         </td>
                                         <td class="border-dark text-left">
@@ -229,10 +229,10 @@
                                         <td class="border-dark text-center">
                                             {{ $receiptEntryInventory->received_at ? $receiptEntryInventory->received_at->format('M j, Y') : 'N/A' }}
                                         </td>
-                                        <td class="border-dark text-right">
+                                        <td class="border-dark text-center">
                                             {{ $purchaseOrder->purchase_request_id }}
                                         </td>
-                                        <td class="border-dark text-right">
+                                        <td class="border-dark text-center">
                                             {{ $purchaseOrder->purchase_order_no }}
                                         </td>
                                     </tr>
@@ -311,18 +311,17 @@
 
     <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
         <div class="col-md-12">
-            <a href="{{ route('purchaseOrders.printMaterialReceivingReport', [
-                'purchaseOrder' => $purchaseOrder->id,
-                'batchNumber' => $selectedBatchNumber,
-                'remarks' => $remarks,
-                'endUser' => $endUser,
-                'preparedBy' => $preparedBy,
-                'checkedBy' => $checkedBy,
-                'approvedBy' => $approvedBy,
-            ]) }}"
-                type="button" class="btn btn-primary font-weight-bold float-right mr-2" target="_blank">
-                <i class="icon-xl la la-receipt"></i> Print
-            </a>
+            <button wire:click="printReport" type="button" 
+                class="btn btn-primary font-weight-bold float-right mr-2"
+                wire:loading.attr="disabled"
+                wire:target="printReport">
+                <span wire:loading.remove wire:target="printReport">
+                    <i class="icon-xl la la-receipt"></i> Print
+                </span>
+                <span wire:loading wire:target="printReport">
+                    <i class="la la-spinner la-spin"></i> Generating...
+                </span>
+            </button>
         </div>
     </div>
 </div>
@@ -416,6 +415,11 @@
                     tabs[nextIndex].click();
                 }
             }
+        });
+
+        // Handle print window opening
+        window.addEventListener('open-print-window', event => {
+            window.open(event.detail.url, '_blank');
         });
     </script>
 @endpush
