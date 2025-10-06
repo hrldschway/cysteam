@@ -84,28 +84,10 @@
                     </span>
                 </div>
                 <div class="card-toolbar">
-                    @switch($booking->checkout_status)
-                        @case(App\Enums\CheckoutStateType::DRAFT)
-                            <span class="label label-light-info px-4 py-3 font-weight-bold label-pill">
-                                <i class="flaticon2-edit mr-1"></i>DRAFT
-                            </span>
-                            @break
-                        @case(App\Enums\CheckoutStateType::UNDER_REVIEW)
-                            <span class="label label-light-warning px-4 py-3 font-weight-bold label-pill">
-                                <i class="flaticon2-time mr-1"></i>UNDER REVIEW
-                            </span>
-                            @break
-                        @case(App\Enums\CheckoutStateType::REJECTED)
-                            <span class="label label-light-danger px-4 py-3 font-weight-bold label-pill">
-                                <i class="flaticon2-cross mr-1"></i>REJECTED
-                            </span>
-                            @break
-                        @case(App\Enums\CheckoutStateType::APPROVED)
-                            <span class="label label-light-success px-4 py-3 font-weight-bold label-pill">
-                                <i class="flaticon2-check mr-1"></i>APPROVED
-                            </span>
-                            @break
-                    @endswitch
+                    <span class="label label-light-success label-inline label-pill mr-2">
+                        <i class="la la-check-double text-success mr-1"></i>
+                        APPROVED
+                    </span>
                 </div>
             </div>
             <!-- Items List -->
