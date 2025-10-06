@@ -145,14 +145,14 @@
                             @foreach(range(1,12) as $i)
                                 <tr>
                                     <td>{{ DateTime::createFromFormat('!m', $i)->format('F') }}</td>
-                                    <td>{{ formattedNumber($currentYearMonthly[$i-1] ?? 0) }}</td>
-                                    <td>{{ formattedNumber($previousYearMonthly[$i-1] ?? 0) }}</td>
+                                    <td>@money($currentYearMonthly[$i-1] ?? 0, 'PHP')</td>
+                                    <td>@money($previousYearMonthly[$i-1] ?? 0, 'PHP')</td>
                                 </tr>
                             @endforeach
                             <tr class="font-weight-bold">
                                 <td>Total</td>
-                                <td>{{ formattedNumber(array_sum($currentYearMonthly ?? [])) }}</td>
-                                <td>{{ formattedNumber(array_sum($previousYearMonthly ?? [])) }}</td>
+                                <td>@money(array_sum($currentYearMonthly ?? []), 'PHP')</td>
+                                <td>@money(array_sum($previousYearMonthly ?? []), 'PHP')</td>
                             </tr>
                         </tbody>
                     </table>
