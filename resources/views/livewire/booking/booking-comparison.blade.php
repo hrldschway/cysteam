@@ -19,7 +19,7 @@
             </div>
         </div>
 
-        <div class="card-body p-4">
+        <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" style="margin-top: 0 !important; margin-bottom: 0 !important">
                     <thead>
@@ -112,41 +112,11 @@
                                 </td>
 
                                 <td class="text-right">
-                                    @php
-                                        // requested quantity
-                                        $requested = $bookingItem->quantity ?? 0;
-                                        // already served from cart
-                                        $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
-                                        // needed and available (already computed earlier)
-                                        $needed = max(0, $requested - $alreadyServed);
-                                        $available = $bookingItem->item->total_inventory ?? 0;
-                                        $toBeServed = min($needed, $available);
-                                        $percent = $requested > 0 ? round(($toBeServed / $requested) * 100) : 0;
-                                        if ($percent == 100) {
-                                            $badgeClass = 'badge badge-success';
-                                        } elseif ($percent == 0) {
-                                            $badgeClass = 'badge badge-danger';
-                                        } else {
-                                            $badgeClass = 'badge badge-warning';
-                                        }
-                                    @endphp
-
-                                    <span class="{{ $badgeClass }}">{{ $percent }}%</span>
-                                    <div class="progress mt-2" style="height:6px;">
-                                        <div class="progress-bar {{ $percent == 100 ? 'bg-success' : ($percent == 0 ? 'bg-danger' : 'bg-warning') }}" role="progressbar" style="width: {{ $percent }}%" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
+                                    {!! $this->getStatusBadge($bookingItem) !!}
                                 </td>
 
                                 <td class="text-right">
-                                    {{-- Total Price adjusted to to-be-served qty --}}
-                                    @php
-                                        $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
-                                        $needed = max(0, $bookingItem->quantity - $alreadyServed);
-                                        $available = $bookingItem->item->total_inventory ?? 0;
-                                        $toBeServed = min($needed, $available);
-                                        $totalPrice = ($bookingItem->final_price ?? 0) * $toBeServed;
-                                    @endphp
-                                    @money($totalPrice, 'PHP')
+                                    {{ $this->getTheTotalPrice($bookingItem) }}
                                 </td>
                             </tr>
                         @endforeach
