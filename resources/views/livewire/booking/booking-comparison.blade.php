@@ -102,13 +102,7 @@
 
                                 <td class="text-right">
                                     {{-- To be served qty: how much more needs to be served from booking considering what's already in cart, capped by available inventory --}}
-                                    @php
-                                        $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
-                                        $needed = max(0, $bookingItem->quantity - $alreadyServed);
-                                        $available = $bookingItem->item->total_inventory ?? 0;
-                                        $toBeServed = min($needed, $available);
-                                    @endphp
-                                    {{ formattedNumber($toBeServed, 3) }}
+                                    {{ $this->getToBeServedQuantity($bookingItem) }}
                                 </td>
 
                                 <td class="text-right">

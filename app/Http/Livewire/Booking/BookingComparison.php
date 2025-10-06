@@ -35,14 +35,13 @@ class BookingComparison extends Component
         }
     }
 
-    public function getTheTotalPrice($bookingItem) {
+    public function getToBeServedQuantity($bookingItem) {
         $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
         $needed = max(0, $bookingItem->quantity - $alreadyServed);
         $available = $bookingItem->item->total_inventory ?? 0;
         $toBeServed = min($needed, $available);
-        $totalPrice = ($bookingItem->final_price ?? 0) * $toBeServed;
 
-        return money($totalPrice, 'PHP');
+        return formattedNumber($toBeServed, 3);
     }
 
     /**
@@ -75,6 +74,16 @@ class BookingComparison extends Component
         $html .= '</div>';
 
         return $html;
+    }
+
+    public function getTheTotalPrice($bookingItem) {
+        $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
+        $needed = max(0, $bookingItem->quantity - $alreadyServed);
+        $available = $bookingItem->item->total_inventory ?? 0;
+        $toBeServed = min($needed, $available);
+        $totalPrice = ($bookingItem->final_price ?? 0) * $toBeServed;
+
+        return money($totalPrice, 'PHP');
     }
 
     public function render()
