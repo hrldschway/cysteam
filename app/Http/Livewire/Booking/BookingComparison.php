@@ -3,12 +3,15 @@
 namespace App\Http\Livewire\Booking;
 
 use App\Models\Booking;
-use App\Models\BookingItem;
-use App\Models\Inventory;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class BookingComparison extends Component
 {
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
     public $bookingId;
 
     public function mount($bookingId)

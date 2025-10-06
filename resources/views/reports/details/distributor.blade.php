@@ -1,36 +1,36 @@
 <!--begin::Card-->
 <div class="card card-custom" style="position: relative;">
     @if ($cart->state == App\Enums\CartState::VOID)
-    <div class="d-flex flex-column" style="position: absolute; top: 100px; right: 20px; z-index: 1000; 
-                    transform: rotate(-15deg);">
-        <div>
-            <div style="
-                        background-color: transparent; color: #dc3545; 
-                        border: 3px solid #dc3545; border-radius: 8px;
-                        padding: 5px 15px; font-weight: bold; font-size: 18px;
-                        text-align: center; letter-spacing: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-                        font-family: 'Arial Black', Arial, sans-serif;">
-                CANCELLED
+        <div class="d-flex flex-column" style="position: absolute; top: 100px; right: 20px; z-index: 1000; 
+                        transform: rotate(-15deg);">
+            <div>
+                <div style="
+                            background-color: transparent; color: #dc3545; 
+                            border: 3px solid #dc3545; border-radius: 8px;
+                            padding: 5px 15px; font-weight: bold; font-size: 18px;
+                            text-align: center; letter-spacing: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+                            font-family: 'Arial Black', Arial, sans-serif;">
+                    CANCELLED
+                </div>
             </div>
+            
+            @php
+                $collectionTransaction = App\Models\CollectionTransaction::where('cancelled_cart_id', $cart->id)->first();
+                $user = $collectionTransaction->cancelTransaction->user ?? null;
+            @endphp
+            @if($user)
+                <span class="mt-3">
+                    <a href="{{ route('users.show', $user->id) }}" style="color: #ee1a30;">Cancelled by: {{ $user->name }}</a>
+                </span>
+            @endif
         </div>
-        
-        @php
-            $collectionTransaction = App\Models\CollectionTransaction::where('cancelled_cart_id', $cart->id)->first();
-            $user = $collectionTransaction->cancelTransaction->user ?? null;
-        @endphp
-        @if($user)
-            <span class="mt-3">
-                <a href="{{ route('users.show', $user->id) }}" style="color: #ee1a30;">Cancelled by: {{ $user->name }}</a>
-            </span>
-        @endif
-    </div>
     @endif
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
             @if (env('RECEIPT_MID_LOGO'))
                 <div class="col-xl-4">
-                    <h1 class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
+                    <h1 class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                         {{ companyDetails('NAME') }}</h1>
                 </div>
                 <div class="col-xl-4 d-flex justify-content-center">
@@ -52,27 +52,27 @@
 
             <div class="col-xl-4">
                 @if ($cart->si_number)
-                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">
+                    <span class="text-left font-weight-bold whitespace-no-wrap" style="font-size: 1.4rem">
                         SI No.:
                         <span class="text-danger">
                             {{ $cart->si_number }}
                         </span>
                     </span>
                     <br />
-                    <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem">
+                    <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }} whitespace-no-wrap" style="font-size: 1.4rem">
                         SI Date:
                     @elseif ($cart->dr_number)
-                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">
+                        <span class="text-left font-weight-bold whitespace-no-wrap" style="font-size: 1.4rem">
                             DR No.:
-                            <span class="text-danger">
+                            <span class="text-danger whitespace-no-wrap">
                                 {{ $cart->dr_number }}
                             </span>
                         </span>
                         <br />
-                        <span class="text-left  {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem">
+                        <span class="text-left  {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }} whitespace-no-wrap" style="font-size: 1.4rem">
                             DR Date:
                         @else
-                            <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem">
+                            <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }} whitespace-no-wrap" style="font-size: 1.4rem">
                                 Receipt Date:
                 @endif
 
