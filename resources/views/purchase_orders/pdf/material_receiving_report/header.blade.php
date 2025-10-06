@@ -53,6 +53,14 @@
             border-bottom: 1px solid #000;
         }
 
+        .border-left {
+            border-left: 1px solid #000;
+        }
+
+        .border-right {
+            border-right: 1px solid #000;
+        }
+
         .no-border {
             border: 0;
         }
