@@ -291,12 +291,22 @@ class MaterialReceivingReportIndex extends Component
       return;
     }
 
-    $existingMRRs = ReceiptEntryInventory::whereHas('purchaseOrderItem')
-      ->where('batch', '!=', $this->selectedBatchNumber)
-      ->pluck('mrr_number')
-      ->filter();
+    $existingMRRs = ReceiptEntryInventory::where('mrr_number', $newMRR)
+      ->where(function ($query) {
+        $query
+          ->whereHas('purchaseOrderItem', function ($subQuery) {
+            $subQuery->where('purchase_order_id', '!=', $this->purchaseOrderId);
+          })
+          ->orWhere(function ($subQuery) {
+            $subQuery->where('batch', '!=', $this->selectedBatchNumber)
+              ->whereHas('purchaseOrderItem', function ($q) {
+                $q->where('purchase_order_id', $this->purchaseOrderId);
+              });
+          });
+      })
+      ->exists();
 
-    if ($existingMRRs->contains($newMRR)) {
+    if ($existingMRRs) {
       $this->alert('error', 'Duplicate MRR Number', [
         'text' => "MRR number {$newMRR} already exists for this Purchase Order.",
         'position' => 'center',
