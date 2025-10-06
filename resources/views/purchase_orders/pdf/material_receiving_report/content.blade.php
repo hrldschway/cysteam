@@ -6,179 +6,144 @@
     </tr>
     <tr>
         <td class="no-border">
-            <h1 style="text-align: center">
+            <h1 style="text-align: center; margin-top: 20px;">
                 MATERIAL RECEIVING REPORT
             </h1>
         </td>
     </tr>
 </table>
 
-<table>
+<table style="border: 1px solid #000; margin-top: 20px;">
     <tr>
-        <td class="no-border" style="width: 20%">
-            <span class="purchase-order-info-label">
-                Supplier ID:
-            </span>
+        <td class="no-border" style="width: 65%; padding: 10px; vertical-align: top;">
+            <table class="no-border" style="width: 100%;">
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">Supplier ID:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ $purchaseOrder->supplier_id }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">Supplier:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($purchaseOrder->supplier, 'name') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">TIN Number:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($purchaseOrder->supplier, 'tin') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">Terms:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ $purchaseOrder->terms ?? object_get($purchaseOrder->supplier, 'terms') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">Receiving Warehouse:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        &nbsp;
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">Due Date:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
+                    </td>
+                </tr>
+                @if ($purchaseOrder->transaction_number_type)
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">{{ $purchaseOrder->transaction_number_type }} Number:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ $purchaseOrder->transaction_number }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 35%; padding: 3px;">
+                        <span class="purchase-order-info-label">{{ $purchaseOrder->transaction_number_type }} Date:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ $purchaseOrder->transaction_number_date->format('F j, Y') }}
+                    </td>
+                </tr>
+                @endif
+            </table>
         </td>
-        <td class="no-border" style="width: 40%">
-            {{ Str::padLeft($purchaseOrder->supplier_id, 6, '0') }}
-        </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                MRR Number:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-            {{ object_get($batchDetails, 'mrr_number') }}
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" style="width: 20%">
-            <span class="purchase-order-info-label">
-                Supplier:
-            </span>
-        </td>
-        <td class="no-border" style="width: 40%">
-            <span>
-                {{ object_get($purchaseOrder->supplier, 'name') }}
-            </span>
-        </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                MRR Date:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-            {{ Carbon\Carbon::today()->format('F j, Y') }}
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" class="no-border" style="width: 20%">
-            <span class="purchase-order-info-label">
-                TIN Number:
-            </span>
-        </td>
-        <td class="no-border" class="no-border" style="width: 40%">
-            <span>
-                {{ object_get($purchaseOrder->supplier, 'tin') }}
-            </span>
-        </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                Batch Number:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-            {{ Str::padLeft($selectedBatchNumber, 6, '0') }}
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" style="width: 20%">
-            <span class="purchase-order-info-label">
-                Terms:
-            </span>
-        </td>
-        <td class="no-border" style="width: 40%">
-            <span>
-                {{ $purchaseOrder->terms ?? object_get($purchaseOrder->supplier, 'terms') }}
-            </span>
-        </td>
-        <td class="no-border" class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                Invoice Date:
-            </span>
-        </td>
-        <td class="no-border" class="no-border" style="width: 22%">
-            {{ object_get($payableTransaction, 'invoice_at', false)
-                ? Carbon\Carbon::parse($payableTransaction->invoice_at)->format('F j, Y')
-                : null }}
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" style="width: 20%">
-            <span class="purchase-order-info-label">
-                Receiving Warehouse:
-            </span>
-        </td>
-        <td class="no-border" style="width: 40%">
-            <span>
-
-            </span>
-        </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                Invoice Number:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-            {{ object_get($payableTransaction, 'invoice_number') }}
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" style="width: 20%">
-            <span class="purchase-order-info-label">
-                Due Date:
-            </span>
-        </td>
-        <td class="no-border" style="width: 40%">
-            <span>
-                {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
-            </span>
-        </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                Bank:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-            <span>
-                {{ object_get($batchDetails, 'bank') }}
-            </span>
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" style="width: 20%">
-            @if ($purchaseOrder->transaction_number_type)
-                <span class="purchase-order-info-label">
-                    {{ $purchaseOrder->transaction_number_type }} Number:
-                </span>
-            @endif
-        </td>
-        <td class="no-border" style="width: 40%">
-            @if ($purchaseOrder->transaction_number_type)
-                {{ $purchaseOrder->transaction_number }}
-            @endif
-        </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                Check Number:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-            <span>
-                {{ object_get($batchDetails, 'check_number') }}
-            </span>
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border" style="width: 20%">
-            @if ($purchaseOrder->transaction_number_type)
-                <span class="purchase-order-info-label">
-                    {{ $purchaseOrder->transaction_number_type }} Date:
-                </span>
-            @endif
-        </td>
-        <td class="no-border" colspan="3" style="width: 40%">
-            @if ($purchaseOrder->transaction_number_type)
-                {{ $purchaseOrder->transaction_number_date->format('F j, Y') }}
-            @endif
+        <td class="border-left" style="width: 35%; padding: 10px; vertical-align: top;">
+            <table class="no-border" style="width: 100%;">
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">MRR Number:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($batchDetails, 'mrr_number') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">MRR Date:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ Carbon\Carbon::today()->format('F j, Y') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">Batch Number:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ $selectedBatchNumber }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">Invoice Date:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($payableTransaction, 'invoice_date') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">Invoice Number:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($payableTransaction, 'invoice_number') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">Bank:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($batchDetails, 'bank') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 40%; padding: 3px;">
+                        <span class="purchase-order-info-label">Check No:</span>
+                    </td>
+                    <td class="no-border" style="padding: 3px;">
+                        {{ object_get($batchDetails, 'check_number') }}
+                    </td>
+                </tr>
+            </table>
         </td>
     </tr>
 </table>
@@ -186,29 +151,29 @@
 <table style="font-size: 10pt; margin-top: 10px;">
     <thead>
         <tr>
-            <th class="no-vertical-border text-center">
+            <th class="no-vertical-border text-center" style="width: 8%;">
                 QTY
             </th>
-            <th class="no-vertical-border text-center">
+            <th class="no-vertical-border text-center" style="width: 8%;">
                 UOM
             </th>
-            <th class="no-vertical-border text-center">
+            <th class="no-vertical-border text-center" style="width: 30%;">
                 Item Description
             </th>
-            <th class="no-vertical-border text-center">
+            <th class="no-vertical-border text-center" style="width: 12%;">
                 Unit Cost
             </th>
-            <th class="no-vertical-border text-center">
+            <th class="no-vertical-border text-center" style="width: 12%;">
                 Total
             </th>
-            <th class="no-vertical-border text-center">
-                MRR #
+            <th class="no-vertical-border text-center" style="width: 12%;">
+                Received Date
             </th>
-            <th class="no-vertical-border text-center">
-                PR #
+            <th class="no-vertical-border text-center" style="width: 8%;">
+                PR#
             </th>
-            <th class="no-vertical-border text-center">
-                PO #
+            <th class="no-vertical-border text-center" style="width: 10%;">
+                PO#
             </th>
         </tr>
     </thead>
@@ -222,17 +187,17 @@
                 <td class="receipt-entry-inventory-row text-center">
                     {{ App\Enums\UnitOfMeasurement::PIECE }}
                 </td>
-                <td class="receipt-entry-inventory-row text-center">
+                <td class="receipt-entry-inventory-row text-left">
                     {{ $receiptEntryInventory->item->name }}
                 </td>
-                <td class="receipt-entry-inventory-row text-center">
-                    {{ number_format($receiptEntryInventory->purchase_price, 2) }}
+                <td class="receipt-entry-inventory-row text-right">
+                    {{ number_format($receiptEntryInventory->purchase_price ?? 0, 2) }}
+                </td>
+                <td class="receipt-entry-inventory-row text-right">
+                    {{ number_format($receiptEntryInventory->total_amount ?? 0, 2) }}
                 </td>
                 <td class="receipt-entry-inventory-row text-center">
-                    {{ number_format($receiptEntryInventory->total_amount, 2) }}
-                </td>
-                <td class="receipt-entry-inventory-row text-center">
-                    {{ $receiptEntryInventory->mrr_number ?? 'N/A' }}
+                    {{ $receiptEntryInventory->received_at ? $receiptEntryInventory->received_at->format('M j, Y') : 'N/A' }}
                 </td>
                 <td class="receipt-entry-inventory-row text-center">
                     {{ $purchaseOrder->purchase_request_id }}
@@ -256,7 +221,7 @@
             {{ $endUser }}
         </td>
         <td class="no-border text-right" style="width: 10%">
-            &nbsp;
+            <strong>VAT:</strong>
         </td>
         <td class="no-border text-right" style="width: 15%">
             {{ number_format($receiptEntryInventoryWithoutVatAmount, 2) }}
@@ -271,13 +236,13 @@
                 Remarks:
             </span>
         </td>
-        <td class="no-border text-left" style="width: 50%; vertical-align: text-top;" rowspan="5">
+        <td class="no-border text-left" style="width: 50%; vertical-align: text-top;" rowspan="3">
             {{ $remarks }}
         </td>
         <td class="no-border text-right" style="width: 10%">
-            VAT:
+            &nbsp;
         </td>
-        <td class="no-border text-right" style="width: 15%">
+        <td class="no-border text-right" style="width: 15%; border-bottom: 1px solid #000;">
             {{ number_format($receiptEntryInventoryVatAmount, 2) }}
         </td>
         <td class="no-border" style="width: 10%">
@@ -285,63 +250,50 @@
     </tr>
 
     <tr>
-        <td class="no-border" style="width: 75%" colspan="3">
+        <td class="no-border" style="width: 65%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-vertical-border no-bottom-border text-right" style="width: 15%">
-            {{ number_format($receiptEntryInventoryTotalAmount, 2) }}
+        <td class="no-border text-right" style="width: 10%">
+            &nbsp;
+        </td>
+        <td class="no-border text-right" style="width: 15%">
+            <strong>{{ number_format($receiptEntryInventoryTotalAmount, 2) }}</strong>
         </td>
         <td class="no-border" style="width: 10%">
         </td>
     </tr>
 </table>
 
-<table style="font-size: 15px;">
+<table style="font-size: 15px; border: 1px solid #000; margin-top: 20px;">
     <tr style="padding: 24px;">
-        <td style="width: 25%; padding-left: 10px;" class="no-border text-center">
+        <td style="width: 33.33%; padding: 20px 10px;" class="border-right text-center">
             @if ($preparedBy)
                 {{ $preparedBy }}
             @else
                 &nbsp;
             @endif
+            <br><br>
+            <hr style="margin: 10px 0; border: 1px solid #000;">
+            <strong>Prepared By</strong>
         </td>
-        <td style="width: 12.5%" class="no-border">
-        </td>
-        <td style="width: 25%" class="no-border text-center">
+        <td style="width: 33.33%; padding: 20px 10px;" class="border-right text-center">
             @if ($checkedBy)
                 {{ $checkedBy }}
             @else
                 &nbsp;
             @endif
+            <br><br>
+            <hr style="margin: 10px 0; border: 1px solid #000;">
+            <strong>Checked By</strong>
         </td>
-        <td style="width: 12.5%" class="no-border">
-        </td>
-        <td style="width: 25%" class="no-border text-center">
+        <td style="width: 33.33%; padding: 20px 10px;" class="text-center">
             @if ($approvedBy)
                 {{ $approvedBy }}
             @else
                 &nbsp;
             @endif
-        </td>
-    </tr>
-
-    <tr>
-        <td class="no-border text-center" style="width: 25%; padding-left: 10px;">
-            <hr style="margin: 0;">
-            <strong>Received By</strong>
-        </td>
-        <td class="no-border" style="width: 12.5%">
-
-        </td>
-        <td class="no-border text-center" style="width: 25%">
-            <hr style="margin: 0;">
-            <strong>Checked By</strong>
-        </td>
-        <td class="no-border" style="width: 12.5%">
-
-        </td>
-        <td class="no-border text-center" style="width: 25%">
-            <hr style="margin: 0;">
+            <br><br>
+            <hr style="margin: 10px 0; border: 1px solid #000;">
             <strong>Approved By</strong>
         </td>
     </tr>
