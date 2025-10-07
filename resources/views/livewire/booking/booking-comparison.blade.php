@@ -27,6 +27,7 @@
                             <th class="text-left" style="width: 200px; !important">Item</th>
                             <th class="text-right whitespace-no-wrap">Requested Qty</th>
                             <th class="text-right">UOM</th>
+                            <th class="text-right">Price</th>
                             <th class="text-right whitespace-no-wrap">Total Qty</th>
                             @if ($booking->cart)
                                 <th class="text-right">Served Quantity</th>
@@ -82,6 +83,36 @@
                                     @endforeach
                                     @if($bookingItem->quantity > $bookingItem->total_size_quantity)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">{{ App\Enums\UnitOfMeasurement::PIECE() }}</span>
+                                    @endif
+                                </td>
+
+                                <td class="text-right">
+                                    @foreach ($bookingItem->sizes as $size)
+                                        <span
+                                            class="text-dark-75 line-height-sm d-block pt-3 pb-3 flex-column">
+                                            @if ($bookingItem->price_markup_amount)
+                                                @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
+                                                + @money($bookingItem->price_markup_amount * $size->quantity ?? 0, 'PHP')
+                                                ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
+                                                = @money($bookingItem->taxed_price_with_markup * $size->quantity ?? 0, 'PHP')
+                                            @else
+                                                @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
+                                            @endif
+                                        </span>
+                                    @endforeach
+
+                                    @if ($bookingItem->quantity_by_piece)
+                                        <span
+                                            class="text-dark-75 line-height-sm d-block pt-3 pb-3 flex-column">
+                                            @if ($bookingItem->price_markup_amount)
+                                                @money($bookingItem->price_with_tax ?? 0, 'PHP')
+                                                + @money($bookingItem->price_markup_amount ?? 0, 'PHP')
+                                                ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
+                                                = @money($bookingItem->taxed_price_with_markup ?? 0, 'PHP')
+                                            @else
+                                                @money($bookingItem->price_with_tax ?? 0, 'PHP')
+                                            @endif
+                                        </span>
                                     @endif
                                 </td>
 

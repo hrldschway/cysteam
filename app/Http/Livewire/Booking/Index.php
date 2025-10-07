@@ -8,8 +8,10 @@ use App\Enums\CheckoutStateType;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Salesperson;
+use App\Models\Size;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -114,54 +116,69 @@ class Index extends Component
 
     public function duplicateBooking($data)
     {
-        if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
-            $duplicateBooking = new Booking();
-            $duplicateBooking->customer_id = $booking->customer_id;
-            $duplicateBooking->trucking_id = $booking->trucking_id;
-            $duplicateBooking->salesperson_id = $booking->salesperson_id;
-            $duplicateBooking->salesman_id = auth()->user()->id;
-            $duplicateBooking->dr_number = $booking->dr_number;
-            $duplicateBooking->document_id = $booking->document_id;
-            $duplicateBooking->si_number = $booking->si_number;
-            $duplicateBooking->due_date_at = $booking->due_date_at;
-            $duplicateBooking->receipt_date = $booking->receipt_date;
-            $duplicateBooking->description = $booking->description;
-            $duplicateBooking->booking_module = $booking->booking_module;
-            $duplicateBooking->delivery_date = $booking->delivery_date;
-            $duplicateBooking->shipping_method = $booking->shipping_method;
-            $duplicateBooking->is_custom_price = $booking->is_custom_price;
-            $duplicateBooking->vat_type = $booking->vat_type;
-            $duplicateBooking->is_done = 0;
-            $duplicateBooking->save();
+        try {
+            DB::beginTransaction();
+            if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
+                $duplicateBooking = new Booking();
+                $duplicateBooking->customer_id = $booking->customer_id;
+                $duplicateBooking->trucking_id = $booking->trucking_id;
+                $duplicateBooking->salesperson_id = $booking->salesperson_id;
+                $duplicateBooking->salesman_id = auth()->user()->id;
+                $duplicateBooking->dr_number = $booking->dr_number;
+                $duplicateBooking->document_id = $booking->document_id;
+                $duplicateBooking->si_number = $booking->si_number;
+                $duplicateBooking->due_date_at = $booking->due_date_at;
+                $duplicateBooking->receipt_date = $booking->receipt_date;
+                $duplicateBooking->description = $booking->description;
+                $duplicateBooking->booking_module = $booking->booking_module;
+                $duplicateBooking->delivery_date = $booking->delivery_date;
+                $duplicateBooking->shipping_method = $booking->shipping_method;
+                $duplicateBooking->is_custom_price = $booking->is_custom_price;
+                $duplicateBooking->vat_type = $booking->vat_type;
+                $duplicateBooking->is_done = 0;
+                $duplicateBooking->save();
 
-            foreach ($booking->bookingItems as $bookingItem) {
-                $newBookingItem = new BookingItem();
-                $newBookingItem->booking_id = $duplicateBooking->id;
-                $newBookingItem->item_id = $bookingItem->item_id;
-                $newBookingItem->price = $bookingItem->price;
-                $newBookingItem->custom_price = $bookingItem->custom_price;
-                $newBookingItem->final_price = $bookingItem->final_price;
-                $newBookingItem->price_markup_percentage = $bookingItem->price_markup_percentage;
-                $newBookingItem->price_markup_amount = $bookingItem->price_markup_amount;
-                $newBookingItem->quantity = $bookingItem->quantity;
-                $newBookingItem->served_quantity = $bookingItem->served_quantity;
-                $newBookingItem->discount = $bookingItem->discount;
-                $newBookingItem->is_discount_percentage = $bookingItem->is_discount_percentage;
-                $newBookingItem->discount_rate = $bookingItem->discount_rate;
-                $newBookingItem->save();
+                foreach ($booking->bookingItems as $bookingItem) {
+                    $newBookingItem = new BookingItem();
+                    $newBookingItem->booking_id = $duplicateBooking->id;
+                    $newBookingItem->item_id = $bookingItem->item_id;
+                    $newBookingItem->price = $bookingItem->price;
+                    $newBookingItem->custom_price = $bookingItem->custom_price;
+                    $newBookingItem->final_price = $bookingItem->final_price;
+                    $newBookingItem->price_markup_percentage = $bookingItem->price_markup_percentage;
+                    $newBookingItem->price_markup_amount = $bookingItem->price_markup_amount;
+                    $newBookingItem->quantity = $bookingItem->quantity;
+                    $newBookingItem->served_quantity = $bookingItem->served_quantity;
+                    $newBookingItem->discount = $bookingItem->discount;
+                    $newBookingItem->is_discount_percentage = $bookingItem->is_discount_percentage;
+                    $newBookingItem->discount_rate = $bookingItem->discount_rate;
+                    $newBookingItem->save();
 
-                if ($bookingItem->sizes) {
-                    $sizeIds = $bookingItem->sizes()->select('size_id')->pluck('size_id');
-                    $newBookingItem->sizes()->attach($sizeIds);
+                    foreach ($bookingItem->sizes as $size) {
+                        $newBookingItem->sizes()->attach($size->id, [
+                            'total' => $size->pivot->total,
+                        ]);
+                    }
                 }
-            }
 
-            $this->emitTo('booking.index', 'refresh');
-            $this->alert('success', '', [
+                $this->emitTo('booking.index', 'refresh');
+                $this->alert('success', '', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => $booking->booking_module . ' was successfully duplicated.',
+                ]);
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $this->alert('warning', '', [
                 'position' => 'center',
-                'timer' => 3000,
+                'timer' => null,
                 'toast' => false,
-                'text' => $booking->booking_module . ' was successfully duplicated.',
+                'text' => $th->getMessage(),
+                'cancelButtonText' => 'Close',
+                'showCancelButton' => true,
             ]);
         }
     }
