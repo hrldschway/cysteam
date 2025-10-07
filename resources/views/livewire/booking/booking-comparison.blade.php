@@ -32,8 +32,8 @@
                                 <th class="text-right">Served Quantity</th>
                             @else
                                 <th class="text-right">Available</th>
+                                <th class="text-right">To be served qty</th>
                             @endif
-                            <th class="text-right">To be served qty</th>
                             <th class="text-right" style="width: 100px !important;">Status</th>
                             <th class="text-right">Total</th>
                         </tr>
@@ -100,10 +100,12 @@
                                     @endif
                                 </td>
 
-                                <td class="text-right">
-                                    {{-- To be served qty: how much more needs to be served from booking considering what's already in cart, capped by available inventory --}}
-                                    {{ $this->getToBeServedQuantity($bookingItem) }}
-                                </td>
+                                @if(!$booking->cart)
+                                    <td class="text-right">
+                                        {{-- To be served qty: how much more needs to be served from booking considering what's already in cart, capped by available inventory --}}
+                                        {{ $this->getToBeServedQuantity($bookingItem) }}
+                                    </td>
+                                @endif
 
                                 <td class="text-right">
                                     {!! $this->getStatusBadge($bookingItem) !!}
@@ -116,21 +118,11 @@
                         @endforeach
                     </tbody>
                 </table>
-                @php
-                    $grandTotal = 0;
-                    foreach ($bookingItems as $bookingItem) {
-                        $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
-                        $needed = max(0, $bookingItem->quantity - $alreadyServed);
-                        $available = $bookingItem->item->total_inventory ?? 0;
-                        $toBeServed = min($needed, $available);
-                        $grandTotal += ($bookingItem->final_price ?? 0) * $toBeServed;
-                    }
-                @endphp
 
                 <div class="d-flex justify-content-end mt-4">
                     <div class="text-right">
                         <div class="font-weight-bold">Grand Total</div>
-                        <div class="h4 text-primary">@money($grandTotal, 'PHP')</div>
+                        <div class="h4 text-primary">{{ $this->getTheGrandTotal($bookingItems) }}</div>
                     </div>
                 </div>
                 @if(method_exists($bookingItems, 'links'))

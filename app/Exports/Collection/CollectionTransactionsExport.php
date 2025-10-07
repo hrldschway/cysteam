@@ -97,6 +97,7 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
         return [
             'CUSTOMER',
             'SI/DR NUMBER',
+            'SOA GROUP',
             'SOURCE TYPE',
             'AMOUNT',
             'BALANCE',
@@ -142,6 +143,7 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
         return [
             object_get($collectionTransaction->collection->customer, 'name'),
             $referenceNumber,
+            $collectionTransaction->collectionGroup->name ?? '',
             $transaction,
             $collectionTransaction->amount,
             $collectionTransaction->balance,
