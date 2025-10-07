@@ -55,7 +55,7 @@ class BookingComparison extends Component
         $needed = max(0, $requested - $alreadyServed);
         $available = $bookingItem->item->total_inventory ?? 0;
         $toBeServed = min($needed, $available);
-        $percent = $requested > 0 ? round(($toBeServed / $requested) * 100) : 0;
+        $percent = $requested > 0 ? round(($bookingItem->cartItem ? $bookingItem->cartItem->quantity : $toBeServed) / $requested * 100) : 0;
 
         if ($percent == 100) {
             $badgeClass = 'badge badge-success';
@@ -81,9 +81,22 @@ class BookingComparison extends Component
         $needed = max(0, $bookingItem->quantity - $alreadyServed);
         $available = $bookingItem->item->total_inventory ?? 0;
         $toBeServed = min($needed, $available);
-        $totalPrice = ($bookingItem->final_price ?? 0) * $toBeServed;
+        $totalPrice = $bookingItem->cartItem ? $bookingItem->cartItem->quantity * ($bookingItem->final_price ?? 0) : ($bookingItem->final_price ?? 0) * $toBeServed;
 
         return money($totalPrice, 'PHP');
+    }
+
+    public function getTheGrandTotal($bookingItems) {
+        $grandTotal = 0;
+        foreach ($bookingItems as $bookingItem) {
+            $alreadyServed = $bookingItem->cartItem->quantity ?? 0;
+            $needed = max(0, $bookingItem->quantity - $alreadyServed);
+            $available = $bookingItem->item->total_inventory ?? 0;
+            $toBeServed = min($needed, $available);
+            $grandTotal += $bookingItem->cartItem ? $bookingItem->cartItem->quantity * ($bookingItem->final_price ?? 0) : ($bookingItem->final_price ?? 0) * $toBeServed;
+        }
+
+        return money($grandTotal, 'PHP');
     }
 
     public function render()

@@ -178,15 +178,16 @@
                         class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
-                                <th>Customer</th>
+                                <th style="width: 25% !important;">Customer</th>
                                 @if(!env('LENDING'))
-                                    <th>SI/DR Number</th>
+                                    <th>SI/DR</th>
                                 @endif
+                                <th>Group</th>
                                 <th>Amount</th>
                                 <th>Balance</th>
-                                <th>Due Date</th>
+                                <th class="whitespace-no-wrap">Due Date</th>
                                 <th>Remarks</th>
-                                <th>Date Created</th>
+                                <th class="whitespace-no-wrap">Created At</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -242,21 +243,32 @@
                                         </td>
                                     @endif
                                     <td>
+                                        @if ($collectionTransaction->collectionGroup)
+                                            <span class="label label-lg label-light-primary font-weight-bold label-inline">
+                                                {{ $collectionTransaction->collectionGroup->name }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td>
                                         @money($collectionTransaction->amount ?? 0, 'PHP')
                                     </td>
                                     <td>
                                         @money($collectionTransaction->balance ?? 0, 'PHP')
                                     </td>
                                     <td>
-                                        @if ($collectionTransaction->due_date_at)
-                                            {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
-                                        @endif
+                                        <span class="text-uppercase">
+                                            @if ($collectionTransaction->due_date_at)
+                                                {{ $collectionTransaction->due_date_at->format('M-d-y') }}
+                                            @endif
+                                        </span>
                                     </td>
                                     <td>
                                         {{ $collectionTransaction->remarks }}
                                     </td>
                                     <td>
-                                        {{ $collectionTransaction->created_at->format('F j, Y') }}
+                                        <span class="text-uppercase">
+                                            {{ $collectionTransaction->created_at->format('M-d-y') }}
+                                        </span>
                                     </td>
                                     <td class="text-right">
                                         @switch($collectionTransaction->source_type)

@@ -300,7 +300,7 @@
                             @endif
                         @endif
                         @if ($booking->cart()->exists())
-                            <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-sm btn-primary mr-2">
+                            <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-sm btn-primary mr-2">
                                 Booking-Cart Comparison
                             </a>
                         @endif
