@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\PurchaseOrder;
 
 use App\Enums\PurchaseRequestDateRange;
 use App\Traits\PurchaseRequestable;
