@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\PurchaseOrder;
 
 use App\Models\PurchaseOrder;
 use App\Services\Purchases\PurchaseOrderService;
