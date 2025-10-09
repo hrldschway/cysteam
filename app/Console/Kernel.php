@@ -8,6 +8,7 @@ use App\Console\Commands\PurchaseOrder\GeneratePurchaseRequest;
 use App\Console\Commands\ItemExpiration;
 use App\Console\Commands\LowStocksMonitoring;
 use App\Console\Commands\PurchaseOrder\RecalculatePurchaseOrderPayableAmounts;
+use App\Console\Commands\PurchaseOrder\RecomputeDiscountedPrices;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -23,7 +24,8 @@ class Kernel extends ConsoleKernel
     GeneratePurchaseRequest::class,
     ItemExpiration::class,
     LowStocksMonitoring::class,
-    RecalculatePurchaseOrderPayableAmounts::class
+    RecalculatePurchaseOrderPayableAmounts::class,
+    RecomputeDiscountedPrices::class
   ];
 
   /**
