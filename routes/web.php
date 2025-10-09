@@ -205,6 +205,7 @@ use App\Http\Controllers\PrintableTemplateController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
+use App\Http\Controllers\ReceiptNumberLogController;
 use App\Http\Controllers\SalespersonController;
 use App\Http\Controllers\SalespersonTargetSaleController;
 use App\Http\Controllers\SalesReturnController;
@@ -1103,6 +1104,15 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
         Route::get('salesperson-target-sales', [SalespersonTargetSaleController::class, 'index'])->name('index');
         Route::get('salesperson-target-sales/salespersons', [SalespersonTargetSaleController::class, 'salespersons'])->name('salespersons');
         Route::get('salesperson-target-sales/{salespersonTargetSale}', [SalespersonTargetSaleController::class, 'show'])->name('show');
+    });
+
+    /**
+     * Routes for manager code
+     *
+     * @return route
+     */
+    Route::name('receiptNumberLogs.')->group(function () {
+        Route::get('receipt-number-logs', [ReceiptNumberLogController::class, 'index'])->name('index');
     });
 
     Route::name('salespersons.')->group(function () {

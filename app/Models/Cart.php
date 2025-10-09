@@ -322,4 +322,9 @@ class Cart extends Model
     {
         return $this->hasOne(CollectionTransaction::class);
     }
+
+    public function receiptNumberLog()
+    {
+        return $this->hasOne(ReceiptNumberLog::class);
+    }
 }
