@@ -1,0 +1,447 @@
+<?php
+
+namespace App\Console\Commands\PurchaseOrder;
+
+use App\Models\PurchaseOrderItem;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class RecomputeDiscountedPrices extends Command
+{
+  /**
+   * The name and signature of the console command.
+   *
+   * @var string
+   */
+  protected $signature = 'purchase-order-items:recompute-discounted-prices 
+                            {--id= : Specific Purchase Order Item ID to recompute}
+                            {--purchase-order-id= : Recompute for specific Purchase Order ID}
+                            {--from-date= : Recompute items from this date (Y-m-d format)}
+                            {--to-date= : Recompute items to this date (Y-m-d format)}
+                            {--process-all : Process ALL items instead of only inconsistent ones (slower)}
+                            {--min-discount-rate=0 : Only process items with discount rate >= this value}
+                            {--state= : Only process items with specific state (e.g., pending, confirmed)}
+                            {--show-changes : Display before/after values for each changed item}
+                            {--dry-run : Show what would be changed without making actual changes}
+                            {--batch-size=100 : Number of records to process at once}
+                            {--force : Force the operation to run in production without confirmation (required for automated deployments like Laravel Forge)}';
+
+  /**
+   * The console command description.
+   *
+   * @var string
+   */
+  protected $description = 'Recompute discounted prices for purchase order items based on price and discount rate.
+                              
+    PERFORMANCE: By default, only processes items with inconsistent values (~1.2k items vs ~14k total).
+    
+    FILTERING OPTIONS:
+    --process-all : Process ALL items instead of only inconsistent ones (much slower)
+    --from-date/--to-date : Filter by purchase order creation date range  
+    --min-discount-rate : Only process items with discount_rate >= specified value
+    --state : Filter by item state (Completed, In Progress)
+    --purchase-order-id : Process specific purchase order
+    --id : Process specific item
+    
+    DISPLAY OPTIONS:
+    --show-changes : Display detailed before/after values for each changed item
+    --dry-run : Preview changes without making actual updates (safe for testing)
+    --force : Skip production confirmation (required for automated deployments like Laravel Forge)
+    
+    EXAMPLES:
+    # Default - only inconsistent records (RECOMMENDED)
+    php artisan purchase-order-items:recompute-discounted-prices
+    
+    # Show detailed changes for specific purchase order
+    php artisan purchase-order-items:recompute-discounted-prices --purchase-order-id=123 --show-changes
+    
+    # For Laravel Forge automated deployment
+    php artisan purchase-order-items:recompute-discounted-prices --force';
+
+  /**
+   * Execute the console command.
+   *
+   * @return int
+   */
+  public function handle()
+  {
+    $this->info('Starting Purchase Order Item Discounted Price Recomputation...');
+
+    // Show active filters
+    $this->displayActiveFilters();
+
+    // Environment and safety checks
+    $this->displayEnvironmentInfo();
+
+    // Check if we're in production and need confirmation
+    if (!$this->option('dry-run') && !$this->option('force') && app()->environment('production')) {
+      $this->warn('🚨 PRODUCTION ENVIRONMENT DETECTED');
+      $this->line('This operation will modify live data in production.');
+      $this->line('For automated deployments (Laravel Forge), use --force to skip this confirmation.');
+
+      if (!$this->confirm('Are you sure you want to continue?')) {
+        $this->info('Operation cancelled.');
+        return 0;
+      }
+    }
+
+    $query = $this->buildQuery();
+    $totalCount = $query->count();
+
+    if ($totalCount === 0) {
+      $this->info('No purchase order items found matching the criteria.');
+      return 0;
+    }
+
+    $this->info("Found {$totalCount} purchase order item(s) to process.");
+
+    $isDryRun = $this->option('dry-run');
+    $batchSize = (int) $this->option('batch-size');
+
+    if ($isDryRun) {
+      $this->warn('DRY RUN MODE - No changes will be made to the database.');
+    } elseif (app()->environment('production')) {
+      $this->warn('PRODUCTION MODE - Changes will be made to live data.');
+    }
+
+    $processed = 0;
+    $updated = 0;
+    $errors = 0;
+    $calculations = [];
+
+    $progressBar = $this->output->createProgressBar($totalCount);
+    $progressBar->start();
+
+    $query->chunk($batchSize, function ($purchaseOrderItems) use (&$processed, &$updated, &$errors, &$calculations, $isDryRun, $progressBar) {
+      foreach ($purchaseOrderItems as $item) {
+        try {
+          $oldDiscount = $item->discount;
+          $oldDiscountedPrice = $item->discounted_price;
+
+          // Calculate new values using the formulas:
+          // discount = price * (discount_rate / 100)
+          // discounted_price = price - discount
+          $price = (float) str_replace(['₱', ','], '', $item->price);
+          $discountRate = (float) $item->discount_rate;
+
+          $newDiscount = round($price * ($discountRate / 100), 2);
+          $newDiscountedPrice = round($price - $newDiscount, 2);
+
+          $processed++;
+
+          // Check if values need updating (avoid floating point precision issues)
+          $discountChanged = abs($oldDiscount - $newDiscount) > 0.01;
+          $discountedPriceChanged = abs($oldDiscountedPrice - $newDiscountedPrice) > 0.01;
+
+          if ($discountChanged || $discountedPriceChanged) {
+            if (!$isDryRun) {
+              DB::transaction(function () use ($item, $newDiscount, $newDiscountedPrice) {
+                $item->update([
+                  'discount' => $newDiscount,
+                  'discounted_price' => $newDiscountedPrice
+                ]);
+              });
+            }
+
+            $updated++;
+            $calculations[] = [
+              'item_id' => $item->id,
+              'price' => $price,
+              'discount_rate' => $discountRate,
+              'old_discount' => $oldDiscount,
+              'new_discount' => $newDiscount,
+              'old_discounted_price' => $oldDiscountedPrice,
+              'new_discounted_price' => $newDiscountedPrice,
+            ];
+
+            // Display before/after changes
+            $this->displayItemChanges($item, $price, $discountRate, $oldDiscount, $newDiscount, $oldDiscountedPrice, $newDiscountedPrice, $isDryRun);
+          }
+        } catch (\Exception $e) {
+          $errors++;
+          $this->error("\nError processing Item #{$item->id}: " . $e->getMessage());
+          Log::error("Purchase Order Item Discount Recomputation Error", [
+            'item_id' => $item->id,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+          ]);
+        }
+
+        $progressBar->advance();
+      }
+    });
+
+    $progressBar->finish();
+    $this->newLine(2);
+
+    // Display summary
+    $this->displaySummary($processed, $updated, $errors, $isDryRun);
+
+    // Log the operation
+    $this->logOperation($processed, $updated, $errors, $isDryRun, $calculations);
+
+    return $errors > 0 ? 1 : 0;
+  }
+
+  /**
+   * Build the query based on command options
+   *
+   * @return \Illuminate\Database\Eloquent\Builder
+   */
+  protected function buildQuery()
+  {
+    $query = PurchaseOrderItem::query()
+      ->whereNotNull('price')
+      ->whereNotNull('discount_rate')
+      ->where('price', '>', 0);
+
+    // Apply all specific filters first
+
+    // Filter by specific item ID
+    if ($itemId = $this->option('id')) {
+      $query->where('id', $itemId);
+    }
+
+    // Filter by purchase order ID
+    if ($purchaseOrderId = $this->option('purchase-order-id')) {
+      $query->where('purchase_order_id', $purchaseOrderId);
+    }
+
+    // Filter by date range (using purchase order created_at)
+    if ($fromDate = $this->option('from-date')) {
+      $query->whereHas('purchaseOrder', function ($q) use ($fromDate) {
+        $q->where('created_at', '>=', $fromDate);
+      });
+    }
+
+    if ($toDate = $this->option('to-date')) {
+      $query->whereHas('purchaseOrder', function ($q) use ($toDate) {
+        $q->where('created_at', '<=', $toDate . ' 23:59:59');
+      });
+    }
+
+    // Filter by minimum discount rate (only process items with meaningful discounts)
+    if ($minDiscountRate = $this->option('min-discount-rate')) {
+      $query->where('discount_rate', '>=', $minDiscountRate);
+    }
+
+    // Filter by item state
+    if ($state = $this->option('state')) {
+      $query->where('state', $state);
+    }
+
+    // AFTER applying all other filters, apply the inconsistent filter to the remaining subset
+    // By default, only process inconsistent records (most efficient filter)
+    // Use --process-all to override this behavior
+    if (!$this->option('process-all')) {
+      // Apply the inconsistent filter as an additional WHERE condition
+      // This ensures it works with all previous filters
+      $query->where(function ($subQuery) {
+        $subQuery->whereRaw('
+                    ABS(
+                        discount - (
+                            CAST(REPLACE(REPLACE(price, "₱", ""), ",", "") AS DECIMAL(10,2)) * (discount_rate / 100)
+                        )
+                    ) > 0.01
+                ')
+          ->orWhereRaw('
+                    ABS(
+                        discounted_price - (
+                            CAST(REPLACE(REPLACE(price, "₱", ""), ",", "") AS DECIMAL(10,2)) - 
+                            (CAST(REPLACE(REPLACE(price, "₱", ""), ",", "") AS DECIMAL(10,2)) * (discount_rate / 100))
+                        )
+                    ) > 0.01
+                ');
+      });
+    }
+
+    return $query->orderBy('id');
+  }
+
+  /**
+   * Display active filters and processing mode
+   */
+  protected function displayActiveFilters()
+  {
+    $filters = [];
+
+    // Check processing mode
+    if (!$this->option('process-all')) {
+      $this->line('🚀 <fg=green>OPTIMIZED MODE:</fg=green> Processing only items with inconsistent values (default behavior)');
+      $this->line('   Use --process-all to process all items instead (slower)');
+    } else {
+      $this->warn('⚠️  PROCESSING ALL ITEMS: This will be slower than the default optimized mode');
+    }
+
+    // Collect active filters
+    if ($this->option('id')) {
+      $filters[] = "Item ID: " . $this->option('id');
+    }
+
+    if ($this->option('purchase-order-id')) {
+      $filters[] = "Purchase Order ID: " . $this->option('purchase-order-id');
+    }
+
+    if ($this->option('from-date')) {
+      $filters[] = "From Date: " . $this->option('from-date');
+    }
+
+    if ($this->option('to-date')) {
+      $filters[] = "To Date: " . $this->option('to-date');
+    }
+
+    if ($this->option('state')) {
+      $filters[] = "State: " . $this->option('state');
+    }
+
+    if ($this->option('min-discount-rate') > 0) {
+      $filters[] = "Min Discount Rate: " . $this->option('min-discount-rate') . "%";
+    }
+
+    // Display active filters
+    if (!empty($filters)) {
+      $this->line('📋 <fg=cyan>Active Filters:</fg=cyan> ' . implode(', ', $filters));
+    }
+  }
+
+  /**
+   * Display environment and safety information
+   */
+  protected function displayEnvironmentInfo()
+  {
+    $environment = app()->environment();
+    $isDryRun = $this->option('dry-run');
+    $isForced = $this->option('force');
+
+    // Environment indicator
+    if ($environment === 'production') {
+      if ($isDryRun) {
+        $this->line('🌍 <fg=yellow>Environment:</fg=yellow> Production (DRY RUN - no changes will be made)');
+      } elseif ($isForced) {
+        $this->line('🌍 <fg=red>Environment:</fg=red> Production (FORCED - automated deployment mode)');
+      } else {
+        $this->line('🌍 <fg=red>Environment:</fg=red> Production (confirmation required)');
+      }
+    } else {
+      $this->line('🌍 <fg=green>Environment:</fg=green> ' . ucfirst($environment));
+    }
+  }
+
+  /**
+   * Display before/after changes for an item
+   *
+   * @param \App\Models\PurchaseOrderItem $item
+   * @param float $price
+   * @param float $discountRate
+   * @param float $oldDiscount
+   * @param float $newDiscount
+   * @param float $oldDiscountedPrice
+   * @param float $newDiscountedPrice
+   * @param bool $isDryRun
+   */
+  protected function displayItemChanges($item, $price, $discountRate, $oldDiscount, $newDiscount, $oldDiscountedPrice, $newDiscountedPrice, $isDryRun)
+  {
+    // Always show changes when --show-changes is specified, or when processing a small number of items
+    $shouldShowChanges = $this->option('show-changes') || $this->option('id') || ($this->option('purchase-order-id') && !$this->option('process-all'));
+
+    if (!$shouldShowChanges) {
+      return;
+    }
+
+    // Create a nice table-like display
+    $this->newLine();
+    $this->line("📝 <fg=cyan>Item #{$item->id}</fg=cyan> - Purchase Order #{$item->purchase_order_id}");
+    $this->line("   💰 Price: <fg=yellow>₱{$price}</fg=yellow> | Discount Rate: <fg=yellow>{$discountRate}%</fg=yellow>");
+
+    // Show discount change
+    if (abs($oldDiscount - $newDiscount) > 0.01) {
+      $this->line("   🏷️  Discount: <fg=red>₱{$oldDiscount}</fg=red> → <fg=green>₱{$newDiscount}</fg=green>");
+    } else {
+      $this->line("   🏷️  Discount: ₱{$newDiscount} (no change)");
+    }
+
+    // Show discounted price change
+    if (abs($oldDiscountedPrice - $newDiscountedPrice) > 0.01) {
+      $this->line("   💸 Final Price: <fg=red>₱{$oldDiscountedPrice}</fg=red> → <fg=green>₱{$newDiscountedPrice}</fg=green>");
+    } else {
+      $this->line("   💸 Final Price: ₱{$newDiscountedPrice} (no change)");
+    }
+
+    // Show the calculation
+    $calculatedDiscount = round($price * ($discountRate / 100), 2);
+    $calculatedFinalPrice = round($price - $calculatedDiscount, 2);
+    $this->line("   🧮 Calculation: ₱{$price} - (₱{$price} × {$discountRate}%) = ₱{$price} - ₱{$calculatedDiscount} = ₱{$calculatedFinalPrice}");
+
+    if ($isDryRun) {
+      $this->line("   ⚠️  <fg=yellow>DRY RUN - Changes will be applied when run without --dry-run</fg=yellow>");
+    } else {
+      $this->line("   ✅ <fg=green>Changes saved to database</fg=green>");
+    }
+  }
+
+  /**
+   * Display operation summary
+   *
+   * @param int $processed
+   * @param int $updated
+   * @param int $errors
+   * @param bool $isDryRun
+   */
+  protected function displaySummary($processed, $updated, $errors, $isDryRun)
+  {
+    $this->info("=== Summary ===");
+    $this->info("Processed: {$processed} items");
+    $this->info("Updated: {$updated} items");
+
+    if ($errors > 0) {
+      $this->error("Errors: {$errors} items");
+    } else {
+      $this->info("Errors: {$errors} items");
+    }
+
+    if ($isDryRun) {
+      $this->warn("This was a DRY RUN - no actual changes were made.");
+    } else {
+      $this->info("All changes have been saved to the database.");
+    }
+  }
+
+  /**
+   * Log the operation details
+   *
+   * @param int $processed
+   * @param int $updated
+   * @param int $errors
+   * @param bool $isDryRun
+   * @param array $calculations
+   */
+  protected function logOperation($processed, $updated, $errors, $isDryRun, $calculations)
+  {
+    $logData = [
+      'command' => 'purchase-order-items:recompute-discounted-prices',
+      'processed' => $processed,
+      'updated' => $updated,
+      'errors' => $errors,
+      'dry_run' => $isDryRun,
+      'options' => [
+        'id' => $this->option('id'),
+        'purchase-order-id' => $this->option('purchase-order-id'),
+        'from-date' => $this->option('from-date'),
+        'to-date' => $this->option('to-date'),
+        'process-all' => $this->option('process-all'),
+        'inconsistent-only' => !$this->option('process-all'), // Log the actual behavior
+        'min-discount-rate' => $this->option('min-discount-rate'),
+        'state' => $this->option('state'),
+        'batch-size' => $this->option('batch-size'),
+      ],
+      'sample_calculations' => array_slice($calculations, 0, 5), // Log first 5 calculations as samples
+    ];
+
+    if ($isDryRun) {
+      Log::info('Purchase Order Item Discounted Price Recomputation (DRY RUN)', $logData);
+    } else {
+      Log::info('Purchase Order Item Discounted Price Recomputation Completed', $logData);
+    }
+  }
+}
