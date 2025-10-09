@@ -12,6 +12,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\GeneralInventory;
 use App\Models\PaymentAmountDetail;
+use App\Models\ReceiptNumberLog;
 use App\Models\Trucking;
 use App\Models\WalletTransaction;
 use App\Traits\GeneralInventorable;
@@ -124,6 +125,25 @@ trait Cartable
         }
 
         $cart->save();
+
+        // Determine type and receipt number based on which is not null
+        $receiptType = null;
+        $receiptNumber = null;
+        if (!is_null($cart->si_number)) {
+            $receiptType = 'Sales Invoice';
+            $receiptNumber = $cart->si_number;
+        } elseif (!is_null($cart->dr_number)) {
+            $receiptType = 'Delivery Receipt';
+            $receiptNumber = $cart->dr_number;
+        }
+        if ($receiptType && $receiptNumber) {
+            $receiptNumberLog = new ReceiptNumberLog();
+            $receiptNumberLog->cart_id = $cart->id;
+            $receiptNumberLog->type = $receiptType;
+            $receiptNumberLog->log_at = $cart->receipt_date;
+            $receiptNumberLog->receipt_number = $receiptNumber;
+            $receiptNumberLog->save();
+        }
 
         $this->convertBookingItemToCartItem($booking, $cart);
         $booking->is_done = true;

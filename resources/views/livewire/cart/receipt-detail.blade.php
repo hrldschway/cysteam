@@ -183,7 +183,7 @@
                         @if (empty($cart->si_number) && empty($cart->dr_number))
                             @can('carts_edit')
                                 <li class="navi-item">
-                                    <a href="{{ route('cart.addDeliveryReceiptNumber', $cart->id) }}" class="navi-link">
+                                    <a wire:click="$emit('openModal', 'cart.receipt-number-form', {{ json_encode(['cartId' => $cart->id]) }})" class="navi-link cursor-pointer">
                                         <span class="navi-icon">
                                             <i class="fas fa-paperclip"></i>
                                         </span>
@@ -194,7 +194,7 @@
                                 </li>
 
                                 <li class="navi-item">
-                                    <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="navi-link">
+                                    <a wire:click="$emit('openModal', 'cart.receipt-number-form', {{ json_encode(['cartId' => $cart->id]) }})" class="navi-link cursor-pointer">
                                         <span class="navi-icon">
                                             <i class="fas fa-paperclip"></i>
                                         </span>
@@ -208,7 +208,7 @@
 
                         @if ($cart->si_number)
                             <li class="navi-item">
-                                <a href="{{ route('bookings.edit', $cart->booking_id) }}" class="navi-link">
+                                <a wire:click="$emit('openModal', 'cart.receipt-number-form', {{ json_encode(['cartId' => $cart->id]) }})" class="navi-link cursor-pointer">
                                     <span class="navi-icon">
                                         <i class="fas fa-pen"></i>
                                     </span>
@@ -221,7 +221,7 @@
 
                         @if ($cart->dr_number)
                             <li class="navi-item">
-                                <a href="{{ route('bookings.edit', $cart->booking_id) }}" class="navi-link">
+                                <a wire:click="$emit('openModal', 'cart.receipt-number-form', {{ json_encode(['cartId' => $cart->id]) }})" class="navi-link cursor-pointer">
                                     <span class="navi-icon">
                                         <i class="fas fa-pen"></i>
                                     </span>
