@@ -386,44 +386,55 @@ trait CollectionTrait
   }
 
 
-  public function setCartDueDate(Cart $cart)
-  {
-    $due_date_at = null;
-    if ($cart->customer->payment_terms == PaymentTerms::EOM) {
-      $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
-      $due_date_at = Carbon::now()->endOfMonth()->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_7) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_10) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_14) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_15) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_20) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_30) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_60) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
-    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_90) {
-      $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
-      $due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+    public function setCartDueDate(Cart $cart)
+    {
+        // If due_date_at already exists, just return it
+        if (!empty($cart->due_date_at)) {
+            return $cart->due_date_at;
+        }
+
+        $paymentTerms = $cart->customer->payment_terms;
+        $createdAt = Carbon::parse($cart->created_at);
+        $due_date_at = null;
+
+        switch ($paymentTerms) {
+            case PaymentTerms::EOM:
+                $due_date_at = Carbon::now()->endOfMonth()->toDateString();
+                break;
+            case PaymentTerms::NET_7:
+                $due_date_at = $createdAt->copy()->addDays(7)->toDateString();
+                break;
+            case PaymentTerms::NET_10:
+                $due_date_at = $createdAt->copy()->addDays(10)->toDateString();
+                break;
+            case PaymentTerms::NET_14:
+                $due_date_at = $createdAt->copy()->addDays(14)->toDateString();
+                break;
+            case PaymentTerms::NET_15:
+                $due_date_at = $createdAt->copy()->addDays(15)->toDateString();
+                break;
+            case PaymentTerms::NET_20:
+                $due_date_at = $createdAt->copy()->addDays(20)->toDateString();
+                break;
+            case PaymentTerms::NET_30:
+                $due_date_at = $createdAt->copy()->addDays(30)->toDateString();
+                break;
+            case PaymentTerms::NET_60:
+                $due_date_at = $createdAt->copy()->addDays(60)->toDateString();
+                break;
+            case PaymentTerms::NET_90:
+                $due_date_at = $createdAt->copy()->addDays(90)->toDateString();
+                break;
+        }
+
+        if ($due_date_at !== null) {
+            $cart->due_date_at = $due_date_at;
+            $cart->save();
+        }
+
+        return $due_date_at;
     }
 
-    if ($due_date_at !== null) {
-      $cart->save();
-    }
-
-    return $due_date_at;
-  }
 
   protected function getCollection(Customer $customer): Collection
   {

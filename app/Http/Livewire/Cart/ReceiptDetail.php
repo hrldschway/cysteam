@@ -26,6 +26,13 @@ class ReceiptDetail extends Component
         'fontCourier' => 'Courier'
     ];
 
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
     protected function getCart(): Cart
     {
         return Cart::find($this->cartId);

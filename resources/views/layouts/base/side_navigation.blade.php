@@ -1390,6 +1390,18 @@
                                         @endif
                                         {{-- Receipts --}}
 
+                                         <li class="menu-item menu-item-submenu
+                                            @route('receiptNumberLogs.*') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('receiptNumberLogs.index') }}"
+                                                class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Receipt Number Logs</span>
+                                            </a>
+                                        </li>
+
                                         {{-- Comparative Sales --}}
                                         @if (env('COMPARATIVE_SALES_MODULE'))
                                             <li class="menu-item menu-item-submenu
