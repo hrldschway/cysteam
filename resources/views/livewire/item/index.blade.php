@@ -6,7 +6,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3 font-weight-bolder">
-                                {{ $itemGoods }}
+                                {{ formattedNumber($itemGoods) }}
                             </div>
                             <div class="text-black-50 font-size-h6 font-weight-bold">
                                 Goods
@@ -26,7 +26,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3 font-weight-bolder">
-                                {{ $itemServices }}
+                                {{ formattedNumber($itemServices) }}
                             </div>
                             <div class="text-black-50 font-size-h6 font-weight-bold">
                                 Services
@@ -46,7 +46,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3 font-weight-bolder">
-                                {{ $itemRentals }}
+                                {{ formattedNumber($itemRentals) }}
                             </div>
                             <div class="text-black-50 font-size-h6 font-weight-bold">
                                 Rental
@@ -391,7 +391,7 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a wire:click="delete({{ $item->id }})" class="navi-link"
+                                                        <a wire:click="confirmDeleteItem({{ $item->id }})" class="navi-link"
                                                             style="cursor: pointer">
                                                             <span class="navi-icon">
                                                                 <i class="la la-trash"></i>
@@ -487,6 +487,62 @@
             });
             $('#itemStatus').on('change', function(e) {
                 @this.set('selectedItemStatus', e.target.value);
+            });
+
+            window.addEventListener('delete-item-password-input', function(event) {
+                Swal.fire({
+                    title: 'Delete Item',
+                    icon: 'warning',
+                    html: `
+                        <span class="mb-2 font-weight-bolder"> ${event.detail.item.name} </span>
+                        <input id="delete-item-password" type="password" placeholder="Enter password" class="swal2-input">
+                        <input id="manager-code" type="text" placeholder="Enter manager's code" class="swal2-input">
+                        <span class="text-md text-dark-75 font-normal">Are you sure you want to do this?</span>
+                    `,
+                    customClass: 'swal2-overflow',
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel',
+                    showCancelButton: true,
+                    showCloseButton: false,
+                    reverseButtons: true,
+                    preConfirm: function() {
+                        return new Promise((resolve, reject) => {
+                            const password = $('#delete-item-password').val();
+                            const managerCode = $('#manager-code').val();
+                            const itemId = event.detail.item.id;
+
+                            if (!password) {
+                                Swal.showValidationMessage('Please enter your password.');
+                                return;
+                            }
+                            if (!managerCode) {
+                                Swal.showValidationMessage('Please enter the manager\'s code.');
+                                return;
+                            }
+
+                            // Validate both password and manager code in Livewire
+                            Promise.all([
+                                @this.validateUserPassword(itemId, { password }),
+                                @this.validateManagerCode(itemId, { manager_code: managerCode })
+                            ]).then(([passwordValidation, codeValidation]) => {
+                                if (passwordValidation) {
+                                    Swal.showValidationMessage(passwordValidation);
+                                    Swal.enableButtons();
+                                } else if (codeValidation) {
+                                    Swal.showValidationMessage(codeValidation);
+                                    Swal.enableButtons();
+                                } else {
+                                    Swal.resetValidationMessage();
+                                    resolve({ password, manager_code: managerCode });
+                                }
+                            });
+                        });
+                    },
+                }).then(function(result) {
+                    if (result.value) {
+                        @this.deleteItem(event.detail.item);
+                    }
+                });
             });
         });
 

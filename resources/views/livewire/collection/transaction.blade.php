@@ -518,10 +518,14 @@
 
             window.addEventListener('void-cart-password-input', function(event) {
                 Swal.fire({
-                    title: 'Cancel Transaction?',
+                    title: 'Cancel Transaction',
                     icon: 'warning',
-                    type: 'warning',
-                    html: '<input id="void-cart-password" type="password" placeholder="Enter password." class="swal2-input">',
+                    html: `
+                        <span class="mb-2 font-weight-bolder"> ${'DR #' + event.detail.cart.dr_number || 'SI #' + event.detail.cart.si_number || 'N/A'} </span>
+                        <input id="void-cart-password" type="password" placeholder="Enter password" class="swal2-input">
+                        <input id="manager-code" type="text" placeholder="Enter manager's code" class="swal2-input">
+                        <span class="text-md text-dark-75 font-normal">Are you sure you want to do this?</span>
+                    `,
                     customClass: 'swal2-overflow',
                     confirmButtonText: 'Yes',
                     cancelButtonText: 'Cancel',
@@ -530,33 +534,44 @@
                     reverseButtons: true,
                     preConfirm: function() {
                         return new Promise((resolve, reject) => {
+                            const password = $('#void-cart-password').val();
+                            const managerCode = $('#manager-code').val();
                             const cartId = event.detail.cart.id;
-                            @this.validateVoidPassword(
-                                cartId, {
-                                    'password': $('#void-cart-password').val()
-                                }
-                            ).then(validationMessage => {
-                                if (validationMessage) {
-                                    swal.showValidationMessage(
-                                        validationMessage);
+
+                            if (!password) {
+                                Swal.showValidationMessage('Please enter your password.');
+                                return;
+                            }
+                            if (!managerCode) {
+                                Swal.showValidationMessage('Please enter the manager\'s code.');
+                                return;
+                            }
+
+                            // Validate both password and manager code in Livewire
+                            Promise.all([
+                                @this.validateUserPassword(cartId, { password }),
+                                @this.validateManagerCode(cartId, { manager_code: managerCode })
+                            ]).then(([passwordValidation, codeValidation]) => {
+                                if (passwordValidation) {
+                                    Swal.showValidationMessage(passwordValidation);
+                                    Swal.enableButtons();
+                                } else if (codeValidation) {
+                                    Swal.showValidationMessage(codeValidation);
                                     Swal.enableButtons();
                                 } else {
-                                    swal.resetValidationMessage();
-                                    resolve({
-                                        'password': $(
-                                                '#void-cart-password')
-                                            .val(),
-                                    });
+                                    Swal.resetValidationMessage();
+                                    resolve({ password, manager_code: managerCode });
                                 }
                             });
                         });
                     },
                 }).then(function(result) {
                     if (result.value) {
-                        @this.cancelTransaction(event.detail.cart)
+                        @this.cancelTransaction(event.detail.cart);
                     }
                 });
             });
+
 
             window.addEventListener('bounce-check-password-input', function(event) {
                 Swal.fire({

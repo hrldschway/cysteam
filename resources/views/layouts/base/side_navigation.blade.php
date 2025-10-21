@@ -1793,6 +1793,17 @@
                         <div class="menu-submenu ">
                             <ul class="menu-subnav">
                                 <i class="menu-arrow"></i>
+                                <li class="menu-item menu-item-submenu
+                                    @route('managerCodes.*', 'managerCodeUsages.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('managerCodes.index') }}"
+                                        class="menu-link menu-toggle">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Manager Codes</span>
+                                    </a>
+                                </li>
                                 {{-- App Discount --}}
                                 @can('app_discounts_access')
                                     <li class="menu-item menu-item-submenu 
