@@ -339,4 +339,9 @@ class User extends Authenticatable
   {
     return $this->hasMany(Booking::class, 'approved_by');
   }
+
+  public function deletedItems()
+  {
+    return $this->hasMany(Item::class);
+  }
 }

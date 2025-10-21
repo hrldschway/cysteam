@@ -98,6 +98,8 @@ class Index extends Component
 
     public function deleteItem(Item $item)
     {
+        $item->deleted_by = auth()->user()->id;
+        $item->save();
         $item->delete();
         $this->alert('success', '', [
             'position' => 'center',
