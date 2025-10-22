@@ -2,16 +2,20 @@
 
 namespace App\Http\Livewire\Supplier;
 
+use App\Enums\ManagerCodeUsageType;
 use App\Enums\Principal;
+use App\Models\ManagerCode;
 use App\Models\Supplier;
-use Illuminate\Support\Arr;
+use App\Traits\ManagerCode\GenerateManagerCodeUsageTrait;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use LivewireAlert, WithPagination;
+    use LivewireAlert, WithPagination, GenerateManagerCodeUsageTrait;
 
     public $selectedStatus = Principal::PRINCIPAL;
     
@@ -37,36 +41,62 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function delete(Supplier $supplier)
+    public function confirmDeleteSupplier(int $supplierId)
     {
-        $this->alert('warning', '', [
+        $supplier = Supplier::find($supplierId);
+        $this->dispatchBrowserEvent('delete-supplier-password-input', compact('supplier'));
+    }
+
+    public function deleteSupplier(Supplier $supplier, $managerCode)
+    {
+        $supplier->delete();
+        $this->alert('success', '', [
             'position' => 'center',
-            'timer' => null,
+            'timer' => 3000,
             'toast' => false,
-            'title' => 'Delete Supplier',
-            'text' => 'Please be sure that there are no important transaction/s remaining!',
-            'showConfirmButton' => true,
-            'onConfirmed' => 'deleteSupplier',
-            'showCancelButton' => true,
-            'onDismissed' => '',
-            'confirmButtonText' => 'Delete',
-            'reverseButtons' => true,
-            'data' => ['supplier' => $supplier->id]
+            'text' => 'The supplier was successfully deleted.',
         ]);
     }
 
-    public function deleteSupplier($data)
+    public function validateUserPassword(int $supplierId, $attributes = [])
     {
-        if ($supplier = Supplier::find(Arr::get($data, 'data.supplier'))) {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
 
-            $supplier->delete();
-            $this->alert('success', '', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'The supplier has been deleted.',
-            ]);
+    public function validateManagerCode($supplierId, $data)
+    {
+        $supplier = Supplier::find($supplierId);
+
+        $managerCode = ManagerCode::where('code', $data['manager_code'])->first();
+
+        // If code does not exist
+        if (! $managerCode) {
+            return 'Invalid manager code.';
         }
+
+        // If code is already used
+        if ($managerCode->is_used) {
+            return 'This manager code has already been used.';
+        }
+
+        // If code is expired
+        if ($managerCode->expires_at <= now()) {
+            return 'This manager code has expired.';
+        }
+
+        // If everything is valid, proceed with any custom logic
+        $this->generateManagerCodeUsage($supplier, $managerCode, ManagerCodeUsageType::DELETE);
+
+        return null; // Validation passed
     }
 
     public function render()

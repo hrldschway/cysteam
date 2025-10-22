@@ -586,4 +586,9 @@ class ItemController extends Controller
             'hasMorePages' => $query->hasMorePages()
         ]);
     }
+
+    public function deletedItems()
+    {
+        return view('item.deleted_items');
+    }
 }

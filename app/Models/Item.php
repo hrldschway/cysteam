@@ -60,7 +60,8 @@ class Item extends Model
     'length',
     'weight',
     'is_rewardable',
-    'reward_points'
+    'reward_points',
+    'deleted_by'
   ];
 
   /**
@@ -498,5 +499,10 @@ class Item extends Model
   public function popularItem()
   {
     return $this->hasOne(Item::class);
+  }
+
+  public function deletedBy()
+  {
+    return $this->belongsTo(User::class, 'deleted_by');
   }
 }

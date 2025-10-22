@@ -383,7 +383,7 @@
                                                                 </g>
                                                             </svg><!--end::Svg Icon--></span>
                                                         </a>
-                                                        <a wire:click="confirm({{ $customer->id }})"
+                                                        <a wire:click="confirmDeleteCustomer({{ $customer->id }})"
                                                             class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1" title="Delete customer" data-toggle="tooltip">
                                                             <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                                                 <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -502,6 +502,62 @@
         $('#mode-of-payment').on('change', function(e) {
             @this.set('selectedModeOfPayment', e.target.value);
         })
+
+        window.addEventListener('delete-customer-password-input', function(event) {
+            Swal.fire({
+                title: 'Delete Customer',
+                icon: 'warning',
+                html: `
+                    <span class="mb-2 font-weight-bolder"> ${event.detail.customer.name} </span>
+                    <input id="delete-customer-password" type="password" placeholder="Enter password" class="swal2-input">
+                    <input id="manager-code" type="text" placeholder="Enter manager's code" class="swal2-input">
+                        <span class="text-md text-dark-75 font-normal">Are you sure you want to do this?</span>
+                `,
+                customClass: 'swal2-overflow',
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'Cancel',
+                showCancelButton: true,
+                showCloseButton: false,
+                reverseButtons: true,
+                preConfirm: function() {
+                    return new Promise((resolve, reject) => {
+                        const password = $('#delete-customer-password').val();
+                        const managerCode = $('#manager-code').val();
+                        const customerId = event.detail.customer.id;
+
+                        if (!password) {
+                            Swal.showValidationMessage('Please enter your password.');
+                            return;
+                        }
+                        if (!managerCode) {
+                            Swal.showValidationMessage('Please enter the manager\'s code.');
+                            return;
+                        }
+
+                        // Validate both password and manager code in Livewire
+                        Promise.all([
+                            @this.validateUserPassword(customerId, { password }),
+                            @this.validateManagerCode(customerId, { manager_code: managerCode })
+                        ]).then(([passwordValidation, codeValidation]) => {
+                            if (passwordValidation) {
+                                Swal.showValidationMessage(passwordValidation);
+                                Swal.enableButtons();
+                            } else if (codeValidation) {
+                                Swal.showValidationMessage(codeValidation);
+                                Swal.enableButtons();
+                            } else {
+                                Swal.resetValidationMessage();
+                                resolve({ password, manager_code: managerCode });
+                            }
+                        });
+                    });
+                },
+            }).then(function(result) {
+                if (result.value) {
+                    @this.deleteCustomer(event.detail.customer);
+                }
+            });
+        });
     });
 </script>
 <script>

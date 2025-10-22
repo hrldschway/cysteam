@@ -2,17 +2,22 @@
 
 namespace App\Http\Livewire\Customer;
 
+use App\Enums\ManagerCodeUsageType;
 use App\Enums\ModeOfPayment;
 use App\Models\Customer;
 use App\Models\CustomerCategory;
+use App\Models\ManagerCode;
 use App\Models\Municipality;
 use App\Traits\CustomWithPagination;
+use App\Traits\ManagerCode\GenerateManagerCodeUsageTrait;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class Index extends Component
 {
-    use LivewireAlert, CustomWithPagination;
+    use LivewireAlert, CustomWithPagination, GenerateManagerCodeUsageTrait;
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
@@ -79,16 +84,62 @@ class Index extends Component
         }
     }
 
-    public function confirmDelete($customerId)
+    public function confirmDeleteCustomer(int $customerId)
     {
-        session()->flash('status', 'Customer was deleted!');
-
-        Customer::find($customerId)->delete();
+        $customer = Customer::find($customerId);
+        $this->dispatchBrowserEvent('delete-customer-password-input', compact('customer'));
     }
 
-    public function confirm($customerId)
+    public function deleteCustomer(Customer $customer)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId]);
+        $customer->delete();
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The customer was successfully deleted.',
+        ]);
+    }
+
+    public function validateUserPassword(int $customerId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
+    public function validateManagerCode($customerId, $data)
+    {
+        $customer = Customer::find($customerId);
+
+        $managerCode = ManagerCode::where('code', $data['manager_code'])->first();
+
+        // If code does not exist
+        if (! $managerCode) {
+            return 'Invalid manager code.';
+        }
+
+        // If code is already used
+        if ($managerCode->is_used) {
+            return 'This manager code has already been used.';
+        }
+
+        // If code is expired
+        if ($managerCode->expires_at <= now()) {
+            return 'This manager code has expired.';
+        }
+
+        // If everything is valid, proceed with any custom logic
+        $this->generateManagerCodeUsage($customer, $managerCode, ManagerCodeUsageType::DELETE);
+
+        return null; // Validation passed
     }
 
     public function mount()

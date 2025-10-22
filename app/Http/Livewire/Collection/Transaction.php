@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Collection;
 use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\LoanState;
+use App\Enums\ManagerCodeUsageType;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
@@ -16,9 +17,11 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Loan;
+use App\Models\ManagerCode;
 use App\Models\Payment;
 use App\Traits\AccountReceivableTrait;
 use App\Traits\Cart\CartVoidable;
+use App\Traits\ManagerCode\GenerateManagerCodeUsageTrait;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -35,6 +38,7 @@ class Transaction extends Component
     use Paymentable;
     use CartVoidable;
     use AccountReceivableTrait;
+    use GenerateManagerCodeUsageTrait;
 
     protected $paginationTheme  = 'bootstrap';
     protected $queryString = [
@@ -353,7 +357,7 @@ class Transaction extends Component
         ]);
     }
 
-    public function validateVoidPassword(int $cartId, $attributes = [])
+    public function validateUserPassword(int $cartId, $attributes = [])
     {
         $validator = Validator::make($attributes, [
             'password' => ['required', function ($attr, $value, $fail) {
@@ -365,6 +369,33 @@ class Transaction extends Component
             'password.required' => 'Enter your password.',
         ]);
         return $validator->errors()->first();
+    }
+
+    public function validateManagerCode($cartId, $data)
+    {
+        $cart = Cart::find($cartId);
+
+        $managerCode = ManagerCode::where('code', $data['manager_code'])->first();
+
+        // If code does not exist
+        if (! $managerCode) {
+            return 'Invalid manager code.';
+        }
+
+        // If code is already used
+        if ($managerCode->is_used) {
+            return 'This manager code has already been used.';
+        }
+
+        // If code is expired
+        if ($managerCode->expires_at <= now()) {
+            return 'This manager code has expired.';
+        }
+
+        // If everything is valid, proceed with any custom logic
+        $this->generateManagerCodeUsage($cart, $managerCode, ManagerCodeUsageType::CANCEL);
+
+        return null; // Validation passed
     }
 
     public function validateBounceCheckPassword(int $collectionTransactionId, $attributes = [])
