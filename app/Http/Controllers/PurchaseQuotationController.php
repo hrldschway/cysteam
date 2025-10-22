@@ -77,8 +77,9 @@ class PurchaseQuotationController extends Controller
         ]);
     }
 
-    public function print(PurchaseQuotation $purchaseQuotation)
+    public function print(PurchaseQuotation $purchaseQuotation, Request $request)
     {
+        $isDisplayPrice = $request->isDisplayPrice;
         $purchaseQuotationItems = $purchaseQuotation->purchaseQuotationItems()
             ->with('item:id,name')->with('size:id,name')
             ->whereHas('item', function ($query) {
@@ -108,7 +109,8 @@ class PurchaseQuotationController extends Controller
             'companyAddress',
             'companyProvince',
             'companyPhone',
-            'companyEmail'
+            'companyEmail',
+            'isDisplayPrice'
         ));
 
         return $pdf->stream('purchase_quotation_' . $purchaseQuotation->id . '_'

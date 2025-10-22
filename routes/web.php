@@ -195,6 +195,7 @@ use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\InventoryTransactionController;
 use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
+use App\Http\Controllers\ManagerCodeController;
 use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\MerchandiserController;
@@ -1107,12 +1108,22 @@ Route::group(['middleware' => ['auth', 'checkSuspended', 'checkRestriction', 'ch
     });
 
     /**
-     * Routes for manager code
+     * Routes for receipt number logs
      *
      * @return route
      */
     Route::name('receiptNumberLogs.')->group(function () {
         Route::get('receipt-number-logs', [ReceiptNumberLogController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for manager codes
+     *
+     * @return route
+     */
+    Route::name('managerCodes.')->group(function () {
+        Route::get('manager-codes', [ManagerCodeController::class, 'index'])->name('index');
+        Route::get('manager-codes/{managerCode}', [ManagerCodeController::class, 'show'])->name('show');
     });
 
     Route::name('salespersons.')->group(function () {
