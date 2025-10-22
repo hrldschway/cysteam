@@ -660,6 +660,7 @@ class Transaction extends Component
             ->when($this->selectedLoan && is_numeric($this->selectedLoan), function ($query) {
                 $query->where('loan_id', $this->selectedLoan);
             })
+            ->where('type', '!=', 'cancel')
             ->sum('amount');
         $totalAmountPayment = CollectionTransaction::where('collection_id', $this->collectionId)->where('source_type', 'App\Models\Payment')->where('type', 'payment')
             ->when(env('LENDING'), function ($query) {
@@ -720,7 +721,15 @@ class Transaction extends Component
 
         $collectionTransactions = $this->fetchCollectionTransactions();
 
-        $totalBalance = (float)$totalAmountPayable - $totalAmountPayment;
+        if (env('LENDING')) {
+            $totalBalance = (float)$totalAmountPayable - (float)$totalAmountPayment;
+        } else {
+            $totalBalance = CollectionTransaction::where('collection_id', $this->collectionId)
+                ->where('type', CollectionTransactionType::ADD)
+                ->where('balance', '>', 0)
+                ->sum('balance');
+        }
+        
         $totalAmountPaid = (float)$totalAmountPayment;
 
         return view('livewire.collection.transaction', compact(

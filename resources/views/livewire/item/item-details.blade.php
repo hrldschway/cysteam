@@ -2,24 +2,37 @@
     <div class="row">
         <div class="col-12">
             <!--begin::Card-->
-            <div class="card card-custom gutter-b">
+            <div class="card card-custom gutter-b @if ($item->deleted_at) bg-danger @endif">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
-                        <h3 class="card-label">
-                            Item Details
-                        </h3>
+                        <div class="d-flex flex-col">
+                            <h3 class="card-label">
+                                Item Details
+                            </h3>
+                            @if($item->deleted_at)
+                                <span class="text-sm text-white">
+                                    This item is deleted — details are shown below for reference.
+                                </span>
+                            @endif
+                        </div>
                     </div>
                     <div class="card-toolbar">
-                        <button
-                            wire:click="$emit('openModal', 'item.sizes.form', {{ json_encode(['itemId' => $item->id]) }})"
-                            class="btn btn-sm btn-primary">
-                            Attach Size
-                        </button>
+                        @if(!$item->deleted_at)
+                            <button
+                                wire:click="$emit('openModal', 'item.sizes.form', {{ json_encode(['itemId' => $item->id]) }})"
+                                class="btn btn-sm btn-primary">
+                                Attach Size
+                            </button>
 
-                        <a wire:click="$emit('openModal', 'item.forms.update', {{ json_encode(['itemId' => $item->id]) }})"
-                            class="btn btn-sm btn-primary font-weight-bolder ml-2 cursor-pointer">
-                            <i class="icon-md la la-pencil" text-success mr-5></i>
-                        </a>
+                            <a wire:click="$emit('openModal', 'item.forms.update', {{ json_encode(['itemId' => $item->id]) }})"
+                                class="btn btn-sm btn-primary font-weight-bolder ml-2 cursor-pointer">
+                                <i class="icon-md la la-pencil" text-success mr-5></i>
+                            </a>
+                        @else
+                            <span class="label label-secondary label-inline text-danger font-weight-bolder">
+                                Deleted
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <div class="card-body pt-0">
@@ -35,7 +48,17 @@
                                                 <span class="text-muted"> Name</span>
                                             </td>
                                             <td>
-                                                {{ $item->name }}
+                                                @if (!$item->deleted_at)
+                                                    {{ $item->name }}
+                                                @else
+                                                    <div class="d-flex flex-col">
+                                                        <span>{{ $item->name }}</span>
+                                                        <span class="text-sm text-white">
+                                                            Deleted on {{ date('F j, Y', strtotime($item->deleted_at)) }} at {{ date('h:i A', strtotime($item->deleted_at)) }}
+                                                            @if ($item->deletedBy) by {{ $item->deletedBy->name }} @endif
+                                                        </span>
+                                                    </div>
+                                                @endif
                                             </td>
                                         </tr>
 
