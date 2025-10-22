@@ -875,7 +875,7 @@
         </div>
         
         @if ($payments->isNotEmpty())
-            <div class="col-md-12">
+            <div class="col-md-12 gutter-t">
                 <div class="card card-custom gutter-b">
                     <div class="card-header flex-wrap">
                         <div class="card-title d-flex justify-content-between">

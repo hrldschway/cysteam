@@ -1792,7 +1792,7 @@
 
                     {{-- Settings --}}
                     <li class="menu-item menu-item-submenu 
-                        @route(['appDiscounts.*', 'companyDetails.*', 'serviceCharges.*'])
+                        @route(['appDiscounts.*', 'companyDetails.*', 'serviceCharges.*', 'managerCodes.*', 'managerCodeUsages.*'])
                             menu-item-active menu-item-open
                         @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">

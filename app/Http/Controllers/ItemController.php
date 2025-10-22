@@ -62,8 +62,9 @@ class ItemController extends Controller
      * @param  \App\Models\Item  $item
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request, Item $item)
+    public function show(Request $request, $id)
     {
+        $item = Item::withTrashed()->findOrFail($id);
         $labels = $item->labels($request->get('searchLabel'))->paginate(15, ['*'], 'labels_page');
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
