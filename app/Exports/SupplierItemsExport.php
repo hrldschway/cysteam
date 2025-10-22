@@ -60,9 +60,11 @@ class SupplierItemsExport implements FromQuery, Responsable, WithHeadings, WithM
      */
     public function map($supplierItem): array
     {
+        $supplierItemName = $supplierItem->item ? $supplierItem->item->name : 'N/A (Item Deleted)';
+
         return [
             $supplierItem->supplier->name,
-            $supplierItem->item->name,
+            $supplierItemName,
             $supplierItem->price
         ];
     }
