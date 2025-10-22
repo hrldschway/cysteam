@@ -121,16 +121,42 @@
                 <td class="text-center">
                     {{ object_get($purchaseQuotationItem->size, 'name', 'PIECE') }}
                 </td>
-                <td class="text-center">
-                    &nbsp;
+                <td class="text-right">
+                    @if($isDisplayPrice)
+                        {{ number_format($purchaseQuotationItem->unit_price, 2) }}
+                    @endif
                 </td>
-                <td class="text-center">
-                    &nbsp;
+                <td class="text-right">
+                    @if($isDisplayPrice)
+                        {{ number_format($purchaseQuotationItem->amount, 2) }}
+                    @endif
                 </td>
             </tr>
         @endforeach
     </tbody>
 </table>
+
+@if($isDisplayPrice)
+    <table class="no-border" style="margin-top: 30px;">
+        <tr>
+            <td class="no-border" style="width: 70%;">
+                &nbsp;
+            </td>
+            <td style="width: 30%;">
+                <table style="font-size: 10pt;">
+                    <tr>
+                        <td class="text-right booking-info-label">
+                            <strong>Total:</strong>
+                        </td>
+                        <td class="text-right">
+                            <strong>{{ number_format($purchaseQuotationItems->sum('amount'), 2) }}</strong>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+@endif
 
 <div class="mt-20" style="margin-top: 60px">
     <table class="w-100 text-center no-border">
