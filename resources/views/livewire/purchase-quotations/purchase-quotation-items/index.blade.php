@@ -31,17 +31,28 @@
                             </li>
 
                             <li class="navi-item">
-                                <a href="{{ route('purchaseQuotations.print', $purchaseQuotation->id) }}"
+                                <a href="{{ route('purchaseQuotations.print', [$purchaseQuotation->id, 'isDisplayPrice' => true]) }}"
                                     class="navi-link cursor-pointer" target="_blank">
                                     <span class="navi-icon">
                                         <i class="la la-print"></i>
                                     </span>
                                     <span class="navi-text">
-                                        Generate Printable Version
+                                        Print Purchase Quotation (With Prices)
                                     </span>
                                 </a>
                             </li>
 
+                            <li class="navi-item">
+                                <a href="{{ route('purchaseQuotations.print', [$purchaseQuotation->id, 'isDisplayPrice' => false]) }}"
+                                    class="navi-link cursor-pointer" target="_blank">
+                                    <span class="navi-icon">
+                                        <i class="la la-print"></i>
+                                    </span>
+                                    <span class="navi-text">
+                                        Print Purchase Quotation (Without Prices)
+                                    </span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
