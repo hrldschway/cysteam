@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Supplier;
+use Carbon\Carbon;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -39,13 +40,14 @@ class SuppliersExport implements FromQuery, Responsable, WithHeadings, WithMappi
     public function headings(): array
     {
         return [
-            'id',
-            'name',
-            'email',
-            'address',
-            'contacts',
-            'tin',
-            'mode_of_payment',
+            'ID',
+            'Name',
+            'Email',
+            'Address',
+            'Contacts',
+            'TIN',
+            'Mode of Payment',
+            'Terms',
         ];
     }
 
@@ -64,6 +66,7 @@ class SuppliersExport implements FromQuery, Responsable, WithHeadings, WithMappi
             $supplier->contacts,
             $supplier->tin,
             $supplier->mode_of_payment,
+            $supplier->terms
         ];
     }
 }

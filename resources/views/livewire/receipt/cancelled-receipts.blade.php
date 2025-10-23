@@ -171,7 +171,7 @@
                                                     <span class="whitespace-no-wrap">
                                                         {{ $cart->reference_number }}
                                                     </span>
-                                                    <span class="text-sm text-muted text-uppercase">
+                                                    <span class="text-sm text-muted text-uppercase whitespace-no-wrap">
                                                         {{ date('M-d-y h:i:sA', strtotime($cart->receipt_date)) }}
                                                     </span>
                                                 </div>
