@@ -10,6 +10,10 @@
                 <i class="flaticon-add icon-md"></i>
                 Create Supplier
             </button>
+            <a href="{{ route('suppliers.export') }}" class="btn btn-sm btn-primary ml-2">
+                <i class="la la-download"></i>
+                Export
+            </a>
         </div>
     </div>
 
