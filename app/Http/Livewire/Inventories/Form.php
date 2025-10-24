@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Inventories;
 
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Services\InventoryService;
 use App\Traits\InventoryTrait;
@@ -13,53 +14,64 @@ class Form extends ModalComponent
 {
     use LivewireAlert, InventoryTrait;
 
-    public $itemId, $itemLabel, $purchasePrice, $quantity, $warehouseId,
-        $purchaseDate, $lotNumber, $expirationAt;
+    public $item;
+    public $inventory;
+    public $itemName;
+    public $warehouseName;
 
     protected function rules()
     {
         return [
-            'itemId' => ['bail', 'required', 'exists:items,id'],
-            'purchasePrice' => ['bail', 'required', 'numeric'],
-            'quantity' => ['bail', 'required', 'numeric'],
-            'warehouseId' => ['bail', 'nullable', 'exists:warehouses,id'],
-            'purchaseDate' => ['required', 'date'],
-            'lotNumber' => ['bail', 'nullable'],
-            'expirationAt' => ['bail', 'nullable', 'date']
+            'item.id' => ['bail', 'required', 'exists:items,id'],
+            'inventory.purchase_price' => ['bail', 'required', 'numeric', 'gt:0'],
+            'inventory.quantity' => ['bail', 'required', 'numeric', 'gt:0'],
+            'inventory.warehouse_id' => ['bail', 'nullable', 'exists:warehouses,id'],
+            'inventory.purchase_date' => ['bail', 'required', 'date'],
+            'inventory.lot_number' => ['bail', 'nullable'],
+            'inventory.expiration_at' => ['bail', 'nullable', 'date']
         ];
     }
 
-    public function create(InventoryService $inventoryService)
+    public function save()
     {
         $this->validate();
-        $inventoryService->saveInventory([
-            'item_id' => $this->itemId,
-            'purchase_price' => $this->purchasePrice,
-            'quantity' => $this->quantity,
-            'warehouse_id' => $this->warehouseId,
-            'purchase_date' => $this->purchaseDate
-                ? Carbon::parse($this->purchaseDate)->format('Y-m-d') : null,
-            'lot_number' => $this->lotNumber,
-            'expiration_at' => $this->expirationAt,
-            'user_id' => object_get(auth()->user(), 'id')
-        ]);
+
+        $statusMessage = $this->inventory ? 'The inventory was successfully updated.' :
+            'The inventory was successfully created.';
+
+        $this->inventory->item_id = $this->item->id;
+        $this->inventory->purchase_date = isset($this->inventory->purchase_date) ? Carbon::parse($this->inventory->purchase_date)->format('Y-m-d') : null;  
+        $this->inventory->expiration_at = isset($this->inventory->expiration_at) ?  Carbon::parse($this->inventory->expiration_at)->format('Y-m-d') : null;
+        $this->inventory->save();
+
+        $this->closeModal();
         $this->emitTo('inventories.item-inventories', 'refresh');
         $this->emitTo('inventories.index', 'refresh');
-        $this->alert('success', 'Inventory was created.', [
+        $this->alert('success', 'Inventory Created', [
             'position' => 'center',
             'timer' => 2000,
             'toast' => false,
-            'text' => '',
+            'text' => $statusMessage,
         ]);
-        $this->closeModal();
     }
 
-    public function mount(?int $itemId = null)
+    public function mount($inventoryId = null, $itemId = null)
     {
-        $this->itemId = $itemId;
-        $this->itemLabel = Item::select('name')
-            ->where('id', $this->itemId)
-            ->pluck('name')->first();
+        $this->inventory = Inventory::findOrNew($inventoryId);
+        $this->item = Item::findOrNew($itemId);
+
+        if ($this->inventory->id) {
+            $this->inventory->purchase_date = Carbon::parse($this->inventory->purchase_date)->format('F j, Y');
+            $this->inventory->expiration_at = Carbon::parse($this->inventory->expiration_at)->format('F j, Y');
+        }
+
+        if ($this->inventory->warehouse_id) {
+            $this->warehouseName = $this->inventory->warehouse->name;
+        }
+
+        if ($this->item->id) {
+            $this->itemName = $this->item->name;
+        }
     }
 
     public function render()
