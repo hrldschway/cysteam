@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use ConsoleTVs\Charts\Registrar as Charts;
 use App\Charts\SavingsGrowthChart;
 use App\Charts\MonthlyDepositsChart;
+use App\Charts\MonthlyYearComparison;
 
 class ChartServiceProvider extends ServiceProvider
 {
@@ -25,6 +26,7 @@ class ChartServiceProvider extends ServiceProvider
         $charts->register([
             SavingsGrowthChart::class,
             MonthlyDepositsChart::class,
+            MonthlyYearComparison::class,
         ]);
     }
 }
