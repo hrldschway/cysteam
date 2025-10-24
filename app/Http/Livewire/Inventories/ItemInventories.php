@@ -6,6 +6,7 @@ use App\Enums\ItemHistoryType;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\Item;
 use App\Models\Inventory;
+use App\Models\Warehouse;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -49,9 +50,7 @@ class ItemInventories extends Component
         $totalInventoryQuantity = Inventory::where('item_id', $this->itemId)
             ->selectRaw('SUM(quantity) AS total_quantity')
             ->pluck('total_quantity')->first();
-        return $totalInventoryQuantity == intval($totalInventoryQuantity)
-            ? number_format($totalInventoryQuantity)
-            : number_format($totalInventoryQuantity, 3);
+        return $totalInventoryQuantity;
     }
 
     public function getListeners()
@@ -122,6 +121,19 @@ class ItemInventories extends Component
         $item = Item::find($this->itemId);
         $inventories = $this->getInventories($item);
         $totalInventoryQuantity = $this->getItemTotalInventoryQuantity();
-        return view('livewire.inventories.item-inventories', compact('item', 'inventories', 'totalInventoryQuantity'));
+        $warehouses = Warehouse::whereHas('inventories', function ($query) use ($item) {
+            $query->whereHas('item', function ($query) use ($item)  {
+                $query->where('id', $item->id);
+            });
+        })->get();
+        
+        return view('livewire.inventories.item-inventories', 
+            compact(
+                'item', 
+                'inventories', 
+                'totalInventoryQuantity', 
+                'warehouses'
+            )
+        );
     }
 }

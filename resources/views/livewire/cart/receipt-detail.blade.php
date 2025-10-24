@@ -8,8 +8,19 @@
             </button>
             
             <!-- Payment Status -->
-            <span class="label label-xl label-info label-inline">
-                Payment Status: {{ $receipt->payment_type }}
+            @php
+                $cart = $receipt->cart;
+                $balance = App\Models\CollectionTransaction::select('balance')->where('source_id', $cart->id)->where('source_type', get_class($cart))->pluck('balance')->first();
+                $amount = App\Models\CollectionTransaction::select('amount')->where('source_id', $cart->id)->where('source_type', get_class($cart))->pluck('amount')->first();
+            @endphp
+            <span class="label label-xl label-secondary label-inline">
+                Payment Status: {{ $receipt->payment_type }} 
+                @if (($balance == 0 && $receipt->payment_type == App\Enums\ModeOfPayment::CREDIT) || $receipt->payment_type == App\Enums\ModeOfPayment::CASH)
+                    <span class="label label-success label-inline ml-2">Fully Paid</span>
+                @endif
+                @if ($balance != $amount && $balance != 0 && $receipt->payment_type == App\Enums\ModeOfPayment::CREDIT)
+                    <span class="label label-warning label-inline ml-2">Partially Paid</span>
+                @endif
             </span>
         </div>
 
