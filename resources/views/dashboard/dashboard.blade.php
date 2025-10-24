@@ -46,6 +46,8 @@
             </div>
         </div>
 
+        @include('dashboard.monthly_comparison')
+
         <div class="row">
             <div class="col-xl-12">
                 <div class="card card-stretch gutter-b">
@@ -296,6 +298,34 @@
             .tooltip()
     });
 	@endIf
+
+    const monthlyComparisonChart = new Chartisan({
+        el: '#monthly_year_comparison_chart',
+        url: "@chart('monthly_year_comparison')",
+        hooks: new ChartisanHooks()
+            .colors(['#3699FF', '#1BC5BD'])
+            .datasets([
+                {
+                    type: 'bar',
+                    barWidth: '40%',
+                    itemStyle: {
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                },
+                {
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: { width: 3 },
+                    symbolSize: 8,
+                    itemStyle: {
+                        borderWidth: 2
+                    }
+                }
+            ])
+            .axis(true)
+            .tooltip()
+            .legend({ bottom: 10 })
+    });
 
     
     </script>

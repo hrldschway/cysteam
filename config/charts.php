@@ -45,5 +45,6 @@ return [
     'register' => [
         \App\Charts\SavingsGrowthChart::class,
         \App\Charts\MonthlyDepositsChart::class,
+        \App\Charts\MonthlyYearComparison::class,
     ],
 ];

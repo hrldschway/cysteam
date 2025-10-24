@@ -28,12 +28,12 @@ class Inventory extends Model
     'lot_number',
   ];
 
-  protected $dates = [
-    'purchase_date',
-    'expiration_at',
-    'created_at',
-    'updated_at'
-  ];
+  // protected $dates = [
+  //   'purchase_date',
+  //   'expiration_at',
+  //   'created_at',
+  //   'updated_at'
+  // ];
 
   protected $appends = [
     'brand',
@@ -105,19 +105,25 @@ class Inventory extends Model
 
   public function scopeRelatedInventoriesOfItem($query, $searchQuery, $sortBy = 'none')
   {
-    return $query->where(function ($query) use ($searchQuery) {
-      $query->wherePurchasePrice($searchQuery)
-        ->orWhere('quantity', $searchQuery)
-        ->orWhereHas('warehouse', function ($query) use ($searchQuery) {
-          $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-        })->orWhereHas('item', function ($query) use ($searchQuery) {
-          $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-        });
-    })->when($sortBy == 'desc' || $sortBy == 'asc', function ($query) use ($sortBy) {
-      $query->orderBy('quantity', $sortBy);
-    })->when($sortBy == 'none', function ($query) {
-      $query->orderBy('purchase_date', 'desc');
-    });
+      return $query->where(function ($query) use ($searchQuery) {
+          $query->where('purchase_price', $searchQuery)
+              ->orWhere('quantity', $searchQuery)
+              ->orWhereHas('warehouse', function ($query) use ($searchQuery) {
+                  $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+              })
+              ->orWhereHas('item', function ($query) use ($searchQuery) {
+                  $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+              })
+              ->orWhereHas('purchaseOrderItem.purchaseOrder', function ($query) use ($searchQuery) {
+                  $query->where('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
+              });
+      })
+      ->when(in_array($sortBy, ['asc', 'desc']), function ($query) use ($sortBy) {
+          $query->orderBy('quantity', $sortBy);
+      })
+      ->when($sortBy === 'none', function ($query) {
+          $query->orderBy('purchase_date', 'desc');
+      });
   }
 
   public function scopeSearchItems($query, $search = '')
