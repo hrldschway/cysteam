@@ -3,6 +3,9 @@
 namespace App\Console\Commands\PurchaseOrder;
 
 use App\Models\PurchaseOrderItem;
+use App\Models\PurchaseOrder;
+use App\Models\SupplierItemHistory;
+use App\Models\SupplierItemDiscount;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -33,7 +36,18 @@ class RecomputeDiscountedPrices extends Command
    * @var string
    */
   protected $description = 'Recompute discounted prices for purchase order items based on price and discount rate.
+                              Uses historical supplier item prices and discounts when available.
                               
+    PRICE RESOLUTION:
+    - Uses supplier item history price closest to the purchase order item creation date
+    - Falls back to current item price if no supplier item history is found
+    
+    DISCOUNT RESOLUTION:
+    - Applies supplier item discount that was active when the price was set
+    - Supports both percentage and fixed amount discounts
+    - Fixed amount discounts are automatically converted to percentage based on price
+    - Falls back to current discount rate if no supplier discount is found
+    
     PERFORMANCE: By default, only processes items with inconsistent values (~1.2k items vs ~14k total).
     
     FILTERING OPTIONS:
@@ -105,6 +119,24 @@ class RecomputeDiscountedPrices extends Command
       $this->warn('PRODUCTION MODE - Changes will be made to live data.');
     }
 
+    // Track affected purchase orders and their before/after totals
+    $affectedPurchaseOrders = [];
+
+    // Get initial totals for affected purchase orders
+    // Clone the query to avoid modifying the original, and remove the ORDER BY for distinct select
+    $purchaseOrderIds = (clone $query)->reorder()->distinct()->pluck('purchase_order_id')->toArray();
+    foreach ($purchaseOrderIds as $poId) {
+      $po = PurchaseOrder::find($poId);
+      if ($po) {
+        $affectedPurchaseOrders[$poId] = [
+          'id' => $poId,
+          'old_total_cost' => $po->total_cost,
+          'old_total_ordered_amount' => $po->total_ordered_amount,
+          'updated_items' => 0,
+        ];
+      }
+    }
+
     $processed = 0;
     $updated = 0;
     $errors = 0;
@@ -113,17 +145,17 @@ class RecomputeDiscountedPrices extends Command
     $progressBar = $this->output->createProgressBar($totalCount);
     $progressBar->start();
 
-    $query->chunk($batchSize, function ($purchaseOrderItems) use (&$processed, &$updated, &$errors, &$calculations, $isDryRun, $progressBar) {
+    $query->chunk($batchSize, function ($purchaseOrderItems) use (&$processed, &$updated, &$errors, &$calculations, &$affectedPurchaseOrders, $isDryRun, $progressBar) {
       foreach ($purchaseOrderItems as $item) {
         try {
           $oldDiscount = $item->discount;
           $oldDiscountedPrice = $item->discounted_price;
+          $oldDiscountRate = $item->discount_rate;
 
-          // Calculate new values using the formulas:
-          // discount = price * (discount_rate / 100)
-          // discounted_price = price - discount
-          $price = (float) str_replace(['₱', ','], '', $item->price);
-          $discountRate = (float) $item->discount_rate;
+          // Get the appropriate price and discount rate based on supplier item history
+          $priceData = $this->getPriceAndDiscountFromSupplierHistory($item);
+          $price = $priceData['price'];
+          $discountRate = $priceData['discount_rate'];
 
           $newDiscount = round($price * ($discountRate / 100), 2);
           $newDiscountedPrice = round($price - $newDiscount, 2);
@@ -133,30 +165,42 @@ class RecomputeDiscountedPrices extends Command
           // Check if values need updating (avoid floating point precision issues)
           $discountChanged = abs($oldDiscount - $newDiscount) > 0.01;
           $discountedPriceChanged = abs($oldDiscountedPrice - $newDiscountedPrice) > 0.01;
+          $discountRateChanged = abs($oldDiscountRate - $discountRate) > 0.01;
 
-          if ($discountChanged || $discountedPriceChanged) {
+          if ($discountChanged || $discountedPriceChanged || $discountRateChanged) {
             if (!$isDryRun) {
-              DB::transaction(function () use ($item, $newDiscount, $newDiscountedPrice) {
+              DB::transaction(function () use ($item, $newDiscount, $newDiscountedPrice, $discountRate) {
                 $item->update([
                   'discount' => $newDiscount,
-                  'discounted_price' => $newDiscountedPrice
+                  'discounted_price' => $newDiscountedPrice,
+                  'discount_rate' => $discountRate
                 ]);
               });
             }
 
             $updated++;
+
+            // Track which purchase order this item belongs to
+            if (isset($affectedPurchaseOrders[$item->purchase_order_id])) {
+              $affectedPurchaseOrders[$item->purchase_order_id]['updated_items']++;
+            }
+
             $calculations[] = [
               'item_id' => $item->id,
+              'purchase_order_id' => $item->purchase_order_id,
               'price' => $price,
-              'discount_rate' => $discountRate,
+              'old_discount_rate' => $oldDiscountRate,
+              'new_discount_rate' => $discountRate,
               'old_discount' => $oldDiscount,
               'new_discount' => $newDiscount,
               'old_discounted_price' => $oldDiscountedPrice,
               'new_discounted_price' => $newDiscountedPrice,
+              'used_supplier_history' => $priceData['used_history'],
+              'used_supplier_discount' => $priceData['used_discount'],
             ];
 
             // Display before/after changes
-            $this->displayItemChanges($item, $price, $discountRate, $oldDiscount, $newDiscount, $oldDiscountedPrice, $newDiscountedPrice, $isDryRun);
+            $this->displayItemChanges($item, $price, $discountRate, $oldDiscount, $newDiscount, $oldDiscountedPrice, $newDiscountedPrice, $isDryRun, $priceData);
           }
         } catch (\Exception $e) {
           $errors++;
@@ -175,11 +219,28 @@ class RecomputeDiscountedPrices extends Command
     $progressBar->finish();
     $this->newLine(2);
 
+    // Get updated totals for affected purchase orders
+    foreach ($affectedPurchaseOrders as $poId => &$poData) {
+      if ($poData['updated_items'] > 0) {
+        // Refresh the model to get updated calculations
+        $po = PurchaseOrder::find($poId);
+        if ($po) {
+          $poData['new_total_cost'] = $po->total_cost;
+          $poData['new_total_ordered_amount'] = $po->total_ordered_amount;
+          $poData['cost_difference'] = $poData['new_total_cost'] - $poData['old_total_cost'];
+          $poData['ordered_amount_difference'] = $poData['new_total_ordered_amount'] - $poData['old_total_ordered_amount'];
+        }
+      }
+    }
+
     // Display summary
     $this->displaySummary($processed, $updated, $errors, $isDryRun);
 
+    // Display purchase order totals impact
+    $this->displayPurchaseOrderTotals($affectedPurchaseOrders, $isDryRun);
+
     // Log the operation
-    $this->logOperation($processed, $updated, $errors, $isDryRun, $calculations);
+    $this->logOperation($processed, $updated, $errors, $isDryRun, $calculations, $affectedPurchaseOrders);
 
     return $errors > 0 ? 1 : 0;
   }
@@ -192,6 +253,7 @@ class RecomputeDiscountedPrices extends Command
   protected function buildQuery()
   {
     $query = PurchaseOrderItem::query()
+      ->with(['supplierItem', 'supplierItem.supplierItemHistories', 'supplierItem.supplierItemDiscounts']) // Eager load relationships
       ->whereNotNull('price')
       ->whereNotNull('discount_rate')
       ->where('price', '>', 0);
@@ -339,8 +401,9 @@ class RecomputeDiscountedPrices extends Command
    * @param float $oldDiscountedPrice
    * @param float $newDiscountedPrice
    * @param bool $isDryRun
+   * @param array $priceData
    */
-  protected function displayItemChanges($item, $price, $discountRate, $oldDiscount, $newDiscount, $oldDiscountedPrice, $newDiscountedPrice, $isDryRun)
+  protected function displayItemChanges($item, $price, $discountRate, $oldDiscount, $newDiscount, $oldDiscountedPrice, $newDiscountedPrice, $isDryRun, $priceData = [])
   {
     // Always show changes when --show-changes is specified, or when processing a small number of items
     $shouldShowChanges = $this->option('show-changes') || $this->option('id') || ($this->option('purchase-order-id') && !$this->option('process-all'));
@@ -352,7 +415,28 @@ class RecomputeDiscountedPrices extends Command
     // Create a nice table-like display
     $this->newLine();
     $this->line("📝 <fg=cyan>Item #{$item->id}</fg=cyan> - Purchase Order #{$item->purchase_order_id}");
-    $this->line("   💰 Price: <fg=yellow>₱{$price}</fg=yellow> | Discount Rate: <fg=yellow>{$discountRate}%</fg=yellow>");
+    $this->line("   💰 Price: <fg=yellow>₱{$price}</fg=yellow>");
+    
+    // Show if using historical price or supplier discount
+    if (!empty($priceData['used_history'])) {
+      $this->line("      <fg=green>✓ Using historical price from supplier item history</fg=green>");
+    }
+    if (!empty($priceData['used_discount'])) {
+      $discountInfo = $priceData['discount_info'];
+      if ($discountInfo['is_percentage']) {
+        $this->line("      <fg=green>✓ Applying supplier item discount: {$discountInfo['value']}% ({$discountInfo['description']})</fg=green>");
+      } else {
+        $this->line("      <fg=green>✓ Applying supplier item discount: ₱{$discountInfo['value']} ({$discountInfo['description']})</fg=green>");
+      }
+    }
+    
+    // Show discount rate change
+    $oldDiscountRate = $item->discount_rate;
+    if (abs($oldDiscountRate - $discountRate) > 0.01) {
+      $this->line("   🔢 Discount Rate: <fg=red>{$oldDiscountRate}%</fg=red> → <fg=green>{$discountRate}%</fg=green>");
+    } else {
+      $this->line("   🔢 Discount Rate: <fg=yellow>{$discountRate}%</fg=yellow>");
+    }
 
     // Show discount change
     if (abs($oldDiscount - $newDiscount) > 0.01) {
@@ -408,6 +492,71 @@ class RecomputeDiscountedPrices extends Command
   }
 
   /**
+   * Display purchase order totals before and after changes
+   *
+   * @param array $affectedPurchaseOrders
+   * @param bool $isDryRun
+   */
+  protected function displayPurchaseOrderTotals($affectedPurchaseOrders, $isDryRun)
+  {
+    // Filter only purchase orders with updated items
+    $updatedPOs = array_filter($affectedPurchaseOrders, function ($po) {
+      return $po['updated_items'] > 0;
+    });
+
+    if (empty($updatedPOs)) {
+      return;
+    }
+
+    $this->newLine();
+    $this->info("=== Purchase Order Totals Impact ===");
+
+    foreach ($updatedPOs as $poData) {
+      $this->newLine();
+      $this->line("📦 <fg=cyan>Purchase Order #{$poData['id']}</fg=cyan> - {$poData['updated_items']} item(s) updated");
+
+      // Total Cost
+      $this->line("   💰 <fg=yellow>Total Cost:</fg=yellow>");
+      $oldCost = number_format($poData['old_total_cost'], 2);
+      $newCost = number_format($poData['new_total_cost'], 2);
+      $costDiff = $poData['cost_difference'];
+
+      if (abs($costDiff) > 0.01) {
+        $diffFormatted = number_format(abs($costDiff), 2);
+        $diffSymbol = $costDiff > 0 ? '+' : '-';
+        $diffColor = $costDiff > 0 ? 'red' : 'green';
+        $this->line("      Before: <fg=red>₱{$oldCost}</fg=red>");
+        $this->line("      After:  <fg=green>₱{$newCost}</fg=green>");
+        $this->line("      Change: <fg={$diffColor}>{$diffSymbol}₱{$diffFormatted}</fg={$diffColor}>");
+      } else {
+        $this->line("      ₱{$newCost} (no change)");
+      }
+
+      // Total Ordered Amount
+      $this->line("   📊 <fg=yellow>Total Ordered Amount:</fg=yellow>");
+      $oldOrdered = number_format($poData['old_total_ordered_amount'], 2);
+      $newOrdered = number_format($poData['new_total_ordered_amount'], 2);
+      $orderedDiff = $poData['ordered_amount_difference'];
+
+      if (abs($orderedDiff) > 0.01) {
+        $diffFormatted = number_format(abs($orderedDiff), 2);
+        $diffSymbol = $orderedDiff > 0 ? '+' : '-';
+        $diffColor = $orderedDiff > 0 ? 'red' : 'green';
+        $this->line("      Before: <fg=red>₱{$oldOrdered}</fg=red>");
+        $this->line("      After:  <fg=green>₱{$newOrdered}</fg=green>");
+        $this->line("      Change: <fg={$diffColor}>{$diffSymbol}₱{$diffFormatted}</fg={$diffColor}>");
+      } else {
+        $this->line("      ₱{$newOrdered} (no change)");
+      }
+    }
+
+    if ($isDryRun) {
+      $this->newLine();
+      $this->warn("⚠️  DRY RUN - These totals show projected changes. Run without --dry-run to apply them.");
+    }
+  }
+
+  /**
    * Log the operation details
    *
    * @param int $processed
@@ -415,8 +564,9 @@ class RecomputeDiscountedPrices extends Command
    * @param int $errors
    * @param bool $isDryRun
    * @param array $calculations
+   * @param array $affectedPurchaseOrders
    */
-  protected function logOperation($processed, $updated, $errors, $isDryRun, $calculations)
+  protected function logOperation($processed, $updated, $errors, $isDryRun, $calculations, $affectedPurchaseOrders = [])
   {
     $logData = [
       'command' => 'purchase-order-items:recompute-discounted-prices',
@@ -436,6 +586,9 @@ class RecomputeDiscountedPrices extends Command
         'batch-size' => $this->option('batch-size'),
       ],
       'sample_calculations' => array_slice($calculations, 0, 5), // Log first 5 calculations as samples
+      'affected_purchase_orders' => array_filter($affectedPurchaseOrders, function ($po) {
+        return $po['updated_items'] > 0;
+      }),
     ];
 
     if ($isDryRun) {
@@ -443,5 +596,104 @@ class RecomputeDiscountedPrices extends Command
     } else {
       Log::info('Purchase Order Item Discounted Price Recomputation Completed', $logData);
     }
+  }
+
+  /**
+   * Get the price and discount rate from supplier item history and discounts
+   * based on purchase order item creation date
+   * Falls back to the item's current price and discount rate if not found
+   *
+   * @param \App\Models\PurchaseOrderItem $item
+   * @return array ['price' => float, 'discount_rate' => float, 'used_history' => bool, 'used_discount' => bool, 'discount_info' => array]
+   */
+  protected function getPriceAndDiscountFromSupplierHistory($item)
+  {
+    $result = [
+      'price' => (float) str_replace(['₱', ','], '', $item->price),
+      'discount_rate' => (float) $item->discount_rate,
+      'used_history' => false,
+      'used_discount' => false,
+      'discount_info' => null,
+    ];
+
+    // Check if item has a supplier_item_id
+    if (!$item->supplier_item_id) {
+      // No supplier item, use current values
+      return $result;
+    }
+
+    // Get the creation date of the purchase order item
+    $createdAt = $item->created_at;
+
+    // Find the closest supplier item history record that was created on or before the purchase order item
+    $supplierItemHistory = SupplierItemHistory::where('supplier_item_id', $item->supplier_item_id)
+      ->where('created_at', '<=', $createdAt)
+      ->orderBy('created_at', 'desc')
+      ->first();
+
+    // If found, use the historical price
+    if ($supplierItemHistory) {
+      $result['price'] = (float) $supplierItemHistory->price;
+      $result['used_history'] = true;
+      
+      // Now check for supplier item discount created on or before the supplier item history
+      // This ensures we use the discount that was active when the price was set
+      $supplierItemDiscount = SupplierItemDiscount::where('supplier_item_id', $item->supplier_item_id)
+        ->where('created_at', '<=', $supplierItemHistory->created_at)
+        ->orderBy('created_at', 'desc')
+        ->first();
+
+      if ($supplierItemDiscount) {
+        $result['used_discount'] = true;
+        
+        if ($supplierItemDiscount->is_percentage) {
+          // Discount is a percentage
+          $result['discount_rate'] = (float) $supplierItemDiscount->discount;
+          $result['discount_info'] = [
+            'value' => $supplierItemDiscount->discount,
+            'is_percentage' => true,
+            'description' => $supplierItemDiscount->description ?? 'Supplier discount',
+          ];
+        } else {
+          // Discount is a fixed amount - convert to percentage based on the price
+          $fixedDiscount = (float) $supplierItemDiscount->discount;
+          $result['discount_rate'] = $result['price'] > 0 ? round(($fixedDiscount / $result['price']) * 100, 2) : 0;
+          $result['discount_info'] = [
+            'value' => $fixedDiscount,
+            'is_percentage' => false,
+            'description' => $supplierItemDiscount->description ?? 'Supplier discount',
+          ];
+        }
+      }
+    } else {
+      // No historical price found, but check if there's a supplier discount
+      $supplierItemDiscount = SupplierItemDiscount::where('supplier_item_id', $item->supplier_item_id)
+        ->where('created_at', '<=', $createdAt)
+        ->orderBy('created_at', 'desc')
+        ->first();
+
+      if ($supplierItemDiscount) {
+        $result['used_discount'] = true;
+        
+        if ($supplierItemDiscount->is_percentage) {
+          $result['discount_rate'] = (float) $supplierItemDiscount->discount;
+          $result['discount_info'] = [
+            'value' => $supplierItemDiscount->discount,
+            'is_percentage' => true,
+            'description' => $supplierItemDiscount->description ?? 'Supplier discount',
+          ];
+        } else {
+          $fixedDiscount = (float) $supplierItemDiscount->discount;
+          $result['discount_rate'] = $result['price'] > 0 ? round(($fixedDiscount / $result['price']) * 100, 2) : 0;
+          $result['discount_info'] = [
+            'value' => $fixedDiscount,
+            'is_percentage' => false,
+            'description' => $supplierItemDiscount->description ?? 'Supplier discount',
+          ];
+        }
+      }
+    }
+
+    return $result;
   }
 }
