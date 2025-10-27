@@ -157,8 +157,17 @@ class RecomputeDiscountedPrices extends Command
           $price = $priceData['price'];
           $discountRate = $priceData['discount_rate'];
 
-          $newDiscount = round($price * ($discountRate / 100), 2);
-          $newDiscountedPrice = round($price - $newDiscount, 2);
+          // Calculate discount and discounted price
+          // If supplier discount is a fixed amount, use exact amount to avoid rounding errors
+          if ($priceData['used_discount'] && isset($priceData['discount_info']) && !$priceData['discount_info']['is_percentage']) {
+            // Fixed amount discount - use exact value
+            $newDiscount = (float) $priceData['discount_info']['value'];
+            $newDiscountedPrice = round($price - $newDiscount, 2);
+          } else {
+            // Percentage discount - calculate from rate
+            $newDiscount = round($price * ($discountRate / 100), 2);
+            $newDiscountedPrice = round($price - $newDiscount, 2);
+          }
 
           $processed++;
 
@@ -197,6 +206,7 @@ class RecomputeDiscountedPrices extends Command
               'new_discounted_price' => $newDiscountedPrice,
               'used_supplier_history' => $priceData['used_history'],
               'used_supplier_discount' => $priceData['used_discount'],
+              'is_fixed_discount' => $priceData['used_discount'] && isset($priceData['discount_info']) && !$priceData['discount_info']['is_percentage'],
             ];
 
             // Display before/after changes
@@ -453,9 +463,17 @@ class RecomputeDiscountedPrices extends Command
     }
 
     // Show the calculation
-    $calculatedDiscount = round($price * ($discountRate / 100), 2);
-    $calculatedFinalPrice = round($price - $calculatedDiscount, 2);
-    $this->line("   🧮 Calculation: ₱{$price} - (₱{$price} × {$discountRate}%) = ₱{$price} - ₱{$calculatedDiscount} = ₱{$calculatedFinalPrice}");
+    if (isset($priceData['discount_info']) && !$priceData['discount_info']['is_percentage']) {
+      // Fixed amount discount - show exact discount amount
+      $fixedDiscount = (float) $priceData['discount_info']['value'];
+      $calculatedFinalPrice = round($price - $fixedDiscount, 2);
+      $this->line("   🧮 Calculation: ₱{$price} - ₱{$fixedDiscount} (fixed discount) = ₱{$calculatedFinalPrice}");
+    } else {
+      // Percentage discount - show standard calculation
+      $calculatedDiscount = round($price * ($discountRate / 100), 2);
+      $calculatedFinalPrice = round($price - $calculatedDiscount, 2);
+      $this->line("   🧮 Calculation: ₱{$price} - (₱{$price} × {$discountRate}%) = ₱{$price} - ₱{$calculatedDiscount} = ₱{$calculatedFinalPrice}");
+    }
 
     if ($isDryRun) {
       $this->line("   ⚠️  <fg=yellow>DRY RUN - Changes will be applied when run without --dry-run</fg=yellow>");
