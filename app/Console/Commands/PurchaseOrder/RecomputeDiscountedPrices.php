@@ -3,6 +3,7 @@
 namespace App\Console\Commands\PurchaseOrder;
 
 use App\Models\PurchaseOrderItem;
+use App\Models\PurchaseOrder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -105,6 +106,24 @@ class RecomputeDiscountedPrices extends Command
       $this->warn('PRODUCTION MODE - Changes will be made to live data.');
     }
 
+    // Track affected purchase orders and their before/after totals
+    $affectedPurchaseOrders = [];
+
+    // Get initial totals for affected purchase orders
+    // Clone the query to avoid modifying the original, and remove the ORDER BY for distinct select
+    $purchaseOrderIds = (clone $query)->reorder()->distinct()->pluck('purchase_order_id')->toArray();
+    foreach ($purchaseOrderIds as $poId) {
+      $po = PurchaseOrder::find($poId);
+      if ($po) {
+        $affectedPurchaseOrders[$poId] = [
+          'id' => $poId,
+          'old_total_cost' => $po->total_cost,
+          'old_total_ordered_amount' => $po->total_ordered_amount,
+          'updated_items' => 0,
+        ];
+      }
+    }
+
     $processed = 0;
     $updated = 0;
     $errors = 0;
@@ -113,7 +132,7 @@ class RecomputeDiscountedPrices extends Command
     $progressBar = $this->output->createProgressBar($totalCount);
     $progressBar->start();
 
-    $query->chunk($batchSize, function ($purchaseOrderItems) use (&$processed, &$updated, &$errors, &$calculations, $isDryRun, $progressBar) {
+    $query->chunk($batchSize, function ($purchaseOrderItems) use (&$processed, &$updated, &$errors, &$calculations, &$affectedPurchaseOrders, $isDryRun, $progressBar) {
       foreach ($purchaseOrderItems as $item) {
         try {
           $oldDiscount = $item->discount;
@@ -145,8 +164,15 @@ class RecomputeDiscountedPrices extends Command
             }
 
             $updated++;
+
+            // Track which purchase order this item belongs to
+            if (isset($affectedPurchaseOrders[$item->purchase_order_id])) {
+              $affectedPurchaseOrders[$item->purchase_order_id]['updated_items']++;
+            }
+
             $calculations[] = [
               'item_id' => $item->id,
+              'purchase_order_id' => $item->purchase_order_id,
               'price' => $price,
               'discount_rate' => $discountRate,
               'old_discount' => $oldDiscount,
@@ -175,11 +201,28 @@ class RecomputeDiscountedPrices extends Command
     $progressBar->finish();
     $this->newLine(2);
 
+    // Get updated totals for affected purchase orders
+    foreach ($affectedPurchaseOrders as $poId => &$poData) {
+      if ($poData['updated_items'] > 0) {
+        // Refresh the model to get updated calculations
+        $po = PurchaseOrder::find($poId);
+        if ($po) {
+          $poData['new_total_cost'] = $po->total_cost;
+          $poData['new_total_ordered_amount'] = $po->total_ordered_amount;
+          $poData['cost_difference'] = $poData['new_total_cost'] - $poData['old_total_cost'];
+          $poData['ordered_amount_difference'] = $poData['new_total_ordered_amount'] - $poData['old_total_ordered_amount'];
+        }
+      }
+    }
+
     // Display summary
     $this->displaySummary($processed, $updated, $errors, $isDryRun);
 
+    // Display purchase order totals impact
+    $this->displayPurchaseOrderTotals($affectedPurchaseOrders, $isDryRun);
+
     // Log the operation
-    $this->logOperation($processed, $updated, $errors, $isDryRun, $calculations);
+    $this->logOperation($processed, $updated, $errors, $isDryRun, $calculations, $affectedPurchaseOrders);
 
     return $errors > 0 ? 1 : 0;
   }
@@ -408,6 +451,71 @@ class RecomputeDiscountedPrices extends Command
   }
 
   /**
+   * Display purchase order totals before and after changes
+   *
+   * @param array $affectedPurchaseOrders
+   * @param bool $isDryRun
+   */
+  protected function displayPurchaseOrderTotals($affectedPurchaseOrders, $isDryRun)
+  {
+    // Filter only purchase orders with updated items
+    $updatedPOs = array_filter($affectedPurchaseOrders, function ($po) {
+      return $po['updated_items'] > 0;
+    });
+
+    if (empty($updatedPOs)) {
+      return;
+    }
+
+    $this->newLine();
+    $this->info("=== Purchase Order Totals Impact ===");
+
+    foreach ($updatedPOs as $poData) {
+      $this->newLine();
+      $this->line("📦 <fg=cyan>Purchase Order #{$poData['id']}</fg=cyan> - {$poData['updated_items']} item(s) updated");
+
+      // Total Cost
+      $this->line("   💰 <fg=yellow>Total Cost:</fg=yellow>");
+      $oldCost = number_format($poData['old_total_cost'], 2);
+      $newCost = number_format($poData['new_total_cost'], 2);
+      $costDiff = $poData['cost_difference'];
+
+      if (abs($costDiff) > 0.01) {
+        $diffFormatted = number_format(abs($costDiff), 2);
+        $diffSymbol = $costDiff > 0 ? '+' : '-';
+        $diffColor = $costDiff > 0 ? 'red' : 'green';
+        $this->line("      Before: <fg=red>₱{$oldCost}</fg=red>");
+        $this->line("      After:  <fg=green>₱{$newCost}</fg=green>");
+        $this->line("      Change: <fg={$diffColor}>{$diffSymbol}₱{$diffFormatted}</fg={$diffColor}>");
+      } else {
+        $this->line("      ₱{$newCost} (no change)");
+      }
+
+      // Total Ordered Amount
+      $this->line("   📊 <fg=yellow>Total Ordered Amount:</fg=yellow>");
+      $oldOrdered = number_format($poData['old_total_ordered_amount'], 2);
+      $newOrdered = number_format($poData['new_total_ordered_amount'], 2);
+      $orderedDiff = $poData['ordered_amount_difference'];
+
+      if (abs($orderedDiff) > 0.01) {
+        $diffFormatted = number_format(abs($orderedDiff), 2);
+        $diffSymbol = $orderedDiff > 0 ? '+' : '-';
+        $diffColor = $orderedDiff > 0 ? 'red' : 'green';
+        $this->line("      Before: <fg=red>₱{$oldOrdered}</fg=red>");
+        $this->line("      After:  <fg=green>₱{$newOrdered}</fg=green>");
+        $this->line("      Change: <fg={$diffColor}>{$diffSymbol}₱{$diffFormatted}</fg={$diffColor}>");
+      } else {
+        $this->line("      ₱{$newOrdered} (no change)");
+      }
+    }
+
+    if ($isDryRun) {
+      $this->newLine();
+      $this->warn("⚠️  DRY RUN - These totals show projected changes. Run without --dry-run to apply them.");
+    }
+  }
+
+  /**
    * Log the operation details
    *
    * @param int $processed
@@ -415,8 +523,9 @@ class RecomputeDiscountedPrices extends Command
    * @param int $errors
    * @param bool $isDryRun
    * @param array $calculations
+   * @param array $affectedPurchaseOrders
    */
-  protected function logOperation($processed, $updated, $errors, $isDryRun, $calculations)
+  protected function logOperation($processed, $updated, $errors, $isDryRun, $calculations, $affectedPurchaseOrders = [])
   {
     $logData = [
       'command' => 'purchase-order-items:recompute-discounted-prices',
@@ -436,6 +545,9 @@ class RecomputeDiscountedPrices extends Command
         'batch-size' => $this->option('batch-size'),
       ],
       'sample_calculations' => array_slice($calculations, 0, 5), // Log first 5 calculations as samples
+      'affected_purchase_orders' => array_filter($affectedPurchaseOrders, function ($po) {
+        return $po['updated_items'] > 0;
+      }),
     ];
 
     if ($isDryRun) {
