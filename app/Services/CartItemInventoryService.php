@@ -12,7 +12,7 @@ class CartItemInventoryService
 {
     public function itemInsights($item_id)
     {
-        $item = Item::find($item_id);
+        $item = Item::withTrashed()->findOrFail($item_id);
 
         $remainingStock = $item->inventories->sum('quantity');
         $sellingPrice = $item->price;

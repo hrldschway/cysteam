@@ -35,7 +35,7 @@
                                     <th>Name</th>
                                     <th>Email</th>
                                     @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
-                                        <th>Suspended</th>
+                                        <th>Manage</th>
                                     @endif
                                     <th></th>
                                 </thead>
@@ -74,13 +74,10 @@
                                             @if(auth()->user()->hasAnyRole(['Super Admin', 'Approver']))
                                                 <td>
                                                     @if($user->id != auth()->user()->id)
-                                                        <div wire:loading.remove wire:target="updateUserIsSuspended({{ $user->id }})">
-                                                            <label class="checkbox checkbox-square">
-                                                                <input wire:click="updateUserIsSuspended({{ $user->id }})" @if ($user->is_suspended) checked @endif type="checkbox" name="Checkboxes13_1">
-                                                                <span></span></label>
-                                                        </div>
+                                                        <span wire:click="confirmUnsuspendUser({{ $user->id }})" class="label label-danger label-inline cursor-pointer">
+                                                            Unsuspend User
+                                                        </span>
                                                     @endif
-                                                    <span wire:loading wire:target="updateUserIsSuspended({{ $user->id }})" class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                                                 </td>
                                             @endif
                                             <td class="text-right">
@@ -99,14 +96,13 @@
                                                                     </a>
                                                                 </li>
             
-                                                                <li class="navi-item">
-                                                                    <a wire:click="$emit('openModal', 'user.form', {{ json_encode(['userId' => $user->id]) }})" class="navi-link" style="cursor:pointer">
-                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                        <span class="navi-text">Edit</span>
-                                                                    </a>
-                                                                </li>
-            
                                                                 @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                    <li class="navi-item">
+                                                                        <a wire:click="$emit('openModal', 'user.form', {{ json_encode(['userId' => $user->id]) }})" class="navi-link" style="cursor:pointer">
+                                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                            <span class="navi-text">Edit</span>
+                                                                        </a>
+                                                                    </li>
                                                                     <li class="navi-item">
                                                                         <a wire:click="delete({{ $user->id }})"
                                                                             class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
@@ -173,4 +169,66 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            window.addEventListener('unsuspend-user-password-input', function(event) {
+                Swal.fire({
+                    title: 'Suspend User',
+                    icon: 'warning',
+                    html: `
+                        <span class="mb-2 font-weight-bolder"> ${event.detail.user.name} </span>
+                        <input id="unsuspend-user-password" type="password" placeholder="Enter password" class="swal2-input">
+                        <input id="manager-code" type="text" placeholder="Enter manager's code" class="swal2-input">
+                        <span class="text-md text-dark-75 font-normal">Are you sure you want to do this?</span>
+                    `,
+                    customClass: 'swal2-overflow',
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel',
+                    showCancelButton: true,
+                    showCloseButton: false,
+                    reverseButtons: true,
+                    preConfirm: function() {
+                        return new Promise((resolve, reject) => {
+                            const password = $('#unsuspend-user-password').val();
+                            const managerCode = $('#manager-code').val();
+                            const userId = event.detail.user.id;
+
+                            if (!password) {
+                                Swal.showValidationMessage('Please enter your password.');
+                                return;
+                            }
+                            if (!managerCode) {
+                                Swal.showValidationMessage('Please enter the manager\'s code.');
+                                return;
+                            }
+
+                            // Validate both password and manager code in Livewire
+                            Promise.all([
+                                @this.validateUserPassword(userId, { password }),
+                                @this.validateManagerCode(userId, { manager_code: managerCode })
+                            ]).then(([passwordValidation, codeValidation]) => {
+                                if (passwordValidation) {
+                                    Swal.showValidationMessage(passwordValidation);
+                                    Swal.enableButtons();
+                                } else if (codeValidation) {
+                                    Swal.showValidationMessage(codeValidation);
+                                    Swal.enableButtons();
+                                } else {
+                                    Swal.resetValidationMessage();
+                                    resolve({ password, manager_code: managerCode });
+                                }
+                            });
+                        });
+                    },
+                }).then(function(result) {
+                    if (result.value) {
+                        @this.unsuspendUser(event.detail.user);
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
   

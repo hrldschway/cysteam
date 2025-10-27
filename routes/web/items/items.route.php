@@ -11,6 +11,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->middleware('can:viewAny,' . Item::class)->name('index');
         Route::get('items/item-placement', [ItemController::class, 'itemPlacement'])->middleware('can:viewAny,' . Item::class)->name('itemPlacement');
+        Route::get('items/deleted-items', [ItemController::class, 'deletedItems'])->name('deletedItems');
         Route::get('item-inventory-movements', [ItemController::class, 'itemInventoryMovements'])->middleware('can:viewAny,' . Item::class)->name('itemInventoryMovements');
         Route::get('not-served-items', [ItemController::class, 'notServedItems'])->middleware('can:viewAny,' . Item::class)->name('notServedItems');
         Route::get('items/income-chart-of-accounts', [ItemController::class, 'incomeChartOfAccounts'])->name('incomeChartOfAccounts');
@@ -25,7 +26,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/related/{relatedModel?}/{parentId?}', [ItemController::class, 'getRelated'])->middleware('can:create,' . Item::class)->name('related');
         Route::get('items/import', [ItemController::class, 'importForm'])->middleware('can:viewAny,' . Item::class)->name('importForm');
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
-        Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
+        Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
         Route::get('items/item-placement/{item}/total-customers-placement', [ItemController::class, 'totalCustomersPlacement'])->middleware('can:viewAny,' . Item::class)->name('totalCustomersPlacement');
         Route::get('items/{item}/sizes', [ItemController::class, 'itemSizes'])->name('itemSizes');
         Route::get('items/{item}/suppliers', [ItemController::class, 'getItemSuppliers'])->name('getItemSuppliers');

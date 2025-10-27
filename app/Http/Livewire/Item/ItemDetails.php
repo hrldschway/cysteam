@@ -23,7 +23,7 @@ class ItemDetails extends Component
 
     public function mount($itemId)
     {
-        $this->item = Item::find($itemId);
+        $this->item = Item::withTrashed()->findOrFail($itemId);
     }
 
     public function render()

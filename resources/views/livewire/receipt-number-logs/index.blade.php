@@ -56,7 +56,7 @@
                                             <tr>
                                                 <td style="padding-left: 13px !important">
                                                     <span class="text-dark-75 line-height-md d-block">
-                                                        {{ $receiptNumberLog->type == 'Delivery Receipt' ? 'DR' : 'SI' }} - {{ $receiptNumberLog->receipt_number }}
+                                                        {{ $receiptNumberLog->type == 'Delivery Receipt' ? 'DR ' : 'SI ' }} #{{ $receiptNumberLog->receipt_number }}
                                                     </span>
                                                 </td>
                                                 <td>
