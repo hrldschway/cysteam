@@ -92,4 +92,7 @@ final class UnitOfMeasurement extends Enum
     const TANK = 'TANK';
     const BUNDLE = 'BDL';
     const CONTAINER = 'CNT';
+    const LINEAR_METER = 'LM';
+    const PALLET = 'PLT';
+    const CRATE = 'CRT';
 }
