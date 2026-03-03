@@ -229,7 +229,7 @@
                 </div>
                 <div style="border-right: 1px solid #eee"></div>
                 <div class="col-md-6 pr-0">
-                    @if(!$booking->is_custom_price)
+                    {{-- @if(!$booking->is_custom_price) --}}
                         @if(!$hasPricingItem)
                             <div class="mb-4 w-100">
                                 <label class="block text-gray-700 text-sm font-bold mb-1">
@@ -286,7 +286,7 @@
                                 @endif
                             </span>
                         </div>
-                    @endif
+                    {{-- @endif --}}
                     
                     @if($selectedItem)
                         <div class="d-flex align-items-center justify-content-center mb-4 bg-light-success p-5 rounded">
