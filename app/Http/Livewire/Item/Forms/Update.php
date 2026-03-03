@@ -58,6 +58,7 @@ class Update extends ModalComponent
             'item.reward_points' => ['nullable', 'numeric', 'gte:0'],
             'item.is_rewardable' => ['required', 'boolean'],
             'item.is_available' => ['required', 'boolean'],
+            'item.is_active' => ['required', 'boolean'],
         ];
     }
 

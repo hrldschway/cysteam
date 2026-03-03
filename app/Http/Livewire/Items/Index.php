@@ -28,7 +28,7 @@ class Index extends Component
     {
         $items = Item::when($this->search, function($query) {
                 $query->searchItems($this->search);
-            })->orderBy('name')->paginate();
+            })->where('is_active', true)->orderBy('name')->paginate();
 
         return view('livewire.items.index', compact('items'));
     }
