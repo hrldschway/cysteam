@@ -358,7 +358,7 @@ class BookingController extends Controller
             $items->whereNotIn('items.id', $bookingItems);
         }
 
-        $items = $items->orderBy('items.name')->simplePaginate(5);
+        $items = $items->where('items.is_active', true)->orderBy('items.name')->simplePaginate(5);
 
         return response()->json([
             'results' => ItemResourceCollection::collection($items),
