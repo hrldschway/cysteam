@@ -419,6 +419,16 @@
                         </p>
                     </label>
                 </div>
+                
+                <div class="d-flex mb-4">
+                    <label class="checkbox checkbox-square">
+                        <input wire:model="item.is_active" type="checkbox" name="Checkboxes13_1">
+                        <span class="mr-2"></span>Check if the item is&nbsp;
+                        <p class="text-success font-weight-bold mb-0">
+                            active
+                        </p>
+                    </label>
+                </div>
             </div>
         </div>
 
